@@ -4,6 +4,10 @@
     "merlins_inferno:ashwood_log",
     "merlins_inferno:ashwood_wood",
     "merlins_inferno:stripped_ashwood_log",
-    "merlins_inferno:stripped_ashwood_wood"
+    "merlins_inferno:stripped_ashwood_wood",
+    "merlins_inferno:briarwood_log",
+    "merlins_inferno:briarwood_wood",
+    "merlins_inferno:stripped_briarwood_log",
+    "merlins_inferno:stripped_briarwood_wood"
   ]
 }

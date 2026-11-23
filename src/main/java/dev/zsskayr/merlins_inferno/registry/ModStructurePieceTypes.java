@@ -41,6 +41,9 @@ public final class ModStructurePieceTypes {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> GIANT_GEODE = STRUCTURE_PIECE_TYPES.register("giant_geode",
             () -> (StructurePieceType.StructureTemplateType) GiantGeodePiece::new);
 
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> GIANT_TREE = STRUCTURE_PIECE_TYPES.register("giant_tree",
+            () -> (StructurePieceType.ContextlessType) dev.zsskayr.merlins_inferno.worldgen.structure.GiantTreePiece::new);
+
     private ModStructurePieceTypes() {
     }
 

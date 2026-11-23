@@ -212,6 +212,96 @@ public final class ModBlocks {
     public static final DeferredBlock<WallHangingSignBlock> ASHWOOD_WALL_HANGING_SIGN = BLOCKS.registerBlock("ashwood_wall_hanging_sign",
             props -> new WallHangingSignBlock(ModWoodTypes.ASHWOOD, props), wallSignProperties(ASHWOOD_HANGING_SIGN));
 
+    // --- Briarwood: the dark, twisted timber of the Blackbriar Forest, the Evergarden's one new wood. The same
+    // building set as Ashwood, block for block. ---
+    public static final DeferredBlock<RotatedPillarBlock> BRIARWOOD_LOG = BLOCKS.registerBlock("briarwood_log",
+            props -> new RotatedPillarBlock(props), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .ignitedByLava());
+    public static final DeferredBlock<RotatedPillarBlock> BRIARWOOD_WOOD = BLOCKS.registerBlock("briarwood_wood",
+            props -> new RotatedPillarBlock(props), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .ignitedByLava());
+    public static final DeferredBlock<Block> BRIARWOOD_PLANKS = BLOCKS.registerSimpleBlock("briarwood_planks",
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 3.0F)
+                    .sound(SoundType.WOOD)
+                    .ignitedByLava());
+    public static final DeferredBlock<LeavesBlock> BRIARWOOD_LEAVES = BLOCKS.registerBlock("briarwood_leaves",
+            props -> new LeavesBlock(props), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT)
+                    .strength(0.2F)
+                    .randomTicks()
+                    .sound(SoundType.GRASS)
+                    .noOcclusion()
+                    .isValidSpawn((state, level, pos, type) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos) -> false)
+                    .ignitedByLava()
+                    .pushReaction(PushReaction.DESTROY)
+                    .isRedstoneConductor((state, level, pos) -> false));
+    public static final DeferredBlock<SaplingBlock> BRIARWOOD_SAPLING = BLOCKS.registerBlock("briarwood_sapling",
+            props -> new SaplingBlock(ModTreeGrowers.BRIARWOOD, props), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT)
+                    .noCollission()
+                    .randomTicks()
+                    .instabreak()
+                    .sound(SoundType.GRASS));
+    public static final DeferredBlock<StairBlock> BRIARWOOD_STAIRS = BLOCKS.registerBlock("briarwood_stairs",
+            props -> new StairBlock(BRIARWOOD_PLANKS.get().defaultBlockState(), props),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
+    public static final DeferredBlock<SlabBlock> BRIARWOOD_SLAB = BLOCKS.registerBlock("briarwood_slab",
+            props -> new SlabBlock(props),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava());
+    public static final DeferredBlock<FenceBlock> BRIARWOOD_FENCE = BLOCKS.registerBlock("briarwood_fence",
+            props -> new FenceBlock(props),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava());
+    public static final DeferredBlock<RotatedPillarBlock> STRIPPED_BRIARWOOD_LOG = BLOCKS.registerBlock("stripped_briarwood_log",
+            props -> new RotatedPillarBlock(props), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .ignitedByLava());
+    public static final DeferredBlock<RotatedPillarBlock> STRIPPED_BRIARWOOD_WOOD = BLOCKS.registerBlock("stripped_briarwood_wood",
+            props -> new RotatedPillarBlock(props), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .ignitedByLava());
+    public static final DeferredBlock<FenceGateBlock> BRIARWOOD_FENCE_GATE = BLOCKS.registerBlock("briarwood_fence_gate",
+            props -> new FenceGateBlock(ModWoodTypes.BRIARWOOD, props),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).forceSolidOn().instrument(NoteBlockInstrument.BASS)
+                    .strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava());
+    public static final DeferredBlock<DoorBlock> BRIARWOOD_DOOR = BLOCKS.registerBlock("briarwood_door",
+            props -> new DoorBlock(ModWoodTypes.BRIARWOOD_SET, props),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS)
+                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<TrapDoorBlock> BRIARWOOD_TRAPDOOR = BLOCKS.registerBlock("briarwood_trapdoor",
+            props -> new TrapDoorBlock(ModWoodTypes.BRIARWOOD_SET, props),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS)
+                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava()
+                    .isValidSpawn((state, level, pos, type) -> false));
+    public static final DeferredBlock<PressurePlateBlock> BRIARWOOD_PRESSURE_PLATE = BLOCKS.registerBlock("briarwood_pressure_plate",
+            props -> new PressurePlateBlock(ModWoodTypes.BRIARWOOD_SET, props),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).forceSolidOn().instrument(NoteBlockInstrument.BASS)
+                    .noCollission().strength(0.5F).sound(SoundType.WOOD).ignitedByLava().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<ButtonBlock> BRIARWOOD_BUTTON = BLOCKS.registerBlock("briarwood_button",
+            props -> new ButtonBlock(ModWoodTypes.BRIARWOOD_SET, 30, props),
+            BlockBehaviour.Properties.of().noCollission().strength(0.5F).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<StandingSignBlock> BRIARWOOD_SIGN = BLOCKS.registerBlock("briarwood_sign",
+            props -> new StandingSignBlock(ModWoodTypes.BRIARWOOD, props), signProperties());
+    public static final DeferredBlock<WallSignBlock> BRIARWOOD_WALL_SIGN = BLOCKS.registerBlock("briarwood_wall_sign",
+            props -> new WallSignBlock(ModWoodTypes.BRIARWOOD, props), wallSignProperties(BRIARWOOD_SIGN));
+    public static final DeferredBlock<CeilingHangingSignBlock> BRIARWOOD_HANGING_SIGN = BLOCKS.registerBlock("briarwood_hanging_sign",
+            props -> new CeilingHangingSignBlock(ModWoodTypes.BRIARWOOD, props), signProperties());
+    public static final DeferredBlock<WallHangingSignBlock> BRIARWOOD_WALL_HANGING_SIGN = BLOCKS.registerBlock("briarwood_wall_hanging_sign",
+            props -> new WallHangingSignBlock(ModWoodTypes.BRIARWOOD, props), wallSignProperties(BRIARWOOD_HANGING_SIGN));
+
     // --- Haunted wood: the Haunted Forest's full building set (log and leaves are defined further up). ---
     public static final DeferredBlock<RotatedPillarBlock> STRIPPED_HAUNTED_LOG = BLOCKS.registerBlock("stripped_haunted_log",
             props -> new RotatedPillarBlock(props), hauntedWood(2.0F));
@@ -518,6 +608,11 @@ public final class ModBlocks {
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.OblivionPortalBlock> OBLIVION_PORTAL = BLOCKS.registerBlock("oblivion_portal",
             dev.zsskayr.merlins_inferno.block.OblivionPortalBlock::new, BlockBehaviour.Properties.of().noCollission().strength(-1.0F)
                     .sound(SoundType.GLASS).lightLevel(state -> 5).pushReaction(PushReaction.BLOCK).noLootTable());
+
+    // The film of an Evergarden portal; lit with the Key of Evergarden in a Mossy Obsidian frame (see EvergardenKeyItem). No item, no drops.
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.EvergardenPortalBlock> EVERGARDEN_PORTAL = BLOCKS.registerBlock("evergarden_portal",
+            dev.zsskayr.merlins_inferno.block.EvergardenPortalBlock::new, BlockBehaviour.Properties.of().noCollission().strength(-1.0F)
+                    .sound(SoundType.GLASS).lightLevel(state -> 9).pushReaction(PushReaction.BLOCK).noLootTable());
 
     // The film of an El'ysium portal; lit with the Key of El'ysium (see ElysiumKeyItem). No item, no drops.
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.ElysiumPortalBlock> ELYSIUM_PORTAL = BLOCKS.registerBlock("elysium_portal",

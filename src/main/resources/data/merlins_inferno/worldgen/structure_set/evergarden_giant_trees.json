@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 771203451,
+    "spacing": 20,
+    "separation": 9
+  },
+  "structures": [
+    {
+      "structure": "merlins_inferno:evergarden_giant_oak",
+      "weight": 5
+    },
+    {
+      "structure": "merlins_inferno:evergarden_giant_dark_oak",
+      "weight": 4
+    },
+    {
+      "structure": "merlins_inferno:evergarden_giant_ashwood",
+      "weight": 2
+    },
+    {
+      "structure": "merlins_inferno:evergarden_giant_birch",
+      "weight": 2
+    },
+    {
+      "structure": "merlins_inferno:evergarden_giant_spruce",
+      "weight": 5
+    }
+  ]
+}

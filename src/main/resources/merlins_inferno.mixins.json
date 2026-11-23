@@ -3,6 +3,7 @@
   "package": "dev.zsskayr.merlins_inferno.mixin",
   "mixins": [
     "ItemStackMixin",
+    "LevelMixin",
     "LivingEntityMixin",
     "OverworldBiomeBuilderMixin",
     "PlayerMixin",

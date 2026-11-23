@@ -9,6 +9,10 @@
     "merlins_inferno:haunted_log",
     "merlins_inferno:haunted_wood",
     "merlins_inferno:stripped_haunted_log",
-    "merlins_inferno:stripped_haunted_wood"
+    "merlins_inferno:stripped_haunted_wood",
+    "merlins_inferno:briarwood_log",
+    "merlins_inferno:briarwood_wood",
+    "merlins_inferno:stripped_briarwood_log",
+    "merlins_inferno:stripped_briarwood_wood"
   ]
 }

@@ -123,7 +123,7 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
     public static ItemStack result(Recipe recipe) {
         return switch (recipe) {
             case AWAKENING -> new ItemStack(ModItems.PRIMARY_CIRCLE_RUNE.get());
-            case FOREST -> new ItemStack(ModItems.FOREST_KEY.get());
+            case FOREST -> new ItemStack(ModItems.EVERGARDEN_KEY.get());
             case OBLIVION -> new ItemStack(ModItems.OBLIVION_KEY.get());
             case ELYSIUM -> new ItemStack(ModItems.ELYSIUM_KEY.get());
             case SERAPH_WINGS -> new ItemStack(ModItems.SERAPH_WINGS.get());

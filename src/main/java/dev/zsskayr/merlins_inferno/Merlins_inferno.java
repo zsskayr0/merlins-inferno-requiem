@@ -85,6 +85,7 @@ public class Merlins_inferno {
         ModStructureProcessorTypes.register(modEventBus);
         ModFeatures.register(modEventBus);
         dev.zsskayr.merlins_inferno.registry.ModChunkGenerators.register(modEventBus);
+        modEventBus.addListener(dev.zsskayr.merlins_inferno.event.EvergardenCompat::addPacks);
         ModStructureTypes.register(modEventBus);
         ModStructurePieceTypes.register(modEventBus);
         ModEntityTypes.register(modEventBus);
@@ -157,6 +158,16 @@ public class Merlins_inferno {
         fire.setFlammable(ModBlocks.ASHWOOD_SLAB.get(), 5, 20);
         fire.setFlammable(ModBlocks.ASHWOOD_FENCE.get(), 5, 20);
         fire.setFlammable(ModBlocks.ASHWOOD_LEAVES.get(), 30, 60);
+        fire.setFlammable(ModBlocks.BRIARWOOD_LOG.get(), 5, 5);
+        fire.setFlammable(ModBlocks.BRIARWOOD_WOOD.get(), 5, 5);
+        fire.setFlammable(ModBlocks.STRIPPED_BRIARWOOD_LOG.get(), 5, 5);
+        fire.setFlammable(ModBlocks.STRIPPED_BRIARWOOD_WOOD.get(), 5, 5);
+        fire.setFlammable(ModBlocks.BRIARWOOD_FENCE_GATE.get(), 5, 20);
+        fire.setFlammable(ModBlocks.BRIARWOOD_PLANKS.get(), 5, 20);
+        fire.setFlammable(ModBlocks.BRIARWOOD_STAIRS.get(), 5, 20);
+        fire.setFlammable(ModBlocks.BRIARWOOD_SLAB.get(), 5, 20);
+        fire.setFlammable(ModBlocks.BRIARWOOD_FENCE.get(), 5, 20);
+        fire.setFlammable(ModBlocks.BRIARWOOD_LEAVES.get(), 30, 60);
         fire.setFlammable(ModBlocks.PINK_ASHWOOD_LEAVES.get(), 30, 60);
         fire.setFlammable(ModBlocks.BLUE_SPRUCE_LEAVES.get(), 30, 60);
     }

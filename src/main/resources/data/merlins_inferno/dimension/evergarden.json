@@ -1,0 +1,10 @@
+{
+  "type": "merlins_inferno:evergarden",
+  "generator": {
+    "type": "merlins_inferno:evergarden",
+    "settings": "merlins_inferno:evergarden",
+    "biome_source": {
+      "type": "merlins_inferno:evergarden"
+    }
+  }
+}

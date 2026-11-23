@@ -1,0 +1,12 @@
+{
+  "type": "merlins_inferno:giant_tree",
+  "kind": "oak",
+  "biomes": [
+    "merlins_inferno:elderwood_forest",
+    "merlins_inferno:amberwood",
+    "merlins_inferno:everspring"
+  ],
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

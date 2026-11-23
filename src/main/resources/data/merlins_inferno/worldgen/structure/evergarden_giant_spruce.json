@@ -1,0 +1,10 @@
+{
+  "type": "merlins_inferno:giant_tree",
+  "kind": "spruce",
+  "biomes": [
+    "merlins_inferno:frostpine_woods"
+  ],
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

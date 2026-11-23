@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "merlins_inferno:block/briarwood_slab"
+    },
+    "type=double": {
+      "model": "merlins_inferno:block/briarwood_planks"
+    },
+    "type=top": {
+      "model": "merlins_inferno:block/briarwood_slab_top"
+    }
+  }
+}

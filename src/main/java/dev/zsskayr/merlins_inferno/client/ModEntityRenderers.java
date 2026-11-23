@@ -152,6 +152,7 @@ public final class ModEntityRenderers {
         }
         event.enqueueWork(() -> {
             Sheets.addWoodType(ModWoodTypes.ASHWOOD);
+            Sheets.addWoodType(ModWoodTypes.BRIARWOOD);
             Sheets.addWoodType(ModWoodTypes.HAUNTED);
             for (var bow : java.util.List.of(ModItems.ELDREN_BOW, ModItems.DEMONBLOOD_BOW, ModItems.SERAPHIUM_BOW, ModItems.LUMINITE_BOW, ModItems.PARAGON_BOW, ModItems.EBONY_BOW)) {
                 ItemProperties.register(bow.get(), ResourceLocation.withDefaultNamespace("pull"), (stack, level, entity, seed) ->

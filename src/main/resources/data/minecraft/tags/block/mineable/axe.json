@@ -50,6 +50,23 @@
     "merlins_inferno:haunted_sign",
     "merlins_inferno:haunted_wall_sign",
     "merlins_inferno:haunted_hanging_sign",
-    "merlins_inferno:haunted_wall_hanging_sign"
+    "merlins_inferno:haunted_wall_hanging_sign",
+    "merlins_inferno:briarwood_log",
+    "merlins_inferno:briarwood_wood",
+    "merlins_inferno:briarwood_planks",
+    "merlins_inferno:briarwood_stairs",
+    "merlins_inferno:briarwood_slab",
+    "merlins_inferno:briarwood_fence",
+    "merlins_inferno:stripped_briarwood_log",
+    "merlins_inferno:stripped_briarwood_wood",
+    "merlins_inferno:briarwood_door",
+    "merlins_inferno:briarwood_trapdoor",
+    "merlins_inferno:briarwood_fence_gate",
+    "merlins_inferno:briarwood_pressure_plate",
+    "merlins_inferno:briarwood_button",
+    "merlins_inferno:briarwood_sign",
+    "merlins_inferno:briarwood_wall_sign",
+    "merlins_inferno:briarwood_hanging_sign",
+    "merlins_inferno:briarwood_wall_hanging_sign"
   ]
 }

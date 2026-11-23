@@ -39,7 +39,6 @@ import dev.zsskayr.merlins_inferno.item.MinorSightPotionItem;
 import dev.zsskayr.merlins_inferno.item.GrimmoriumItem;
 import dev.zsskayr.merlins_inferno.item.OblivionKeyItem;
 import dev.zsskayr.merlins_inferno.item.PandoraBoxItem;
-import dev.zsskayr.merlins_inferno.item.PortalKeyItem;
 import dev.zsskayr.merlins_inferno.item.ModTiers;
 
 /**
@@ -414,6 +413,27 @@ public final class ModItems {
     public static final DeferredItem<HangingSignItem> ASHWOOD_HANGING_SIGN_ITEM = ITEMS.registerItem("ashwood_hanging_sign",
             props -> new HangingSignItem(ModBlocks.ASHWOOD_HANGING_SIGN.get(), ModBlocks.ASHWOOD_WALL_HANGING_SIGN.get(), props.stacksTo(16)));
 
+    // Briarwood: the same set as Ashwood.
+    public static final DeferredItem<BlockItem> BRIARWOOD_LOG_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_LOG);
+    public static final DeferredItem<BlockItem> BRIARWOOD_WOOD_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_WOOD);
+    public static final DeferredItem<BlockItem> BRIARWOOD_PLANKS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_PLANKS);
+    public static final DeferredItem<BlockItem> BRIARWOOD_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_LEAVES);
+    public static final DeferredItem<BlockItem> BRIARWOOD_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_SAPLING);
+    public static final DeferredItem<BlockItem> BRIARWOOD_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_STAIRS);
+    public static final DeferredItem<BlockItem> BRIARWOOD_SLAB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_SLAB);
+    public static final DeferredItem<BlockItem> BRIARWOOD_FENCE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_FENCE);
+    public static final DeferredItem<BlockItem> STRIPPED_BRIARWOOD_LOG_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.STRIPPED_BRIARWOOD_LOG);
+    public static final DeferredItem<BlockItem> STRIPPED_BRIARWOOD_WOOD_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.STRIPPED_BRIARWOOD_WOOD);
+    public static final DeferredItem<BlockItem> BRIARWOOD_FENCE_GATE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_FENCE_GATE);
+    public static final DeferredItem<BlockItem> BRIARWOOD_DOOR_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_DOOR);
+    public static final DeferredItem<BlockItem> BRIARWOOD_TRAPDOOR_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_TRAPDOOR);
+    public static final DeferredItem<BlockItem> BRIARWOOD_PRESSURE_PLATE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_PRESSURE_PLATE);
+    public static final DeferredItem<BlockItem> BRIARWOOD_BUTTON_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_BUTTON);
+    public static final DeferredItem<SignItem> BRIARWOOD_SIGN_ITEM = ITEMS.registerItem("briarwood_sign",
+            props -> new SignItem(props.stacksTo(16), ModBlocks.BRIARWOOD_SIGN.get(), ModBlocks.BRIARWOOD_WALL_SIGN.get()));
+    public static final DeferredItem<HangingSignItem> BRIARWOOD_HANGING_SIGN_ITEM = ITEMS.registerItem("briarwood_hanging_sign",
+            props -> new HangingSignItem(ModBlocks.BRIARWOOD_HANGING_SIGN.get(), ModBlocks.BRIARWOOD_WALL_HANGING_SIGN.get(), props.stacksTo(16)));
+
     // Haunted wood set (see ModBlocks); HAUNTED_LOG_ITEM / HAUNTED_LEAVES_ITEM are defined with the Carnal Heap blocks.
     public static final DeferredItem<BlockItem> STRIPPED_HAUNTED_LOG_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.STRIPPED_HAUNTED_LOG, new Item.Properties().fireResistant());
     public static final DeferredItem<BlockItem> HAUNTED_WOOD_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HAUNTED_WOOD, new Item.Properties().fireResistant());
@@ -645,8 +665,14 @@ public final class ModItems {
             props -> new OblivionKeyItem(props.durability(3).rarity(Rarity.RARE).fireResistant()));
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.ElysiumKeyItem> ELYSIUM_KEY = ITEMS.registerItem("elysium_key",
             props -> new dev.zsskayr.merlins_inferno.item.ElysiumKeyItem(props.durability(3).rarity(Rarity.RARE).fireResistant()));
-    public static final DeferredItem<PortalKeyItem> FOREST_KEY = ITEMS.registerItem("forest_key",
-            props -> new PortalKeyItem(props.stacksTo(1).rarity(Rarity.RARE).fireResistant(), "forest"));
+    /** Lights an Evergarden portal in a Mossy Obsidian frame. It was {@code forest_key} while its portal did not exist; saves keep working through the alias. */
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.EvergardenKeyItem> EVERGARDEN_KEY = ITEMS.registerItem("evergarden_key",
+            props -> new dev.zsskayr.merlins_inferno.item.EvergardenKeyItem(props.durability(3).rarity(Rarity.RARE).fireResistant()));
+
+    static {
+        ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "forest_key"),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "evergarden_key"));
+    }
 
     // --- Marks (item.MarkItem): cursed, soulbound power that binds to its bearer; the Curios slot is "mark". ---
     /** 6% from Cain. What it does lives in the Mark handlers; it is cured only by a Scroll of Splitter. */

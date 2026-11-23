@@ -49,6 +49,10 @@ public final class ModStructureTypes {
     public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.SoulCalderaStructure>> SOUL_CALDERA =
             STRUCTURE_TYPES.register("soul_caldera", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.SoulCalderaStructure.CODEC);
 
+    /** The Evergarden's monumental trees; the family comes from the structure's JSON. */
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.GiantTreeStructure>> GIANT_TREE =
+            STRUCTURE_TYPES.register("giant_tree", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.GiantTreeStructure.CODEC);
+
     public static void register(IEventBus modEventBus) {
         STRUCTURE_TYPES.register(modEventBus);
     }

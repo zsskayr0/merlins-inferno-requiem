@@ -12,8 +12,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.worldgen.elysium.ElysiumBiomeSource;
 import dev.zsskayr.merlins_inferno.worldgen.elysium.ElysiumChunkGenerator;
+import dev.zsskayr.merlins_inferno.worldgen.evergarden.EvergardenBiomeSource;
+import dev.zsskayr.merlins_inferno.worldgen.evergarden.EvergardenChunkGenerator;
+import dev.zsskayr.merlins_inferno.worldgen.evergarden.EvergardenDensity;
 
-/** Chunk generator and biome source types of this mod (El'ysium's own generator, {@code merlins_inferno:elysium}). */
+/** Chunk generator, biome source and density function types of this mod ({@code merlins_inferno:elysium}, {@code merlins_inferno:evergarden}). */
 public final class ModChunkGenerators {
     public static final DeferredRegister<MapCodec<? extends ChunkGenerator>> CHUNK_GENERATORS =
             DeferredRegister.create(Registries.CHUNK_GENERATOR, Merlins_inferno.MODID);
@@ -25,11 +28,22 @@ public final class ModChunkGenerators {
     public static final DeferredHolder<MapCodec<? extends BiomeSource>, MapCodec<ElysiumBiomeSource>> ELYSIUM_BIOME_SOURCE =
             BIOME_SOURCES.register("elysium", () -> ElysiumBiomeSource.CODEC);
 
+    public static final DeferredRegister<MapCodec<? extends net.minecraft.world.level.levelgen.DensityFunction>> DENSITY_FUNCTIONS =
+            DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, Merlins_inferno.MODID);
+
+    public static final DeferredHolder<MapCodec<? extends ChunkGenerator>, MapCodec<EvergardenChunkGenerator>> EVERGARDEN_GENERATOR =
+            CHUNK_GENERATORS.register("evergarden", () -> EvergardenChunkGenerator.CODEC);
+    public static final DeferredHolder<MapCodec<? extends BiomeSource>, MapCodec<EvergardenBiomeSource>> EVERGARDEN_BIOME_SOURCE =
+            BIOME_SOURCES.register("evergarden", () -> EvergardenBiomeSource.CODEC);
+    public static final DeferredHolder<MapCodec<? extends net.minecraft.world.level.levelgen.DensityFunction>, MapCodec<EvergardenDensity>> EVERGARDEN_DENSITY =
+            DENSITY_FUNCTIONS.register("evergarden", () -> EvergardenDensity.DATA_CODEC);
+
     private ModChunkGenerators() {
     }
 
     public static void register(IEventBus bus) {
         CHUNK_GENERATORS.register(bus);
         BIOME_SOURCES.register(bus);
+        DENSITY_FUNCTIONS.register(bus);
     }
 }
