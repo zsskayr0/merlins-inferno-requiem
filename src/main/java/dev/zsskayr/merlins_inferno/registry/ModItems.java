@@ -823,13 +823,13 @@ public final class ModItems {
             props -> new dev.zsskayr.merlins_inferno.item.MaterialBowItem(props.durability(2400).fireResistant(), 3.0D, EBONY_BAR));
 
     public static final DeferredItem<ArmorItem> EBONY_HELMET = ITEMS.registerItem("ebony_helmet",
-            props -> new ArmorItem(ModArmorMaterials.EBONY, ArmorItem.Type.HELMET, props.fireResistant().durability(ArmorItem.Type.HELMET.getDurability(180))));
+            props -> new dev.zsskayr.merlins_inferno.item.EbonyArmorItem(ModArmorMaterials.EBONY, ArmorItem.Type.HELMET, props.fireResistant().durability(ArmorItem.Type.HELMET.getDurability(180))));
     public static final DeferredItem<ArmorItem> EBONY_CHESTPLATE = ITEMS.registerItem("ebony_chestplate",
-            props -> new ArmorItem(ModArmorMaterials.EBONY, ArmorItem.Type.CHESTPLATE, props.fireResistant().durability(ArmorItem.Type.CHESTPLATE.getDurability(180))));
+            props -> new dev.zsskayr.merlins_inferno.item.EbonyArmorItem(ModArmorMaterials.EBONY, ArmorItem.Type.CHESTPLATE, props.fireResistant().durability(ArmorItem.Type.CHESTPLATE.getDurability(180))));
     public static final DeferredItem<ArmorItem> EBONY_LEGGINGS = ITEMS.registerItem("ebony_leggings",
-            props -> new ArmorItem(ModArmorMaterials.EBONY, ArmorItem.Type.LEGGINGS, props.fireResistant().durability(ArmorItem.Type.LEGGINGS.getDurability(180))));
+            props -> new dev.zsskayr.merlins_inferno.item.EbonyArmorItem(ModArmorMaterials.EBONY, ArmorItem.Type.LEGGINGS, props.fireResistant().durability(ArmorItem.Type.LEGGINGS.getDurability(180))));
     public static final DeferredItem<ArmorItem> EBONY_BOOTS = ITEMS.registerItem("ebony_boots",
-            props -> new ArmorItem(ModArmorMaterials.EBONY, ArmorItem.Type.BOOTS, props.fireResistant().durability(ArmorItem.Type.BOOTS.getDurability(180))));
+            props -> new dev.zsskayr.merlins_inferno.item.EbonyArmorItem(ModArmorMaterials.EBONY, ArmorItem.Type.BOOTS, props.fireResistant().durability(ArmorItem.Type.BOOTS.getDurability(180))));
 
     // --- Circle 2: Paragon, the Mundane route's metal (see ModBlocks.PARAGON_ORE). Material and gear share one name: Paragon (the ids were "paragonium_*" up to v0.0.26-alpha).
     // No recipe makes the ingot: it will come from trades, so for now none of this is reachable in survival. Tools only, no armor yet.
