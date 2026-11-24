@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "merlins_inferno:item/gracious_halo"
+  },
+  "display": {
+    "head": { "scale": [0, 0, 0] }
+  }
+}

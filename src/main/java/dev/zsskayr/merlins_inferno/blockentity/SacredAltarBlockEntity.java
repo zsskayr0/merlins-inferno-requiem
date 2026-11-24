@@ -52,7 +52,7 @@ import dev.zsskayr.merlins_inferno.worldgen.structure.GreatBell;
  * It also keeps the congregation: every seven in-game days it refills the pews that stand empty
  * ({@link ChurchCongregation}), and the first time a Circle 2 player is near it seats the extra row of cultists.
  */
-public class SacredAltarBlockEntity extends BlockEntity implements GeoBlockEntity {
+public class SacredAltarBlockEntity extends BlockEntity implements CelestialAltarPose {
     /** One in-game day (20 minutes) between Elias's death and the next vigil - stops the 1% drop from being spammed. */
     public static final long COOLDOWN_TICKS = 24000L;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.celestial_altar.idle");
@@ -103,6 +103,11 @@ public class SacredAltarBlockEntity extends BlockEntity implements GeoBlockEntit
     /** Client only: where the cross currently looks (radians, in the model's frame) and when that was last updated. */
     public float crossYaw;
     public long crossClock;
+
+    @Override public float crossYaw() { return this.crossYaw; }
+    @Override public void setCrossYaw(float yaw) { this.crossYaw = yaw; }
+    @Override public long crossClock() { return this.crossClock; }
+    @Override public void setCrossClock(long clock) { this.crossClock = clock; }
 
     /** How often the congregation is checked, in ticks, and how close a player must be for the church to be active. */
     private static final int CHECK_INTERVAL_TICKS = 100;
@@ -412,6 +417,7 @@ public class SacredAltarBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     /** Seconds into the clip that is playing, for the glow layer. */
+    @Override
     public double clipSeconds(float partialTick) {
         if (this.level == null) {
             return 0.0;
@@ -425,11 +431,13 @@ public class SacredAltarBlockEntity extends BlockEntity implements GeoBlockEntit
         };
     }
 
+    @Override
     public boolean isInActivation(float partialTick) {
         return this.level != null && this.currentClip(this.level.getGameTime() + partialTick) == Clip.ACTIVATE;
     }
 
     /** The altar is awake: it shows its idle motion or the ritual, so the cross may turn to the players. */
+    @Override
     public boolean isAwakeClip(float partialTick) {
         if (this.level == null) {
             return true;
@@ -439,6 +447,7 @@ public class SacredAltarBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     /** 1 while the glow is lit, fading out as the altar powers down (before the crystal is swapped) and in again as it wakes. */
+    @Override
     public double glowScale(float partialTick) {
         if (this.level == null) {
             return 1.0;

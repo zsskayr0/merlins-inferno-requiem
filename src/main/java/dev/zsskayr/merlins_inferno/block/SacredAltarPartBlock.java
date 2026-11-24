@@ -70,15 +70,39 @@ public class SacredAltarPartBlock extends Block implements EntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hitResult) {
         BlockPos core = corePos(level, pos);
-        if (core == null || !(level.getBlockState(core).getBlock() instanceof SacredAltarBlock)) {
+        if (core == null || !(level.getBlockState(core).getBlock() instanceof SacredAltarBlock altar)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        return SacredAltarBlock.useOffering(stack, level, core, player);
+        return altar.interact(stack, level, core, player);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        return SacredAltarBlock.showHint(level, player);
+        BlockPos core = corePos(level, pos);
+        if (core == null || !(level.getBlockState(core).getBlock() instanceof SacredAltarBlock altar)) {
+            return SacredAltarBlock.showHint(level, player);
+        }
+        return altar.hint(level, core, player);
+    }
+
+    /**
+     * A part of an altar that can be mined (the Virtue Altar's, whose parts have the core's hardness) hands the drops of
+     * the whole altar to the player who breaks it: the part itself has no loot, and the altar is removed afterwards by
+     * {@link #onRemove} without dropping anything of its own.
+     */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && !player.isCreative()) {
+            BlockPos core = corePos(level, pos);
+            if (core != null) {
+                BlockState coreState = level.getBlockState(core);
+                if (coreState.getBlock() instanceof SacredAltarBlock && coreState.getDestroySpeed(level, core) >= 0.0F
+                        && player.hasCorrectToolForDrops(coreState)) {
+                    Block.dropResources(coreState, level, core, level.getBlockEntity(core), player, player.getMainHandItem());
+                }
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override

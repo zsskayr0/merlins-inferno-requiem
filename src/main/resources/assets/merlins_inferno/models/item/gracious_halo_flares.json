@@ -1,0 +1,42 @@
+{
+  "textures": {
+    "particle": "merlins_inferno:item/gracious_halo_worn",
+    "0": "merlins_inferno:item/gracious_halo_worn"
+  },
+  "elements": [
+    {
+      "name": "flares",
+      "from": [
+        -2.5,
+        9.25,
+        -2.5
+      ],
+      "to": [
+        18.5,
+        10.25,
+        18.5
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            3.8182,
+            5.8667,
+            7.6364,
+            11.4667
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.8182,
+            5.8667,
+            7.6364,
+            11.4667
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

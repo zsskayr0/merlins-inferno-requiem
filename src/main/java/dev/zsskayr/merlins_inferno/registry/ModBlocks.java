@@ -604,6 +604,18 @@ public final class ModBlocks {
             SacredAltarPartBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CHISELED_QUARTZ_BLOCK).strength(-1.0F, 3600000.0F)
                     .noLootTable().pushReaction(PushReaction.BLOCK).noOcclusion());
 
+    // The Virtue Altar: the church's altar remade in Luminite, which feeds Gracious Halos (see VirtueAltarBlock). Unlike the church's it can be mined, with a
+    // Luminite pickaxe and only that (see ModTiers.LUMINITE, the incorrect_for_netherite_tool tag). Its parts have the core's hardness so it breaks from any cell.
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.VirtueAltarBlock> VIRTUE_ALTAR = BLOCKS.registerBlock("virtue_altar",
+            dev.zsskayr.merlins_inferno.block.VirtueAltarBlock::new, virtueAltarProperties());
+    public static final DeferredBlock<SacredAltarPartBlock> VIRTUE_ALTAR_PART = BLOCKS.registerBlock("virtue_altar_part",
+            SacredAltarPartBlock::new, virtueAltarProperties().noLootTable());
+
+    private static BlockBehaviour.Properties virtueAltarProperties() {
+        return BlockBehaviour.Properties.ofFullCopy(Blocks.CHISELED_QUARTZ_BLOCK).strength(30.0F, 1200.0F).requiresCorrectToolForDrops()
+                .sound(SoundType.AMETHYST).lightLevel(state -> 10).pushReaction(PushReaction.BLOCK).noOcclusion();
+    }
+
     // The film of an Oblivion portal; lit with the Key of Oblivion (see OblivionKeyItem). No item, no drops.
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.OblivionPortalBlock> OBLIVION_PORTAL = BLOCKS.registerBlock("oblivion_portal",
             dev.zsskayr.merlins_inferno.block.OblivionPortalBlock::new, BlockBehaviour.Properties.of().noCollission().strength(-1.0F)

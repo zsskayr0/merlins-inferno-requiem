@@ -10,13 +10,14 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
-import dev.zsskayr.merlins_inferno.blockentity.SacredAltarBlockEntity;
+import dev.zsskayr.merlins_inferno.blockentity.CelestialAltarPose;
 
 /**
  * The altar's glow, drawn full-bright on top of the model with three masks laid out like the atlas: the cyan details
@@ -24,18 +25,22 @@ import dev.zsskayr.merlins_inferno.blockentity.SacredAltarBlockEntity;
  * the resonance. During the activation the alternation speeds up, flashes at the moment Elias is woken and then
  * settles back to where the idle clip starts.
  */
-public class CelestialAltarGlowLayer extends GeoRenderLayer<SacredAltarBlockEntity> {
-    private static final ResourceLocation STATIC = texture("celestial_altar_glow_static");
-    private static final ResourceLocation CORE = texture("celestial_altar_glow_a");
-    private static final ResourceLocation SHARDS = texture("celestial_altar_glow_b");
+public class CelestialAltarGlowLayer<T extends BlockEntity & CelestialAltarPose> extends GeoRenderLayer<T> {
+    private final ResourceLocation staticMask;
+    private final ResourceLocation coreMask;
+    private final ResourceLocation shardsMask;
 
     /** Idle: one resonance every 2.4 s, the same period the model's idle loop divides into. */
     private static final double IDLE_HZ = 1.0 / 2.4;
     private static final double BASE = 0.55;
     private static final double SWING = 0.45;
 
-    public CelestialAltarGlowLayer(GeoRenderer<SacredAltarBlockEntity> renderer) {
+    /** @param textureName the altar's atlas texture; its masks are {@code textures/block/<textureName>_glow_static / _a / _b.png} */
+    public CelestialAltarGlowLayer(GeoRenderer<T> renderer, String textureName) {
         super(renderer);
+        this.staticMask = texture(textureName + "_glow_static");
+        this.coreMask = texture(textureName + "_glow_a");
+        this.shardsMask = texture(textureName + "_glow_b");
     }
 
     private static ResourceLocation texture(String name) {
@@ -48,7 +53,7 @@ public class CelestialAltarGlowLayer extends GeoRenderLayer<SacredAltarBlockEnti
     }
 
     @Override
-    public void render(PoseStack poseStack, SacredAltarBlockEntity altar, BakedGeoModel bakedModel, @Nullable RenderType renderType,
+    public void render(PoseStack poseStack, T altar, BakedGeoModel bakedModel, @Nullable RenderType renderType,
             MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
         double lit = altar.glowScale(partialTick);
         if (lit <= 0.01) {
@@ -65,12 +70,12 @@ public class CelestialAltarGlowLayer extends GeoRenderLayer<SacredAltarBlockEnti
         } else {
             swing = Math.sin(2 * Math.PI * IDLE_HZ * t) * SWING;
         }
-        draw(STATIC, (0.9 + burst * 0.2) * lit, poseStack, altar, bakedModel, bufferSource, partialTick);
-        draw(CORE, (BASE + swing + burst) * lit, poseStack, altar, bakedModel, bufferSource, partialTick);
-        draw(SHARDS, (BASE - swing + burst) * lit, poseStack, altar, bakedModel, bufferSource, partialTick);
+        draw(this.staticMask, (0.9 + burst * 0.2) * lit, poseStack, altar, bakedModel, bufferSource, partialTick);
+        draw(this.coreMask, (BASE + swing + burst) * lit, poseStack, altar, bakedModel, bufferSource, partialTick);
+        draw(this.shardsMask, (BASE - swing + burst) * lit, poseStack, altar, bakedModel, bufferSource, partialTick);
     }
 
-    private void draw(ResourceLocation mask, double brightness, PoseStack poseStack, SacredAltarBlockEntity altar, BakedGeoModel bakedModel,
+    private void draw(ResourceLocation mask, double brightness, PoseStack poseStack, T altar, BakedGeoModel bakedModel,
             MultiBufferSource bufferSource, float partialTick) {
         int level = (int) Math.round(255 * Math.max(0.0, Math.min(1.0, brightness)));
         int colour = 0xFF000000 | level << 16 | level << 8 | level;

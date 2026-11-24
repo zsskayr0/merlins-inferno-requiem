@@ -165,6 +165,8 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.TATTERED_WINGS.get());
                         output.accept(ModItems.SERAPH_WINGS.get());
                         output.accept(ModItems.FALLEN_WINGS.get());
+                        output.accept(ModItems.GRACIOUS_HALO.get());
+                        output.accept(ModItems.VIRTUE_ALTAR_ITEM.get());
                         output.accept(ModItems.SACRED_PRIEST_SPAWN_EGG.get());
                         output.accept(ModItems.ANDRAS_SPAWN_EGG.get());
                         output.accept(ModItems.OSTARA_SPAWN_EGG.get());

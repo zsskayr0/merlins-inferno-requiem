@@ -75,12 +75,14 @@ public final class WingsItem extends Item implements Equipable {
         return wings.isEmpty() ? chest : wings;
     }
 
-    /** Server side of the keybind: boosts a gliding player whose wings are ready. */
+    /** Server side of the keybind: boosts a gliding player whose wings are ready, or else a flying one whose halo is. */
     public static void tryBoost(Player player) {
         ItemStack stack = find(player);
         if (player.level() instanceof ServerLevel level && stack.getItem() instanceof WingsItem wings
                 && player.isFallFlying() && !player.getCooldowns().isOnCooldown(wings)) {
             wings.boost(player, level);
+        } else {
+            GraciousHaloItem.tryBoost(player); // the same key boosts a flying Gracious Halo
         }
     }
 

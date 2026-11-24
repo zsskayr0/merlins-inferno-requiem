@@ -57,6 +57,9 @@ public final class ModAttachments {
     /** Ticks of wings boost a player still has left (see WingsItem). Throwaway state: not saved. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> WINGS_BOOST_TICKS =
             ATTACHMENT_TYPES.register("wings_boost_ticks", () -> AttachmentType.builder(() -> 0).build());
+    /** Game time until which a player's Gracious Halo boost lasts (see GraciousHaloItem). Throwaway state: not saved. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> HALO_BOOST_UNTIL =
+            ATTACHMENT_TYPES.register("halo_boost_until", () -> AttachmentType.builder(() -> 0L).build());
     /** Game time at which the wings' cooldown ends, kept so it can run faster on the ground (see WingsItem). Not saved. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> WINGS_READY_AT =
             ATTACHMENT_TYPES.register("wings_ready_at", () -> AttachmentType.builder(() -> 0L).build());

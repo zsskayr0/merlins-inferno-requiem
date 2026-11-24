@@ -467,6 +467,11 @@ public final class ModItems {
 
     // --- Sacred Church blocks (creative/admin only in practice: the altar is unbreakable). ---
     public static final DeferredItem<BlockItem> SACRED_ALTAR_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SACRED_ALTAR);
+    // --- Late Circle 3, Celestial route: the Virtue Altar and the Gracious Halo it feeds (no recipes yet: see the Ecos note). ---
+    public static final DeferredItem<BlockItem> VIRTUE_ALTAR_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.VIRTUE_ALTAR);
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.GraciousHaloItem> GRACIOUS_HALO = ITEMS.registerItem("gracious_halo",
+            props -> new dev.zsskayr.merlins_inferno.item.GraciousHaloItem(props
+                    .component(ModDataComponents.HALO_CHARGE.get(), dev.zsskayr.merlins_inferno.item.GraciousHaloItem.MAX_CHARGE)));
     public static final DeferredItem<BlockItem> CORRUPTED_OBSIDIAN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CORRUPTED_OBSIDIAN);
     public static final DeferredItem<BlockItem> PETRIFIED_SKULL_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.PETRIFIED_SKULL);
     public static final DeferredItem<BlockItem> WITHERED_OBSIDIAN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.WITHERED_OBSIDIAN);

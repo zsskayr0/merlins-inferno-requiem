@@ -105,7 +105,22 @@ public class SacredAltarBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hitResult) {
+        return interact(stack, level, pos, player);
+    }
+
+    /** What a click with {@code stack} does at the altar whose core is {@code pos}; {@link SacredAltarPartBlock} forwards its clicks here. */
+    ItemInteractionResult interact(ItemStack stack, Level level, BlockPos pos, Player player) {
         return useOffering(stack, level, pos, player);
+    }
+
+    /** What a click with an empty hand does; forwarded from the parts like {@link #interact}. */
+    InteractionResult hint(Level level, BlockPos pos, Player player) {
+        return showHint(level, player);
+    }
+
+    /** The invisible block that fills the altar's hitbox (see {@link SacredAltarPartBlock}). */
+    protected Block partBlock() {
+        return ModBlocks.SACRED_ALTAR_PART.get();
     }
 
     /** The diamond laid on the altar at {@code pos}; shared with {@link SacredAltarPartBlock}, which forwards its clicks here. */
@@ -140,7 +155,7 @@ public class SacredAltarBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        return showHint(level, player);
+        return hint(level, pos, player);
     }
 
     static InteractionResult showHint(Level level, Player player) {
@@ -176,13 +191,14 @@ public class SacredAltarBlock extends Block implements EntityBlock {
      * deletes something somebody built next to it.
      */
     public static void placeParts(LevelAccessor level, BlockPos corePos) {
+        Block part = level.getBlockState(corePos).getBlock() instanceof SacredAltarBlock altar ? altar.partBlock() : ModBlocks.SACRED_ALTAR_PART.get();
         for (BlockPos offset : PART_OFFSETS) {
             BlockPos partPos = corePos.offset(offset);
             BlockState existing = level.getBlockState(partPos);
             if (existing.getBlock() instanceof SacredAltarPartBlock) {
                 bind(level, partPos, corePos);
             } else if (existing.canBeReplaced() && partPos.getY() < level.getMaxBuildHeight()) {
-                level.setBlock(partPos, ModBlocks.SACRED_ALTAR_PART.get().defaultBlockState(), 3);
+                level.setBlock(partPos, part.defaultBlockState(), 3);
                 bind(level, partPos, corePos);
             }
         }

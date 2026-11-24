@@ -7,6 +7,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 
 import dev.zsskayr.merlins_inferno.registry.ModItems;
+import dev.zsskayr.merlins_inferno.registry.ModTags;
 
 /**
  * Custom tool tiers, shaped the same way as vanilla {@link net.minecraft.world.item.Tiers}.
@@ -240,7 +241,8 @@ public final class ModTiers {
 
         @Override
         public TagKey<Block> getIncorrectBlocksForDrops() {
-            return BlockTags.INCORRECT_FOR_NETHERITE_TOOL;
+            // netherite's level, plus the Virtue Altar, which only a Luminite pickaxe may mine (the tag is netherite's without it)
+            return ModTags.Blocks.INCORRECT_FOR_LUMINITE_TOOL;
         }
 
         @Override

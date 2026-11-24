@@ -36,6 +36,10 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> COVEN_READY = DATA_COMPONENTS.register("coven_ready",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+    /** What is left in a Gracious Halo (see item.GraciousHaloItem). A halo without it is full. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> HALO_CHARGE = DATA_COMPONENTS.register("halo_charge",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
     private ModDataComponents() {
     }
 

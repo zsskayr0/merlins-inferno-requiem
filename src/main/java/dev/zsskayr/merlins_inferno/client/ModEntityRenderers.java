@@ -65,7 +65,8 @@ public final class ModEntityRenderers {
         event.registerBlockEntityRenderer(ModBlockEntityTypes.DRYING_RACK.get(), DryingRackRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.HELL_FORGE.get(), context -> new HellForgeFuelRenderer());
         event.registerBlockEntityRenderer(ModBlockEntityTypes.PANDORA_BOX.get(), context -> new PandoraBoxRenderer());
-        event.registerBlockEntityRenderer(ModBlockEntityTypes.SACRED_ALTAR.get(), context -> new CelestialAltarRenderer());
+        event.registerBlockEntityRenderer(ModBlockEntityTypes.SACRED_ALTAR.get(), context -> new CelestialAltarRenderer<>("celestial_altar"));
+        event.registerBlockEntityRenderer(ModBlockEntityTypes.VIRTUE_ALTAR.get(), context -> new CelestialAltarRenderer<>("virtue_altar"));
         event.registerBlockEntityRenderer(ModBlockEntityTypes.GREAT_DOOR.get(), context -> new GreatDoorRenderer());
     }
 
@@ -149,6 +150,7 @@ public final class ModEntityRenderers {
         // before Epic Fight builds its patched renderers (its AddLayers listener runs after client setup)
         if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
             dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightWingsCompat.register();
+            dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightHaloCompat.register();
         }
         event.enqueueWork(() -> {
             Sheets.addWoodType(ModWoodTypes.ASHWOOD);

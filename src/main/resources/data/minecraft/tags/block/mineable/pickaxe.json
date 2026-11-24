@@ -110,6 +110,8 @@
     "merlins_inferno:eldren_block",
     "merlins_inferno:seraphium_block",
     "merlins_inferno:demonblood_block",
-    "merlins_inferno:raw_paragon_block"
+    "merlins_inferno:raw_paragon_block",
+    "merlins_inferno:virtue_altar",
+    "merlins_inferno:virtue_altar_part"
   ]
 }
