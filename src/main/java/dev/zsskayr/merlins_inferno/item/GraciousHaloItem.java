@@ -36,8 +36,8 @@ import dev.zsskayr.merlins_inferno.registry.ModDataComponents;
 
 /**
  * Gracious Halo: a halo of grace that lets its wearer fly like in Creative, for as long as it holds charge. It has no
- * durability - it has a charge, shown as the item's bar - and flying outside El'ysium spends it, a tick of charge per tick
- * in the air. It is worn in the helmet slot, or in the Curios head slot (see {@code data/curios/tags/item/head.json}).
+ * durability - it has a charge, shown as the item's bar - and flying spends it, a tick of charge per tick in the air in the
+ * Overworld, twice that in the Nether, three times in Oblivion and nothing in El'ysium (boosting costs the same factor). It is worn in the helmet slot, or in the Curios head slot (see {@code data/curios/tags/item/head.json}).
  * <p>
  * It is fed in two places: El'ysium feeds every halo the player carries, quickly (and flying there costs nothing), and a
  * {@link dev.zsskayr.merlins_inferno.block.VirtueAltarBlock Virtue Altar} feeds those of whoever stands near it, slowly.
@@ -66,6 +66,9 @@ public final class GraciousHaloItem extends Item implements Equipable {
     private static final float FLY_SPEED = 0.05F;
     private static final float BOOST_FLY_SPEED = FLY_SPEED * 4.0F;
     private static final int BOOST_COOLDOWN_TICKS = 80;
+
+    /** What flying and boosting cost in each world, times the base: the Nether is twice as hungry, Oblivion three times, El'ysium costs nothing. */
+    private static final WingsProfile.PerWorld COST = new WingsProfile.PerWorld(1, 2, 3, 0);
 
     private static final ResourceLocation FLIGHT_MODIFIER = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "gracious_halo_flight");
 
@@ -146,24 +149,30 @@ public final class GraciousHaloItem extends Item implements Equipable {
         boolean active = !worn.isEmpty() && charge(worn) > 0;
         setFlight(player, active);
         tickBoost(player);
-        if (active && !elysium && player.getAbilities().flying && !player.isCreative()) {
-            spend(player, worn);
+        int cost = costFactor(player.level());
+        if (active && cost > 0 && player.getAbilities().flying && !player.isCreative()) {
+            spend(player, worn, cost);
         }
     }
 
-    /** Whether the player's halo can boost right now: flying, worn, off cooldown and (outside El'ysium) with the charge for it. */
+    /** How many times the base cost flying costs in this world (0 where it is free). */
+    private static int costFactor(Level level) {
+        return (int) Math.round(COST.in(level));
+    }
+
+    /** Whether the player's halo can boost right now: flying, worn, off cooldown and with the charge for it (the boost costs more where flying does). */
     public static boolean canBoost(Player player) {
         ItemStack worn = find(player);
         return !worn.isEmpty() && player.getAbilities().flying && !player.getCooldowns().isOnCooldown(worn.getItem())
-                && (player.level().dimension() == ElysiumDimension.LEVEL || charge(worn) >= BOOST_COST);
+                && charge(worn) >= BOOST_COST * costFactor(player.level());
     }
 
     /** Server side of the boost key: flies a flying player faster for a few seconds (see {@link #tickBoost}), for a bite of the charge. */
     public static void tryBoost(Player player) {
         if (!(player instanceof ServerPlayer) || !canBoost(player)) return;
         ItemStack worn = find(player);
-        if (player.level().dimension() != ElysiumDimension.LEVEL && !player.isCreative()) {
-            setCharge(worn, charge(worn) - BOOST_COST);
+        if (!player.isCreative()) {
+            setCharge(worn, charge(worn) - BOOST_COST * costFactor(player.level()));
         }
         player.getCooldowns().addCooldown(worn.getItem(), BOOST_COOLDOWN_TICKS);
         player.setData(ModAttachments.HALO_BOOST_UNTIL, player.level().getGameTime() + BOOST_DURATION_TICKS);
@@ -186,11 +195,11 @@ public final class GraciousHaloItem extends Item implements Equipable {
         }
     }
 
-    /** A tick in the air: one charge, a warning at a tenth, and a soft landing when it is gone. */
-    private static void spend(ServerPlayer player, ItemStack worn) {
+    /** A tick in the air: {@code cost} charge, a warning at a tenth, and a soft landing when it is gone. */
+    private static void spend(ServerPlayer player, ItemStack worn, int cost) {
         int before = charge(worn);
-        setCharge(worn, before - 1);
-        int after = before - 1;
+        int after = Math.max(0, before - cost);
+        setCharge(worn, after);
         if (before >= LOW_CHARGE && after < LOW_CHARGE) {
             player.displayClientMessage(Component.translatable("message.merlins_inferno.gracious_halo.fading"), true);
         }
