@@ -1,0 +1,42 @@
+{
+  "textures": {
+    "particle": "merlins_inferno:item/gracious_halo_worn_blue",
+    "0": "merlins_inferno:item/gracious_halo_worn_blue"
+  },
+  "elements": [
+    {
+      "name": "ring",
+      "from": [
+        -2.5,
+        8.0,
+        -2.5
+      ],
+      "to": [
+        18.5,
+        9.0,
+        18.5
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            3.8182,
+            0.0,
+            7.6364,
+            5.6
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.8182,
+            0.0,
+            7.6364,
+            5.6
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

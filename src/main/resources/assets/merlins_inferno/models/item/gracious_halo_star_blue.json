@@ -1,0 +1,42 @@
+{
+  "textures": {
+    "particle": "merlins_inferno:item/gracious_halo_worn_blue",
+    "0": "merlins_inferno:item/gracious_halo_worn_blue"
+  },
+  "elements": [
+    {
+      "name": "star",
+      "from": [
+        0.5,
+        10.5,
+        0.5
+      ],
+      "to": [
+        15.5,
+        11.5,
+        15.5
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            2.7273,
+            11.7333,
+            5.4545,
+            15.7333
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.7273,
+            11.7333,
+            5.4545,
+            15.7333
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

@@ -50,7 +50,7 @@ public final class EpicFightHaloCompat {
                     .translate(0.0F, 0.02F, 0.0F);
             pose.pushPose();
             MathUtils.mulStack(pose, transform);
-            GraciousHaloLayer.renderAtHead(pose, buffer, halo, ageInTicks);
+            GraciousHaloLayer.renderAtHead(pose, buffer, halo, ageInTicks, GraciousHaloLayer.isBlue(player, halo), player.getUUID());
             pose.popPose();
         }
     }

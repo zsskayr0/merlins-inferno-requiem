@@ -78,7 +78,7 @@ public final class GraciousHaloLayer extends RenderLayer<AbstractClientPlayer, P
     public static boolean isBlue(net.minecraft.world.entity.player.Player player, ItemStack halo) {
         long now = player.level().getGameTime();
         if (now < player.getData(ModAttachments.HALO_BOOST_UNTIL)) return true;
-        long[] seen = FEEDING.computeIfAbsent(player.getUUID(), id -> new long[] {GraciousHaloItem.charge(halo), Long.MIN_VALUE});
+        long[] seen = FEEDING.computeIfAbsent(player.getUUID(), id -> new long[] {GraciousHaloItem.charge(halo), -1_000_000L}); // "never fed": far back, but not so far that now - it overflows
         long charge = GraciousHaloItem.charge(halo);
         if (charge > seen[0]) seen[1] = now;
         seen[0] = charge;
