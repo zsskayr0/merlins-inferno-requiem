@@ -862,13 +862,13 @@ public final class ModItems {
             props -> new dev.zsskayr.merlins_inferno.item.MaterialBowItem(props.durability(2600), 3.25D, PARAGON_INGOT));
 
     public static final DeferredItem<ArmorItem> PARAGON_HELMET = ITEMS.registerItem("paragon_helmet",
-            props -> new ArmorItem(ModArmorMaterials.PARAGON, ArmorItem.Type.HELMET, props.durability(ArmorItem.Type.HELMET.getDurability(190))));
+            props -> new dev.zsskayr.merlins_inferno.item.ParagonArmorItem(ModArmorMaterials.PARAGON, ArmorItem.Type.HELMET, props.durability(ArmorItem.Type.HELMET.getDurability(190))));
     public static final DeferredItem<ArmorItem> PARAGON_CHESTPLATE = ITEMS.registerItem("paragon_chestplate",
-            props -> new ArmorItem(ModArmorMaterials.PARAGON, ArmorItem.Type.CHESTPLATE, props.durability(ArmorItem.Type.CHESTPLATE.getDurability(190))));
+            props -> new dev.zsskayr.merlins_inferno.item.ParagonArmorItem(ModArmorMaterials.PARAGON, ArmorItem.Type.CHESTPLATE, props.durability(ArmorItem.Type.CHESTPLATE.getDurability(190))));
     public static final DeferredItem<ArmorItem> PARAGON_LEGGINGS = ITEMS.registerItem("paragon_leggings",
-            props -> new ArmorItem(ModArmorMaterials.PARAGON, ArmorItem.Type.LEGGINGS, props.durability(ArmorItem.Type.LEGGINGS.getDurability(190))));
+            props -> new dev.zsskayr.merlins_inferno.item.ParagonArmorItem(ModArmorMaterials.PARAGON, ArmorItem.Type.LEGGINGS, props.durability(ArmorItem.Type.LEGGINGS.getDurability(190))));
     public static final DeferredItem<ArmorItem> PARAGON_BOOTS = ITEMS.registerItem("paragon_boots",
-            props -> new ArmorItem(ModArmorMaterials.PARAGON, ArmorItem.Type.BOOTS, props.durability(ArmorItem.Type.BOOTS.getDurability(190))));
+            props -> new dev.zsskayr.merlins_inferno.item.ParagonArmorItem(ModArmorMaterials.PARAGON, ArmorItem.Type.BOOTS, props.durability(ArmorItem.Type.BOOTS.getDurability(190))));
 
     // The Dark Coven, stages I to VII: see item.DarkCovenItem. The LEGENDARY sword of Circle 2, Infernal route (craftable; later stages by smithing),
     // separate from the ordinary Ebony Sword; the stages are raised at a smithing table.
