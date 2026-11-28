@@ -46,8 +46,8 @@ import dev.zsskayr.merlins_inferno.registry.ModDataComponents;
  * halo is worn, so it never fights over the player's abilities with any other source of flight.
  */
 public final class GraciousHaloItem extends Item implements Equipable {
-    /** A full halo: thirty minutes in the air (36000 ticks). */
-    public static final int MAX_CHARGE = 36000;
+    /** A full halo: thirty-nine minutes in the air (46800 ticks). */
+    public static final int MAX_CHARGE = 46800;
     /** The charge a Virtue Altar gives per tick to each halo of a player near it: empty to full in 5 minutes. */
     public static final double ALTAR_RECHARGE_PER_TICK = 6.0;
     /** The charge El'ysium gives per tick to each halo a player carries: empty to full in 30 seconds. */
@@ -60,7 +60,7 @@ public final class GraciousHaloItem extends Item implements Equipable {
     private static final int ELYSIUM_PULSE_TICKS = 5;
 
     /** The boost: the flying speed is multiplied for a second and a half, costing a hundredth of a full halo (18 seconds of flight), with four seconds of cooldown from the press. */
-    public static final int BOOST_COST = MAX_CHARGE / 100;
+    public static final int BOOST_COST = 360;
     private static final int BOOST_DURATION_TICKS = 30;
     /** Vanilla's flying speed, and what the boost raises it to (four times). */
     private static final float FLY_SPEED = 0.05F;

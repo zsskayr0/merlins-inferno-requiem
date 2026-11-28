@@ -57,25 +57,22 @@ public final class ModItems {
     // Elytra-style wings boosted by a keybind instead of fireworks (item.WingsItem; what sets each pair apart is its WingsProfile).
     // Tattered Wings belong to the mundane (Druidic) route and cannot be mended; the Pandora Box turns them into the Seraph
     // Wings (Angelical) or the Fallen Wings (Infernal). Durability is the elytra's 432, twice and three times that.
-    // On their own ground, the Overworld and the Evergarden, the Tattered Wings are the best of the three: they pull 35%
-    // harder, recharge in 9 seconds (the Seraph's take 12 there, the Fallen's 16) and lose a point every two seconds, so
-    // they outlast both. Anywhere else they are the slow, fragile pair.
+    // Tiers: Tattered < Fallen < Seraph. The Tattered Wings are the weakest pair everywhere (23 s, 15% weaker pull).
+    // The Seraph Wings are the best of the mod in every world (7 s, 60% harder pull, 32 min of flight). The Fallen Wings sit between them
+    // (13 s, 8 s in Oblivion, 25% harder pull, half the wear), except in El'ysium, where they fly like the Tattered Wings.
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WingsItem> TATTERED_WINGS = ITEMS.registerItem("tattered_wings",
             props -> new dev.zsskayr.merlins_inferno.item.WingsItem(props.rarity(Rarity.RARE).durability(432),
-                    new dev.zsskayr.merlins_inferno.item.WingsProfile(30 * 20, net.minecraft.core.particles.ParticleTypes.CLOUD,
+                    new dev.zsskayr.merlins_inferno.item.WingsProfile(23 * 20, net.minecraft.core.particles.ParticleTypes.CLOUD,
                             wingsTexture("tattered_wings"),
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.5, 1, 2),
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1.35, 1, 1),
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.3, 1, 1),
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 1, 2),
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.85, 0.85, 0.85).withElysium(0.85),
                             ModTags.Items.MUNDANE_WINGS_ARMOR, null)));
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WingsItem> SERAPH_WINGS = ITEMS.registerItem("seraph_wings",
             props -> new dev.zsskayr.merlins_inferno.item.WingsItem(props.rarity(Rarity.EPIC).durability(432 * 2),
-                    new dev.zsskayr.merlins_inferno.item.WingsProfile(12 * 20, net.minecraft.core.particles.ParticleTypes.END_ROD,
+                    new dev.zsskayr.merlins_inferno.item.WingsProfile(7 * 20, net.minecraft.core.particles.ParticleTypes.END_ROD,
                             wingsTexture("seraph_wings"),
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 2, 2),
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 0.75, 0.75).withElysium(1.6),
-                            // in El'ysium the Seraph Wings recharge in under half the time and pull 60% harder
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 1, 1).withElysium(0.4),
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.45, 0.45, 0.45).withElysium(0.45),
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1.6, 1.6, 1.6).withElysium(1.6),
                             ModTags.Items.SERAPH_WINGS_ARMOR, ModItems.SERAPHIUM_BAR)));
     // The Fallen Wings also count as an iron chestplate's worth of armour while worn in the chest slot.
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WingsItem> FALLEN_WINGS = ITEMS.registerItem("fallen_wings",
@@ -86,11 +83,12 @@ public final class ModItems {
                                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "fallen_wings_armor"), 6.0,
                                     net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
                             net.minecraft.world.entity.EquipmentSlotGroup.CHEST).build()),
-                    new dev.zsskayr.merlins_inferno.item.WingsProfile(16 * 20, net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,
+                    new dev.zsskayr.merlins_inferno.item.WingsProfile(13 * 20, net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,
                             wingsTexture("fallen_wings"),
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1.5, 0.5, 0.5),
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 1.25, 1.25),
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 1, 0.5),
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.5, 0.5, 0.5).withElysium(1),
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1.25, 1.25, 1.25).withElysium(0.85),
+                            // 13 s at home and in the Nether, 8 s in Oblivion, 23 s in El'ysium like the Tattered Wings
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 1, 8 / 13.0).withElysium(23 / 13.0),
                             ModTags.Items.FALLEN_WINGS_ARMOR, ModItems.EBONY_BAR)));
 
     private static net.minecraft.resources.ResourceLocation wingsTexture(String name) {

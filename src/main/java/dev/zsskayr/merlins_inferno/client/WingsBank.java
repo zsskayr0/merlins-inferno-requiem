@@ -36,6 +36,12 @@ public final class WingsBank {
     /** The camera follows the lean much more slowly than the body does, so it never jerks with the mouse. */
     private static final float CAMERA_FOLLOW = 0.05F;
     private static final float CAMERA_ROLL_MAX = 11F;
+    /** On a Gracious Halo the camera moves less (this share of the wings' sway) and follows sooner, with less inertia. */
+    private static final float HALO_SHARE = 0.4F;
+    private static final float HALO_CAMERA_FOLLOW = 0.1F;
+    private static final float HALO_FOLLOW = 0.4F;
+    /** Hovering on a halo (under about 2 blocks a second sideways) does not sway the camera. */
+    private static final double HALO_MIN_SPEED_SQR = 0.1 * 0.1;
 
     private static final class State { float previous, current, camPrevious, camera, yaw, pitchPrevious, pitch, camPitchPrevious, camPitch, xRot; boolean seen; }
     private static final Map<Entity, State> STATES = new WeakHashMap<>();
@@ -66,6 +72,22 @@ public final class WingsBank {
         return state == null ? 0F : Mth.lerp(partialTick, state.pitchPrevious, state.pitch) / MAX_DEGREES;
     }
 
+    /**
+     * Whether the player flies in a way that banks: gliding on the mod's wings, or flying on a Gracious Halo. The halo's
+     * flight is only known for the local player (abilities are not sent for others), which is all the camera needs.
+     */
+    public static boolean banking(Player player) {
+        return player.isFallFlying() ? WingsItem.usesModWings(player)
+                : player.getAbilities().flying && player.getDeltaMovement().horizontalDistanceSqr() > HALO_MIN_SPEED_SQR
+                        && !dev.zsskayr.merlins_inferno.item.GraciousHaloItem.find(player).isEmpty();
+    }
+
+    /** Flying on a Gracious Halo rather than gliding on wings. */
+    public static boolean onHalo(Player player) { return !player.isFallFlying() && banking(player); }
+
+    /** How much of the wings' camera sway this flight gets. */
+    public static float cameraShare(Player player) { return onHalo(player) ? HALO_SHARE : 1F; }
+
     /** The lean as a fraction of the maximum, -1 to 1. */
     public static float fraction(Entity entity, float partialTick) { return degrees(entity, partialTick) / MAX_DEGREES; }
 
@@ -73,7 +95,7 @@ public final class WingsBank {
         var level = Minecraft.getInstance().level;
         if (level == null) { STATES.clear(); return; }
         for (Player player : level.players()) {
-            boolean gliding = player.isFallFlying() && WingsItem.usesModWings(player);
+            boolean gliding = banking(player);
             State state = STATES.get(player);
             if (state == null) {
                 if (!gliding) continue;
@@ -91,21 +113,27 @@ public final class WingsBank {
             state.yaw = player.getYRot();
             state.seen = gliding;
             float target = Mth.clamp(turn * DEGREES_PER_YAW_TICK, -MAX_DEGREES, MAX_DEGREES);
-            state.current = Mth.lerp(gliding ? FOLLOW : 0.2F, state.current, target);
-            state.camera = Mth.lerp(gliding ? CAMERA_FOLLOW : 0.1F, state.camera, target);
+            // the camera reads this lean too; on a halo it follows sooner (less inertia) and the camera smooths it instead
+            float follow = gliding && onHalo(player) ? HALO_FOLLOW : FOLLOW;
+            state.current = Mth.lerp(gliding ? follow : 0.2F, state.current, target);
+            float camFollow = !gliding ? 0.1F : onHalo(player) ? HALO_CAMERA_FOLLOW : CAMERA_FOLLOW;
+            state.camera = Mth.lerp(camFollow, state.camera, target);
             float pitchTarget = Mth.clamp(nod * DEGREES_PER_YAW_TICK, -MAX_DEGREES, MAX_DEGREES);
-            state.pitch = Mth.lerp(gliding ? FOLLOW : 0.2F, state.pitch, pitchTarget);
-            state.camPitch = Mth.lerp(gliding ? CAMERA_FOLLOW : 0.1F, state.camPitch, pitchTarget);
+            state.pitch = Mth.lerp(gliding ? follow : 0.2F, state.pitch, pitchTarget);
+            state.camPitch = Mth.lerp(camFollow, state.camPitch, pitchTarget);
             if (!gliding && Math.abs(state.pitch) < 0.05F && Math.abs(state.camPitch) < 0.05F && Math.abs(state.current) < 0.05F && Math.abs(state.camera) < 0.05F) STATES.remove(player);
         }
     }
 
     @SubscribeEvent static void camera(ViewportEvent.ComputeCameraAngles event) {
         Entity entity = event.getCamera().getEntity();
-        if (!(entity instanceof Player player) || !player.isFallFlying()) return;
+        if (!(entity instanceof Player player) || !banking(player)) return;
+        if (onHalo(player) && !event.getCamera().isDetached()) return; // the halo sways the camera in third person only
         // slow and capped, and a little in first person, so long flights stay comfortable
         float share = event.getCamera().isDetached() ? 1F : 0.5F;
-        float roll = Mth.clamp(degrees(player, (float) event.getPartialTick()) * 0.3F, -CAMERA_ROLL_MAX, CAMERA_ROLL_MAX);
+        // on a halo the roll reads the camera's own, slower lean, for a softer sway
+        float lean = onHalo(player) ? cameraDegrees(player, (float) event.getPartialTick()) : degrees(player, (float) event.getPartialTick());
+        float roll = Mth.clamp(lean * 0.3F * cameraShare(player), -CAMERA_ROLL_MAX, CAMERA_ROLL_MAX);
         if (roll != 0F) event.setRoll(event.getRoll() + CAMERA_SIGN * roll * share);
     }
 }

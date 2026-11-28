@@ -1,7 +1,6 @@
 package dev.zsskayr.merlins_inferno.mixin;
 
 import dev.zsskayr.merlins_inferno.client.LavaSight;
-import dev.zsskayr.merlins_inferno.item.WingsItem;
 import net.minecraft.client.Camera;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -52,11 +51,11 @@ public abstract class CameraMixin {
         double elapsed = Mth.clamp(time - merlins_inferno$cameraTime, 0, 4);
         merlins_inferno$cameraTime = time;
         Vec3 left = new Vec3(camera.getLeftVector());
-        double target = player.isFallFlying() && WingsItem.usesModWings(player)
-                ? 2.3 * dev.zsskayr.merlins_inferno.client.WingsBank.DRIFT_SIGN * dev.zsskayr.merlins_inferno.client.WingsBank.fraction(player, partialTick) : 0;
-        double liftTarget = player.isFallFlying() && WingsItem.usesModWings(player)
-                ? 2.3 * dev.zsskayr.merlins_inferno.client.WingsBank.PITCH_CAMERA_SIGN * dev.zsskayr.merlins_inferno.client.WingsBank.pitchFraction(player, partialTick) : 0;
-        double ease = 1 - Math.exp(-elapsed / 1.5); // a light smoothing, about 1.5 ticks: responsive but no jitter
+        double target = dev.zsskayr.merlins_inferno.client.WingsBank.banking(player)
+                ? 2.3 * dev.zsskayr.merlins_inferno.client.WingsBank.cameraShare(player) * dev.zsskayr.merlins_inferno.client.WingsBank.DRIFT_SIGN * dev.zsskayr.merlins_inferno.client.WingsBank.fraction(player, partialTick) : 0;
+        double liftTarget = dev.zsskayr.merlins_inferno.client.WingsBank.banking(player)
+                ? 2.3 * dev.zsskayr.merlins_inferno.client.WingsBank.cameraShare(player) * dev.zsskayr.merlins_inferno.client.WingsBank.PITCH_CAMERA_SIGN * dev.zsskayr.merlins_inferno.client.WingsBank.pitchFraction(player, partialTick) : 0;
+        double ease = 1 - Math.exp(-elapsed / (dev.zsskayr.merlins_inferno.client.WingsBank.onHalo(player) ? 6.0 : 1.5)); // a light smoothing, about 1.5 ticks: responsive but no jitter
         merlins_inferno$cameraDrift = Mth.lerp(ease, merlins_inferno$cameraDrift, target);
         merlins_inferno$cameraLift = Mth.lerp(ease, merlins_inferno$cameraLift, liftTarget);
         if (Math.abs(merlins_inferno$cameraDrift) < 0.001 && Math.abs(merlins_inferno$cameraLift) < 0.001) return;
