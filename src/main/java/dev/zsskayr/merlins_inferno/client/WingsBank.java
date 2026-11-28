@@ -1,0 +1,111 @@
+package dev.zsskayr.merlins_inferno.client;
+
+import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.item.WingsItem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/**
+ * The lean of a gliding player on the mod's wings: it follows how fast they turn, but lags behind it, so the body swings
+ * into a turn and settles back with a little inertia. The body, the camera roll and the camera's sideways drift all read it.
+ */
+@EventBusSubscriber(modid = Merlins_inferno.MODID, value = Dist.CLIENT)
+public final class WingsBank {
+    public static final float MAX_DEGREES = 40F;
+    /** Flip these if a lean looks the wrong way round. */
+    public static final float BODY_SIGN = 1F;
+    public static final float CAMERA_SIGN = 1F;
+    public static final float SWING_SIGN = 1F;
+    /** The camera's sideways drift, apart from its roll. */
+    public static final float DRIFT_SIGN = -1F;
+    /** The same two for the vertical swing: nose down throws the camera up and the body down... flip if it is the other way. */
+    public static final float PITCH_CAMERA_SIGN = -1F;
+    public static final float PITCH_SWING_SIGN = 1F;
+    private static final float DEGREES_PER_YAW_TICK = 8F;
+    private static final float FOLLOW = 0.2F;
+    /** The camera follows the lean much more slowly than the body does, so it never jerks with the mouse. */
+    private static final float CAMERA_FOLLOW = 0.05F;
+    private static final float CAMERA_ROLL_MAX = 11F;
+
+    private static final class State { float previous, current, camPrevious, camera, yaw, pitchPrevious, pitch, camPitchPrevious, camPitch, xRot; boolean seen; }
+    private static final Map<Entity, State> STATES = new WeakHashMap<>();
+
+    private WingsBank() {}
+
+    /** The lean in degrees, positive when turning right, smoothed between ticks. */
+    public static float degrees(Entity entity, float partialTick) {
+        State state = STATES.get(entity);
+        return state == null ? 0F : Mth.lerp(partialTick, state.previous, state.current);
+    }
+
+    /** The slow, steady lean the camera uses, in degrees. */
+    public static float cameraDegrees(Entity entity, float partialTick) {
+        State state = STATES.get(entity);
+        return state == null ? 0F : Mth.lerp(partialTick, state.camPrevious, state.camera);
+    }
+
+    /** The slow pitch swing of the camera, as a fraction of the maximum, -1 to 1: positive while the nose goes down. */
+    public static float pitchFraction(Entity entity, float partialTick) {
+        State state = STATES.get(entity);
+        return state == null ? 0F : Mth.lerp(partialTick, state.pitchPrevious, state.pitch) / MAX_DEGREES;
+    }
+
+    /** The quick pitch swing of the body, as a fraction of the maximum. */
+    public static float bodyPitchFraction(Entity entity, float partialTick) {
+        State state = STATES.get(entity);
+        return state == null ? 0F : Mth.lerp(partialTick, state.pitchPrevious, state.pitch) / MAX_DEGREES;
+    }
+
+    /** The lean as a fraction of the maximum, -1 to 1. */
+    public static float fraction(Entity entity, float partialTick) { return degrees(entity, partialTick) / MAX_DEGREES; }
+
+    @SubscribeEvent static void tick(ClientTickEvent.Post event) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) { STATES.clear(); return; }
+        for (Player player : level.players()) {
+            boolean gliding = player.isFallFlying() && WingsItem.usesModWings(player);
+            State state = STATES.get(player);
+            if (state == null) {
+                if (!gliding) continue;
+                state = new State();
+                STATES.put(player, state);
+            }
+            state.previous = state.current;
+            state.camPrevious = state.camera;
+            state.pitchPrevious = state.pitch;
+            state.camPitchPrevious = state.camPitch;
+            // yRotO is rewritten at the start of every tick, so the turn is measured against our own last reading
+            float turn = gliding && state.seen ? Mth.wrapDegrees(player.getYRot() - state.yaw) : 0F;
+            float nod = gliding && state.seen ? player.getXRot() - state.xRot : 0F;
+            state.xRot = player.getXRot();
+            state.yaw = player.getYRot();
+            state.seen = gliding;
+            float target = Mth.clamp(turn * DEGREES_PER_YAW_TICK, -MAX_DEGREES, MAX_DEGREES);
+            state.current = Mth.lerp(gliding ? FOLLOW : 0.2F, state.current, target);
+            state.camera = Mth.lerp(gliding ? CAMERA_FOLLOW : 0.1F, state.camera, target);
+            float pitchTarget = Mth.clamp(nod * DEGREES_PER_YAW_TICK, -MAX_DEGREES, MAX_DEGREES);
+            state.pitch = Mth.lerp(gliding ? FOLLOW : 0.2F, state.pitch, pitchTarget);
+            state.camPitch = Mth.lerp(gliding ? CAMERA_FOLLOW : 0.1F, state.camPitch, pitchTarget);
+            if (!gliding && Math.abs(state.pitch) < 0.05F && Math.abs(state.camPitch) < 0.05F && Math.abs(state.current) < 0.05F && Math.abs(state.camera) < 0.05F) STATES.remove(player);
+        }
+    }
+
+    @SubscribeEvent static void camera(ViewportEvent.ComputeCameraAngles event) {
+        Entity entity = event.getCamera().getEntity();
+        if (!(entity instanceof Player player) || !player.isFallFlying()) return;
+        // slow and capped, and a little in first person, so long flights stay comfortable
+        float share = event.getCamera().isDetached() ? 1F : 0.5F;
+        float roll = Mth.clamp(degrees(player, (float) event.getPartialTick()) * 0.3F, -CAMERA_ROLL_MAX, CAMERA_ROLL_MAX);
+        if (roll != 0F) event.setRoll(event.getRoll() + CAMERA_SIGN * roll * share);
+    }
+}

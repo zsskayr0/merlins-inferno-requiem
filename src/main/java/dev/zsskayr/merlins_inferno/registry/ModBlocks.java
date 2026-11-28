@@ -68,6 +68,11 @@ import dev.zsskayr.merlins_inferno.worldgen.ModTreeGrowers;
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Merlins_inferno.MODID);
 
+    public static final DeferredBlock<LeavesBlock> AMBER_LEAVES = BLOCKS.registerBlock("amber_leaves",
+            props -> new LeavesBlock(props), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.COLOR_ORANGE));
+    public static final DeferredBlock<SaplingBlock> AMBER_SAPLING = BLOCKS.registerBlock("amber_sapling",
+            props -> new SaplingBlock(ModTreeGrowers.AMBER, props), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
+
     // --- Ashwood: the Hallowed Grove's common tree. Full building set (Rowanwood & Hallowed
     // Grove design doc, 3.1) - no gates, cuts with any axe like vanilla wood. Only the "vibe
     // wood" basics are here for now (log/wood/planks/leaves/sapling/stairs/slab/fence); door,
@@ -817,6 +822,19 @@ public final class ModBlocks {
                     .sound(SoundType.GRASS).noOcclusion().isValidSpawn((state, level, pos, type) -> false)
                     .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)
                     .isRedstoneConductor((state, level, pos) -> false).pushReaction(PushReaction.DESTROY));
+    // Mineral sand found in veins along Vestra's beaches.
+    public static final DeferredBlock<LeavesBlock> PALM_LEAVES = BLOCKS.registerBlock("palm_leaves",
+            LeavesBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES));
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.PalmSaplingBlock> PALM_SAPLING = BLOCKS.registerBlock("palm_sapling",
+            dev.zsskayr.merlins_inferno.block.PalmSaplingBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.GRASS));
+    public static final DeferredBlock<net.minecraft.world.level.block.ColoredFallingBlock> MONAZITE_SAND = BLOCKS.registerBlock("monazite_sand",
+            props -> new net.minecraft.world.level.block.ColoredFallingBlock(new net.minecraft.util.ColorRGBA(0x755851), props),
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).instrument(NoteBlockInstrument.SNARE)
+                    .strength(0.5F).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> MONAZITE_BLOCK = BLOCKS.registerBlock("monazite_block",
+            Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN)
+                    .requiresCorrectToolForDrops().strength(1.5F, 1.5F).sound(SoundType.STONE));
     // Pale grave dust of the Carnal Heap. Smelts into Crypt Glass, which mixes with netherrack or flesh into Hellglass.
     public static final DeferredBlock<net.minecraft.world.level.block.ColoredFallingBlock> GRAVE_SAND = BLOCKS.registerBlock("grave_sand",
             props -> new net.minecraft.world.level.block.ColoredFallingBlock(new net.minecraft.util.ColorRGBA(0xA89F94), props),

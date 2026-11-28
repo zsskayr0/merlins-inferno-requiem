@@ -47,8 +47,8 @@ public final class EpicFightWingsCompat {
                     .mulFront(poses[CHEST_JOINT]);
             pose.pushPose();
             MathUtils.mulStack(pose, transform);
-            layer.render(pose, buffer, light, player, player.walkAnimation.position(), player.walkAnimation.speed(),
-                    partialTick, ageInTicks, netHeadYaw, headPitch);
+            layer.renderWings(pose, buffer, light, player, player.walkAnimation.position(), player.walkAnimation.speed(),
+                    partialTick, ageInTicks, netHeadYaw, headPitch, true);
             pose.popPose();
         }
     }

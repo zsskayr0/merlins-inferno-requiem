@@ -41,8 +41,8 @@ public final class RouteHome {
 
     /** The three routes, each with the item tag that lists its gear and the dimensions where that gear is at home. */
     public enum Route {
-        /** The Druidic road: the Overworld (a mundane dimension of its own will join it here when it exists). */
-        MUNDANE("mundane", ModTags.Items.ROUTE_MUNDANE, Set.of(Level.OVERWORLD)),
+        /** The Druidic road: the Overworld and the Evergarden. */
+        MUNDANE("mundane", ModTags.Items.ROUTE_MUNDANE, Set.of(Level.OVERWORLD, dimension("evergarden"))),
         /** The Infernal road: the Nether and Oblivion. */
         INFERNAL("infernal", ModTags.Items.ROUTE_INFERNAL, Set.of(Level.NETHER, dimension("oblivion"))),
         /** The Angelical road: El'ysium and the End. */

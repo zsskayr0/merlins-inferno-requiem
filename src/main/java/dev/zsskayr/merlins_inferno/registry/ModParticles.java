@@ -32,6 +32,11 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> OBLIVION_RUNE = PARTICLE_TYPES.register("oblivion_rune",
             () -> new SimpleParticleType(false));
 
+    // Drownveil's mist: wide, faint sheets drifting over the moor (client.DrownveilMist). A particle rather than fog,
+    // because shader packs replace the game's fog but still draw particles.
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DROWNVEIL_MIST = PARTICLE_TYPES.register("drownveil_mist",
+            () -> new SimpleParticleType(true));
+
     // Pandora Box runes: the same glyphs in a full-bright scale from vivid purple to blue (client.RuneParticle).
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PANDORA_RUNE = PARTICLE_TYPES.register("pandora_rune",
             () -> new SimpleParticleType(false));

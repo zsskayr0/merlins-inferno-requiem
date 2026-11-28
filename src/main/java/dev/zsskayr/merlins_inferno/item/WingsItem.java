@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 public final class WingsItem extends Item implements Equipable {
     /** A firework rocket pulls the player towards 1.5 times their look vector for about a second; the wings pull a bit harder. */
     private static final double BOOST_SPEED = 1.9;
-    private static final int BOOST_TICKS = 30;
+    public static final int BOOST_TICKS = 30;
     /** Wings pull less when they hang on the back instead of the chest, and again when other heavy armour weighs on the wearer. */
     private static final double BACK_SLOT_FACTOR = 0.8;
     private static final double FOREIGN_ARMOR_FACTOR = 0.8;
@@ -58,6 +58,27 @@ public final class WingsItem extends Item implements Equipable {
         if (chest.getItem() instanceof WingsItem) return chest;
         for (ItemStack stack : OptionalCurios.equipped(entity)) if (stack.getItem() instanceof WingsItem) return stack;
         return ItemStack.EMPTY;
+    }
+
+    public static boolean usesTatteredWings(LivingEntity entity) {
+        return glideStack(entity, entity.getItemBySlot(EquipmentSlot.CHEST)).is(
+                dev.zsskayr.merlins_inferno.registry.ModItems.TATTERED_WINGS.get());
+    }
+
+    public static boolean usesModWings(LivingEntity entity) {
+        return glideStack(entity, entity.getItemBySlot(EquipmentSlot.CHEST)).getItem() instanceof WingsItem;
+    }
+
+    public static double bodyBank(LivingEntity entity, double angle) {
+        return usesModWings(entity) ? 0 : angle; // the mod wings lean with the turn instead (WingsBank)
+    }
+
+    /** Rotate the horizontal velocity towards the look bearing while preserving lift and airspeed. */
+    public static Vec3 steer(Vec3 motion, Vec3 look) {
+        if (look.horizontalDistanceSqr() < 0.0001) return motion;
+        double error = Math.atan2(motion.x * look.z - motion.z * look.x, motion.x * look.x + motion.z * look.z);
+        double turn = Math.clamp(error * 0.16, -Math.toRadians(6), Math.toRadians(6));
+        return motion.yRot((float)-turn);
     }
 
     /** The wings to draw: like {@link #find}, but Curios wings hidden with the slot's eye toggle are skipped. */
@@ -88,6 +109,7 @@ public final class WingsItem extends Item implements Equipable {
 
     private void boost(Player player, ServerLevel level) {
         player.setData(ModAttachments.WINGS_BOOST_TICKS, BOOST_TICKS);
+        player.setData(ModAttachments.WINGS_BOOST_UNTIL, level.getGameTime() + BOOST_TICKS);
         int cooldown = profile.cooldownIn(level);
         player.getCooldowns().addCooldown(this, cooldown);
         player.setData(ModAttachments.WINGS_READY_AT, level.getGameTime() + cooldown);
@@ -120,12 +142,19 @@ public final class WingsItem extends Item implements Equipable {
         if (ticks <= 0) return;
         if (!player.isFallFlying() || !(find(player).getItem() instanceof WingsItem wings)) {
             player.setData(ModAttachments.WINGS_BOOST_TICKS, 0);
+            player.setData(ModAttachments.WINGS_BOOST_UNTIL, 0L);
             return;
         }
         player.setData(ModAttachments.WINGS_BOOST_TICKS, ticks - 1);
+        if (ticks == 1) player.setData(ModAttachments.WINGS_BOOST_UNTIL, 0L);
         double speed = wings.boostSpeed(player);
         Vec3 look = player.getLookAngle();
         Vec3 motion = player.getDeltaMovement();
+        if (usesTatteredWings(player) && motion.horizontalDistanceSqr() > 0.0025) {
+            Vec3 heading = steer(motion, look);
+            double scale = look.horizontalDistance() / heading.horizontalDistance();
+            look = new Vec3(heading.x * scale, look.y, heading.z * scale);
+        }
         player.setDeltaMovement(motion.add(
                 look.x * 0.1 + (look.x * speed - motion.x) * 0.5,
                 look.y * 0.1 + (look.y * speed - motion.y) * 0.5,

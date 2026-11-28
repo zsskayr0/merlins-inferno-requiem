@@ -30,6 +30,9 @@ import dev.zsskayr.merlins_inferno.portal.EvergardenDimension;
  * well as by night. Everywhere else the surface is safe at any hour. Underground and under cover monsters spawn as
  * anywhere, so caves stay dangerous and mob farms keep working. Water dwellers are left alone.
  *
+ * <p><b>No undead.</b> Nothing undead comes into being in the Evergarden: not from the night, a spawner, a structure
+ * or a reinforcement call. Only a spawn egg or a command still makes one.
+ *
  * <p><b>A ceiling on the hunt.</b> The wild country never fills up: a monster does not spawn on the surface there
  * with {@value #SURFACE_CAP} others already within {@value #CAP_RADIUS} blocks.
  *
@@ -75,6 +78,18 @@ public final class EvergardenRules {
         }
         if (surface(level, pos) && level.getBiome(pos).is(HOSTILE_SURFACE) && level.getBlockState(pos.below()).isSolid()) {
             event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.SUCCEED);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onFinalizeSpawn(net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) {
+        MobSpawnType type = event.getSpawnType();
+        if (type == MobSpawnType.SPAWN_EGG || type == MobSpawnType.COMMAND || type == MobSpawnType.DISPENSER || type == MobSpawnType.BUCKET) {
+            return;
+        }
+        if (event.getLevel().getLevel().dimension() == EvergardenDimension.LEVEL
+                && event.getEntity().getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD)) {
+            event.setSpawnCancelled(true);
         }
     }
 

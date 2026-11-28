@@ -1,9 +1,9 @@
 {
-  "feature": "merlins_inferno:evergarden/briarwood",
+  "feature": "merlins_inferno:evergarden/briarwood_tree",
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 6
+      "count": 7
     },
     {
       "type": "minecraft:in_square"
@@ -15,18 +15,6 @@
     {
       "type": "minecraft:heightmap",
       "heightmap": "OCEAN_FLOOR"
-    },
-    {
-      "type": "minecraft:block_predicate_filter",
-      "predicate": {
-        "type": "minecraft:would_survive",
-        "state": {
-          "Name": "minecraft:dark_oak_sapling",
-          "Properties": {
-            "stage": "0"
-          }
-        }
-      }
     },
     {
       "type": "minecraft:biome"

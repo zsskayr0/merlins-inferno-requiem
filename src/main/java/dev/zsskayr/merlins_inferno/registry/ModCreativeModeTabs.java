@@ -33,6 +33,8 @@ public final class ModCreativeModeTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.GRIMMORIUM.get());
                         output.accept(ModItems.ASHWOOD_SAPLING_ITEM.get());
+                        output.accept(ModItems.AMBER_SAPLING_ITEM.get());
+                        output.accept(ModItems.AMBER_LEAVES_ITEM.get());
                         output.accept(ModItems.ASHWOOD_LOG_ITEM.get());
                         output.accept(ModItems.ASHWOOD_WOOD_ITEM.get());
                         output.accept(ModItems.ASHWOOD_PLANKS_ITEM.get());
@@ -277,6 +279,12 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.HAUNTED_LEAVES_ITEM.get());
                         output.accept(ModItems.HAUNTED_SHELF_SHROOM_ITEM.get());
                         output.accept(ModItems.CHARRED_FLESH_ITEM.get());
+                        output.accept(ModItems.MONAZITE_SAND_ITEM.get());
+                        output.accept(ModItems.PALM_SAPLING_ITEM.get());
+                        output.accept(ModItems.PALM_LEAVES_ITEM.get());
+                        output.accept(ModItems.MONAZITE.get());
+                        output.accept(ModItems.MONAZITE_BLOCK_ITEM.get());
+                        output.accept(ModItems.RARE_EARTH_ELEMENT.get());
                         output.accept(ModItems.GRAVE_SAND_ITEM.get());
                         output.accept(ModItems.GRAVE_SANDSTONE_ITEM.get());
                         output.accept(ModItems.CRYPT_GLASS_ITEM.get());

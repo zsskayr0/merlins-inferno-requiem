@@ -94,7 +94,7 @@ public final class WingsGameTests {
         h.assertTrue(new ItemStack(ModItems.TATTERED_WINGS.get()).getMaxDamage() == 432, "Tattered Wings last as long as an elytra");
         h.assertTrue(new ItemStack(ModItems.SERAPH_WINGS.get()).getMaxDamage() == 864, "Seraph Wings last twice as long");
         h.assertTrue(new ItemStack(ModItems.FALLEN_WINGS.get()).getMaxDamage() == 1296, "Fallen Wings last three times as long");
-        h.assertTrue(wearAfterSeconds(h, new ItemStack(ModItems.TATTERED_WINGS.get()), 4) == 4, "Tattered Wings lose one a second at home");
+        h.assertTrue(wearAfterSeconds(h, new ItemStack(ModItems.TATTERED_WINGS.get()), 4) == 2, "Tattered Wings lose one every two seconds at home");
         h.assertTrue(wearAfterSeconds(h, new ItemStack(ModItems.SERAPH_WINGS.get()), 4) == 4, "Seraph Wings lose one a second at home");
         h.assertTrue(wearAfterSeconds(h, new ItemStack(ModItems.FALLEN_WINGS.get()), 4) == 6, "Fallen Wings lose one and a half a second at home");
         h.succeed();

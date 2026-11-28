@@ -29,6 +29,13 @@ public final class ConnectedTextures {
 
     @SubscribeEvent
     public static void onBake(ModelEvent.ModifyBakingResult event) {
+        var monaziteBlend = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "block/monazite_sand_blend")));
+        for (BlockState state : ModBlocks.MONAZITE_SAND.get().getStateDefinition().getPossibleStates()) {
+            var key = BlockModelShaper.stateToModelLocation(state);
+            var model = event.getModels().get(key);
+            if (model != null) event.getModels().put(key, new MonaziteSandBlendModel(model, monaziteBlend));
+        }
         wrap(event, ModBlocks.POLISHED_BLIGHTSTONE.get(), "block/polished_blightstone_connected");
         wrap(event, ModBlocks.POLISHED_PORCELAIN.get(), "block/polished_porcelain_connected");
         wrap(event, ModBlocks.TILED_PORCELAIN.get(), "block/tiled_porcelain_connected", true);

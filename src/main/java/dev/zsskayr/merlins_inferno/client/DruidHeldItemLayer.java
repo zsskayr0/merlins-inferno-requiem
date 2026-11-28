@@ -15,7 +15,7 @@ import software.bernie.geckolib.renderer.layer.BlockAndItemGeoLayer;
 
 import dev.zsskayr.merlins_inferno.entity.DruidEntity;
 
-/** The druid's main-hand weapon in the right fist, held like a player holds one (same adjustment as {@link CultistHeldItemLayer}). */
+/** The druid's main-hand weapon in the right fist, held like a player holds one (same adjustment as {@code HeldItemGeoLayer}). */
 public class DruidHeldItemLayer extends BlockAndItemGeoLayer<DruidEntity> {
     private static final double ELBOW_TO_SHOULDER = 4.0;
 

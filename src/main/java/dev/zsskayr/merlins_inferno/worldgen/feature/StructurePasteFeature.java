@@ -52,7 +52,6 @@ public class StructurePasteFeature extends Feature<StructurePasteConfiguration> 
     // this, "no overlap" still let canopies grow edge-to-edge/touching. Gives every tree (Ashwood
     // or the Rowanwood structure, which places its blocks first - see StructureSettings) some
     // breathing room instead of just not literally intersecting.
-    private static final int TREE_CLEARANCE = 4;
 
     public StructurePasteFeature(Codec<StructurePasteConfiguration> codec) {
         super(codec);
@@ -92,7 +91,7 @@ public class StructurePasteFeature extends Feature<StructurePasteConfiguration> 
         if (minHeight < level.getMinBuildHeight() || minHeight + size.getY() > level.getMaxBuildHeight()) {
             return false;
         }
-        if (footprintHasExistingTree(level, placeAt, size)) {
+        if (footprintHasExistingTree(level, placeAt, size, config.clearance())) {
             return false;
         }
 
@@ -112,12 +111,13 @@ public class StructurePasteFeature extends Feature<StructurePasteConfiguration> 
 
     /**
      * Coarse check: is there already a log/leaves block (any tree, ours or vanilla's) inside where
-     * this one would go, or within {@link #TREE_CLEARANCE} blocks of its footprint's edge?
+     * this one would go, or within {@code clearance} blocks of its footprint's edge? A negative clearance
+     * looks only at the middle of the footprint, so crowns may mesh while trunks still keep apart.
      */
-    private static boolean footprintHasExistingTree(WorldGenLevel level, BlockPos corner, Vec3i size) {
+    private static boolean footprintHasExistingTree(WorldGenLevel level, BlockPos corner, Vec3i size, int clearance) {
         int sampleTop = Math.min(size.getY(), 8);
-        for (int x = -TREE_CLEARANCE; x <= size.getX() + TREE_CLEARANCE; x += SAMPLE_STEP) {
-            for (int z = -TREE_CLEARANCE; z <= size.getZ() + TREE_CLEARANCE; z += SAMPLE_STEP) {
+        for (int x = -clearance; x <= size.getX() + clearance; x += SAMPLE_STEP) {
+            for (int z = -clearance; z <= size.getZ() + clearance; z += SAMPLE_STEP) {
                 for (int y = 0; y <= sampleTop; y += SAMPLE_STEP) {
                     BlockState state = level.getBlockState(corner.offset(x, y, z));
                     if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) {

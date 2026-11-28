@@ -1,0 +1,542 @@
+{
+  "sources": {
+    "Lunas_OakTrees.zip": "4252016b750f0155d48f67a695c1d623e553620f8f533b3d42d4bba8f351d5fc",
+    "Lunas_CherryTrees.zip": "20062bb2b7ad9aab6c5fba7cbf544a800818fdb3495b69ceabc822a2dd393a88",
+    "Oak Trees made by AndywaysMC.zip": "77634adc1fc999942f17fbf3fb1bb8b8663b1c8ec8fa1cd3321c77679bfa2906"
+  },
+  "trees": [
+    {
+      "id": "merlins_inferno:everspring/oak/luna_oaktree_1",
+      "size": [
+        8,
+        8,
+        7
+      ],
+      "blocks": 124,
+      "removed_blocks": 20,
+      "root_y": 0,
+      "persistent_leaves": 0,
+      "leaves": 115,
+      "material_changes": {
+        "minecraft:oak_wood -> minecraft:oak_log": 9,
+        "minecraft:oak_fence -> removed": 3,
+        "minecraft:oak_slab -> removed": 1,
+        "minecraft:grass -> removed": 16
+      },
+      "archive": "Lunas_OakTrees.zip",
+      "member": "Lunas_OakTrees/OakTree Schematics/OakTree_1.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/oak/luna_oaktree_2",
+      "size": [
+        9,
+        10,
+        8
+      ],
+      "blocks": 164,
+      "removed_blocks": 24,
+      "root_y": 0,
+      "persistent_leaves": 2,
+      "leaves": 148,
+      "material_changes": {
+        "minecraft:oak_wood -> minecraft:oak_log": 16,
+        "minecraft:oak_slab -> removed": 3,
+        "minecraft:oak_fence -> removed": 3,
+        "minecraft:grass -> removed": 18
+      },
+      "archive": "Lunas_OakTrees.zip",
+      "member": "Lunas_OakTrees/OakTree Schematics/OakTree_2.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/oak/luna_oaktree_3",
+      "size": [
+        13,
+        13,
+        12
+      ],
+      "blocks": 502,
+      "removed_blocks": 50,
+      "root_y": 0,
+      "persistent_leaves": 27,
+      "leaves": 472,
+      "material_changes": {
+        "minecraft:oak_wood -> minecraft:oak_log": 30,
+        "minecraft:oak_slab -> removed": 7,
+        "minecraft:oak_fence -> removed": 4,
+        "minecraft:grass -> removed": 39
+      },
+      "archive": "Lunas_OakTrees.zip",
+      "member": "Lunas_OakTrees/OakTree Schematics/OakTree_3.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/oak/luna_oaktree_4",
+      "size": [
+        13,
+        16,
+        14
+      ],
+      "blocks": 686,
+      "removed_blocks": 56,
+      "root_y": 0,
+      "persistent_leaves": 34,
+      "leaves": 648,
+      "material_changes": {
+        "minecraft:oak_slab -> removed": 8,
+        "minecraft:oak_wood -> minecraft:oak_log": 38,
+        "minecraft:oak_fence -> removed": 6,
+        "minecraft:grass -> removed": 42
+      },
+      "archive": "Lunas_OakTrees.zip",
+      "member": "Lunas_OakTrees/OakTree Schematics/OakTree_4.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/oak/luna_oaktree_5",
+      "size": [
+        13,
+        16,
+        14
+      ],
+      "blocks": 528,
+      "removed_blocks": 56,
+      "root_y": 0,
+      "persistent_leaves": 19,
+      "leaves": 490,
+      "material_changes": {
+        "minecraft:oak_wood -> minecraft:oak_log": 38,
+        "minecraft:oak_slab -> removed": 9,
+        "minecraft:oak_fence -> removed": 6,
+        "minecraft:grass -> removed": 41
+      },
+      "archive": "Lunas_OakTrees.zip",
+      "member": "Lunas_OakTrees/OakTree Schematics/OakTree_5.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/oak/luna_oaktree_6",
+      "size": [
+        15,
+        19,
+        17
+      ],
+      "blocks": 1048,
+      "removed_blocks": 87,
+      "root_y": 0,
+      "persistent_leaves": 81,
+      "leaves": 979,
+      "material_changes": {
+        "minecraft:oak_slab -> removed": 15,
+        "minecraft:oak_wood -> minecraft:oak_log": 69,
+        "minecraft:oak_fence -> removed": 9,
+        "minecraft:grass -> removed": 63
+      },
+      "archive": "Lunas_OakTrees.zip",
+      "member": "Lunas_OakTrees/OakTree Schematics/OakTree_6.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/oak/luna_oaktree_7",
+      "size": [
+        16,
+        19,
+        15
+      ],
+      "blocks": 872,
+      "removed_blocks": 77,
+      "root_y": 0,
+      "persistent_leaves": 50,
+      "leaves": 789,
+      "material_changes": {
+        "minecraft:oak_slab -> removed": 16,
+        "minecraft:oak_wood -> minecraft:oak_log": 83,
+        "minecraft:oak_fence -> removed": 9,
+        "minecraft:grass -> removed": 52
+      },
+      "archive": "Lunas_OakTrees.zip",
+      "member": "Lunas_OakTrees/OakTree Schematics/OakTree_7.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/oak/luna_oaktree_8",
+      "size": [
+        18,
+        21,
+        22
+      ],
+      "blocks": 1675,
+      "removed_blocks": 134,
+      "root_y": 0,
+      "persistent_leaves": 298,
+      "leaves": 1569,
+      "material_changes": {
+        "minecraft:oak_slab -> removed": 18,
+        "minecraft:oak_wood -> minecraft:oak_log": 106,
+        "minecraft:oak_fence -> removed": 16,
+        "minecraft:grass -> removed": 100
+      },
+      "archive": "Lunas_OakTrees.zip",
+      "member": "Lunas_OakTrees/OakTree Schematics/OakTree_8.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/oak/luna_oaktree_9",
+      "size": [
+        18,
+        21,
+        18
+      ],
+      "blocks": 1419,
+      "removed_blocks": 113,
+      "root_y": 0,
+      "persistent_leaves": 48,
+      "leaves": 1313,
+      "material_changes": {
+        "minecraft:oak_wood -> minecraft:oak_log": 106,
+        "minecraft:oak_slab -> removed": 18,
+        "minecraft:oak_fence -> removed": 15,
+        "minecraft:grass -> removed": 80
+      },
+      "archive": "Lunas_OakTrees.zip",
+      "member": "Lunas_OakTrees/OakTree Schematics/OakTree_9.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/cherry/luna_cherrytree2",
+      "size": [
+        6,
+        8,
+        9
+      ],
+      "blocks": 95,
+      "removed_blocks": 23,
+      "root_y": 0,
+      "persistent_leaves": 7,
+      "leaves": 85,
+      "material_changes": {
+        "minecraft:cherry_fence -> removed": 5,
+        "minecraft:cherry_wood -> minecraft:cherry_log": 10,
+        "minecraft:pink_petals -> removed": 18
+      },
+      "archive": "Lunas_CherryTrees.zip",
+      "member": "Lunas_CherryTrees/CherryTree Schematics/CherryTree2.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/cherry/luna_cherrytree3",
+      "size": [
+        11,
+        10,
+        10
+      ],
+      "blocks": 211,
+      "removed_blocks": 40,
+      "root_y": 0,
+      "persistent_leaves": 20,
+      "leaves": 193,
+      "material_changes": {
+        "minecraft:cherry_wood -> minecraft:cherry_log": 18,
+        "minecraft:cherry_fence -> removed": 8,
+        "minecraft:pink_petals -> removed": 32
+      },
+      "archive": "Lunas_CherryTrees.zip",
+      "member": "Lunas_CherryTrees/CherryTree Schematics/CherryTree3.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/cherry/luna_cherrytree4",
+      "size": [
+        14,
+        11,
+        14
+      ],
+      "blocks": 258,
+      "removed_blocks": 54,
+      "root_y": 0,
+      "persistent_leaves": 45,
+      "leaves": 228,
+      "material_changes": {
+        "minecraft:cherry_fence -> removed": 10,
+        "minecraft:cherry_wood -> minecraft:cherry_log": 30,
+        "minecraft:pink_petals -> removed": 44
+      },
+      "archive": "Lunas_CherryTrees.zip",
+      "member": "Lunas_CherryTrees/CherryTree Schematics/CherryTree4.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/cherry/luna_cherrytree5",
+      "size": [
+        14,
+        14,
+        16
+      ],
+      "blocks": 495,
+      "removed_blocks": 72,
+      "root_y": 0,
+      "persistent_leaves": 67,
+      "leaves": 455,
+      "material_changes": {
+        "minecraft:cherry_wood -> minecraft:cherry_log": 40,
+        "minecraft:cherry_fence -> removed": 11,
+        "minecraft:pink_petals -> removed": 61
+      },
+      "archive": "Lunas_CherryTrees.zip",
+      "member": "Lunas_CherryTrees/CherryTree Schematics/CherryTree5.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/cherry/luna_cherrytree6",
+      "size": [
+        15,
+        13,
+        14
+      ],
+      "blocks": 426,
+      "removed_blocks": 67,
+      "root_y": 0,
+      "persistent_leaves": 43,
+      "leaves": 393,
+      "material_changes": {
+        "minecraft:cherry_fence -> removed": 11,
+        "minecraft:cherry_wood -> minecraft:cherry_log": 33,
+        "minecraft:pink_petals -> removed": 56
+      },
+      "archive": "Lunas_CherryTrees.zip",
+      "member": "Lunas_CherryTrees/CherryTree Schematics/CherryTree6.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/cherry/luna_cherrytree7",
+      "size": [
+        19,
+        15,
+        15
+      ],
+      "blocks": 558,
+      "removed_blocks": 87,
+      "root_y": 0,
+      "persistent_leaves": 60,
+      "leaves": 510,
+      "material_changes": {
+        "minecraft:cherry_fence -> removed": 12,
+        "minecraft:cherry_wood -> minecraft:cherry_log": 48,
+        "minecraft:pink_petals -> removed": 75
+      },
+      "archive": "Lunas_CherryTrees.zip",
+      "member": "Lunas_CherryTrees/CherryTree Schematics/CherryTree7.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/cherry/luna_cherrytree9",
+      "size": [
+        19,
+        18,
+        18
+      ],
+      "blocks": 797,
+      "removed_blocks": 119,
+      "root_y": 0,
+      "persistent_leaves": 37,
+      "leaves": 668,
+      "material_changes": {
+        "minecraft:cherry_wood -> minecraft:cherry_log": 129,
+        "minecraft:cherry_fence -> removed": 16,
+        "minecraft:cherry_slab -> removed": 10,
+        "minecraft:pink_petals -> removed": 93
+      },
+      "archive": "Lunas_CherryTrees.zip",
+      "member": "Lunas_CherryTrees/CherryTree Schematics/CherryTree9.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/cherry/luna_cherrytree10",
+      "size": [
+        20,
+        16,
+        20
+      ],
+      "blocks": 567,
+      "removed_blocks": 111,
+      "root_y": 0,
+      "persistent_leaves": 36,
+      "leaves": 473,
+      "material_changes": {
+        "minecraft:cherry_slab -> removed": 11,
+        "minecraft:cherry_wood -> minecraft:cherry_log": 94,
+        "minecraft:cherry_fence -> removed": 13,
+        "minecraft:pink_petals -> removed": 87
+      },
+      "archive": "Lunas_CherryTrees.zip",
+      "member": "Lunas_CherryTrees/CherryTree Schematics/CherryTree10.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/cherry/luna_big_cherrytree1",
+      "size": [
+        18,
+        19,
+        20
+      ],
+      "blocks": 1064,
+      "removed_blocks": 110,
+      "root_y": 0,
+      "persistent_leaves": 86,
+      "leaves": 913,
+      "material_changes": {
+        "minecraft:cherry_wood -> minecraft:cherry_log": 151,
+        "minecraft:cherry_fence -> removed": 16,
+        "minecraft:cherry_slab -> removed": 2,
+        "minecraft:pink_petals -> removed": 92
+      },
+      "archive": "Lunas_CherryTrees.zip",
+      "member": "Lunas_CherryTrees/CherryTree Schematics/Big_CherryTree1.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/cherry/luna_big_cherrytree2",
+      "size": [
+        19,
+        20,
+        22
+      ],
+      "blocks": 675,
+      "removed_blocks": 122,
+      "root_y": 0,
+      "persistent_leaves": 91,
+      "leaves": 542,
+      "material_changes": {
+        "minecraft:cherry_fence -> removed": 19,
+        "minecraft:cherry_wood -> minecraft:cherry_log": 133,
+        "minecraft:pink_petals -> removed": 103
+      },
+      "archive": "Lunas_CherryTrees.zip",
+      "member": "Lunas_CherryTrees/CherryTree Schematics/Big_CherryTree2.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/cherry/luna_big_cherrytree3",
+      "size": [
+        23,
+        18,
+        22
+      ],
+      "blocks": 838,
+      "removed_blocks": 157,
+      "root_y": 0,
+      "persistent_leaves": 79,
+      "leaves": 682,
+      "material_changes": {
+        "minecraft:cherry_fence -> removed": 25,
+        "minecraft:cherry_wood -> minecraft:cherry_log": 156,
+        "minecraft:pink_petals -> removed": 132
+      },
+      "archive": "Lunas_CherryTrees.zip",
+      "member": "Lunas_CherryTrees/CherryTree Schematics/Big_CherryTree3.schem"
+    },
+    {
+      "id": "merlins_inferno:everspring/oak/andyways_01",
+      "size": [
+        16,
+        21,
+        12
+      ],
+      "blocks": 541,
+      "removed_blocks": 155,
+      "root_y": 0,
+      "persistent_leaves": 393,
+      "leaves": 504,
+      "material_changes": {
+        "minecraft:spruce_slab -> removed": 30,
+        "minecraft:mud_brick_wall -> removed": 15,
+        "minecraft:mangrove_wood -> minecraft:oak_log": 15,
+        "minecraft:spruce_trapdoor -> removed": 3,
+        "minecraft:spruce_stairs -> removed": 9,
+        "minecraft:oak_wood -> minecraft:oak_log": 19,
+        "minecraft:granite_wall -> removed": 9,
+        "minecraft:stripped_spruce_wood -> minecraft:oak_log": 3,
+        "minecraft:cave_vines -> removed": 6,
+        "minecraft:spruce_fence_gate -> removed": 9,
+        "minecraft:cave_vines_plant -> removed": 4,
+        "minecraft:spruce_leaves -> minecraft:oak_leaves": 110,
+        "minecraft:birch_leaves -> minecraft:oak_leaves": 201,
+        "minecraft:moss_block -> removed": 38,
+        "minecraft:azalea_leaves -> minecraft:oak_leaves": 77,
+        "minecraft:short_grass -> removed": 9,
+        "minecraft:fern -> removed": 9,
+        "minecraft:bush -> removed": 12,
+        "minecraft:barrel -> removed": 1,
+        "minecraft:spruce_fence -> removed": 1
+      },
+      "archive": "Oak Trees made by AndywaysMC.zip",
+      "member": "Oak Trees made by AndywaysMC/Oak trees Made by AndywaysMC.litematic",
+      "source_bounds": [
+        37,
+        55,
+        0,
+        16
+      ]
+    },
+    {
+      "id": "merlins_inferno:everspring/oak/andyways_03",
+      "size": [
+        8,
+        15,
+        7
+      ],
+      "blocks": 81,
+      "removed_blocks": 49,
+      "root_y": 0,
+      "persistent_leaves": 76,
+      "leaves": 76,
+      "material_changes": {
+        "minecraft:spruce_slab -> removed": 5,
+        "minecraft:spruce_stairs -> removed": 6,
+        "minecraft:spruce_trapdoor -> removed": 3,
+        "minecraft:oak_wood -> minecraft:oak_log": 5,
+        "minecraft:barrel -> removed": 1,
+        "minecraft:spruce_fence_gate -> removed": 3,
+        "minecraft:spruce_leaves -> minecraft:oak_leaves": 22,
+        "minecraft:azalea_leaves -> minecraft:oak_leaves": 29,
+        "minecraft:moss_block -> removed": 12,
+        "minecraft:mud_brick_wall -> removed": 7,
+        "minecraft:fern -> removed": 3,
+        "minecraft:short_grass -> removed": 5,
+        "minecraft:bush -> removed": 4
+      },
+      "archive": "Oak Trees made by AndywaysMC.zip",
+      "member": "Oak Trees made by AndywaysMC/Oak trees Made by AndywaysMC.litematic",
+      "source_bounds": [
+        14,
+        28,
+        17,
+        25
+      ]
+    },
+    {
+      "id": "merlins_inferno:everspring/oak/andyways_06",
+      "size": [
+        16,
+        26,
+        14
+      ],
+      "blocks": 671,
+      "removed_blocks": 158,
+      "root_y": 0,
+      "persistent_leaves": 499,
+      "leaves": 628,
+      "material_changes": {
+        "minecraft:spruce_slab -> removed": 33,
+        "minecraft:mud_brick_wall -> removed": 22,
+        "minecraft:mangrove_wood -> minecraft:oak_log": 14,
+        "minecraft:spruce_trapdoor -> removed": 3,
+        "minecraft:spruce_stairs -> removed": 11,
+        "minecraft:oak_wood -> minecraft:oak_log": 21,
+        "minecraft:stripped_spruce_wood -> minecraft:oak_log": 8,
+        "minecraft:spruce_fence_gate -> removed": 10,
+        "minecraft:cave_vines -> removed": 10,
+        "minecraft:cave_vines_plant -> removed": 13,
+        "minecraft:spruce_leaves -> minecraft:oak_leaves": 129,
+        "minecraft:birch_leaves -> minecraft:oak_leaves": 268,
+        "minecraft:moss_block -> removed": 30,
+        "minecraft:barrel -> removed": 2,
+        "minecraft:azalea_leaves -> minecraft:oak_leaves": 89,
+        "minecraft:fern -> removed": 10,
+        "minecraft:short_grass -> removed": 6,
+        "minecraft:bush -> removed": 7,
+        "minecraft:spruce_fence -> removed": 1
+      },
+      "archive": "Oak Trees made by AndywaysMC.zip",
+      "member": "Oak Trees made by AndywaysMC/Oak trees Made by AndywaysMC.litematic",
+      "source_bounds": [
+        19,
+        37,
+        0,
+        16
+      ]
+    }
+  ]
+}

@@ -3,7 +3,6 @@
   "fluid.merlins_inferno.ymirs_blood": "Ymir’s Blood",
   "item.merlins_inferno.ymirs_blood_bucket": "Ymir’s Blood Bucket",
   "item.merlins_inferno.ymirs_blood_crystal": "Ymir’s Blood Crystal",
-
   "gui.merlins_inferno.forge.essence_required": "Required essence: %s",
   "gui.merlins_inferno.forge.essence_needs_fluid": "Add Lava or Soul Lava to determine the required essence.",
   "gui.merlins_inferno.forge.essence_wrong": "Incompatible essence. Remove it and insert the indicated essence.",
@@ -655,6 +654,12 @@
   "item.merlins_inferno.lava_lens.on": "Hell Sight enabled",
   "item.merlins_inferno.lava_lens.off": "Hell Sight disabled",
   "item.merlins_inferno.lava_lens.tooltip": "Torn from a demon that never slept.",
+  "item.merlins_inferno.monazite": "Monazite",
+  "block.merlins_inferno.monazite_block": "Monazite Block",
+  "item.merlins_inferno.rare_earth_element": "Rare Earth Element",
+  "block.merlins_inferno.palm_leaves": "Palm Leaves",
+  "block.merlins_inferno.palm_sapling": "Palm Sapling",
+  "block.merlins_inferno.monazite_sand": "Monazite Sand",
   "block.merlins_inferno.grave_sand": "Grave Sand",
   "block.merlins_inferno.runic_gate": "Runic Gate",
   "block.merlins_inferno.mundane_gate": "Mundane Gate",
@@ -841,10 +846,10 @@
   "effect.merlins_inferno.paralysis.description": "Held still by starlight: you cannot walk, jump or swing, and nothing you hit takes damage.",
   "tooltip.merlins_inferno.innate_evil": "Evil %s (innate)",
   "tooltip.merlins_inferno.innate_holy": "Holy %s (innate)",
-  "tooltip.merlins_inferno.home.mundane.wear": "Home ground (Overworld): wears %1$s%% less",
+  "tooltip.merlins_inferno.home.mundane.wear": "Home ground (Overworld, Evergarden): wears %1$s%% less",
   "tooltip.merlins_inferno.home.infernal.wear": "Home ground (Nether, Oblivion): wears %1$s%% less",
   "tooltip.merlins_inferno.home.angelical.wear": "Home ground (El'ysium, the End): wears %1$s%% less",
-  "tooltip.merlins_inferno.home.mundane": "Home ground (Overworld): wears %1$s%% less, mines %2$s%% faster",
+  "tooltip.merlins_inferno.home.mundane": "Home ground (Overworld, Evergarden): wears %1$s%% less, mines %2$s%% faster",
   "tooltip.merlins_inferno.home.infernal": "Home ground (Nether, Oblivion): wears %1$s%% less, mines %2$s%% faster",
   "tooltip.merlins_inferno.home.angelical": "Home ground (El'ysium, the End): wears %1$s%% less, mines %2$s%% faster",
   "item.merlins_inferno.dusk_dross": "Dusk Dross",
@@ -914,5 +919,7 @@
   "item.merlins_inferno.paragon_helmet": "Paragon Helmet",
   "item.merlins_inferno.paragon_chestplate": "Paragon Chestplate",
   "item.merlins_inferno.paragon_leggings": "Paragon Leggings",
-  "item.merlins_inferno.paragon_boots": "Paragon Boots"
+  "item.merlins_inferno.paragon_boots": "Paragon Boots",
+  "block.merlins_inferno.amber_sapling": "Amber Sapling",
+  "block.merlins_inferno.amber_leaves": "Amber Leaves"
 }

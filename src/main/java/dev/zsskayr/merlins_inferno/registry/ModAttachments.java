@@ -57,9 +57,18 @@ public final class ModAttachments {
     /** Ticks of wings boost a player still has left (see WingsItem). Throwaway state: not saved. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> WINGS_BOOST_TICKS =
             ATTACHMENT_TYPES.register("wings_boost_ticks", () -> AttachmentType.builder(() -> 0).build());
-    /** Game time until which a player's Gracious Halo boost lasts (see GraciousHaloItem). Throwaway state: not saved. */
+    /** One timestamp per impulse lets tracking clients play the same frame without sending each tick. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> WINGS_BOOST_UNTIL =
+            ATTACHMENT_TYPES.register("wings_boost_until", () -> AttachmentType.builder(() -> 0L)
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
+    /** Vanilla does not send another player's ability-flight flag to spectators of that player. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> WINGS_ABILITY_FLIGHT =
+            ATTACHMENT_TYPES.register("wings_ability_flight", () -> AttachmentType.builder(() -> false)
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
+    /** Game time until which a player's Gracious Halo boost lasts (see GraciousHaloItem). Throwaway state: not saved, but synced so the halo can glow blue for everyone while it lasts. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> HALO_BOOST_UNTIL =
-            ATTACHMENT_TYPES.register("halo_boost_until", () -> AttachmentType.builder(() -> 0L).build());
+            ATTACHMENT_TYPES.register("halo_boost_until", () -> AttachmentType.builder(() -> 0L)
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
     /** Game time at which the wings' cooldown ends, kept so it can run faster on the ground (see WingsItem). Not saved. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> WINGS_READY_AT =
             ATTACHMENT_TYPES.register("wings_ready_at", () -> AttachmentType.builder(() -> 0L).build());

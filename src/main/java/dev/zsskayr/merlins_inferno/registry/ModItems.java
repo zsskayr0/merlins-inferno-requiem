@@ -57,12 +57,16 @@ public final class ModItems {
     // Elytra-style wings boosted by a keybind instead of fireworks (item.WingsItem; what sets each pair apart is its WingsProfile).
     // Tattered Wings belong to the mundane (Druidic) route and cannot be mended; the Pandora Box turns them into the Seraph
     // Wings (Angelical) or the Fallen Wings (Infernal). Durability is the elytra's 432, twice and three times that.
+    // On their own ground, the Overworld and the Evergarden, the Tattered Wings are the best of the three: they pull 35%
+    // harder, recharge in 9 seconds (the Seraph's take 12 there, the Fallen's 16) and lose a point every two seconds, so
+    // they outlast both. Anywhere else they are the slow, fragile pair.
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WingsItem> TATTERED_WINGS = ITEMS.registerItem("tattered_wings",
             props -> new dev.zsskayr.merlins_inferno.item.WingsItem(props.rarity(Rarity.RARE).durability(432),
                     new dev.zsskayr.merlins_inferno.item.WingsProfile(30 * 20, net.minecraft.core.particles.ParticleTypes.CLOUD,
                             wingsTexture("tattered_wings"),
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 1, 2),
-                            dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld.FLAT,
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.5, 1, 2),
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1.35, 1, 1),
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.3, 1, 1),
                             ModTags.Items.MUNDANE_WINGS_ARMOR, null)));
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WingsItem> SERAPH_WINGS = ITEMS.registerItem("seraph_wings",
             props -> new dev.zsskayr.merlins_inferno.item.WingsItem(props.rarity(Rarity.EPIC).durability(432 * 2),
@@ -381,6 +385,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ASHWOOD_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ASHWOOD_LEAVES);
     public static final DeferredItem<BlockItem> PINK_ASHWOOD_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.PINK_ASHWOOD_LEAVES);
     public static final DeferredItem<BlockItem> BLUE_SPRUCE_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BLUE_SPRUCE_LEAVES);
+    public static final DeferredItem<BlockItem> AMBER_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.AMBER_LEAVES);
+    public static final DeferredItem<BlockItem> AMBER_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.AMBER_SAPLING);
     public static final DeferredItem<BlockItem> ASHWOOD_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ASHWOOD_SAPLING);
     public static final DeferredItem<BlockItem> ASHWOOD_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ASHWOOD_STAIRS);
     public static final DeferredItem<BlockItem> ASHWOOD_SLAB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ASHWOOD_SLAB);
@@ -538,6 +544,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> HAUNTED_LOG_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HAUNTED_LOG, new Item.Properties().fireResistant());
     public static final DeferredItem<BlockItem> HAUNTED_SHELF_SHROOM_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HAUNTED_SHELF_SHROOM);
     public static final DeferredItem<BlockItem> HAUNTED_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HAUNTED_LEAVES, new Item.Properties().fireResistant());
+    public static final DeferredItem<Item> MONAZITE = ITEMS.registerSimpleItem("monazite", new Item.Properties());
+    public static final DeferredItem<BlockItem> PALM_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_SAPLING);
+    public static final DeferredItem<BlockItem> PALM_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_LEAVES);
+    public static final DeferredItem<Item> RARE_EARTH_ELEMENT = ITEMS.registerSimpleItem("rare_earth_element", new Item.Properties());
+    public static final DeferredItem<BlockItem> MONAZITE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MONAZITE_BLOCK);
+    public static final DeferredItem<BlockItem> MONAZITE_SAND_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MONAZITE_SAND);
     public static final DeferredItem<BlockItem> GRAVE_SAND_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.GRAVE_SAND);
     public static final DeferredItem<BlockItem> GRAVE_SANDSTONE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.GRAVE_SANDSTONE);
     public static final DeferredItem<BlockItem> CRYPT_GLASS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CRYPT_GLASS);

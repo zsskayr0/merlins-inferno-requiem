@@ -14,7 +14,7 @@ import dev.zsskayr.merlins_inferno.entity.TemplarEntity;
 /**
  * The Templar's GeckoLib model: {@code geo/templar.geo.json} (an armor-set biped, from {@code templar-armor.bbmodel}),
  * {@code animations/templar.animation.json} (idle, walk, run, attack, death) and
- * {@code textures/entity/templar/templar.png}. The sword is the held item, drawn by {@link TemplarHeldItemLayer}.
+ * {@code textures/entity/templar/templar.png}. The sword is the held item, drawn by {@link HeldItemGeoLayer}.
  */
 public class TemplarModel extends GeoModel<TemplarEntity> {
     @Override

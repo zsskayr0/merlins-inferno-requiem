@@ -32,7 +32,7 @@ public record WingsProfile(int cooldownTicks, ParticleOptions trail, ResourceLoc
         return Math.max(1, (int) Math.round(cooldownTicks * recharge.in(level)));
     }
 
-    /** A multiplier for each world; everything that is not the Nether, Oblivion or El'ysium counts as the Overworld. */
+    /** A multiplier for each world; everything that is not the Nether, Oblivion or El'ysium counts as the Overworld, the Evergarden included. */
     public record PerWorld(double overworld, double nether, double oblivion, double elysium) {
         public static final PerWorld FLAT = new PerWorld(1, 1, 1, 1);
 

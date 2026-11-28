@@ -24,15 +24,23 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * hand-edited copies of every file.
  */
 public record StructurePasteConfiguration(List<ResourceLocation> structures, Map<Block, Block> blockSwaps,
-                                           int maxUnevenness) implements FeatureConfiguration {
+                                           int maxUnevenness, int clearance) implements FeatureConfiguration {
+    /** Room kept between a tree's footprint and any other tree: positive is breathing space, negative lets the crowns mesh. */
+    public static final int DEFAULT_CLEARANCE = 4;
+
     public static final Codec<StructurePasteConfiguration> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ResourceLocation.CODEC.listOf().fieldOf("structures").forGetter(StructurePasteConfiguration::structures),
             Codec.unboundedMap(BuiltInRegistries.BLOCK.byNameCodec(), BuiltInRegistries.BLOCK.byNameCodec())
                     .optionalFieldOf("block_swaps", Map.of())
                     .forGetter(StructurePasteConfiguration::blockSwaps),
             Codec.intRange(0, 16).optionalFieldOf("max_unevenness", 8)
-                    .forGetter(StructurePasteConfiguration::maxUnevenness)
+                    .forGetter(StructurePasteConfiguration::maxUnevenness),
+            Codec.intRange(-16, 16).optionalFieldOf("clearance", DEFAULT_CLEARANCE)
+                    .forGetter(StructurePasteConfiguration::clearance)
     ).apply(instance, StructurePasteConfiguration::new));
+    public StructurePasteConfiguration(List<ResourceLocation> structures, Map<Block, Block> blockSwaps, int maxUnevenness) {
+        this(structures, blockSwaps, maxUnevenness, DEFAULT_CLEARANCE);
+    }
 
     public StructurePasteConfiguration(List<ResourceLocation> structures) {
         this(structures, Map.of(), 8);

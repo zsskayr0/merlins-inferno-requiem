@@ -16,6 +16,21 @@ import dev.zsskayr.merlins_inferno.worldgen.feature.StructurePasteFeature;
  */
 public final class ModFeatures {
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, Merlins_inferno.MODID);
+    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.VestraPalmFeature> VESTRA_PALM =
+            FEATURES.register("vestra_palm", () -> new dev.zsskayr.merlins_inferno.worldgen.feature.VestraPalmFeature());
+    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.VestraPalmFeature> PALM_GROWTH =
+            FEATURES.register("palm_growth", () -> new dev.zsskayr.merlins_inferno.worldgen.feature.VestraPalmFeature(true));
+    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.MonaziteDepositFeature> MONAZITE_DEPOSIT =
+            FEATURES.register("monazite_deposit", dev.zsskayr.merlins_inferno.worldgen.feature.MonaziteDepositFeature::new);
+
+    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.AmberwoodTreeFeature> AMBERWOOD_TREE =
+            FEATURES.register("amberwood_tree", dev.zsskayr.merlins_inferno.worldgen.feature.AmberwoodTreeFeature::new);
+
+    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.AmberwoodUnderstoryFeature> AMBERWOOD_UNDERSTORY =
+            FEATURES.register("amberwood_understory", dev.zsskayr.merlins_inferno.worldgen.feature.AmberwoodUnderstoryFeature::new);
+
+    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.EverspringTreesFeature> EVERSPRING_TREES =
+            FEATURES.register("everspring_trees", dev.zsskayr.merlins_inferno.worldgen.feature.EverspringTreesFeature::new);
 
     // Pastes a randomly-picked pre-made NBT structure (see StructurePasteConfiguration) instead of
     // growing a procedural tree - used for the Old Growth Pine Taiga fir trees ported from a

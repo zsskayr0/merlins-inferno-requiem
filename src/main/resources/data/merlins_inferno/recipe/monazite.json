@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "merlins_inferno:monazite_sand"
+  },
+  "result": {
+    "id": "merlins_inferno:monazite"
+  },
+  "experience": 0.2,
+  "cookingtime": 200
+}

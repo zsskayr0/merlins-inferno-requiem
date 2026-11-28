@@ -1,0 +1,8 @@
+{
+  "feature": "merlins_inferno:evergarden/monazite_deposit",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

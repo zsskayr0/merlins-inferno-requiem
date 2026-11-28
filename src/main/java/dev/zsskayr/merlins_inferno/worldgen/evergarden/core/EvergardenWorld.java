@@ -42,6 +42,10 @@ public final class EvergardenWorld {
     private static final int SUBDIV = 8;
     private static final double MAX_VALLEY = 320.0;
     private static final int VOLCANO_CELL = 2600;
+    /** Full width from which a river is strong enough to cut its valley through a mountain belt. */
+    private static final double GIANT_RIVER = 40.0;
+    /** Mountain uplift, in blocks, above which lesser rivers are left out. */
+    private static final double MOUNTAIN_FOOT = 10.0;
 
     private final long seed;
     private final Noise nCont, nWarp, nBelt, nRidge, nHill, nEro, nIsle, nClimate, nMeander, nDetail;
@@ -104,7 +108,8 @@ public final class EvergardenWorld {
     public static double floorY(double e) {
         if (e < 0) {
             double d = -e;
-            return d < 0.06 ? 63.0 - 190.0 * d : 51.6 - 31.0 * Noise.smoothstep(0.06, 0.6, d);
+            // a short shelf, then a real drop: open sea lies 35 to 50 blocks deep
+            return d < 0.03 ? 63.0 - 300.0 * d : 54.0 - 29.0 * Noise.smoothstep(0.03, 0.22, d) - 13.0 * Noise.smoothstep(0.22, 0.65, d);
         }
         if (e < 0.012) {
             return 63.0 + 190.0 * e;
@@ -305,7 +310,7 @@ public final class EvergardenWorld {
 
     /** Full channel width for a flow. */
     public static double widthOf(int flow) {
-        return Math.min(190.0, 1.1 * Math.pow(flow, 1.1));
+        return Math.max(5.0, Math.min(190.0, 1.1 * Math.pow(flow, 1.1)));
     }
 
     /** Lake radius for the flow gathered by a basin with no way out. */
@@ -370,7 +375,7 @@ public final class EvergardenWorld {
                     if (n + SUBDIV * SEG > buf.length) {
                         buf = java.util.Arrays.copyOf(buf, buf.length * 2);
                     }
-                    n = curve(buf, n, b.x, b.z, (b.x * 3 + endX) * 0.25, (b.z * 3 + endZ) * 0.25, endX, endZ, 1.0, wb * 0.6, wb,
+                    n = curve(buf, n, b.x, b.z, (b.x * 3 + endX) * 0.25, (b.z * 3 + endZ) * 0.25, endX, endZ, 2.0, wb * 0.8, wb,
                             b.level, b.level, endLevel, minX, maxX, minZ, maxZ);
                 }
             }
@@ -518,7 +523,9 @@ public final class EvergardenWorld {
         double h;
         boolean beachable = false;
         if (e < 0) {
-            h = floor + 2.2 * nDetail.fbm(x / 95.0, z / 95.0, 2);
+            // the sea floor rolls more the deeper it lies, and never rises out of the water: land begins at the shore line
+            h = Math.min(SEA_TOP - 0.4, floor + (0.6 + 3.4 * Noise.smoothstep(0.0, 0.08, -e)) * nDetail.fbm(x / 95.0, z / 95.0, 2));
+            beachable = Noise.smoothstep(0.15, 0.4, nEro.fbm(x / 1500.0 - 301.0, z / 1500.0 + 77.0, 2)) < 0.5;
             RiverHit hit = HIT.get();
             river(x, z, hit);
             if (hit.edge < 0) {
@@ -562,6 +569,14 @@ public final class EvergardenWorld {
                 mountains = belt * (38.0 + 165.0 * ridge * tall);
             }
 
+            // only a giant river cuts through the mountains; a lesser stream does not exist where they stand, so no
+            // thread of water saws a range in two. It ends against the foot of the slope and runs on beyond it.
+            if (hit.width < GIANT_RIVER && mountains * coast > MOUNTAIN_FOOT) {
+                hit.edge = Double.MAX_VALUE;
+                hit.held = Integer.MIN_VALUE;
+                open = 1.0;
+            }
+
             double natural = floor + coast * (hills * (0.3 + 0.7 * open) + mountains * open);
             if (marsh > 0) {
                 double mire = SEA_TOP + 0.9 + 1.7 * nDetail.fbm(x / 23.0 + 5.0, z / 23.0 - 3.0, 2) + 0.9 * nDetail.fbm(x / 70.0, z / 70.0 + 11.0, 2);
@@ -574,7 +589,7 @@ public final class EvergardenWorld {
                 if (hit.edge < 0) {
                     double half = hit.width * 0.5;
                     double in = Math.min(1.0, -hit.edge / half);
-                    double depth = Math.min(9.0, 1.5 + hit.width * 0.07);
+                    double depth = Math.min(9.0, 0.8 + hit.width * 0.08);
                     h = level - 1.0 - depth * in * (2.0 - in);
                     c.water = Column.WATER_RIVER;
                     c.riverWidth = hit.width;
@@ -582,7 +597,8 @@ public final class EvergardenWorld {
                         c.fluidTop = level;
                     }
                 } else {
-                    double bank = Noise.smoothstep(0.0, 1.0, hit.edge / (5.0 + 0.12 * hit.width));
+                    // a wide, gentle bank: a small stream runs in a shallow dip, not in a trench
+                    double bank = Noise.smoothstep(0.0, 1.0, hit.edge / (12.0 + 0.12 * hit.width));
                     h = Noise.lerp(Math.min(natural, level + 1.2), natural, bank);
                     if (hit.held != Integer.MIN_VALUE) {
                         // the bank always stands above the water it holds, whichever channel that is
@@ -696,9 +712,15 @@ public final class EvergardenWorld {
         return h;
     }
 
+    /** How far out, in elevation, the shore biome runs under the sea: about a dozen blocks. */
+    private static final double SHALLOWS = 0.007;
+
     private static EvergardenBiome biome(Column c, boolean beachable) {
         double t = c.temperature;
-        if (c.water == Column.WATER_OCEAN || (c.elevation < 0 && c.top <= SEA_TOP)) {
+        // the shore reaches a few blocks out under the water, so sand (or shingle, or black rock) runs on below the
+        // surf and the waterline never falls on a seam between the sea's ground and the beach's
+        boolean sea = c.water == Column.WATER_OCEAN || (c.elevation < 0 && c.top <= SEA_TOP);
+        if (sea && c.elevation < -SHALLOWS) {
             boolean deep = c.top < 40;
             if (t < -0.5) {
                 return deep ? EvergardenBiome.DEEP_FROZEN_OCEAN : EvergardenBiome.FROZEN_OCEAN;

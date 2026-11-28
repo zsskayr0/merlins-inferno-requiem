@@ -3,7 +3,6 @@
   "kind": "dark_oak",
   "biomes": [
     "merlins_inferno:elderwood_forest",
-    "merlins_inferno:amberwood",
     "merlins_inferno:blackbriar_forest"
   ],
   "spawn_overrides": {},

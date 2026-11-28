@@ -1,0 +1,51 @@
+{
+  "type": "merlins_inferno:everspring_trees",
+  "config": {
+    "oak": [
+      "merlins_inferno:everspring/oak/luna_oaktree_1",
+      "merlins_inferno:everspring/oak/luna_oaktree_2",
+      "merlins_inferno:everspring/oak/luna_oaktree_3",
+      "merlins_inferno:everspring/oak/luna_oaktree_4",
+      "merlins_inferno:everspring/oak/luna_oaktree_5",
+      "merlins_inferno:everspring/oak/luna_oaktree_6",
+      "merlins_inferno:everspring/oak/luna_oaktree_7",
+      "merlins_inferno:everspring/oak/luna_oaktree_8",
+      "merlins_inferno:everspring/oak/luna_oaktree_9",
+      "merlins_inferno:everspring/oak/andyways_01",
+      "merlins_inferno:everspring/oak/andyways_03",
+      "merlins_inferno:everspring/oak/andyways_06"
+    ],
+    "cherry": [
+      "merlins_inferno:everspring/cherry/luna_cherrytree2",
+      "merlins_inferno:everspring/cherry/luna_cherrytree2",
+      "merlins_inferno:everspring/cherry/luna_cherrytree2",
+      "merlins_inferno:everspring/cherry/luna_cherrytree3",
+      "merlins_inferno:everspring/cherry/luna_cherrytree3",
+      "merlins_inferno:everspring/cherry/luna_cherrytree3",
+      "merlins_inferno:everspring/cherry/luna_cherrytree4",
+      "merlins_inferno:everspring/cherry/luna_cherrytree4",
+      "merlins_inferno:everspring/cherry/luna_cherrytree4",
+      "merlins_inferno:everspring/cherry/luna_cherrytree5",
+      "merlins_inferno:everspring/cherry/luna_cherrytree5",
+      "merlins_inferno:everspring/cherry/luna_cherrytree5",
+      "merlins_inferno:everspring/cherry/luna_cherrytree6",
+      "merlins_inferno:everspring/cherry/luna_cherrytree6",
+      "merlins_inferno:everspring/cherry/luna_cherrytree6",
+      "merlins_inferno:everspring/cherry/luna_cherrytree7",
+      "merlins_inferno:everspring/cherry/luna_cherrytree7",
+      "merlins_inferno:everspring/cherry/luna_cherrytree7",
+      "merlins_inferno:everspring/cherry/luna_cherrytree9",
+      "merlins_inferno:everspring/cherry/luna_cherrytree9",
+      "merlins_inferno:everspring/cherry/luna_cherrytree9",
+      "merlins_inferno:everspring/cherry/luna_cherrytree10",
+      "merlins_inferno:everspring/cherry/luna_cherrytree10",
+      "merlins_inferno:everspring/cherry/luna_cherrytree10",
+      "merlins_inferno:everspring/cherry/luna_big_cherrytree1",
+      "merlins_inferno:everspring/cherry/luna_big_cherrytree2",
+      "merlins_inferno:everspring/cherry/luna_big_cherrytree3"
+    ],
+    "cherry_chance": 0.25,
+    "cluster_scale": 64,
+    "max_unevenness": 2
+  }
+}

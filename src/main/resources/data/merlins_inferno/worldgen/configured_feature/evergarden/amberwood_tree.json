@@ -1,0 +1,12 @@
+{
+  "type": "merlins_inferno:amberwood_tree",
+  "config": {
+    "structures": [
+      "merlins_inferno:amberwood/tree_01",
+      "merlins_inferno:amberwood/tree_02",
+      "merlins_inferno:amberwood/tree_03",
+      "merlins_inferno:amberwood/tree_04",
+      "merlins_inferno:amberwood/tree_05"
+    ]
+  }
+}

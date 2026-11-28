@@ -2,8 +2,7 @@
   "carvers": {
     "air": [
       "minecraft:cave",
-      "minecraft:cave_extra_underground",
-      "minecraft:canyon"
+      "minecraft:cave_extra_underground"
     ]
   },
   "downfall": 0.8,
@@ -24,7 +23,7 @@
     "sky_color": 8826589,
     "water_color": 4159204,
     "water_fog_color": 329011,
-    "grass_color": 11117653,
+    "grass_color": 10920299,
     "foliage_color": 14258475
   },
   "features": [
@@ -36,10 +35,7 @@
     [
       "minecraft:amethyst_geode"
     ],
-    [
-      "minecraft:monster_room",
-      "minecraft:monster_room_deep"
-    ],
+    [],
     [],
     [],
     [
@@ -81,18 +77,11 @@
     [
       "minecraft:glow_lichen",
       "minecraft:forest_flowers",
-      "merlins_inferno:evergarden/amberwood_oak",
-      "merlins_inferno:evergarden/amberwood_oak_tall",
-      "merlins_inferno:evergarden/amberwood_oak_elder",
-      "merlins_inferno:evergarden/amberwood_dark_oak",
-      "merlins_inferno:evergarden/amberwood_birch",
-      "merlins_inferno:evergarden/amberwood_spruce",
+      "merlins_inferno:evergarden/amberwood_trees",
+      "merlins_inferno:evergarden/amberwood_understory",
       "minecraft:flower_default",
       "minecraft:patch_grass_forest",
-      "minecraft:brown_mushroom_normal",
-      "minecraft:red_mushroom_normal",
-      "minecraft:patch_sugar_cane",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_sugar_cane"
     ],
     [
       "minecraft:freeze_top_layer"
@@ -158,24 +147,6 @@
     "monster": [
       {
         "type": "minecraft:spider",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 100
-      },
-      {
-        "type": "minecraft:zombie",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 95
-      },
-      {
-        "type": "minecraft:zombie_villager",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 5
-      },
-      {
-        "type": "minecraft:skeleton",
         "maxCount": 4,
         "minCount": 4,
         "weight": 100

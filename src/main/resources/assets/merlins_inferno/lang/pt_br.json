@@ -3,7 +3,6 @@
   "fluid.merlins_inferno.ymirs_blood": "Sangue de Ymir",
   "item.merlins_inferno.ymirs_blood_bucket": "Balde de Sangue de Ymir",
   "item.merlins_inferno.ymirs_blood_crystal": "Cristal de Sangue de Ymir",
-
   "gui.merlins_inferno.forge.essence_required": "Essência necessária: %s",
   "gui.merlins_inferno.forge.essence_needs_fluid": "Abasteça com Lava ou Soul Lava para definir a essência.",
   "gui.merlins_inferno.forge.essence_wrong": "Essência incompatível. Retire e substitua pela essência indicada.",
@@ -655,6 +654,12 @@
   "item.merlins_inferno.lava_lens.on": "Visão do Inferno ativada",
   "item.merlins_inferno.lava_lens.off": "Visão do Inferno desativada",
   "item.merlins_inferno.lava_lens.tooltip": "Arrancado de um demônio que nunca dormiu.",
+  "item.merlins_inferno.monazite": "Monazita",
+  "block.merlins_inferno.monazite_block": "Bloco de Monazita",
+  "item.merlins_inferno.rare_earth_element": "Elemento de Terra Rara",
+  "block.merlins_inferno.palm_leaves": "Folhas de Palmeira",
+  "block.merlins_inferno.palm_sapling": "Muda de Palmeira",
+  "block.merlins_inferno.monazite_sand": "Areia de Monazita",
   "block.merlins_inferno.grave_sand": "Areia de Cova",
   "block.merlins_inferno.runic_gate": "Portão Rúnico",
   "block.merlins_inferno.mundane_gate": "Portão Mundano",
@@ -841,10 +846,10 @@
   "effect.merlins_inferno.paralysis.description": "Preso pela luz das estrelas: você não anda, não pula e não ataca, e nada que você acerte sofre dano.",
   "tooltip.merlins_inferno.innate_evil": "Mal %s (inato)",
   "tooltip.merlins_inferno.innate_holy": "Sagrado %s (inato)",
-  "tooltip.merlins_inferno.home.mundane.wear": "Terreno de casa (Overworld): desgasta %1$s%% menos",
+  "tooltip.merlins_inferno.home.mundane.wear": "Terreno de casa (Overworld, Evergarden): desgasta %1$s%% menos",
   "tooltip.merlins_inferno.home.infernal.wear": "Terreno de casa (Nether, Oblivion): desgasta %1$s%% menos",
   "tooltip.merlins_inferno.home.angelical.wear": "Terreno de casa (El'ysium, o End): desgasta %1$s%% menos",
-  "tooltip.merlins_inferno.home.mundane": "Terreno de casa (Overworld): desgasta %1$s%% menos, minera %2$s%% mais rápido",
+  "tooltip.merlins_inferno.home.mundane": "Terreno de casa (Overworld, Evergarden): desgasta %1$s%% menos, minera %2$s%% mais rápido",
   "tooltip.merlins_inferno.home.infernal": "Terreno de casa (Nether, Oblivion): desgasta %1$s%% menos, minera %2$s%% mais rápido",
   "tooltip.merlins_inferno.home.angelical": "Terreno de casa (El'ysium, o End): desgasta %1$s%% menos, minera %2$s%% mais rápido",
   "item.merlins_inferno.dusk_dross": "Escória do Ocaso",
@@ -914,5 +919,7 @@
   "item.merlins_inferno.paragon_helmet": "Capacete Paragon",
   "item.merlins_inferno.paragon_chestplate": "Peitoral Paragon",
   "item.merlins_inferno.paragon_leggings": "Calças Paragon",
-  "item.merlins_inferno.paragon_boots": "Botas Paragon"
+  "item.merlins_inferno.paragon_boots": "Botas Paragon",
+  "block.merlins_inferno.amber_sapling": "Muda de Amberwood",
+  "block.merlins_inferno.amber_leaves": "Folhas de Amberwood"
 }

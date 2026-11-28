@@ -126,12 +126,8 @@ def noise_settings():
         return {"type": "minecraft:sequence", "sequence": list(rules)}
 
     heights = when({"type": "minecraft:above_preliminary_surface"}, seq(
-        # Vestra: a black shore of blackstone and basalt, with gravel bars
-        when(biome("vestra"), when(floor, seq(
-            when(noise("gravel", 0.08), block("minecraft:gravel")),
-            when(noise("patch", 0.12), block("minecraft:smooth_basalt")),
-            when(noise("surface", 0.25), block("minecraft:basalt")),
-            block("minecraft:blackstone")))),
+        # Vestra: ordinary sand only; mineral deposits replace small patches later.
+        when(biome("vestra"), when(floor, block("minecraft:sand"))),
         when(biome("gloommire"), when(top, when(noise("surface_swamp", 0.05), block("minecraft:mud")))),
         when(biome("amberwood"), when(top, when(dry, seq(
             when(noise("surface", 0.3), block("minecraft:podzol")),
@@ -197,7 +193,7 @@ def merge_tag(namespace, name, values):
 
 # Tree shapes: the same logs in a normal, a tall and an elder form. Elder trees are the mod's own configurations;
 # the monumental ones are structures, not features.
-SAPLING = {"oak": "oak", "birch": "birch", "spruce": "spruce", "pine": "spruce", "dark_oak": "dark_oak", "ashwood": None, "briarwood": "dark_oak"}
+SAPLING = {"oak": "oak", "birch": "birch", "spruce": "spruce", "pine": "spruce", "dark_oak": "dark_oak", "ashwood": None, "briarwood": None}
 TREES = {
     "oak": "minecraft:oak_bees_0002", "oak_tall": "minecraft:fancy_oak_bees_0002", "oak_elder": f"{MOD}:evergarden/elder_oak",
     "birch": "minecraft:birch_bees_0002", "birch_tall": "minecraft:super_birch_bees_0002", "birch_elder": f"{MOD}:evergarden/elder_birch",
@@ -205,8 +201,18 @@ TREES = {
     "spruce_elder": f"{MOD}:evergarden/elder_spruce",
     "dark_oak": "minecraft:dark_oak", "dark_oak_elder": f"{MOD}:evergarden/elder_dark_oak",
     "ashwood": f"{MOD}:ashwood_tree",
-    "briarwood": f"{MOD}:evergarden/briarwood",
+    "briarwood": f"{MOD}:evergarden/briarwood_tree",
 }
+
+
+def briarwood_tree():
+    """Briarwood grows in Ashwood's shapes (the same templates, with Briarwood log and leaves) and crowds together."""
+    generated = os.path.join(OUT, "..", "..", "..", "..", "generated", "resources", "data", MOD, "worldgen", "configured_feature", "ashwood_tree.json")
+    with open(generated, encoding="utf-8") as f:
+        tree = json.load(f)
+    tree["config"]["block_swaps"] = {k: v.replace("ashwood", "briarwood") for k, v in tree["config"]["block_swaps"].items()}
+    tree["config"]["clearance"] = -2
+    write(tree, "worldgen", "configured_feature", "evergarden", "briarwood_tree.json")
 
 
 def elder_trees():
@@ -264,6 +270,8 @@ def webbed_nest():
     Its zones are depths, not biomes: scattered webs in the upper galleries (Outer Webs), thick silk lower down
     (Silk Tunnels), and bone-strewn floors at the bottom (Brood Chambers)."""
     b = load("worldgen", "biome", "plains.json")
+    b["features"][3] = []
+    b["carvers"]["air"] = [c for c in b["carvers"]["air"] if c != "minecraft:canyon"]
     b["features"][9] = ["minecraft:glow_lichen"]
     b["features"][7] = [
         ore("nest_outer_webs", "minecraft:cobweb", "minecraft:air", 5, 9, 4, 30),
@@ -275,6 +283,10 @@ def webbed_nest():
     b["effects"].update({"fog_color": 0x9A9A8E, "sky_color": 0x7FA1C8})
     write(b, "worldgen", "biome", "webbed_nest.json")
     return b
+
+
+UNDEAD = {"minecraft:" + n for n in ("zombie", "zombie_villager", "skeleton", "drowned", "husk", "stray", "bogged", "phantom",
+                                    "wither_skeleton", "zombified_piglin", "zoglin")}
 
 
 def make(name, base, trees, replace=None, effects=None, creature=(), temperature=None, drop_creature=(), extra=None, monsters=None):
@@ -291,6 +303,11 @@ def make(name, base, trees, replace=None, effects=None, creature=(), temperature
         feats = b["features"][index]
         feats.insert(feats.index(after) + 1 if after else 0, feature)
     b["effects"].update(effects or {})
+    # no undead in the Evergarden: none in the spawn lists, and no dungeon rooms, whose spawners are zombies and skeletons
+    b["spawners"]["monster"] = [m for m in b["spawners"]["monster"] if m["type"] not in UNDEAD]
+    b["features"][3] = [f for f in b["features"][3] if not f.startswith("minecraft:monster_room")]
+    # no ravines in the Evergarden (the generator skips canyon carvers anyway; this keeps the data honest)
+    b["carvers"]["air"] = [c for c in b["carvers"]["air"] if c != "minecraft:canyon"]
     b["spawners"]["creature"] = [c for c in b["spawners"]["creature"] if c["type"] not in drop_creature] + list(creature)
     if monsters is not None:
         b["spawners"]["monster"] = list(monsters)
@@ -302,8 +319,8 @@ def make(name, base, trees, replace=None, effects=None, creature=(), temperature
 
 def structures():
     """The monumental trees: one structure per family, all in one set so no two ever stand close."""
-    where = {"oak": ["elderwood_forest", "amberwood", "everspring"], "dark_oak": ["elderwood_forest", "amberwood", "blackbriar_forest"],
-             "ashwood": ["elderwood_forest"], "birch": ["elderwood_forest", "everspring"], "spruce": ["frostpine_woods"]}
+    where = {"oak": ["elderwood_forest"], "dark_oak": ["elderwood_forest", "blackbriar_forest"],
+             "ashwood": ["elderwood_forest"], "birch": ["elderwood_forest"], "spruce": ["frostpine_woods"]}
     weight = {"oak": 5, "dark_oak": 4, "ashwood": 2, "birch": 2, "spruce": 5}
     for kind, at in where.items():
         write({"type": f"{MOD}:giant_tree", "kind": kind, "biomes": [f"{MOD}:{b}" for b in at], "spawn_overrides": {},
@@ -356,11 +373,13 @@ def tags(own):
 
 def biomes():
     elder_trees()
+    briarwood_tree()
     own = {}
-    own["everspring"] = make("everspring", "plains", {"oak": 0.12, "oak_tall": 0.05, "birch": 0.04, "ashwood": 0.02},
+    own["everspring"] = make("everspring", "plains", {},
                              replace="minecraft:trees_plains",
                              effects={"grass_color": 0x86B45A, "foliage_color": 0x6FA347, "sky_color": 0x7FB2E8, "fog_color": 0xC6DCEC},
-                             creature=[spawn("rabbit", 6, 2, 3), spawn("bee", 2, 2, 3)])
+                             creature=[spawn("rabbit", 6, 2, 3), spawn("bee", 2, 2, 3)],
+                             extra=[(9, "merlins_inferno:evergarden/everspring_trees", "minecraft:flower_plains")])
     own["elderwood_forest"] = make("elderwood_forest", "forest",
                                    {"oak": 4, "oak_tall": 2.5, "oak_elder": 0.8, "birch": 1.2, "birch_tall": 0.5, "birch_elder": 0.25, "dark_oak": 1.5,
                                     "dark_oak_elder": 0.4, "spruce": 0.3, "ashwood": 0.5},
@@ -369,11 +388,17 @@ def biomes():
                                    creature=[spawn("fox", 6, 2, 4), spawn("rabbit", 4, 2, 3)],
                                    extra=[(2, "minecraft:forest_rock", "minecraft:amethyst_geode"),
                                           (9, "minecraft:patch_large_fern", "minecraft:glow_lichen")])
-    # no Amberwood timber: the autumn is the biome's foliage colour on oak and dark oak leaves; birch and spruce stay green
-    own["amberwood"] = make("amberwood", "forest", {"oak": 4, "oak_tall": 2, "oak_elder": 0.4, "dark_oak": 2, "birch": 0.8, "spruce": 0.3},
+    # Imported Amberwood templates use vanilla oak logs and their own orange oak-textured leaves.
+    own["amberwood"] = make("amberwood", "forest", {},
                             replace="minecraft:trees_birch_and_oak",
-                            effects={"grass_color": 0xA9A455, "foliage_color": 0xD9912B, "sky_color": 0x86AEDD, "fog_color": 0xD9D2BE},
-                            creature=[spawn("fox", 8, 2, 4), spawn("rabbit", 4, 2, 3)])
+                            effects={"grass_color": 0xA6A16B, "foliage_color": 0xD9912B, "sky_color": 0x86AEDD, "fog_color": 0xD9D2BE},
+                            creature=[spawn("fox", 8, 2, 4), spawn("rabbit", 4, 2, 3)],
+                            extra=[(9, "merlins_inferno:evergarden/amberwood_trees", "minecraft:forest_flowers"),
+                                   (9, "merlins_inferno:evergarden/amberwood_understory", "merlins_inferno:evergarden/amberwood_trees")])
+    # Custom understated mushrooms and pumpkins replace vanilla broad patches only in Amberwood.
+    own["amberwood"]["features"][9] = [f for f in own["amberwood"]["features"][9]
+                                        if f not in ("minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:patch_pumpkin")]
+    write(own["amberwood"], "worldgen", "biome", "amberwood.json")
     own["runic_highlands"] = make("runic_highlands", "windswept_hills", {"spruce": 0.15, "pine": 0.1, "oak": 0.05},
                                   replace="minecraft:trees_windswept_hills", temperature=0.3,
                                   effects={"grass_color": 0x8A9E63, "foliage_color": 0x70894F, "sky_color": 0x84A9D6, "fog_color": 0xC3CFD6},
@@ -386,7 +411,7 @@ def biomes():
     # the wild country. Its monsters are stand-ins from vanilla until the bestiary exists: no undead, by design.
     predators = [spawn("spider", 100, 2, 4), spawn("cave_spider", 40, 2, 3), spawn("witch", 4, 1, 1)]
     own["blackbriar_forest"] = make("blackbriar_forest", "dark_forest",
-                                    {"briarwood": 6, "dark_oak": 3, "dark_oak_elder": 1, "oak_tall": 1},
+                                    {"briarwood": 7, "dark_oak_elder": 0.3},
                                     replace="minecraft:dark_forest_vegetation",
                                     effects={"grass_color": 0x3E6B3A, "foliage_color": 0x2F5A30, "sky_color": 0x6E97C2, "fog_color": 0x8FA596},
                                     drop_creature=("minecraft:sheep", "minecraft:pig", "minecraft:chicken", "minecraft:cow"),
@@ -401,10 +426,19 @@ def biomes():
                             monsters=[spawn("spider", 80, 1, 3), spawn("creeper", 30, 1, 1), spawn("enderman", 6, 1, 1), spawn("witch", 4, 1, 1)],
                             extra=[(9, "minecraft:patch_dead_bush", "minecraft:patch_grass_plain")])
     own["webbed_nest"] = webbed_nest()
-    own["vestra"] = make("vestra", "stony_shore", {}, effects={"sky_color": 0x7C97B8, "fog_color": 0xB4BEC8})
+    own["vestra"] = make("vestra", "stony_shore", {}, extra=[(6, "merlins_inferno:evergarden/monazite_deposit", "minecraft:disk_gravel")], effects={"sky_color": 0x7C97B8, "fog_color": 0xB4BEC8})
+    # Prevent inherited shore decorations from replacing the sand with gravel,
+    # clay, dirt or magma. Underground stone/ore generation stays vanilla.
+    excluded = {"minecraft:disk_gravel", "minecraft:disk_clay", "minecraft:ore_gravel", "minecraft:ore_dirt",
+                "minecraft:underwater_magma", "minecraft:lake_lava_surface", "minecraft:spring_lava"}
+    own["vestra"]["features"] = [[f for f in step if f not in excluded] for step in own["vestra"]["features"]]
+    own["vestra"]["features"][9].insert(0, "merlins_inferno:evergarden/vestra_palm")
+    write(own["vestra"], "worldgen", "biome", "vestra.json")
 
     river = load("worldgen", "biome", "river.json")
-    river["spawners"]["monster"] = [m for m in river["spawners"]["monster"] if m["type"] != "minecraft:drowned"]
+    river["spawners"]["monster"] = [m for m in river["spawners"]["monster"] if m["type"] not in UNDEAD]
+    river["features"][3] = []
+    river["carvers"]["air"] = [c for c in river["carvers"]["air"] if c != "minecraft:canyon"]
     river["spawners"]["water_ambient"] = [spawn("salmon", 6, 1, 5), spawn("cod", 4, 2, 4)]
     write(river, "worldgen", "biome", "evergarden_river.json")
     own["evergarden_river"] = river
