@@ -13,6 +13,8 @@
     "MinecraftMixin",
     "EntityRenderDispatcherMixin",
     "CameraMixin",
+    "EpicFightGeoChestMixin",
+    "EpicFightGeoLimbMixin",
     "ItemRendererMixin",
     "EntityMixin",
     "LocalPlayerMixin",
