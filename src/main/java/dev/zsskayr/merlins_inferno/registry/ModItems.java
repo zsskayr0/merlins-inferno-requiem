@@ -784,13 +784,13 @@ public final class ModItems {
             props -> new dev.zsskayr.merlins_inferno.item.MaterialBowItem(props.durability(2200), 2.5D, LUMINITE_GEM));
 
     public static final DeferredItem<ArmorItem> LUMINITE_HELMET = ITEMS.registerItem("luminite_helmet",
-            props -> new ArmorItem(ModArmorMaterials.LUMINITE, ArmorItem.Type.HELMET, props.durability(ArmorItem.Type.HELMET.getDurability(160))));
+            props -> new dev.zsskayr.merlins_inferno.item.LuminiteArmorItem(ModArmorMaterials.LUMINITE, ArmorItem.Type.HELMET, props.durability(ArmorItem.Type.HELMET.getDurability(160))));
     public static final DeferredItem<ArmorItem> LUMINITE_CHESTPLATE = ITEMS.registerItem("luminite_chestplate",
-            props -> new ArmorItem(ModArmorMaterials.LUMINITE, ArmorItem.Type.CHESTPLATE, props.durability(ArmorItem.Type.CHESTPLATE.getDurability(160))));
+            props -> new dev.zsskayr.merlins_inferno.item.LuminiteArmorItem(ModArmorMaterials.LUMINITE, ArmorItem.Type.CHESTPLATE, props.durability(ArmorItem.Type.CHESTPLATE.getDurability(160))));
     public static final DeferredItem<ArmorItem> LUMINITE_LEGGINGS = ITEMS.registerItem("luminite_leggings",
-            props -> new ArmorItem(ModArmorMaterials.LUMINITE, ArmorItem.Type.LEGGINGS, props.durability(ArmorItem.Type.LEGGINGS.getDurability(160))));
+            props -> new dev.zsskayr.merlins_inferno.item.LuminiteArmorItem(ModArmorMaterials.LUMINITE, ArmorItem.Type.LEGGINGS, props.durability(ArmorItem.Type.LEGGINGS.getDurability(160))));
     public static final DeferredItem<ArmorItem> LUMINITE_BOOTS = ITEMS.registerItem("luminite_boots",
-            props -> new ArmorItem(ModArmorMaterials.LUMINITE, ArmorItem.Type.BOOTS, props.durability(ArmorItem.Type.BOOTS.getDurability(160))));
+            props -> new dev.zsskayr.merlins_inferno.item.LuminiteArmorItem(ModArmorMaterials.LUMINITE, ArmorItem.Type.BOOTS, props.durability(ArmorItem.Type.BOOTS.getDurability(160))));
 
     /** Points at the nearest unclaimed meteor of this world - see StarSeekerItem. */
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.StarSeekerItem> STAR_SEEKER = ITEMS.registerItem("star_seeker",
