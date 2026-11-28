@@ -33,7 +33,7 @@ public final class PandoraDisplayRecipes {
 
     private static ItemStack stack(Ingredient ingredient) {
         return switch (ingredient) {
-            case BOOK -> new ItemStack(ModItems.BOOK_OF_CONTRACTS.get());
+            case BOOK -> new ItemStack(ModItems.SOUL_OF_GREED.get());
             case EVE -> new ItemStack(ModItems.EVES_SECRET.get());
             case FLAME -> new ItemStack(ModItems.FLAME_OF_GOD.get());
             case STAR -> new ItemStack(Items.NETHER_STAR);

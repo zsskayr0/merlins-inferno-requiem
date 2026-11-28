@@ -107,7 +107,7 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
 
     private static Ingredient ingredient(ItemStack stack) {
         if (stack.isEmpty()) return Ingredient.EMPTY;
-        if (stack.is(ModItems.BOOK_OF_CONTRACTS.get())) return Ingredient.BOOK;
+        if (stack.is(ModItems.SOUL_OF_GREED.get())) return Ingredient.BOOK;
         if (stack.is(ModItems.EVES_SECRET.get())) return Ingredient.EVE;
         if (stack.is(ModItems.FLAME_OF_GOD.get())) return Ingredient.FLAME;
         if (stack.is(Items.NETHER_STAR)) return Ingredient.STAR;

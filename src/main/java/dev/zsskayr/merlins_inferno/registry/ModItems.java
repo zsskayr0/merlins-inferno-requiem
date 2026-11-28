@@ -301,10 +301,35 @@ public final class ModItems {
     public static final DeferredItem<Item> CELESTIAL_ESSENCE = ITEMS.registerSimpleItem("celestial_essence", new Item.Properties());
     public static final DeferredItem<Item> DAEDRIC_ESSENCE = ITEMS.registerSimpleItem("daedric_essence", new Item.Properties());
 
-    // Souls are reserved for future progression; no survival sources or uses yet.
-    public static final DeferredItem<Item> SOUL_OF_DISSENT = ITEMS.registerSimpleItem("soul_of_dissent", new Item.Properties());
-    public static final DeferredItem<Item> SOUL_OF_RADIANCE = ITEMS.registerSimpleItem("soul_of_radiance", new Item.Properties());
-    public static final DeferredItem<Item> SOUL_OF_BECOMING = ITEMS.registerSimpleItem("soul_of_becoming", new Item.Properties());
+    // Seals: transcendence catalysts tied to the wings; no survival sources or uses yet.
+    public static final DeferredItem<Item> SEAL_OF_DISSENT = ITEMS.registerSimpleItem("seal_of_dissent", new Item.Properties());
+    public static final DeferredItem<Item> SEAL_OF_RADIANCE = ITEMS.registerSimpleItem("seal_of_radiance", new Item.Properties());
+    public static final DeferredItem<Item> SEAL_OF_BECOMING = ITEMS.registerSimpleItem("seal_of_becoming", new Item.Properties());
+
+    // Infernal route: the 7 boss Souls (one per Deadly Sin) and each boss's Lore Fragment (50% boss drop, read on use).
+    // Andras' Soul of Greed is also his Pandora Box key (replaced the old Book of Contracts).
+    public static final DeferredItem<Item> SOUL_OF_GREED = ITEMS.registerSimpleItem("soul_of_greed",
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<Item> SOUL_OF_GLUTTONY = ITEMS.registerSimpleItem("soul_of_gluttony", new Item.Properties());
+    public static final DeferredItem<Item> SOUL_OF_WRATH = ITEMS.registerSimpleItem("soul_of_wrath", new Item.Properties());
+    public static final DeferredItem<Item> SOUL_OF_ENVY = ITEMS.registerSimpleItem("soul_of_envy", new Item.Properties());
+    public static final DeferredItem<Item> SOUL_OF_LUST = ITEMS.registerSimpleItem("soul_of_lust", new Item.Properties());
+    public static final DeferredItem<Item> SOUL_OF_DESPAIR = ITEMS.registerSimpleItem("soul_of_despair", new Item.Properties());
+    public static final DeferredItem<Item> SOUL_OF_PRIDE = ITEMS.registerSimpleItem("soul_of_pride", new Item.Properties());
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.LoreFragmentItem> FRAGMENT_ANDRAS = ITEMS.registerItem("fragment_andras",
+            dev.zsskayr.merlins_inferno.item.LoreFragmentItem::new);
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.LoreFragmentItem> FRAGMENT_MARAGOTH = ITEMS.registerItem("fragment_maragoth",
+            dev.zsskayr.merlins_inferno.item.LoreFragmentItem::new);
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.LoreFragmentItem> FRAGMENT_SAMAEL = ITEMS.registerItem("fragment_samael",
+            dev.zsskayr.merlins_inferno.item.LoreFragmentItem::new);
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.LoreFragmentItem> FRAGMENT_CAIN = ITEMS.registerItem("fragment_cain",
+            dev.zsskayr.merlins_inferno.item.LoreFragmentItem::new);
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.LoreFragmentItem> FRAGMENT_JASON = ITEMS.registerItem("fragment_jason",
+            dev.zsskayr.merlins_inferno.item.LoreFragmentItem::new);
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.LoreFragmentItem> FRAGMENT_ORPHEUS = ITEMS.registerItem("fragment_orpheus",
+            dev.zsskayr.merlins_inferno.item.LoreFragmentItem::new);
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.LoreFragmentItem> FRAGMENT_LUCIUS = ITEMS.registerItem("fragment_lucius",
+            dev.zsskayr.merlins_inferno.item.LoreFragmentItem::new);
 
     // Mirrors Rowanwood's own 2-stage chain: refined Lyrium + Diamond + Angelic Essence crafts
     // into this Scrap, which then smelts into the actual Bar (see
@@ -641,10 +666,8 @@ public final class ModItems {
             props -> new DeferredSpawnEggItem(ModEntityTypes.DRUID, 0x4A6B3D, 0xC9A66B, props));
 
     // --- Circle 1 -> 2: the three boss key items (one per route) and the Pandora Box they are offered to.
-    // Andras drops the Book of Contracts, Ostara Eve's Secret, Elias the Flame of God. Placed with the
+    // Andras drops the Soul of Greed (declared with the other Souls), Ostara Eve's Secret, Elias the Flame of God. Placed with the
     // Nether Star in the Pandora Box (see menu.PandoraBoxMenu). ---
-    public static final DeferredItem<Item> BOOK_OF_CONTRACTS = ITEMS.registerSimpleItem("book_of_contracts",
-            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
     /** Also edible - Ostara's fruit: an enchanted golden apple's blessings for twenty minutes (but then it is gone as a key). */
     public static final DeferredItem<Item> EVES_SECRET = ITEMS.registerSimpleItem("eves_secret",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant().food(new FoodProperties.Builder().nutrition(8).saturationModifier(1.2F).alwaysEdible()
@@ -715,7 +738,7 @@ public final class ModItems {
     // --- Circle 1 legendary swords (one per route, equal power): the Hollow Relic (very rare boss/miniboss drop, one use) is the crafting core of each. ---
     public static final DeferredItem<SwordItem> HOLLOW_RELIC = ITEMS.registerItem("hollow_relic",
             props -> new SwordItem(ModTiers.HOLLOW_RELIC, props.rarity(Rarity.UNCOMMON).attributes(SwordItem.createAttributes(ModTiers.HOLLOW_RELIC, 3, -2.4F))));
-    /** Dropped by Grymn and Andras, or made from a Book of Contracts (nine per book). */
+    /** Dropped by Grymn and Andras, or made from a Soul of Greed (nine per soul). */
     public static final DeferredItem<Item> HELL_SEAL = ITEMS.registerSimpleItem("hell_seal", new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant());
     /** An axe, not a sword: heavy and slow, burns what it hits, and bullies the weak - see DebtCollectorHandler. */
     public static final DeferredItem<AxeItem> DEBT_COLLECTOR = ITEMS.registerItem("debt_collector",
