@@ -43,7 +43,7 @@ public final class EvergardenWorld {
     private static final double MAX_VALLEY = 320.0;
     private static final int VOLCANO_CELL = 2600;
     /** Full width from which a river is strong enough to cut its valley through a mountain belt. */
-    private static final double GIANT_RIVER = 40.0;
+    private static final double GIANT_RIVER = 46.0;
     /** Mountain uplift, in blocks, above which lesser rivers are left out. */
     private static final double MOUNTAIN_FOOT = 10.0;
 
@@ -382,7 +382,8 @@ public final class EvergardenWorld {
 
     /** Full channel width for a flow. */
     public static double widthOf(int flow) {
-        return Math.max(5.0, Math.min(190.0, 1.1 * Math.pow(flow, 1.1)));
+        // even the smallest stream is a proper brook, a few strides across
+        return Math.min(190.0, 6.0 + 1.1 * Math.pow(flow, 1.1));
     }
 
     /** Lake radius for the flow gathered by a basin with no way out. */
@@ -510,8 +511,11 @@ public final class EvergardenWorld {
      */
     private double valleyGround(double x, double z, double natural, double e, double uplift) {
         double fade = Noise.smoothstep(MOUNTAIN_FOOT * 0.4, MOUNTAIN_FOOT * 2.5, uplift);
-        double mx = x + 26.0 * nMeander.fbm(x / 190.0, z / 190.0, 2);
-        double mz = z + 26.0 * nMeander.fbm(x / 190.0 + 57.0, z / 190.0 - 41.0, 2);
+        // the channels wander at two scales: broad loops, and the smaller bends within them
+        double mx = x + 52.0 * nMeander.fbm(x / 420.0, z / 420.0, 2) + 26.0 * nMeander.fbm(x / 150.0 + 311.0, z / 150.0 - 97.0, 2)
+                + 6.0 * nMeander.fbm(x / 55.0 - 71.0, z / 55.0 + 13.0, 1);
+        double mz = z + 52.0 * nMeander.fbm(x / 420.0 + 57.0, z / 420.0 - 41.0, 2) + 26.0 * nMeander.fbm(x / 150.0 - 233.0, z / 150.0 + 179.0, 2)
+                + 6.0 * nMeander.fbm(x / 55.0 + 88.0, z / 55.0 - 140.0, 1);
         float[] s = segments(Math.floorDiv((int) Math.floor(x), CELL), Math.floorDiv((int) Math.floor(z), CELL));
         int coastCap = SEA_TOP + (int) (e * 400.0);
         double low = natural, hold = -1e9;
@@ -528,18 +532,19 @@ public final class EvergardenWorld {
             }
             double edge = Math.max(0, Math.sqrt(ox * ox + oz * oz) - half);
             double len = Math.sqrt(len2);
-            double level = Math.min(Math.floor(reachLevel(s, i, Math.max(0, t - BANK_REACH / Math.max(1.0, len)), len) + 1e-4), coastCap);
-            // the valley sides follow the river's fall smoothly (not its single steps and falls), so they never break
-            // into ledges; only the bank right at the water keeps to the water's own level
-            double slope = Math.min(s[i + 6] + (s[i + 7] - s[i + 6]) * t, coastCap);
-            double drop = natural - (slope + 1.2);
+            // the bank answers for the water a few blocks upstream of it too, where a step in the level lies beside it
+            double bank = Math.floor(reachLevel(s, i, Math.max(0, t - 3.0 / Math.max(1.0, len)), len, BANK_RAMP) + 1e-4);
+            double level = Math.min(bank, coastCap);
+            // the valley sides come down to the banks' level, which past a waterfall slopes down after the water
+            double drop = natural - (level + 1.2);
             double side = Math.max(12.0 + 0.24 * half, Math.min(MAX_VALLEY, 6.0 + drop * 5.0));
             if (edge < side) {
-                double pulled = Noise.lerp(Math.min(natural, Math.min(slope, level) + 0.6), natural, Noise.smoothstep(0.0, 1.0, edge / side));
+                double pulled = Noise.lerp(Math.min(natural, level + 0.6), natural, Noise.smoothstep(0.0, 1.0, edge / side));
                 low = Math.min(low, lesser ? Noise.lerp(pulled, natural, fade) : pulled);
             }
             // the bank holds its water in, flush with it (no step up from the water), and falls away gently behind
-            hold = Math.max(hold, level + 0.3 - Math.max(0, edge - 4.0) * 0.4);
+            // (the water's own cap toward the coast comes from its own column, which may lie a block higher)
+            hold = Math.max(hold, Math.min(bank, coastCap + 1) + 0.3 - Math.max(0, edge - 4.0) * 0.4);
         }
         return Math.max(low, hold);
     }
@@ -549,21 +554,28 @@ public final class EvergardenWorld {
      * falls away under the river) is taken at once, in a waterfall a few blocks across at the middle of the stretch,
      * instead of a long staircase of rapids.
      */
-    private static double reachLevel(float[] s, int i, double t, double len) {
+    private static double reachLevel(float[] s, int i, double t, double len, double ramp) {
         double l0 = s[i + 6], l1 = s[i + 7], drop = l0 - l1;
         if (drop < 2.5) {
             return l0 + (l1 - l0) * t;
         }
-        double w = Math.min(0.5, 1.5 / Math.max(1.0, len));
-        return l0 - drop * Noise.smoothstep(0.5 - w, 0.5 + w, t);
+        double span = Math.max(1.0, len);
+        double w = Math.min(0.5, 1.5 / span);
+        return l0 - drop * Noise.smoothstep(0.5 - w, Math.min(1.0, 0.5 + w + ramp / span), t);
     }
 
-    /** Blocks upstream of a point whose water its banks still hold in: the pool above a fall keeps its banks past it. */
-    private static final double BANK_REACH = 8.0;
+    /**
+     * Blocks over which the ground beside a waterfall comes down after it: the water drops at once, the banks follow
+     * on a slope (always above the water, so the pool above stays held), never as a wall across the valley.
+     */
+    private static final double BANK_RAMP = 18.0;
 
     public void river(double x, double z, RiverHit hit) {
-        double mx = x + 26.0 * nMeander.fbm(x / 190.0, z / 190.0, 2);
-        double mz = z + 26.0 * nMeander.fbm(x / 190.0 + 57.0, z / 190.0 - 41.0, 2);
+        // the channels wander at two scales: broad loops, and the smaller bends within them
+        double mx = x + 52.0 * nMeander.fbm(x / 420.0, z / 420.0, 2) + 26.0 * nMeander.fbm(x / 150.0 + 311.0, z / 150.0 - 97.0, 2)
+                + 6.0 * nMeander.fbm(x / 55.0 - 71.0, z / 55.0 + 13.0, 1);
+        double mz = z + 52.0 * nMeander.fbm(x / 420.0 + 57.0, z / 420.0 - 41.0, 2) + 26.0 * nMeander.fbm(x / 150.0 - 233.0, z / 150.0 + 179.0, 2)
+                + 6.0 * nMeander.fbm(x / 55.0 + 88.0, z / 55.0 - 140.0, 1);
         float[] s = segments(Math.floorDiv((int) Math.floor(x), CELL), Math.floorDiv((int) Math.floor(z), CELL));
         double best = Double.MAX_VALUE, bestW = 0, bestL = 0, held = -1e9;
         for (int i = 0; i < s.length; i += SEG) {
@@ -576,12 +588,12 @@ public final class EvergardenWorld {
             double edge = Math.sqrt(ox * ox + oz * oz) - half;
             double len = Math.sqrt(len2);
             if (edge < 5.0) {
-                held = Math.max(held, reachLevel(s, i, Math.max(0, t - BANK_REACH / Math.max(1.0, len)), len));
+                held = Math.max(held, reachLevel(s, i, t, len, BANK_RAMP));
             }
             if (edge < best) {
                 best = edge;
                 bestW = half * 2;
-                bestL = reachLevel(s, i, t, len);
+                bestL = reachLevel(s, i, t, len, 0.0);
             }
         }
         hit.edge = best;

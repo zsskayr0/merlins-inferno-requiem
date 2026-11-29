@@ -215,6 +215,29 @@ def tidy_crown(g, leaves, blossom):
         g[loose | stray] = 0
 
 
+def lay_root_tips(g, wood_ids):
+    """Lays down the root tips that climb into the air: a piece of wood low on the tree (in the first 14 layers, above
+    the 3 at the ground) that joins neither the trunk nor a branch above is brought down to the ground layer, one block
+    per column, so the root runs on along the soil instead of rising as a spike."""
+    from scipy import ndimage
+    wood = np.isin(g, list(wood_ids))
+    foot = int(np.nonzero(wood.any(axis=(1, 2)))[0].min())
+    top = min(g.shape[0], foot + 14)
+    up = wood[foot:top].copy()
+    up[:3] = False
+    labels, n = ndimage.label(up, structure=np.ones((3, 3, 3)))
+    for k in range(1, n + 1):
+        piece = labels == k
+        if piece[-1].any():
+            continue  # reaches the top of the band: the trunk or a real branch
+        ys, zs, xs = np.nonzero(piece)
+        kind = g[foot + ys[0], zs[0], xs[0]]
+        g[foot + ys, zs, xs] = 0
+        for z, x in set(zip(zs.tolist(), xs.tolist())):
+            if g[foot, z, x] == 0:
+                g[foot, z, x] = kind
+
+
 def convert_tree(path):
     b, d = load_mcedit(path)
     pal = Palette()
@@ -238,6 +261,7 @@ def convert_tree(path):
                                                  "up": "false"}))
     # anything else (glass, wool, clay, glowstone, fences, stray blocks) is dropped
     tidy_crown(g, leaves, np.isin(b, list(BLOSSOM_IDS)))
+    lay_root_tips(g, set(log.values()) | {wood})
     # trim to the tree's own box
     occupied = np.nonzero(g)
     y0, y1 = occupied[0].min(), occupied[0].max() + 1

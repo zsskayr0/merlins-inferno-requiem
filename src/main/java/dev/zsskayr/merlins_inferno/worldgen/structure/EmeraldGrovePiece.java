@@ -30,8 +30,8 @@ import dev.zsskayr.merlins_inferno.worldgen.feature.YmirTouchedProcessor;
 
 /**
  * One tree or ruin of the Emerald Grove (see {@link EmeraldGroveStructure}), turned about its foot. After the template
- * is pasted the piece fills under whatever was left hanging on a slope: earth under a tree's lowest wood (roots should
- * reach the ground), masonry under a ruin's foundation courses.
+ * is pasted the piece fills under a ruin's foundation courses left hanging on a slope with masonry; a tree's roots stay
+ * as they are, with only the plants under them turned to dirt (never soil heaped into the air or the water).
  */
 public class EmeraldGrovePiece extends TemplateStructurePiece {
     private static final int FILL_DEPTH = 10;
@@ -90,7 +90,7 @@ public class EmeraldGrovePiece extends TemplateStructurePiece {
         super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
         int lowest = this.templatePosition.getY() + (ruin ? 2 : this.pivot.getY() + 3);
         List<Block> footing = ruin ? MASONRY : List.of(ModBlocks.ROWANWOOD_LOG.get(), ModBlocks.ROWANWOOD_WOOD.get());
-        BlockState fill = ruin ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.ROOTED_DIRT.defaultBlockState();
+        BlockState fill = ruin ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.DIRT.defaultBlockState();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (Block block : footing) {
             for (StructureTemplate.StructureBlockInfo info : this.template.filterBlocks(this.templatePosition, this.placeSettings, block)) {
@@ -102,6 +102,11 @@ public class EmeraldGrovePiece extends TemplateStructurePiece {
                     cursor.set(at.getX(), at.getY() - dy, at.getZ());
                     BlockState below = level.getBlockState(cursor);
                     if (!below.canBeReplaced() && below.getFluidState().isEmpty()) {
+                        break;
+                    }
+                    // a tree's roots are its own: no soil is heaped under them into the air or the water, only the
+                    // plants they come down on give way to dirt
+                    if (!ruin && (below.isAir() || !below.getFluidState().isEmpty())) {
                         break;
                     }
                     level.setBlock(cursor, fill, Block.UPDATE_CLIENTS);
