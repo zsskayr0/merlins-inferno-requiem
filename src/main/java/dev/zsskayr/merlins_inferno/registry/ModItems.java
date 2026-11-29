@@ -166,7 +166,8 @@ public final class ModItems {
     // An eighth of a crystal (125 mB): fine control of a Hellforge's fuel level, and so its heat.
     public static final DeferredItem<Item> LAVA_SHARD = ITEMS.registerSimpleItem("lava_shard", new Item.Properties().fireResistant());
     public static final DeferredItem<Item> SOUL_LAVA_SHARD = ITEMS.registerSimpleItem("soul_lava_shard", new Item.Properties().fireResistant());
-    public static final DeferredItem<Item> YMIRS_BLOOD_CRYSTAL = ITEMS.registerSimpleItem("ymirs_blood_crystal", new Item.Properties().fireResistant().stacksTo(64));
+    public static final DeferredItem<Item> YMIRS_BLOOD_SHARD = ITEMS.registerSimpleItem("ymirs_blood_shard", new Item.Properties().fireResistant());
+    public static final DeferredItem<Item> YMIRS_BLOOD_CRYSTAL = ITEMS.registerSimpleItem("ymirs_blood_crystal", new Item.Properties().fireResistant().stacksTo(16));
     public static final DeferredItem<Item> BINDING_CRYSTAL = ITEMS.registerSimpleItem("binding_crystal", new Item.Properties().stacksTo(64));
     public static final DeferredItem<Item> LAVA_CRYSTAL = ITEMS.registerSimpleItem("lava_crystal", new Item.Properties().fireResistant().stacksTo(16));
     public static final DeferredItem<Item> WITHERED_BONE = ITEMS.registerSimpleItem("withered_bone", new Item.Properties().fireResistant());
@@ -493,7 +494,10 @@ public final class ModItems {
             props -> new dev.zsskayr.merlins_inferno.item.HauntedBoatItem(props.stacksTo(1).fireResistant()));
 
     public static final DeferredItem<BlockItem> ROWANWOOD_LOG_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ROWANWOOD_LOG);
-    public static final DeferredItem<BlockItem> ROWANWOOD_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ROWANWOOD_LEAVES);
+    public static final DeferredItem<BlockItem> ROWANWOOD_WOOD_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ROWANWOOD_WOOD);
+    public static final DeferredItem<BlockItem> YMIR_TOUCHED_LOG_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.YMIR_TOUCHED_LOG);
+    public static final DeferredItem<BlockItem> YMIR_TOUCHED_WOOD_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.YMIR_TOUCHED_WOOD);
+    public static final DeferredItem<BlockItem> ROWANWOOD_LEAVES_ITEM =ITEMS.registerSimpleBlockItem(ModBlocks.ROWANWOOD_LEAVES);
 
     // --- Lyrium geode blocks (see ModBlocks). The cluster drops Raw Lyrium. ---
     public static final DeferredItem<BlockItem> LYRIUM_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.LYRIUM_BLOCK);

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "merlins_inferno:ymirs_blood_crystal"
+    }
+  ],
+  "result": {
+    "id": "merlins_inferno:ymirs_blood_shard",
+    "count": 8
+  }
+}

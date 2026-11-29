@@ -46,6 +46,11 @@ public final class MagmaticMeltingJeiCategory implements IRecipeCategory<ForgeTh
     public void setRecipe(IRecipeLayoutBuilder builder, ForgeThermalData.Melting melting, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, MagmaticMeltingText.INPUT_X, MagmaticMeltingText.INPUT_Y)
                 .addItemStacks(MagmaticMeltingText.inputs(melting));
+        ItemStack binder = MagmaticMeltingText.binder(melting), crystal = MagmaticMeltingText.crystal(melting);
+        if (!binder.isEmpty() && !crystal.isEmpty()) {
+            builder.addSlot(RecipeIngredientRole.INPUT, MagmaticMeltingText.BINDER_X, MagmaticMeltingText.BINDER_Y).addItemStack(binder);
+            builder.addSlot(RecipeIngredientRole.OUTPUT, MagmaticMeltingText.CRYSTAL_X, MagmaticMeltingText.CRYSTAL_Y).addItemStack(crystal);
+        }
         var fluid = MagmaticMeltingText.fluid(melting);
         if (fluid != null) builder.addSlot(RecipeIngredientRole.OUTPUT, MagmaticMeltingText.TANK_X, MagmaticMeltingText.TANK_Y)
                 .setFluidRenderer(melting.amount(), false, MagmaticMeltingText.TANK_W, MagmaticMeltingText.TANK_H)
@@ -62,5 +67,11 @@ public final class MagmaticMeltingJeiCategory implements IRecipeCategory<ForgeTh
     @Override
     public void getTooltip(ITooltipBuilder tooltip, ForgeThermalData.Melting melting, IRecipeSlotsView slots, double mouseX, double mouseY) {
         if (ForgePanel.overGauge(mouseX, mouseY, MagmaticMeltingText.GAUGE_H)) tooltip.addAll(MagmaticMeltingText.gaugeTooltip(melting));
+        if (!melting.crystal().isEmpty() && (over(mouseX, mouseY, MagmaticMeltingText.BINDER_X, MagmaticMeltingText.BINDER_Y)
+                || over(mouseX, mouseY, MagmaticMeltingText.CRYSTAL_X, MagmaticMeltingText.CRYSTAL_Y))) tooltip.addAll(MagmaticMeltingText.routeTooltip());
+    }
+
+    private static boolean over(double mouseX, double mouseY, int x, int y) {
+        return mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16;
     }
 }

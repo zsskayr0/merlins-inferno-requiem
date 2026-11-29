@@ -1,0 +1,11 @@
+{
+  "type": "melting",
+  "tag": "merlins_inferno:ymir_touched_logs",
+  "fluid": "merlins_inferno:ymirs_blood",
+  "amount": 1000,
+  "time": 400,
+  "min_temperature": 2773.15,
+  "min_core_tier": 2,
+  "heat_fluid": "merlins_inferno:soul_lava",
+  "crystal": "merlins_inferno:ymirs_blood_crystal"
+}

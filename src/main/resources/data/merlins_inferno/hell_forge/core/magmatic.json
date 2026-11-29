@@ -11,6 +11,7 @@
   "operation": "heating",
   "allowed_fuels": [
     "minecraft:lava_bucket",
-    "merlins_inferno:soul_lava_bucket"
+    "merlins_inferno:soul_lava_bucket",
+    "merlins_inferno:ymirs_blood_bucket"
   ]
 }

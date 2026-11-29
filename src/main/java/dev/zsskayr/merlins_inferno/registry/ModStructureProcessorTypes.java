@@ -19,6 +19,10 @@ public final class ModStructureProcessorTypes {
     public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<BlockPaletteSwapProcessor>> BLOCK_PALETTE_SWAP =
             STRUCTURE_PROCESSOR_TYPES.register("block_palette_swap", () -> () -> BlockPaletteSwapProcessor.CODEC);
 
+    // A share of a Rowanwood tree's trunk blocks become Ymir-Touched Log/Wood - see YmirTouchedProcessor.
+    public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<dev.zsskayr.merlins_inferno.worldgen.feature.YmirTouchedProcessor>> YMIR_TOUCHED =
+            STRUCTURE_PROCESSOR_TYPES.register("ymir_touched", () -> () -> dev.zsskayr.merlins_inferno.worldgen.feature.YmirTouchedProcessor.CODEC);
+
     private ModStructureProcessorTypes() {
     }
 

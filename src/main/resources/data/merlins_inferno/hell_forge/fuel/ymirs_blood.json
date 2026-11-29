@@ -8,6 +8,7 @@
   "fuel_value": 20000,
   "min_temperature": 1073.15,
   "max_temperature": 3773.15,
+  "magmatic_min_temperature": 2873.15,
   "response_ticks": 90,
   "heat_capacity": 30,
   "flicker": 2,
@@ -15,5 +16,8 @@
   "tint": "FFFFFF",
   "particle": "minecraft:flame",
   "ui_color": "2D604B",
+  "item_values": {
+    "merlins_inferno:ymirs_blood_shard": 2500
+  },
   "burn_rate": 0.5
 }

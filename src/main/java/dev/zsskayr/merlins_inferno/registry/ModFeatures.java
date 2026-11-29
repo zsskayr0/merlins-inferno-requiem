@@ -32,6 +32,9 @@ public final class ModFeatures {
     public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.EverspringTreesFeature> EVERSPRING_TREES =
             FEATURES.register("everspring_trees", dev.zsskayr.merlins_inferno.worldgen.feature.EverspringTreesFeature::new);
 
+    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature> BEE_NEST =
+            FEATURES.register("bee_nest", dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature::new);
+
     // Pastes a randomly-picked pre-made NBT structure (see StructurePasteConfiguration) instead of
     // growing a procedural tree - used for the Old Growth Pine Taiga fir trees ported from a
     // friend's structure-based tree pack, which ship as ready-made NBT shapes rather than a

@@ -69,6 +69,14 @@ public final class ModBlockStateProvider extends BlockStateProvider {
         // Rowanwood
         logBlock(ModBlocks.ROWANWOOD_LOG.get());
         itemModels().simpleBlockItem(ModBlocks.ROWANWOOD_LOG.get());
+        // Wood = bark on all six faces, reusing the log's side texture.
+        axisBlock(ModBlocks.ROWANWOOD_WOOD.get(), blockTexture(ModBlocks.ROWANWOOD_LOG.get()), blockTexture(ModBlocks.ROWANWOOD_LOG.get()));
+        itemModels().simpleBlockItem(ModBlocks.ROWANWOOD_WOOD.get());
+        // Ymir-Touched Log/Wood: the same trunks, darker, veined with Ymir's Blood.
+        axisBlock(ModBlocks.YMIR_TOUCHED_LOG.get(), blockTexture(ModBlocks.YMIR_TOUCHED_LOG.get()), modLoc("block/ymir_touched_log_top"));
+        itemModels().simpleBlockItem(ModBlocks.YMIR_TOUCHED_LOG.get());
+        axisBlock(ModBlocks.YMIR_TOUCHED_WOOD.get(), blockTexture(ModBlocks.YMIR_TOUCHED_LOG.get()), blockTexture(ModBlocks.YMIR_TOUCHED_LOG.get()));
+        itemModels().simpleBlockItem(ModBlocks.YMIR_TOUCHED_WOOD.get());
         simpleBlock(ModBlocks.ROWANWOOD_LEAVES.get());
         itemModels().simpleBlockItem(ModBlocks.ROWANWOOD_LEAVES.get());
 

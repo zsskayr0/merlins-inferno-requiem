@@ -20,6 +20,12 @@ final class MagmaticMeltingEmiRecipe extends BasicEmiRecipe {
         inputs.add(EmiIngredient.of(MagmaticMeltingText.inputs(melting).stream().map(EmiStack::of).toList()));
         var fluid = MagmaticMeltingText.fluid(melting);
         if (fluid != null) outputs.add(EmiStack.of(fluid, melting.amount()));
+        var binder = MagmaticMeltingText.binder(melting);
+        var crystal = MagmaticMeltingText.crystal(melting);
+        if (!binder.isEmpty() && !crystal.isEmpty()) {
+            inputs.add(EmiStack.of(binder));
+            outputs.add(EmiStack.of(crystal));
+        }
     }
 
     @Override
@@ -27,6 +33,12 @@ final class MagmaticMeltingEmiRecipe extends BasicEmiRecipe {
         widgets.addDrawable(0, 0, MagmaticMeltingText.WIDTH, MagmaticMeltingText.HEIGHT,
                 (graphics, mouseX, mouseY, delta) -> MagmaticMeltingText.draw(graphics, melting, false));
         widgets.addSlot(inputs.getFirst(), MagmaticMeltingText.INPUT_X - 1, MagmaticMeltingText.INPUT_Y - 1);
+        if (inputs.size() > 1 && outputs.size() > 1) {
+            widgets.addSlot(inputs.get(1), MagmaticMeltingText.BINDER_X - 1, MagmaticMeltingText.BINDER_Y - 1);
+            widgets.addSlot(outputs.get(1), MagmaticMeltingText.CRYSTAL_X - 1, MagmaticMeltingText.CRYSTAL_Y - 1).recipeContext(this);
+            widgets.addTooltipText(MagmaticMeltingText.routeTooltip(), MagmaticMeltingText.BINDER_X - 1, MagmaticMeltingText.BINDER_Y - 1, 18, 18);
+            widgets.addTooltipText(MagmaticMeltingText.routeTooltip(), MagmaticMeltingText.CRYSTAL_X - 1, MagmaticMeltingText.CRYSTAL_Y - 1, 18, 18);
+        }
         widgets.addFillingArrow(MagmaticMeltingText.ARROW_X, MagmaticMeltingText.ARROW_Y, MagmaticMeltingText.arrowMillis(melting));
         if (!outputs.isEmpty()) widgets.addTank(outputs.getFirst(), MagmaticMeltingText.TANK_X - 1, MagmaticMeltingText.TANK_Y - 1,
                 MagmaticMeltingText.TANK_W + 2, MagmaticMeltingText.TANK_H + 2, melting.amount()).drawBack(false).recipeContext(this);

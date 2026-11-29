@@ -99,6 +99,9 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.HAUNTED_HANGING_SIGN_ITEM.get());
                         output.accept(ModItems.HAUNTED_BOAT.get());
                         output.accept(ModItems.ROWANWOOD_LOG_ITEM.get());
+                        output.accept(ModItems.ROWANWOOD_WOOD_ITEM.get());
+                        output.accept(ModItems.YMIR_TOUCHED_LOG_ITEM.get());
+                        output.accept(ModItems.YMIR_TOUCHED_WOOD_ITEM.get());
                         output.accept(ModItems.ROWANWOOD_LEAVES_ITEM.get());
                         output.accept(ModItems.ELDREN_INGOT.get());
                         output.accept(ModItems.ELDREN_BLOCK_ITEM.get());
@@ -156,6 +159,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.SOUL_LAVA_CRYSTAL.get());
                         output.accept(ModItems.LAVA_SHARD.get());
                         output.accept(ModItems.SOUL_LAVA_SHARD.get());
+                        output.accept(ModItems.YMIRS_BLOOD_SHARD.get());
                         output.accept(ModItems.SOUL_MAGMA_ITEM.get());
                         output.accept(dev.zsskayr.merlins_inferno.registry.ModFluids.SOUL_LAVA_BUCKET.get());
                         output.accept(ModItems.DEMONBLOOD_SCRAP.get());

@@ -104,6 +104,29 @@ class EvergardenCoreTest {
     }
 
     @Test
+    void everyGroveHasAHeartInsideIt() {
+        for (long seed : SEEDS) {
+            EvergardenWorld world = new EvergardenWorld(seed);
+            Column c = new Column();
+            int groves = 0;
+            java.util.Set<Long> hearts = new java.util.HashSet<>();
+            for (int z = -20000; z <= 20000; z += 400) {
+                for (int x = -20000; x <= 20000; x += 400) {
+                    world.sample(x, z, c);
+                    if (c.biome != dev.zsskayr.merlins_inferno.worldgen.evergarden.core.EvergardenBiome.EMERALD_GROVE) {
+                        continue;
+                    }
+                    groves++;
+                    double[] heart = world.groveHeart(x, z);
+                    assertNotNull(heart, "a grove column knows its heart");
+                    hearts.add(((long) heart[0] << 32) ^ ((long) heart[1] & 0xFFFFFFFFL));
+                }
+            }
+            assertTrue(groves > 0 && hearts.size() >= 2, "seed " + seed + " has Emerald Groves: " + groves + " samples, " + hearts.size() + " hearts");
+        }
+    }
+
+    @Test
     void theDayIsTwiceTheNight() {
         assertEquals(0L, DayCycle.skyTime(0L));
         assertEquals(12000L, DayCycle.skyTime(16000L));

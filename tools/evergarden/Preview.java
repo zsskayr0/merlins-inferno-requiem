@@ -47,6 +47,7 @@ public final class Preview {
         BIOME_RGB[EvergardenBiome.STONY_SHORE.ordinal()] = 0x8c8c8c;
         BIOME_RGB[EvergardenBiome.BLACKBRIAR_FOREST.ordinal()] = 0x143d24;
         BIOME_RGB[EvergardenBiome.DROWNVEIL.ordinal()] = 0x8a6a8f;
+        BIOME_RGB[EvergardenBiome.EMERALD_GROVE.ordinal()] = 0x19c46b;
         BIOME_RGB[EvergardenBiome.WEBBED_NEST.ordinal()] = 0xffffff;
     }
 

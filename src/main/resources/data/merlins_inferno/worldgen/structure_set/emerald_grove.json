@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1164339282,
+    "spacing": 2,
+    "separation": 1
+  },
+  "structures": [
+    {
+      "structure": "merlins_inferno:emerald_grove",
+      "weight": 1
+    }
+  ]
+}

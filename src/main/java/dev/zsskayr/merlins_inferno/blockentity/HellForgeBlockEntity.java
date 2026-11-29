@@ -586,6 +586,8 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
         boolean burning = fuel != null && fuelAmount > 0;
         double level01 = Mth.clamp(fuelAmount / Math.max(1, fuelCapacity()), 0, 1);
         targetTemperature = burning ? Mth.clamp(fuel.min() + (fuel.max() - fuel.min()) * level01, minimum, maximum) : core.rest();
+        // A fuel hot enough to feed its own recipe at any fill (Ymir's Blood): a few buckets must be able to start the fire.
+        if (burning && fuel.magmaticFloor() > 0) targetTemperature = Math.min(maximum, Math.max(targetTemperature, fuel.magmaticFloor()));
         double structureMass = core.capacity() + shell.capacity() * shellBlockCount();
         if (burning) {
             double response = ForgeMath.response(fuel.response(), structureMass + fuelMass(fuel), false, 0);
@@ -604,7 +606,7 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
             if (lane >= processingSlots) continue;
             ItemStack input = items.get(inputSlot(lane));
             var melting = ForgeThermalData.melting(level, input);
-            if (melting == null || fuel == null || !melting.fluid().equals(fuel.fluid()) || melting.minCoreTier() > coreTier) {
+            if (melting == null || fuel == null || !melting.runsOn(fuel.fluid()) || melting.minCoreTier() > coreTier) {
                 progress[lane] = 0;
                 duration[lane] = 0;
                 continue;
@@ -612,6 +614,29 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
 
             duration[lane] = melting.time();
             double produced = melting.amount() * fuel.perMb();
+            // Over its own fluid with no room left in the pool, a recipe that names a crystal binds the product instead.
+            boolean overflow = fuelAmount + produced > fuelCapacity() && !melting.crystal().isEmpty();
+            if (melting.crystallizesOn(fuel.fluid()) || overflow) {
+                // Heated by a lesser fluid: the product is not poured into the pool but bound into a crystal, one Binding Crystal each.
+                var product = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(melting.crystal()));
+                if (product.isEmpty()) { progress[lane] = 0; continue; }
+                ItemStack crystal = new ItemStack(product.get());
+                if (actualTemperature < melting.min()) status[lane] = 1;
+                else if (!items.get(DROSS_SLOT).is(ModItems.BINDING_CRYSTAL.get())) { status[lane] = overflow ? 5 : 0; continue; }
+                else if (!fits(outputSlot(0), crystal)) status[lane] = 5;
+                else {
+                    status[lane] = 2;
+                    progress[lane] += 1;
+                    if (progress[lane] < melting.time()) continue;
+                    progress[lane] = 0;
+                    input.shrink(1);
+                    items.get(DROSS_SLOT).shrink(1);
+                    addResult(outputSlot(0), crystal);
+                    melted = true;
+                    setChanged();
+                }
+                continue;
+            }
             if (actualTemperature < melting.min()) status[lane] = 1;
             else if (fuelAmount + produced > fuelCapacity()) status[lane] = 5;
             else {
@@ -635,6 +660,8 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
                 crystal = new ItemStack(ModItems.LAVA_CRYSTAL.get());
             else if (fuel.fluid().equals("merlins_inferno:soul_lava") && essence.is(ModItems.INFERNAL_ESSENCE.get()))
                 crystal = new ItemStack(ModItems.SOUL_LAVA_CRYSTAL.get());
+            else if (fuel.fluid().equals("merlins_inferno:ymirs_blood") && essence.is(ModItems.MUNDANE_ESSENCE.get()))
+                crystal = new ItemStack(ModItems.YMIRS_BLOOD_CRYSTAL.get());
             if (!crystal.isEmpty() && fits(outputSlot(0), crystal)) {
                 fuelAmount -= 1000 * fuel.perMb();
                 items.get(DROSS_SLOT).shrink(1);

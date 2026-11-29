@@ -81,6 +81,13 @@ public final class EvergardenWorld {
         return band * patch;
     }
 
+    /** Mountain belt strength at a block position (the belt field reads warped coordinates). */
+    private double beltAt(double x, double z) {
+        double wx = x + 650.0 * nWarp.fbm(x / 2900.0, z / 2900.0, 2);
+        double wz = z + 650.0 * nWarp.fbm(x / 2900.0 + 91.7, z / 2900.0 - 37.3, 2);
+        return belt(wx, wz);
+    }
+
     /** The continental field: below 0 sea floor, above it land, higher inland and under the belts. */
     public double elevation(double x, double z) {
         double wx = x + 650.0 * nWarp.fbm(x / 2900.0, z / 2900.0, 2);
@@ -423,6 +430,46 @@ public final class EvergardenWorld {
     }
 
     /** Finds the river whose bank is nearest to a column (after the meander warp). */
+    /**
+     * The ground beside the rivers, for a column outside every channel: each river within reach pulls the ground down
+     * toward its water along a valley side about one block down for five across, and each holds its banks up above its
+     * water near it. Taking the lowest pull and the highest hold over all of them (not just the nearest river) keeps the
+     * ground continuous where two reaches at different levels pass close, instead of standing a wall between them.
+     *
+     * @param uplift mountain uplift here: lesser rivers' valleys fade out as it grows (they do not cut the ranges)
+     */
+    private double valleyGround(double x, double z, double natural, double e, double uplift) {
+        double fade = Noise.smoothstep(MOUNTAIN_FOOT * 0.4, MOUNTAIN_FOOT * 2.5, uplift);
+        double mx = x + 26.0 * nMeander.fbm(x / 190.0, z / 190.0, 2);
+        double mz = z + 26.0 * nMeander.fbm(x / 190.0 + 57.0, z / 190.0 - 41.0, 2);
+        float[] s = segments(Math.floorDiv((int) Math.floor(x), CELL), Math.floorDiv((int) Math.floor(z), CELL));
+        int coastCap = SEA_TOP + (int) (e * 400.0);
+        double low = natural, hold = -1e9;
+        for (int i = 0; i < s.length; i += SEG) {
+            double ax = s[i], az = s[i + 1], dx = s[i + 2] - ax, dz = s[i + 3] - az;
+            double len2 = dx * dx + dz * dz;
+            double t = len2 < 1e-6 ? 0 : ((mx - ax) * dx + (mz - az) * dz) / len2;
+            t = t < 0 ? 0 : t > 1 ? 1 : t;
+            double ox = mx - (ax + dx * t), oz = mz - (az + dz * t);
+            double half = s[i + 4] + (s[i + 5] - s[i + 4]) * t;
+            boolean lesser = half * 2 < GIANT_RIVER;
+            if (lesser && fade >= 1.0) {
+                continue;
+            }
+            double edge = Math.max(0, Math.sqrt(ox * ox + oz * oz) - half);
+            double level = Math.min(Math.floor(s[i + 6] + (s[i + 7] - s[i + 6]) * t + 1e-4), coastCap);
+            double drop = natural - (level + 1.2);
+            double side = Math.max(12.0 + 0.24 * half, Math.min(MAX_VALLEY, 6.0 + drop * 5.0));
+            if (edge < side) {
+                double pulled = Noise.lerp(Math.min(natural, level + 1.2), natural, Noise.smoothstep(0.0, 1.0, edge / side));
+                low = Math.min(low, lesser ? Noise.lerp(pulled, natural, fade) : pulled);
+            }
+            // the bank holds its water in, and falls away gently behind
+            hold = Math.max(hold, level + 1.0 - Math.max(0, edge - 4.0) * 0.4);
+        }
+        return Math.max(low, hold);
+    }
+
     public void river(double x, double z, RiverHit hit) {
         double mx = x + 26.0 * nMeander.fbm(x / 190.0, z / 190.0, 2);
         double mz = z + 26.0 * nMeander.fbm(x / 190.0 + 57.0, z / 190.0 - 41.0, 2);
@@ -519,13 +566,18 @@ public final class EvergardenWorld {
         c.region = nClimate.fbm(x / 2600.0 + 311.0, z / 2600.0 - 97.0, 2) * 1.4;
         c.wild = nClimate.fbm(x / 3400.0 + 901.0, z / 3400.0 - 455.0, 2) * 1.5;
         c.nest = e > 0.05 ? nest(x, z) : 0;
+        double[] groveAt = new double[3];
+        double groveRaw = e > -0.05 ? groveRaw(x, z, groveAt) : -1;
+        c.grove = Math.max(0, groveRaw);
+        // now and then a grove holds a sodden hollow: Gloommire under the giants
+        c.mire = c.grove > 0.12 ? Noise.smoothstep(0.12, 0.3, c.grove) * Noise.smoothstep(0.28, 0.44, nEro.fbm(x / 520.0 - 711.0, z / 520.0 + 419.0, 2)) : 0;
 
         double h;
         boolean beachable = false;
         if (e < 0) {
             // the sea floor rolls more the deeper it lies, and never rises out of the water: land begins at the shore line
             h = Math.min(SEA_TOP - 0.4, floor + (0.6 + 3.4 * Noise.smoothstep(0.0, 0.08, -e)) * nDetail.fbm(x / 95.0, z / 95.0, 2));
-            beachable = Noise.smoothstep(0.15, 0.4, nEro.fbm(x / 1500.0 - 301.0, z / 1500.0 + 77.0, 2)) < 0.5;
+            beachable = Noise.smoothstep(0.3, 0.5, nEro.fbm(x / 1500.0 - 301.0, z / 1500.0 + 77.0, 2)) < 0.5;
             RiverHit hit = HIT.get();
             river(x, z, hit);
             if (hit.edge < 0) {
@@ -542,16 +594,22 @@ public final class EvergardenWorld {
             double wx = x + 650.0 * nWarp.fbm(x / 2900.0, z / 2900.0, 2);
             double wz = z + 650.0 * nWarp.fbm(x / 2900.0 + 91.7, z / 2900.0 - 37.3, 2);
             // some coasts are low beaches, others keep their hills right up to the water
-            double cliff = Noise.smoothstep(0.15, 0.4, nEro.fbm(x / 1500.0 - 301.0, z / 1500.0 + 77.0, 2));
-            double coast = Noise.smoothstep(0.0, Noise.lerp(0.05, 0.008, cliff), e);
+            double cliff = Noise.smoothstep(0.3, 0.5, nEro.fbm(x / 1500.0 - 301.0, z / 1500.0 + 77.0, 2));
+            // relief grows in over a wide strip behind the shore, so the land rises from the beach instead of standing
+            // over it as a wall; only the rarer cliff coasts keep it close
+            double coast = Noise.smoothstep(0.0, Noise.lerp(0.12, 0.025, cliff), e);
             beachable = cliff < 0.5;
 
             double flat = Noise.smoothstep(-0.15, 0.3, nEro.fbm(x / 2300.0, z / 2300.0, 2));
-            double roll = nHill.fbm(x / 310.0, z / 310.0, 4) * 0.5 + 0.5;
-            double swell = nHill.fbm(x / 980.0 + 400.0, z / 980.0 - 250.0, 2) * 0.5 + 0.5;
-            double hills = Noise.lerp(24.0, 2.0, flat) * Math.pow(roll, 1.4) + Noise.lerp(14.0, 1.5, flat) * swell;
+            // broad, soft hills: few octaves, so slopes stay long and even instead of rippling into mounds
+            double roll = nHill.fbm(x / 460.0, z / 460.0, 3) * 0.5 + 0.5;
+            double swell = nHill.fbm(x / 1100.0 + 400.0, z / 1100.0 - 250.0, 2) * 0.5 + 0.5;
+            double hills = Noise.lerp(22.0, 2.0, flat) * roll * roll + Noise.lerp(14.0, 1.5, flat) * swell;
+            // a grove lies in gentle ground: the hills settle toward its heart
+            hills *= 1.0 - 0.6 * Noise.smoothstep(0.0, 0.35, c.grove);
 
-            double belt = belt(wx, wz) * Noise.smoothstep(0.0, 0.12, e);
+            // ranges rise well back from the sea: a shore is never the foot of a mountain wall
+            double belt = belt(wx, wz) * Noise.smoothstep(0.02, 0.3, e);
             c.belt = belt;
             // marshes: wet lowlands by the coast and the river mouths lie almost level with the water
             double marsh = 0;
@@ -578,12 +636,24 @@ public final class EvergardenWorld {
             }
 
             double natural = floor + coast * (hills * (0.3 + 0.7 * open) + mountains * open);
+            if (groveRaw > -0.4) {
+                // an Emerald Grove is level ground, all of it: it settles onto the height of its heart, and the ramp to the
+                // land around lies outside its edge. Toward a shore it comes down to the beach instead of ending in a wall.
+                double level = Noise.smoothstep(-0.4, 0.04, groveRaw) * Noise.smoothstep(0.0, 0.07, e);
+                natural = Noise.lerp(natural, groveAt[2] + 1.2 * nDetail.fbm(x / 90.0 + 17.0, z / 90.0 - 5.0, 2) - 2.5 * c.mire, level);
+            }
             if (marsh > 0) {
                 double mire = SEA_TOP + 0.9 + 1.7 * nDetail.fbm(x / 23.0 + 5.0, z / 23.0 - 3.0, 2) + 0.9 * nDetail.fbm(x / 70.0, z / 70.0 + 11.0, 2);
                 natural = Noise.lerp(natural, mire, marsh);
             }
+            // a little unevenness, a block or so, so long gentle slopes do not read as perfect stairs
+            natural += 1.1 * nDetail.fbm(x / 19.0 + 301.0, z / 19.0 - 77.0, 2) * Noise.smoothstep(0.004, 0.03, e);
             h = natural;
-            if (hit.edge < valley) {
+            // the valley side runs as far back as the drop needs, about one block down for every five across, so a
+            // river lies in a valley and never at the foot of a wall
+            if (hit.edge >= 0) {
+                h = valleyGround(x, z, natural, e, mountains * coast);
+            } else if (hit.edge < 0) {
                 // toward the coast a river comes down to the sea in single steps
                 int level = Math.min(hit.level, SEA_TOP + (int) (e * 400.0));
                 if (hit.edge < 0) {
@@ -595,14 +665,6 @@ public final class EvergardenWorld {
                     c.riverWidth = hit.width;
                     if (level > SEA_TOP) {
                         c.fluidTop = level;
-                    }
-                } else {
-                    // a wide, gentle bank: a small stream runs in a shallow dip, not in a trench
-                    double bank = Noise.smoothstep(0.0, 1.0, hit.edge / (12.0 + 0.12 * hit.width));
-                    h = Noise.lerp(Math.min(natural, level + 1.2), natural, bank);
-                    if (hit.held != Integer.MIN_VALUE) {
-                        // the bank always stands above the water it holds, whichever channel that is
-                        h = Math.max(h, Math.min(hit.held, SEA_TOP + (int) (e * 400.0)) + 1.0);
                     }
                 }
             }
@@ -644,7 +706,7 @@ public final class EvergardenWorld {
                 }
                 double radius = lakeRadius(n.flow);
                 double d = Math.sqrt((mx - n.x) * (mx - n.x) + (mz - n.z) * (mz - n.z));
-                if (d >= radius + 8.0) {
+                if (d >= radius + 90.0) {
                     continue;
                 }
                 double pond = 30.0 + radius * 0.12;
@@ -659,7 +721,8 @@ public final class EvergardenWorld {
                         c.fluidTop = n.level > SEA_TOP ? n.level : Column.NO_FLUID;
                     }
                 } else if (c.water != Column.WATER_RIVER) {
-                    h = Math.max(h, n.level + 1.0);
+                    // the rim holds the lake in and falls away gently behind it, never as a wall
+                    h = Math.max(h, n.level + 1.0 - Math.max(0, d - radius - 6.0) * 0.4);
                 }
             }
         }
@@ -753,6 +816,14 @@ public final class EvergardenWorld {
         if (!beachable && c.volcano == 0 && c.elevation < 0.01) {
             return EvergardenBiome.STONY_SHORE;
         }
+        // a grove is one round, ragged-edged stand: whatever the climate or relief under it (only water, shores and
+        // the odd marsh within it keep their own biome)
+        if (c.grove > 0 && c.volcano == 0) {
+            if (c.mire > 0.5) {
+                return EvergardenBiome.GLOOMMIRE;
+            }
+            return EvergardenBiome.EMERALD_GROVE;
+        }
         if (c.belt > 0.7 || c.top > 150) {
             return EvergardenBiome.RUNIC_HIGHLANDS;
         }
@@ -819,6 +890,138 @@ public final class EvergardenWorld {
             }
         }
         return best < 0 ? 0 : best;
+    }
+
+    private static final int GROVE_CELL = 3600;
+    /** No grove reaches nearer than this to the world's origin: the first ones are found some 5000 to 6000 blocks out. */
+    private static final double GROVE_CLEAR = 4700.0;
+    private final ConcurrentHashMap<Long, double[]> groves = new ConcurrentHashMap<>();
+
+    /** A grove cell: {x, z, radius} of its heart and reach, or nothing. Groves grow on temperate, settled land. */
+    private double[] groveCell(int gx, int gz) {
+        long k = key(gx, gz);
+        double[] g = groves.get(k);
+        if (g == null) {
+            if (groves.size() > 4096) {
+                groves.clear();
+            }
+            g = groves.computeIfAbsent(k, kk -> {
+                if (Noise.unit(Noise.hash(seed, gx, gz, 21)) > 0.95) {
+                    return NO_NEST;
+                }
+                // a few places in the cell are tried, the later ones smaller, until one is a lowland that holds a grove
+                for (int attempt = 0; attempt < 6; attempt++) {
+                    double x = (gx + 0.2 + 0.6 * Noise.unit(Noise.hash(seed, gx * 7 + attempt, gz, 22))) * GROVE_CELL;
+                    double z = (gz + 0.2 + 0.6 * Noise.unit(Noise.hash(seed, gx, gz * 7 + attempt, 23))) * GROVE_CELL;
+                    double radius = (attempt < 3 ? 950.0 + 550.0 * Noise.unit(Noise.hash(seed, gx, gz, 24 + attempt)) : 900.0);
+                    if (Math.hypot(x, z) - radius * 1.1 < GROVE_CLEAR) {
+                        continue;
+                    }
+                    double[] g2 = stand(x, z, radius);
+                    if (g2.length > 0) {
+                        return g2;
+                    }
+                }
+                return NO_NEST;
+            });
+        }
+        return g;
+    }
+
+    /** {x, z, radius, level} of a grove standing there, or nothing when the ground will not hold one. */
+    private double[] stand(double x, double z, double radius) {
+                double e = elevation(x, z);
+                if (e < 0.04 || e > 0.5 || temperature(x, z) < -0.5) {
+                    return NO_NEST;
+                }
+                // the disc must lie on land, or the sea would bite it into odd shapes: all of its inner half, and all but a
+                // stretch of its rim (a grove may run down to one shore)
+                int wet = 0;
+                for (int step = 0; step < 16; step++) {
+                    double a = step * Math.PI / 8;
+                    if (elevation(x + Math.cos(a) * radius * 0.5, z + Math.sin(a) * radius * 0.5) < 0.02) {
+                        return NO_NEST;
+                    }
+                    if (elevation(x + Math.cos(a) * radius, z + Math.sin(a) * radius) < 0.0) {
+                        wet++;
+                    }
+                    // no mountains under it: a grove fills a lowland, it never butts against a range
+                    for (double reach : new double[] {0.35, 0.7, 1.0}) {
+                        double px = x + Math.cos(a) * radius * reach, pz = z + Math.sin(a) * radius * reach;
+                        if (beltAt(px, pz) > (reach < 1.0 ? 0.3 : 0.5) || elevation(px, pz) > 0.5) {
+                            return NO_NEST;
+                        }
+                    }
+                }
+                if (wet > 4) {
+                    return NO_NEST;
+                }
+                // the grove lies level at the height of the ground at its heart
+                return new double[] {x, z, radius, Math.min(floorY(e) + 4.0, 92.0)};
+    }
+
+    private volatile double[] firstGrove;
+
+    /**
+     * The grove nearest the origin, so every world has one within reach: its edge some 5000 blocks out and its heart some 6000, in the first
+     * direction (from a seeded start) where the ground holds it.
+     */
+    private double[] firstGrove() {
+        double[] g = firstGrove;
+        if (g == null) {
+            g = NO_NEST;
+            double start = Noise.unit(Noise.hash(seed, 0, 0, 25)) * 2 * Math.PI;
+            // nearest first; a smaller grove where no large one fits
+            double[][] tries = {{6200, 1150}, {6900, 1150}, {6000, 950}, {6700, 950}, {7600, 1150}, {7400, 950}, {8300, 950}};
+            for (int t = 0; t < tries.length && g.length == 0; t++) {
+                for (int step = 0; step < 48 && g.length == 0; step++) {
+                    double a = start + step * 2 * Math.PI / 48;
+                    g = stand(Math.cos(a) * tries[t][0], Math.sin(a) * tries[t][0], tries[t][1]);
+                }
+            }
+            firstGrove = g;
+        }
+        return g;
+    }
+
+    /** 0..1: how deep inside an Emerald Grove this column is; the grove's heart goes in {@code heart} ({x, z}) when asked. */
+    private double grove(int x, int z, double[] heart) {
+        return Math.max(0, groveRaw(x, z, heart));
+    }
+
+    /** Like {@link #grove}, but going negative outside the edge (down to -0.3 near a grove), for ramps that lie outside it. */
+    private double groveRaw(int x, int z, double[] heart) {
+        int gx = Math.floorDiv(x, GROVE_CELL), gz = Math.floorDiv(z, GROVE_CELL);
+        double best = -1;
+        for (int j = gz - 1; j <= gz + 2; j++) {
+            for (int i = gx - 1; i <= gx + 1; i++) {
+                double[] g = j == gz + 2 ? (i == gx ? firstGrove() : NO_NEST) : groveCell(i, j);
+                if (g.length == 0) {
+                    continue;
+                }
+                double dx = x - g[0], dz = z - g[1];
+                if (Math.abs(dx) > g[2] * 1.3 || Math.abs(dz) > g[2] * 1.3) {
+                    continue;
+                }
+                double ragged = 1.0 + 0.22 * nDetail.fbm(x / 140.0 + 53.0, z / 140.0 - 29.0, 2);
+                double strength = 1.0 - Math.sqrt(dx * dx + dz * dz) * ragged / g[2];
+                if (strength > best) {
+                    best = strength;
+                    if (heart != null) {
+                        heart[0] = g[0];
+                        heart[1] = g[1];
+                        heart[2] = g[3];
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /** The heart of the Emerald Grove this column lies in, as {x, z}, or null outside every grove. */
+    public double[] groveHeart(int x, int z) {
+        double[] heart = new double[3];
+        return grove(x, z, heart) > 0 ? heart : null;
     }
 
     /** True where an arrival can be raised: dry, well inland, off the cones and off small islands. */

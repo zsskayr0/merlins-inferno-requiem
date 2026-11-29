@@ -1,0 +1,32 @@
+{
+  "type": "merlins_inferno:emerald_grove",
+  "biomes": "merlins_inferno:emerald_grove",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "heart": [
+    "merlins_inferno:emerald_grove/heart/t367"
+  ],
+  "great": [],
+  "trees": [
+    "merlins_inferno:emerald_grove/tree/t365",
+    "merlins_inferno:emerald_grove/tree/t366",
+    "merlins_inferno:emerald_grove/tree/t367"
+  ],
+  "ruins": [
+    "merlins_inferno:emerald_grove/ruins/bell_tower_fallen",
+    "merlins_inferno:emerald_grove/ruins/bell_tower_worn",
+    "merlins_inferno:emerald_grove/ruins/gatehouse_fallen",
+    "merlins_inferno:emerald_grove/ruins/gatehouse_worn",
+    "merlins_inferno:emerald_grove/ruins/keep_fallen",
+    "merlins_inferno:emerald_grove/ruins/keep_worn",
+    "merlins_inferno:emerald_grove/ruins/north_wing_fallen",
+    "merlins_inferno:emerald_grove/ruins/north_wing_worn",
+    "merlins_inferno:emerald_grove/ruins/palace_fallen",
+    "merlins_inferno:emerald_grove/ruins/palace_worn",
+    "merlins_inferno:emerald_grove/ruins/south_towers_fallen",
+    "merlins_inferno:emerald_grove/ruins/south_towers_worn"
+  ],
+  "great_chance": 0.22,
+  "ruin_chance": 0.09
+}

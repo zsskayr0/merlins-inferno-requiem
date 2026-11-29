@@ -53,6 +53,10 @@ public final class ModStructureTypes {
     public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.GiantTreeStructure>> GIANT_TREE =
             STRUCTURE_TYPES.register("giant_tree", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.GiantTreeStructure.CODEC);
 
+    /** The Emerald Grove's trees and ruins, laid out together (see EmeraldGroveStructure). */
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.EmeraldGroveStructure>> EMERALD_GROVE =
+            STRUCTURE_TYPES.register("emerald_grove", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.EmeraldGroveStructure.CODEC);
+
     public static void register(IEventBus modEventBus) {
         STRUCTURE_TYPES.register(modEventBus);
     }

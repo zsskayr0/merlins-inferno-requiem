@@ -32,5 +32,9 @@ public final class Column {
     /** 0..1, how deep inside a Webbed Nest the ground under this column is; the nest lies between {@link #NEST_BOTTOM} and {@link #NEST_TOP}. */
     public double nest;
     public static final int NEST_BOTTOM = -48, NEST_TOP = 32;
+    /** 0..1, how deep inside an Emerald Grove this column is (0 outside). */
+    public double grove;
+    /** 0..1, a sunken, sodden hollow inside a grove (it reads as Gloommire). */
+    public double mire;
     public EvergardenBiome biome;
 }

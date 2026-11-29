@@ -24,6 +24,7 @@ public enum EvergardenBiome {
     STONY_SHORE("minecraft", "stony_shore"),
     BLACKBRIAR_FOREST("merlins_inferno", "blackbriar_forest"),
     DROWNVEIL("merlins_inferno", "drownveil"),
+    EMERALD_GROVE("merlins_inferno", "emerald_grove"),
     /** Underground only: the biome source hands it out below a nest, never as a column's surface biome. */
     WEBBED_NEST("merlins_inferno", "webbed_nest");
 

@@ -39,6 +39,7 @@ import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.block.BlackNyliumBlock;
 import dev.zsskayr.merlins_inferno.block.BlightstoneNyliumBlock;
 import dev.zsskayr.merlins_inferno.block.CorruptedObsidianBlock;
+import dev.zsskayr.merlins_inferno.block.YmirTouchedLogBlock;
 import dev.zsskayr.merlins_inferno.block.DryingRackBlock;
 import dev.zsskayr.merlins_inferno.block.PandoraBoxBlock;
 import dev.zsskayr.merlins_inferno.block.EdenweedBushBlock;
@@ -384,6 +385,29 @@ public final class ModBlocks {
             RowanwoodLogBlock::new, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(50.0F, 1200.0F) // matches Obsidian on both hardness and blast resistance
+                    .sound(SoundType.WOOD)
+                    .ignitedByLava());
+    // Rowanwood Wood: the bark-on-all-sides block (vanilla "oak_wood" equivalent), same toughness and
+    // drop rules as the log (RowanwoodLogBlock), textured with the log's side texture on every face.
+    public static final DeferredBlock<RowanwoodLogBlock> ROWANWOOD_WOOD = BLOCKS.registerBlock("rowanwood_wood",
+            RowanwoodLogBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(50.0F, 1200.0F)
+                    .sound(SoundType.WOOD)
+                    .ignitedByLava());
+    // Ymir-Touched Log/Wood: a Rowanwood trunk block that took Ymir's Blood, found in 3% of the Emerald Grove's
+    // trunk blocks (YmirTouchedProcessor). Smelted in the Magmatic Forge into Ymir's Blood. Drops itself only to an axe with Druid's Touch or a Paragon Axe
+    // (hand-authored loot table, like the Rowanwood log).
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> YMIR_TOUCHED_LOG = BLOCKS.registerBlock("ymir_touched_log",
+            YmirTouchedLogBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GREEN)
+                    .strength(60.0F, 1200.0F)
+                    .sound(SoundType.WOOD)
+                    .ignitedByLava());
+    public static final DeferredBlock<YmirTouchedLogBlock> YMIR_TOUCHED_WOOD = BLOCKS.registerBlock("ymir_touched_wood",
+            YmirTouchedLogBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GREEN)
+                    .strength(60.0F, 1200.0F)
                     .sound(SoundType.WOOD)
                     .ignitedByLava());
     public static final DeferredBlock<LeavesBlock> ROWANWOOD_LEAVES = BLOCKS.registerBlock("rowanwood_leaves",

@@ -317,6 +317,24 @@ def make(name, base, trees, replace=None, effects=None, creature=(), temperature
     return b
 
 
+def emerald_grove():
+    """The grove's trees and ruins, from the templates tools/evergarden/grove_templates.py writes."""
+    root = os.path.join(OUT, "structure", "emerald_grove")
+
+    def ids(folder):
+        path = os.path.join(root, folder)
+        if not os.path.isdir(path):
+            return []
+        return sorted(f"{MOD}:emerald_grove/{folder}/{n[:-4]}" for n in os.listdir(path) if n.endswith(".nbt"))
+
+    write({"type": f"{MOD}:emerald_grove", "biomes": f"{MOD}:emerald_grove", "spawn_overrides": {}, "step": "surface_structures",
+           "terrain_adaptation": "none", "heart": ids("heart"), "great": ids("great"), "trees": ids("tree"), "ruins": ids("ruins"),
+           "great_chance": 0.22, "ruin_chance": 0.09}, "worldgen", "structure", "emerald_grove.json")
+    # one start every 2 chunks, exactly on that lattice (spacing - separation = 1): EmeraldGroveStructure.CELL
+    write({"placement": {"type": "minecraft:random_spread", "salt": 1164339282, "spacing": 2, "separation": 1},
+           "structures": [{"structure": f"{MOD}:emerald_grove", "weight": 1}]}, "worldgen", "structure_set", "emerald_grove.json")
+
+
 def structures():
     """The monumental trees: one structure per family, all in one set so no two ever stand close."""
     where = {"oak": ["elderwood_forest"], "dark_oak": ["elderwood_forest", "blackbriar_forest"],
@@ -338,11 +356,11 @@ def tags(own):
         write({"replace": False, "values": values}, "tags", "worldgen", "biome", name + ".json")
 
     land = ["everspring", "elderwood_forest", "amberwood", "runic_highlands", "frostpine_woods", "gloommire", "vestra",
-            "blackbriar_forest", "drownveil"]
+            "blackbriar_forest", "drownveil", "emerald_grove"]
     # the mod's own groups: what its own biome modifiers and structures, and pack makers, should target
     own_tag("evergarden_biomes", ids(*own))
     own_tag("evergarden_overworld_like", ids(*land, "evergarden_river"))
-    own_tag("evergarden_forest", ids("elderwood_forest", "amberwood", "frostpine_woods", "blackbriar_forest"))
+    own_tag("evergarden_forest", ids("elderwood_forest", "amberwood", "frostpine_woods", "blackbriar_forest", "emerald_grove"))
     own_tag("evergarden_cold", ids("frostpine_woods", "runic_highlands", "vestra"))
     own_tag("evergarden_wet", ids("gloommire", "evergarden_river"))
     own_tag("evergarden_coast", ids("vestra"))
@@ -357,7 +375,7 @@ def tags(own):
     everywhere = ids(*own)
     for namespace, name, values in [
         ("minecraft", "is_overworld", everywhere), ("c", "is_overworld", everywhere),
-        ("minecraft", "is_forest", ids("elderwood_forest", "amberwood", "blackbriar_forest")), ("minecraft", "is_taiga", ids("frostpine_woods")),
+        ("minecraft", "is_forest", ids("elderwood_forest", "amberwood", "blackbriar_forest", "emerald_grove")), ("minecraft", "is_taiga", ids("frostpine_woods")),
         ("minecraft", "is_hill", ids("runic_highlands")), ("minecraft", "is_beach", ids("vestra")),
         ("minecraft", "is_river", ids("evergarden_river")),
         ("c", "is_plains", ids("everspring")), ("c", "is_forest", ids("elderwood_forest", "amberwood")),
@@ -426,6 +444,16 @@ def biomes():
                             monsters=[spawn("spider", 80, 1, 3), spawn("creeper", 30, 1, 1), spawn("enderman", 6, 1, 1), spawn("witch", 4, 1, 1)],
                             extra=[(9, "minecraft:patch_dead_bush", "minecraft:patch_grass_plain")])
     own["webbed_nest"] = webbed_nest()
+    # the Emerald Grove: open ground under Rowanwood giants (placed as a structure, see emerald_grove()), ferns,
+    # flowers and mossy boulders; no trees of its own
+    own["emerald_grove"] = make("emerald_grove", "forest", {}, replace="minecraft:trees_birch_and_oak", temperature=0.65,
+                                effects={"grass_color": 0x4FA85C, "foliage_color": 0x3F9A52, "sky_color": 0x79B6E0,
+                                         "fog_color": 0xC4E6D2, "water_color": 0x3D9E8A, "water_fog_color": 0x123B33},
+                                creature=[spawn("fox", 4, 1, 2), spawn("rabbit", 6, 2, 3), spawn("bee", 3, 2, 3)],
+                                drop_creature=("minecraft:wolf", "minecraft:pig"),
+                                extra=[(2, "minecraft:forest_rock", "minecraft:amethyst_geode"),
+                                       (9, "minecraft:patch_large_fern", "minecraft:glow_lichen")])
+    emerald_grove()
     own["vestra"] = make("vestra", "stony_shore", {}, extra=[(6, "merlins_inferno:evergarden/monazite_deposit", "minecraft:disk_gravel")], effects={"sky_color": 0x7C97B8, "fog_color": 0xB4BEC8})
     # Prevent inherited shore decorations from replacing the sand with gravel,
     # clay, dirt or magma. Underground stone/ore generation stays vanilla.

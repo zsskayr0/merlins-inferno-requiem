@@ -35,7 +35,8 @@ public final class ForgeThermalData extends SimpleJsonResourceReloadListener {
     public record Fuel(String id, List<String> items, int amount, double min, double max, double response,
                         double heatCapacity, double flicker, String fluid,
                         String liquidTexture, int tint, String particle, boolean soulGlow, int uiColor,
-                        Map<String, Integer> itemValues, double burnRate, boolean sinkable) {
+                        Map<String, Integer> itemValues, double burnRate, boolean sinkable,
+                        double magmaticFloor) {
         /** The energy one of this item adds: its own value when listed, the fuel_value otherwise. */
         public int amountFor(String item) { return itemValues.getOrDefault(item, amount); }
         public String item() { return items.isEmpty() ? "" : items.getFirst(); }
@@ -55,7 +56,15 @@ public final class ForgeThermalData extends SimpleJsonResourceReloadListener {
     private record Rules(Material fallback, Map<String, Core> cores, Map<String, Shell> shells, List<Fuel> fuels, List<MaterialRule> materials,
                          Map<String, Double> coolants, List<Melting> meltings) {}
     /** A Magmatic Core recipe: these items melt into this much of a fuel fluid, once the chamber is hot enough. */
-    public record Melting(List<String> items, String tag, String fluid, int amount, int time, double min, int minCoreTier) {
+    public record Melting(List<String> items, String tag, String fluid, int amount, int time, double min, int minCoreTier,
+                          String heatFluid, String crystal) {
+        /**
+         * Whether this recipe can run over a pool of this fuel. It runs over its own fluid (the output joins the pool), or,
+         * when it names a {@code heat_fluid} and a {@code crystal}, over that lesser fluid: a Binding Crystal is spent and the
+         * crystal comes out whole, so the pool never holds two fluids.
+         */
+        public boolean runsOn(String poolFluid) { return fluid.equals(poolFluid) || crystallizesOn(poolFluid); }
+        public boolean crystallizesOn(String poolFluid) { return !crystal.isEmpty() && heatFluid.equals(poolFluid) && !fluid.equals(poolFluid); }
         public boolean matches(ItemStack stack) {
             if (items.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString())) return true;
             return !tag.isEmpty() && stack.is(TagKey.create(Registries.ITEM, ResourceLocation.parse(tag)));
@@ -144,7 +153,8 @@ public final class ForgeThermalData extends SimpleJsonResourceReloadListener {
                             j.has("glow") && j.get("glow").getAsString().equals("soul"),
                             j.has("ui_color") ? Integer.parseInt(j.get("ui_color").getAsString(), 16) : 0xF48C24,
                             itemValues(j), Math.max(0.05, number(j, "burn_rate", 1)),
-                            !j.has("sinkable") || j.get("sinkable").getAsBoolean()));
+                            !j.has("sinkable") || j.get("sinkable").getAsBoolean(),
+                            number(j, "magmatic_min_temperature", 0)));
                 }
                 // Water on the grill: an item that drops the chamber's temperature at once; the fire then climbs back.
                 case "coolant" -> coolants.put(j.get("item").getAsString(), number(j, "chill", 100));
@@ -154,7 +164,9 @@ public final class ForgeThermalData extends SimpleJsonResourceReloadListener {
                     if (j.has("items")) j.getAsJsonArray("items").forEach(e -> items.add(e.getAsString()));
                     meltings.add(new Melting(List.copyOf(items), j.has("tag") ? j.get("tag").getAsString() : "",
                             j.get("fluid").getAsString(), (int) number(j, "amount", 100), Math.max(1, (int) number(j, "time", 100)),
-                            number(j, "min_temperature", 1273.15), (int) number(j, "min_core_tier", 1)));
+                            number(j, "min_temperature", 1273.15), (int) number(j, "min_core_tier", 1),
+                            j.has("heat_fluid") ? j.get("heat_fluid").getAsString() : "",
+                            j.has("crystal") ? j.get("crystal").getAsString() : ""));
                 }
                 default -> throw new IllegalArgumentException("Unknown Hell Forge rule " + entry.getKey());
             }
@@ -189,7 +201,7 @@ public final class ForgeThermalData extends SimpleJsonResourceReloadListener {
     public static ItemStack crystalEssence(Fuel fuel) {
         if (fuel == null) return ItemStack.EMPTY;
         return switch (fuel.fluid()) {
-            case "minecraft:lava" -> new ItemStack(dev.zsskayr.merlins_inferno.registry.ModItems.MUNDANE_ESSENCE.get());
+            case "minecraft:lava", "merlins_inferno:ymirs_blood" -> new ItemStack(dev.zsskayr.merlins_inferno.registry.ModItems.MUNDANE_ESSENCE.get());
             case "merlins_inferno:soul_lava" -> new ItemStack(dev.zsskayr.merlins_inferno.registry.ModItems.INFERNAL_ESSENCE.get());
             default -> ItemStack.EMPTY;
         };
