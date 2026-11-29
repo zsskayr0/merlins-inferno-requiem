@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "merlins_inferno:withered_essence"
+    },
+    {
+      "item": "merlins_inferno:mundane_essence"
+    },
+    {
+      "item": "merlins_inferno:infernal_essence"
+    },
+    {
+      "item": "merlins_inferno:angelic_essence"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "merlins_inferno:scroll_of_forsaken_oath"
+  }
+}

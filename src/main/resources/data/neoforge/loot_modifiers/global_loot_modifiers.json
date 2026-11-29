@@ -13,6 +13,8 @@
     "merlins_inferno:ebony_scrap_from_ancient_debris",
     "merlins_inferno:reaping_book",
     "merlins_inferno:angelic_essence_from_aether_chests",
-    "merlins_inferno:devil_flesh_from_modded_nether_chests"
+    "merlins_inferno:devil_flesh_from_modded_nether_chests",
+    "merlins_inferno:withered_essence_from_wither",
+    "merlins_inferno:draconic_essence_from_ender_dragon"
   ]
 }

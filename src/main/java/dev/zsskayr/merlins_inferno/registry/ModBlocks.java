@@ -944,6 +944,16 @@ public final class ModBlocks {
                     .ignitedByLava());
 
     /** The placed Pandora Box (GeckoLib-animated lid). Its item is {@code ModItems.PANDORA_BOX}. */
+    // Covenant Stones (covenant.Covenants): unbreakable, one per route, at the Covenant shrines.
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.CovenantStoneBlock> INFERNAL_COVENANT_STONE = BLOCKS.registerBlock("infernal_covenant_stone",
+            props -> new dev.zsskayr.merlins_inferno.block.CovenantStoneBlock(dev.zsskayr.merlins_inferno.event.RouteHome.Route.INFERNAL, props),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().lightLevel(s -> 6).sound(SoundType.STONE));
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.CovenantStoneBlock> MUNDANE_COVENANT_STONE = BLOCKS.registerBlock("mundane_covenant_stone",
+            props -> new dev.zsskayr.merlins_inferno.block.CovenantStoneBlock(dev.zsskayr.merlins_inferno.event.RouteHome.Route.MUNDANE, props),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().lightLevel(s -> 6).sound(SoundType.STONE));
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.CovenantStoneBlock> ANGELIC_COVENANT_STONE = BLOCKS.registerBlock("angelic_covenant_stone",
+            props -> new dev.zsskayr.merlins_inferno.block.CovenantStoneBlock(dev.zsskayr.merlins_inferno.event.RouteHome.Route.ANGELICAL, props),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().lightLevel(s -> 6).sound(SoundType.STONE));
     public static final DeferredBlock<PandoraBoxBlock> PANDORA_BOX = BLOCKS.registerBlock("pandora_box",
             PandoraBoxBlock::new, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)

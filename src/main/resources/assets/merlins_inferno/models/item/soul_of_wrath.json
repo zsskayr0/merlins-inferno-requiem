@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "merlins_inferno:item/demonic_soul"
+    "layer0": "merlins_inferno:item/demonic_soul_c2"
   }
 }

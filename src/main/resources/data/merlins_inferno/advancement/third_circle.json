@@ -1,0 +1,28 @@
+{
+  "parent": "merlins_inferno:root",
+  "display": {
+    "icon": {
+      "id": "merlins_inferno:draconic_essence"
+    },
+    "title": {
+      "translate": "advancements.merlins_inferno.third_circle.title"
+    },
+    "description": {
+      "translate": "advancements.merlins_inferno.third_circle.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "reached"
+    ]
+  ]
+}

@@ -99,6 +99,11 @@ public final class ProgressionHelper {
         PacketDistributor.sendToPlayer(player, new CirclePayload(circle(player.server)));
     }
 
+    /** The client's synced copy of the Circle, for rendering code that has no player at hand. */
+    public static int clientCircle() {
+        return clientCircle;
+    }
+
     public static void setClientCircle(int circle) {
         clientCircle = clamp(circle);
     }

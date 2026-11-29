@@ -27,10 +27,6 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> RETURN_PANDORA_BOX =
             ATTACHMENT_TYPES.register("return_pandora_box", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
-    /** Set by the awakening ritual so its rune is awarded after the ritual's forced death. */
-    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> AWARD_PRIMARY_CIRCLE_RUNE =
-            ATTACHMENT_TYPES.register("award_primary_circle_rune", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
-
     /** Set once the player has ever held a Eldren Scrap: it opens the Druid's tool and enchantment trades. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> ELDREN_UNLOCKED =
             ATTACHMENT_TYPES.register("rowanwood_unlocked", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
@@ -131,6 +127,14 @@ public final class ModAttachments {
 
     private ModAttachments() {
     }
+
+    /** The route a player swore at a Covenant Stone ("" = none); see covenant.Covenants. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<String>> COVENANT =
+            ATTACHMENT_TYPES.register("covenant", () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath().build());
+
+    /** On the Overworld: set when a new world picks its spawn, cleared once the spawn Covenant shrine is built. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> COVENANT_SHRINE_PENDING =
+            ATTACHMENT_TYPES.register("covenant_shrine_pending", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).build());
 
     public static void register(IEventBus modEventBus) {
         ATTACHMENT_TYPES.register(modEventBus);

@@ -47,7 +47,7 @@ public final class LyriumVillagerTrades {
         // The cure for a Mark: dear, and a single use (see item.ScrollOfSplitterItem).
         event.getTrades().get(5).add(new BasicItemListing(
                 new ItemStack(Items.EMERALD, 64),
-                new ItemStack(ModItems.SOUL_OF_GREED.get()),
+                new ItemStack(ModItems.SOUL_OF_AVARICE.get()),
                 new ItemStack(ModItems.SCROLL_OF_SPLITTER.get()),
                 1, 30, 0.05F));
 

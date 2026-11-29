@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "merlins_inferno:item/gate_c1_elias"
+    "layer0": "merlins_inferno:item/essence_withered"
   }
 }

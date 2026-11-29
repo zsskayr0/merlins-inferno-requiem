@@ -56,6 +56,15 @@ public final class DruidsTouchHandler {
             }
         }
 
+        // The vanilla boss essences double too (the Wither and the Dragon are not magical mobs).
+        for (ItemEntity drop : event.getDrops()) {
+            ItemStack stack = drop.getItem();
+            if (stack.is(dev.zsskayr.merlins_inferno.registry.ModItems.WITHERED_ESSENCE.get())
+                    || stack.is(dev.zsskayr.merlins_inferno.registry.ModItems.DRACONIC_ESSENCE.get())) {
+                if (!victim.getType().is(ModTags.EntityTypes.MAGICAL_MOBS)) stack.setCount(stack.getCount() * MAGICAL_LOOT_MULTIPLIER);
+            }
+        }
+
         if (level.random.nextFloat() < GOLD_DROP_CHANCE) {
             event.getDrops().add(new ItemEntity(level, victim.getX(), victim.getY(), victim.getZ(), new ItemStack(Items.GOLD_NUGGET)));
         }

@@ -32,11 +32,14 @@ public class DoubleEssenceModifier extends LootModifier {
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
         Player player = findPlayer(context);
         if (player == null || !ProgressionHelper.hasReached(player, ProgressionHelper.SECOND_CIRCLE)) {
+            // Nothing doubles before Circle 2 (Draconic waits for Circle 3, see below).
             return loot;
         }
         ObjectArrayList<ItemStack> result = new ObjectArrayList<>(loot.size());
         for (ItemStack stack : loot) {
-            if (!EssenceHelper.isEssence(stack)) {
+            boolean draconic = stack.is(dev.zsskayr.merlins_inferno.registry.ModItems.DRACONIC_ESSENCE.get());
+            if (!(EssenceHelper.isEssence(stack)
+                    || draconic && ProgressionHelper.hasReached(player, ProgressionHelper.THIRD_CIRCLE))) {
                 result.add(stack);
                 continue;
             }

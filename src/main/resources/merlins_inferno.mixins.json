@@ -21,6 +21,7 @@
     "EntityMixin",
     "LocalPlayerMixin",
     "LevelRendererMixin",
+    "BloodRainTextureMixin",
     "Ae2FacadeAccessMixin",
     "Ae2FacadeBuilderMixin",
     "IrisGrassAliasesMixin",

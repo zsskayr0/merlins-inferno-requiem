@@ -12,6 +12,7 @@ public final class EssenceHelper {
         return stack.is(ModItems.MUNDANE_ESSENCE.get()) || stack.is(ModItems.FAE_ESSENCE.get())
                 || stack.is(ModItems.INFERNAL_ESSENCE.get())
                 || stack.is(ModItems.CELESTIAL_ESSENCE.get()) || stack.is(ModItems.ANGELIC_ESSENCE.get())
-                || stack.is(ModItems.DAEDRIC_ESSENCE.get());
+                || stack.is(ModItems.DAEDRIC_ESSENCE.get()) || stack.is(ModItems.WITHERED_ESSENCE.get());
+
     }
 }

@@ -300,6 +300,10 @@ public final class ModItems {
     public static final DeferredItem<Item> ANGELIC_ESSENCE = ITEMS.registerSimpleItem("angelic_essence", new Item.Properties());
     public static final DeferredItem<Item> CELESTIAL_ESSENCE = ITEMS.registerSimpleItem("celestial_essence", new Item.Properties());
     public static final DeferredItem<Item> DAEDRIC_ESSENCE = ITEMS.registerSimpleItem("daedric_essence", new Item.Properties());
+    // Vanilla boss essences, outside the routes: the Wither drops 1-3 Withered Essence (the C1 -> C2 Pandora catalyst),
+    // the Ender Dragon 3-7 Draconic Essence. Looting adds to both, Druid's Touch doubles them (event.DruidsTouchHandler).
+    public static final DeferredItem<Item> WITHERED_ESSENCE = ITEMS.registerSimpleItem("withered_essence", new Item.Properties().fireResistant());
+    public static final DeferredItem<Item> DRACONIC_ESSENCE = ITEMS.registerSimpleItem("draconic_essence", new Item.Properties().fireResistant());
 
     // Seals: transcendence catalysts tied to the wings; no survival sources or uses yet.
     public static final DeferredItem<Item> SEAL_OF_DISSENT = ITEMS.registerSimpleItem("seal_of_dissent", new Item.Properties());
@@ -307,15 +311,15 @@ public final class ModItems {
     public static final DeferredItem<Item> SEAL_OF_BECOMING = ITEMS.registerSimpleItem("seal_of_becoming", new Item.Properties());
 
     // Infernal route: the 7 boss Souls (one per Deadly Sin) and each boss's Lore Fragment (50% boss drop, read on use).
-    // Andras' Soul of Greed is also his Pandora Box key (replaced the old Book of Contracts).
-    public static final DeferredItem<Item> SOUL_OF_GREED = ITEMS.registerSimpleItem("soul_of_greed",
+    // Andras' Soul of Avarice is also his Pandora Box key (replaced the old Book of Contracts).
+    public static final DeferredItem<Item> SOUL_OF_AVARICE = ITEMS.registerSimpleItem("soul_of_avarice",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
-    public static final DeferredItem<Item> SOUL_OF_GLUTTONY = ITEMS.registerSimpleItem("soul_of_gluttony", new Item.Properties());
+    public static final DeferredItem<Item> SOUL_OF_FAMINE = ITEMS.registerSimpleItem("soul_of_famine", new Item.Properties());
     public static final DeferredItem<Item> SOUL_OF_WRATH = ITEMS.registerSimpleItem("soul_of_wrath", new Item.Properties());
-    public static final DeferredItem<Item> SOUL_OF_ENVY = ITEMS.registerSimpleItem("soul_of_envy", new Item.Properties());
-    public static final DeferredItem<Item> SOUL_OF_LUST = ITEMS.registerSimpleItem("soul_of_lust", new Item.Properties());
+    public static final DeferredItem<Item> SOUL_OF_REMORSE = ITEMS.registerSimpleItem("soul_of_remorse", new Item.Properties());
+    public static final DeferredItem<Item> SOUL_OF_BETRAYAL = ITEMS.registerSimpleItem("soul_of_betrayal", new Item.Properties());
     public static final DeferredItem<Item> SOUL_OF_DESPAIR = ITEMS.registerSimpleItem("soul_of_despair", new Item.Properties());
-    public static final DeferredItem<Item> SOUL_OF_PRIDE = ITEMS.registerSimpleItem("soul_of_pride", new Item.Properties());
+    public static final DeferredItem<Item> SOUL_OF_VAINGLORY = ITEMS.registerSimpleItem("soul_of_vainglory", new Item.Properties());
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.LoreFragmentItem> FRAGMENT_ANDRAS = ITEMS.registerItem("fragment_andras",
             dev.zsskayr.merlins_inferno.item.LoreFragmentItem::new);
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.LoreFragmentItem> FRAGMENT_MARAGOTH = ITEMS.registerItem("fragment_maragoth",
@@ -666,9 +670,13 @@ public final class ModItems {
             props -> new DeferredSpawnEggItem(ModEntityTypes.DRUID, 0x4A6B3D, 0xC9A66B, props));
 
     // --- Circle 1 -> 2: the three boss key items (one per route) and the Pandora Box they are offered to.
-    // Andras drops the Soul of Greed (declared with the other Souls), Ostara Eve's Secret, Elias the Flame of God. Placed with the
-    // Nether Star in the Pandora Box (see menu.PandoraBoxMenu). ---
-    /** Also edible - Ostara's fruit: an enchanted golden apple's blessings for twenty minutes (but then it is gone as a key). */
+    // Each route boss drops its Soul as the key: Andras the Soul of Avarice, Ostara the Soul of Spring, Elias the Soul of Vigil.
+    // Placed with the Nether Star in the Pandora Box (see menu.PandoraBoxMenu). ---
+    public static final DeferredItem<Item> SOUL_OF_SPRING = ITEMS.registerSimpleItem("soul_of_spring",
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<Item> SOUL_OF_VIGIL = ITEMS.registerSimpleItem("soul_of_vigil",
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+    /** Ostara's fruit, no longer a key: an enchanted golden apple's blessings for twenty minutes. */
     public static final DeferredItem<Item> EVES_SECRET = ITEMS.registerSimpleItem("eves_secret",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant().food(new FoodProperties.Builder().nutrition(8).saturationModifier(1.2F).alwaysEdible()
                     .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 24000, 1), 1.0F)
@@ -690,14 +698,9 @@ public final class ModItems {
             new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WardingElixirItem> WARDING_ELIXIR = ITEMS.registerItem("warding_elixir",
             props -> new dev.zsskayr.merlins_inferno.item.WardingElixirItem(props.stacksTo(16).rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<Item> FLAME_OF_GOD = ITEMS.registerSimpleItem("flame_of_god",
-            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
     // Found in the Sacred Church's chest. Survives death (see event.PandoraHandler).
     public static final DeferredItem<PandoraBoxItem> PANDORA_BOX = ITEMS.registerItem("pandora_box",
             props -> new PandoraBoxItem(ModBlocks.PANDORA_BOX.get(), props.stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
-    /** Awarded by the Circle 2 ritual. Reusable in the Forest and Oblivion key rituals. */
-    public static final DeferredItem<Item> PRIMARY_CIRCLE_RUNE = ITEMS.registerSimpleItem("primary_circle_rune",
-            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
     // Forged in the opened Pandora Box (Circle 2 only). Their portals are future content (Circle 2 dimensions).
     public static final DeferredItem<OblivionKeyItem> OBLIVION_KEY = ITEMS.registerItem("oblivion_key",
             props -> new OblivionKeyItem(props.durability(3).rarity(Rarity.RARE).fireResistant()));
@@ -717,6 +720,12 @@ public final class ModItems {
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.MarkItem> MARK_OF_THE_DAMNED = ITEMS.registerItem("mark_of_the_damned",
             props -> new dev.zsskayr.merlins_inferno.item.MarkItem(props.rarity(Rarity.EPIC)));
     /** The only cure for a Mark: a Cleric's expensive trade, or rarely the Sacred Priest's drop. */
+    public static final DeferredItem<BlockItem> INFERNAL_COVENANT_STONE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.INFERNAL_COVENANT_STONE);
+    public static final DeferredItem<BlockItem> MUNDANE_COVENANT_STONE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MUNDANE_COVENANT_STONE);
+    public static final DeferredItem<BlockItem> ANGELIC_COVENANT_STONE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ANGELIC_COVENANT_STONE);
+    /** Breaks the reader's Covenant (covenant.Covenants). */
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.ScrollOfForsakenOathItem> SCROLL_OF_FORSAKEN_OATH = ITEMS.registerItem("scroll_of_forsaken_oath",
+            props -> new dev.zsskayr.merlins_inferno.item.ScrollOfForsakenOathItem(props.stacksTo(1).rarity(Rarity.RARE)));
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.ScrollOfSplitterItem> SCROLL_OF_SPLITTER = ITEMS.registerItem("scroll_of_splitter",
             props -> new dev.zsskayr.merlins_inferno.item.ScrollOfSplitterItem(props.stacksTo(1).rarity(Rarity.RARE)));
 
@@ -738,8 +747,6 @@ public final class ModItems {
     // --- Circle 1 legendary swords (one per route, equal power): the Hollow Relic (very rare boss/miniboss drop, one use) is the crafting core of each. ---
     public static final DeferredItem<SwordItem> HOLLOW_RELIC = ITEMS.registerItem("hollow_relic",
             props -> new SwordItem(ModTiers.HOLLOW_RELIC, props.rarity(Rarity.UNCOMMON).attributes(SwordItem.createAttributes(ModTiers.HOLLOW_RELIC, 3, -2.4F))));
-    /** Dropped by Grymn and Andras, or made from a Soul of Greed (nine per soul). */
-    public static final DeferredItem<Item> HELL_SEAL = ITEMS.registerSimpleItem("hell_seal", new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant());
     /** An axe, not a sword: heavy and slow, burns what it hits, and bullies the weak - see DebtCollectorHandler. */
     public static final DeferredItem<AxeItem> DEBT_COLLECTOR = ITEMS.registerItem("debt_collector",
             props -> new AxeItem(ModTiers.LEGENDARY, props.rarity(Rarity.EPIC).fireResistant().attributes(AxeItem.createAttributes(ModTiers.LEGENDARY, 7.0F, -3.0F))) {

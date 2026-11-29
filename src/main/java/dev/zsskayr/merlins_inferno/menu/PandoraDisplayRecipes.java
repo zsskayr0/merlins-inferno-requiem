@@ -23,8 +23,8 @@ public final class PandoraDisplayRecipes {
 
     public static final List<Entry> ALL = List.of(
             new Entry(Recipe.AWAKENING, Ingredient.STAR, List.of(Ingredient.BOOK, Ingredient.EVE, Ingredient.FLAME)),
-            new Entry(Recipe.FOREST, Ingredient.RUNE, List.of(Ingredient.FAE, Ingredient.INFERNAL, Ingredient.ANGELIC)),
-            new Entry(Recipe.OBLIVION, Ingredient.RUNE, List.of(Ingredient.NETHERITE, Ingredient.INFERNAL, Ingredient.FAE)),
+            new Entry(Recipe.FOREST, Ingredient.STAR, List.of(Ingredient.FAE, Ingredient.INFERNAL, Ingredient.ANGELIC)),
+            new Entry(Recipe.OBLIVION, Ingredient.STAR, List.of(Ingredient.NETHERITE, Ingredient.INFERNAL, Ingredient.FAE)),
             new Entry(Recipe.ELYSIUM, Ingredient.BOOK, List.of(Ingredient.NETHERITE, Ingredient.ANGELIC, Ingredient.FAE)),
             new Entry(Recipe.SERAPH_WINGS, Ingredient.TATTERED_WINGS, List.of(Ingredient.NETHERITE, Ingredient.ANGELIC, Ingredient.FAE)),
             new Entry(Recipe.FALLEN_WINGS, Ingredient.TATTERED_WINGS, List.of(Ingredient.NETHERITE, Ingredient.INFERNAL, Ingredient.FAE)));
@@ -33,14 +33,13 @@ public final class PandoraDisplayRecipes {
 
     private static ItemStack stack(Ingredient ingredient) {
         return switch (ingredient) {
-            case BOOK -> new ItemStack(ModItems.SOUL_OF_GREED.get());
-            case EVE -> new ItemStack(ModItems.EVES_SECRET.get());
-            case FLAME -> new ItemStack(ModItems.FLAME_OF_GOD.get());
-            case STAR -> new ItemStack(Items.NETHER_STAR);
+            case BOOK -> new ItemStack(ModItems.SOUL_OF_AVARICE.get());
+            case EVE -> new ItemStack(ModItems.SOUL_OF_SPRING.get());
+            case FLAME -> new ItemStack(ModItems.SOUL_OF_VIGIL.get());
+            case STAR -> new ItemStack(dev.zsskayr.merlins_inferno.registry.ModItems.WITHERED_ESSENCE.get());
             case FAE -> new ItemStack(ModItems.FAE_ESSENCE.get());
             case INFERNAL -> new ItemStack(ModItems.INFERNAL_ESSENCE.get());
             case ANGELIC -> new ItemStack(ModItems.ANGELIC_ESSENCE.get());
-            case RUNE -> new ItemStack(ModItems.PRIMARY_CIRCLE_RUNE.get());
             case NETHERITE -> new ItemStack(Items.NETHERITE_INGOT);
             case TATTERED_WINGS -> new ItemStack(ModItems.TATTERED_WINGS.get());
             default -> throw new IllegalArgumentException(ingredient.name());

@@ -11,17 +11,20 @@
     "S": {
       "item": "merlins_inferno:ebony_sword"
     },
-    "H": {
-      "item": "merlins_inferno:hell_seal"
-    },
     "W": {
       "tag": "merlins_inferno:withered_bones"
+    },
+    "G": {
+      "item": "merlins_inferno:soul_of_wrath"
+    },
+    "U": {
+      "item": "merlins_inferno:soul_of_famine"
     }
   },
   "pattern": [
     "EBE",
     "BSB",
-    "HWH"
+    "GWU"
   ],
   "result": {
     "count": 1,

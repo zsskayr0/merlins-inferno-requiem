@@ -36,6 +36,8 @@ public final class ModFeatures {
     // growing a procedural tree - used for the Old Growth Pine Taiga fir trees ported from a
     // friend's structure-based tree pack, which ship as ready-made NBT shapes rather than a
     // trunk/foliage placer setup.
+    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.CovenantShrineFeature> COVENANT_SHRINE =
+            FEATURES.register("covenant_shrine", dev.zsskayr.merlins_inferno.worldgen.feature.CovenantShrineFeature::new);
     public static final DeferredHolder<Feature<?>, StructurePasteFeature> STRUCTURE_PASTE = FEATURES.register("structure_paste",
             () -> new StructurePasteFeature(StructurePasteConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.GiantRedLyriumGeodeFeature> GIANT_RED_LYRIUM_GEODE =

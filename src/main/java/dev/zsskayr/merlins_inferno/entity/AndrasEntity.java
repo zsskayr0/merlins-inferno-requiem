@@ -51,7 +51,7 @@ import dev.zsskayr.merlins_inferno.registry.ModEntityTypes;
  *     {@link #SUMMON_COUNT} Imps (never more than {@link #MAX_IMPS} of them around him).</li>
  *     <li><b>Mark of Debt:</b> every blow he lands brands a player ({@code ModEffects#MARK_OF_DEBT}): more damage
  *     taken, for {@link #MARK_DURATION} ticks.</li>
- *     <li><b>Loot:</b> the Soul of Greed, the key item of the Pandora Box ritual (data/.../loot_table/entities/andras.json).</li>
+ *     <li><b>Loot:</b> the Soul of Avarice, the key item of the Pandora Box ritual (data/.../loot_table/entities/andras.json).</li>
  * </ul>
  * Spawns rarely in the Nether, solitary. His fortress is future content. Animated with GeckoLib
  * (idle/walk, combat stance, slash, spell cast, flinch, death).

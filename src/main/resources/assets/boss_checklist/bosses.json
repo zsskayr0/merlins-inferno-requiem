@@ -27,10 +27,9 @@
     "type": 1,
     "mod_version": "0.0.12-alpha",
     "drops": [
-      "merlins_inferno:soul_of_greed",
+      "merlins_inferno:soul_of_avarice",
       "merlins_inferno:demon_blood",
       "merlins_inferno:daedric_essence",
-      "merlins_inferno:hell_seal",
       "merlins_inferno:hollow_relic"
     ]
   },
@@ -47,7 +46,7 @@
     "mod_version": "0.0.12-alpha",
     "drops": [
       "merlins_inferno:angelic_essence",
-      "merlins_inferno:flame_of_god",
+      "merlins_inferno:soul_of_vigil",
       "merlins_inferno:hollow_relic",
       "merlins_inferno:lyrium_raw",
       "merlins_inferno:lyrium_impure",
@@ -72,6 +71,7 @@
     "type": 1,
     "mod_version": "0.0.12-alpha",
     "drops": [
+      "merlins_inferno:soul_of_spring",
       "merlins_inferno:eves_secret",
       "merlins_inferno:fae_essence",
       "merlins_inferno:hollow_relic"
@@ -111,7 +111,6 @@
     "mod_version": "0.0.12-alpha",
     "drops": [
       "merlins_inferno:demon_blood",
-      "merlins_inferno:hell_seal",
       "merlins_inferno:hollow_relic",
       "merlins_inferno:infernal_essence",
       "merlins_inferno:infernal_sinew",

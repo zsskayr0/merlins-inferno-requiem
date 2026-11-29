@@ -49,7 +49,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  *     <li><b>Bloom:</b> every {@link #BLOOM_INTERVAL} ticks she heals the monsters around her (and herself, less).</li>
  *     <li><b>Spawn:</b> never naturally - {@code OstaraSpawnHandler} calls her to a Rowanwood tree at dawn every third day, and
  *     she fades away at dusk ({@link #isDawnBorn}); one at a time.</li>
- *     <li><b>Loot:</b> Eve's Secret, the key item of the Pandora Box ritual (data/.../loot_table/entities/ostara.json).</li>
+ *     <li><b>Loot:</b> the Soul of Spring, the key item of the Pandora Box ritual (data/.../loot_table/entities/ostara.json).</li>
  * </ul>
  * Animated with GeckoLib (idle, giggle, attack); her model is made of meshes, drawn by {@code OstaraRenderer}.
  */
