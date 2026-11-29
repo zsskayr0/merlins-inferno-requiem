@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -20,11 +20,12 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.attachment.CircleChangedEvent;
 import dev.zsskayr.merlins_inferno.attachment.ProgressionHelper;
+import dev.zsskayr.merlins_inferno.registry.ModSounds;
 
 /**
- * When the world's Circle rises, everyone hears it: a message to the whole server, a roar, and the Overworld sky breaks into a
+ * When the world's Circle rises, everyone hears it: a message to the whole server, a sequence of sounds, and the Overworld sky breaks into a
  * thunderstorm. For the first 13 seconds harmless lightning (visual only: no fire, no damage) falls around every
- * player in the Overworld; after that the storm carries on as ordinary vanilla weather. Every player - online when the bolts stop, or the next time
+ * player, in whatever open-sky dimension they stand; after that the storm carries on as ordinary vanilla weather. Every player - online when the bolts stop, or the next time
  * they log in - earns the Circle's advancement, so a late joiner is never left out and nothing is ever handed out twice.
  */
 public class CircleAwakeningHandler {
@@ -42,25 +43,48 @@ public class CircleAwakeningHandler {
         MinecraftServer server = event.getServer();
         int circle = event.getNewCircle();
         server.getPlayerList().broadcastSystemMessage(Component.translatable("message.merlins_inferno.circle.opened." + circle), false);
+        // Boom at once, the monster 1.6 s later, the scream 1.5 s after the monster starts.
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.AMBIENT, 1.0F, 0.5F);
+            queueSound(player, 0, ModSounds.CIRCLE_BOOM.get());
+            queueSound(player, 32, ModSounds.CIRCLE_MONSTER.get());
+            queueSound(player, 62, ModSounds.CIRCLE_SCREAM.get());
         }
         server.overworld().setWeatherParameters(0, STORM_TICKS, true, true);
         barrageLeft = BARRAGE_TICKS;
-        net.neoforged.neoforge.network.PacketDistributor.sendToAllPlayers(new dev.zsskayr.merlins_inferno.network.BloodRainPayload(BARRAGE_TICKS));
+    }
+
+    private record PendingSound(java.util.UUID player, SoundEvent sound, int[] left) {}
+
+    private final java.util.List<PendingSound> pending = new java.util.ArrayList<>();
+
+    private void queueSound(ServerPlayer player, int delay, SoundEvent sound) {
+        pending.add(new PendingSound(player.getUUID(), sound, new int[] {delay}));
+    }
+
+    private void tickSounds(MinecraftServer server) {
+        var it = pending.iterator();
+        while (it.hasNext()) {
+            PendingSound p = it.next();
+            if (p.left()[0]-- > 0) continue;
+            it.remove();
+            ServerPlayer player = server.getPlayerList().getPlayer(p.player());
+            if (player != null) player.serverLevel().playSound(null, player.blockPosition(), p.sound(), SoundSource.AMBIENT, 2.0F, 1.0F);
+        }
     }
 
     @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {
+        if (!pending.isEmpty()) tickSounds(event.getServer());
         if (barrageLeft <= 0) return;
         if (--barrageLeft == 0) {
             // The advancement comes once the sky calms down.
             for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) awardCircles(player);
             return;
         }
-        ServerLevel level = event.getServer().overworld();
-        RandomSource random = level.random;
-        for (ServerPlayer player : level.players()) {
+        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            ServerLevel level = player.serverLevel();
+            if (level.dimensionType().hasCeiling()) continue;
+            RandomSource random = level.random;
             if (random.nextFloat() < BOLT_CHANCE) {
                 double angle = random.nextDouble() * Math.PI * 2;
                 double distance = 6 + random.nextDouble() * 42;

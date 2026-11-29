@@ -20,6 +20,11 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STARVED_ATTACK = register("entity.starved.attack");
     public static final DeferredHolder<SoundEvent, SoundEvent> STARVED_CHARGE = register("entity.starved.charge");
 
+    // Layered when a Circle opens (Pandora's Box awakening and every later Circle change).
+    public static final DeferredHolder<SoundEvent, SoundEvent> CIRCLE_BOOM = register("event.circle.boom");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CIRCLE_MONSTER = register("event.circle.monster");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CIRCLE_SCREAM = register("event.circle.scream");
+
     private ModSounds() {
     }
 

@@ -36,5 +36,29 @@
     "sounds": [
       "merlins_inferno:entity/starved/charge"
     ]
+  },
+  "event.circle.boom": {
+    "sounds": [
+      {
+        "name": "merlins_inferno:event/circle_boom",
+        "volume": 1.0
+      }
+    ]
+  },
+  "event.circle.monster": {
+    "sounds": [
+      {
+        "name": "merlins_inferno:event/circle_monster",
+        "volume": 1.0
+      }
+    ]
+  },
+  "event.circle.scream": {
+    "sounds": [
+      {
+        "name": "merlins_inferno:event/circle_scream",
+        "volume": 1.0
+      }
+    ]
   }
 }

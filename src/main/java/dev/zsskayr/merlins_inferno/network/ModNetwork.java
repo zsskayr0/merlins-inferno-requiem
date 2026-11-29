@@ -37,8 +37,6 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> dev.zsskayr.merlins_inferno.client.CainHud.set(payload.bearing(), payload.ticksLeft(), payload.armed(), payload.reviveLeft())));
         event.registrar(PROTOCOL).playToClient(GehennaStatePayload.TYPE, GehennaStatePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.zsskayr.merlins_inferno.client.GehennaHud.set(payload.fed(), payload.frenzyTicks())));
-        event.registrar(PROTOCOL).playToClient(BloodRainPayload.TYPE, BloodRainPayload.CODEC,
-                (payload, context) -> context.enqueueWork(() -> dev.zsskayr.merlins_inferno.client.BloodRain.start(payload.ticks())));
         event.registrar(PROTOCOL).playToClient(CirclePayload.TYPE, CirclePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> ProgressionHelper.setClientCircle(payload.circle())));
         event.registrar(PROTOCOL).playToClient(ItemActivationPayload.TYPE, ItemActivationPayload.CODEC,
