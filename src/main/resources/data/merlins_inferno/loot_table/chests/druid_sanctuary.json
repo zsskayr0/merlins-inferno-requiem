@@ -2,9 +2,19 @@
   "type": "minecraft:chest",
   "pools": [
     {
-      "rolls": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 },
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1.0,
+        "max": 3.0
+      },
       "bonus_rolls": 0.0,
-      "entries": [ { "type": "minecraft:tag", "name": "merlins_inferno:loot/druid", "expand": true } ]
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "name": "merlins_inferno:loot/druid",
+          "expand": true
+        }
+      ]
     },
     {
       "rolls": 1.0,
@@ -126,33 +136,16 @@
     },
     {
       "rolls": 1.0,
-      "conditions": [ { "condition": "minecraft:random_chance", "chance": 0.08 } ],
-      "entries": [ { "type": "minecraft:item", "name": "merlins_inferno:fae_essence" } ]
-    },
-    {
-      "rolls": 1.0,
-      "bonus_rolls": 0.0,
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.06
+          "chance": 0.08
         }
       ],
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "merlins_inferno:tattered_wings",
-          "functions": [
-            {
-              "function": "minecraft:set_damage",
-              "damage": {
-                "type": "minecraft:uniform",
-                "min": 0.3,
-                "max": 0.7
-              },
-              "add": false
-            }
-          ]
+          "name": "merlins_inferno:fae_essence"
         }
       ]
     }

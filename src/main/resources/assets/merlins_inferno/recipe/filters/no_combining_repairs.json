@@ -1,0 +1,8 @@
+{
+  "filters": [
+    { "id": "/^emi:\/(crafting|grindstone)\/repairing\/merlins_inferno\/(tattered|fallen|seraph)_wings(\/.*)?$/" },
+    { "id": "/^emi:\/anvil\/repairing\/tool\/merlins_inferno\/(tattered|fallen|seraph)_wings(\/.*)?$/" },
+    { "id": "/^emi:\/(crafting|grindstone)\/repairing\/merlins_inferno\/(oblivion|elysium|evergarden)_key(\/.*)?$/" },
+    { "id": "/^emi:\/anvil\/repairing\/(tool|material)\/merlins_inferno\/(oblivion|elysium|evergarden)_key(\/.*)?$/" }
+  ]
+}

@@ -55,8 +55,9 @@ public final class ModItems {
             dev.zsskayr.merlins_inferno.item.LavaLensItem::new);
 
     // Elytra-style wings boosted by a keybind instead of fireworks (item.WingsItem; what sets each pair apart is its WingsProfile).
-    // Tattered Wings belong to the mundane (Druidic) route and cannot be mended; the Pandora Box turns them into the Seraph
-    // Wings (Angelical) or the Fallen Wings (Infernal). Durability is the elytra's 432, twice and three times that.
+    // All three are forged in the Pandora Box, in a chain: a Draconic Heart makes the Tattered Wings (mundane), the Tattered make the
+    // Fallen (infernal), the Fallen make the Seraph (angelical). Each mends only in an anvil with its own material (Paragon Ingot,
+    // Ebony Bar, Luminite Gem), never by combining two pairs. Durability is the elytra's 432, twice and three times that.
     // Tiers: Tattered < Fallen < Seraph. The Tattered Wings are the weakest pair everywhere (23 s, 15% weaker pull).
     // The Seraph Wings are the best of the mod in every world (7 s, 60% harder pull, 32 min of flight). The Fallen Wings sit between them
     // (13 s, 8 s in Oblivion, 25% harder pull, half the wear), except in El'ysium, where they fly like the Tattered Wings.
@@ -66,14 +67,14 @@ public final class ModItems {
                             wingsTexture("tattered_wings"),
                             new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 1, 2),
                             new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.85, 0.85, 0.85).withElysium(0.85),
-                            ModTags.Items.MUNDANE_WINGS_ARMOR, null)));
+                            ModTags.Items.MUNDANE_WINGS_ARMOR, ModItems.PARAGON_INGOT)));
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WingsItem> SERAPH_WINGS = ITEMS.registerItem("seraph_wings",
             props -> new dev.zsskayr.merlins_inferno.item.WingsItem(props.rarity(Rarity.EPIC).durability(432 * 2),
                     new dev.zsskayr.merlins_inferno.item.WingsProfile(7 * 20, net.minecraft.core.particles.ParticleTypes.END_ROD,
                             wingsTexture("seraph_wings"),
                             new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.45, 0.45, 0.45).withElysium(0.45),
                             new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1.6, 1.6, 1.6).withElysium(1.6),
-                            ModTags.Items.SERAPH_WINGS_ARMOR, ModItems.SERAPHIUM_BAR)));
+                            ModTags.Items.SERAPH_WINGS_ARMOR, ModItems.LUMINITE_GEM))); // Oryon Ingot once it exists
     // The Fallen Wings also count as an iron chestplate's worth of armour while worn in the chest slot.
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WingsItem> FALLEN_WINGS = ITEMS.registerItem("fallen_wings",
             props -> new dev.zsskayr.merlins_inferno.item.WingsItem(props.rarity(Rarity.EPIC).fireResistant().durability(432 * 3)
@@ -303,6 +304,8 @@ public final class ModItems {
     // Vanilla boss essences, outside the routes: the Wither drops 1-3 Withered Essence (the C1 -> C2 Pandora catalyst),
     // the Ender Dragon 3-7 Draconic Essence. Looting adds to both, Druid's Touch doubles them (event.DruidsTouchHandler).
     public static final DeferredItem<Item> WITHERED_ESSENCE = ITEMS.registerSimpleItem("withered_essence", new Item.Properties().fireResistant());
+    /** One per player in the End when the Ender Dragon dies (event.DraconicHeartHandler); the Tattered Wings' catalyst in the Pandora Box. */
+    public static final DeferredItem<Item> DRACONIC_HEART = ITEMS.registerSimpleItem("draconic_heart", new Item.Properties().rarity(Rarity.EPIC).fireResistant());
     public static final DeferredItem<Item> DRACONIC_ESSENCE = ITEMS.registerSimpleItem("draconic_essence", new Item.Properties().fireResistant());
 
     // Seals: transcendence catalysts tied to the wings; no survival sources or uses yet.
@@ -703,12 +706,12 @@ public final class ModItems {
             props -> new PandoraBoxItem(ModBlocks.PANDORA_BOX.get(), props.stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     // Forged in the opened Pandora Box (Circle 2 only). Their portals are future content (Circle 2 dimensions).
     public static final DeferredItem<OblivionKeyItem> OBLIVION_KEY = ITEMS.registerItem("oblivion_key",
-            props -> new OblivionKeyItem(props.durability(3).rarity(Rarity.RARE).fireResistant()));
+            props -> new OblivionKeyItem(props.durability(3).setNoRepair().rarity(Rarity.RARE).fireResistant()));
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.ElysiumKeyItem> ELYSIUM_KEY = ITEMS.registerItem("elysium_key",
-            props -> new dev.zsskayr.merlins_inferno.item.ElysiumKeyItem(props.durability(3).rarity(Rarity.RARE).fireResistant()));
+            props -> new dev.zsskayr.merlins_inferno.item.ElysiumKeyItem(props.durability(3).setNoRepair().rarity(Rarity.RARE).fireResistant()));
     /** Lights an Evergarden portal in a Mossy Obsidian frame. It was {@code forest_key} while its portal did not exist; saves keep working through the alias. */
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.EvergardenKeyItem> EVERGARDEN_KEY = ITEMS.registerItem("evergarden_key",
-            props -> new dev.zsskayr.merlins_inferno.item.EvergardenKeyItem(props.durability(3).rarity(Rarity.RARE).fireResistant()));
+            props -> new dev.zsskayr.merlins_inferno.item.EvergardenKeyItem(props.durability(3).setNoRepair().rarity(Rarity.RARE).fireResistant()));
 
     static {
         ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "forest_key"),

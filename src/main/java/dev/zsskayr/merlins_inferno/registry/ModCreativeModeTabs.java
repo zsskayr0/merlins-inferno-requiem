@@ -109,6 +109,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.CELESTIAL_ESSENCE.get());
                         output.accept(ModItems.WITHERED_ESSENCE.get());
                         output.accept(ModItems.DRACONIC_ESSENCE.get());
+                        output.accept(ModItems.DRACONIC_HEART.get());
                         output.accept(ModItems.SEAL_OF_DISSENT.get());
                         output.accept(ModItems.SEAL_OF_RADIANCE.get());
                         output.accept(ModItems.SEAL_OF_BECOMING.get());

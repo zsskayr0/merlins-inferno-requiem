@@ -201,8 +201,8 @@ public final class WingsItem extends Item implements Equipable {
     @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) {
         return profile.repair() != null && material.is(profile.repair().get());
     }
-    /** Wings with no repair material cannot be mended at all, not by an anvil nor by combining two of them. */
-    @Override public boolean isRepairable(ItemStack stack) { return profile.repair() != null && super.isRepairable(stack); }
+    /** Wings are mended only with their material in an anvil: never by combining two (crafting grid, grindstone; the anvil case is in event.KeyRepairHandler). */
+    @Override public boolean isRepairable(ItemStack stack) { return false; }
     @Override public EquipmentSlot getEquipmentSlot() { return EquipmentSlot.CHEST; }
     @Override public Holder<SoundEvent> getEquipSound() { return SoundEvents.ARMOR_EQUIP_ELYTRA; }
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {

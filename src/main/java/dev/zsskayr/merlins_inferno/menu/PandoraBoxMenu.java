@@ -101,7 +101,7 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
             offerings[i] = ingredient(stack);
             counts[i] = stack.getCount();
         }
-        return PandoraRecipeRules.match(getCircle() >= ProgressionHelper.SECOND_CIRCLE,
+        return PandoraRecipeRules.match(getCircle(),
                 ingredient(container.getItem(3)), offerings, counts);
     }
 
@@ -114,6 +114,19 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
         if (stack.is(ModItems.FAE_ESSENCE.get())) return Ingredient.FAE;
         if (stack.is(ModItems.INFERNAL_ESSENCE.get())) return Ingredient.INFERNAL;
         if (stack.is(ModItems.ANGELIC_ESSENCE.get())) return Ingredient.ANGELIC;
+        if (stack.is(ModItems.MUNDANE_ESSENCE.get())) return Ingredient.MUNDANE;
+        if (stack.is(ModItems.DRACONIC_ESSENCE.get())) return Ingredient.DRACONIC;
+        if (stack.is(ModItems.DRACONIC_HEART.get())) return Ingredient.HEART;
+        if (stack.is(ModItems.PARAGON_INGOT.get())) return Ingredient.PARAGON;
+        if (stack.is(ModItems.EBONY_SCRAP.get())) return Ingredient.EBONY_SCRAP;
+        if (stack.is(ModItems.SOUL_OF_WRATH.get())) return Ingredient.WRATH;
+        if (stack.is(ModItems.DAEDRIC_ESSENCE.get())) return Ingredient.DAEDRIC;
+        if (stack.is(ModItems.FALLEN_WINGS.get())) return Ingredient.FALLEN_WINGS;
+        if (stack.is(ModItems.CELESTIAL_ESSENCE.get())) return Ingredient.CELESTIAL;
+        if (stack.is(ModItems.LUMINITE_GEM.get())) return Ingredient.LUMINITE;
+        if (stack.is(ModItems.ELDREN_SCRAP.get())) return Ingredient.ELDREN_SCRAP;
+        if (stack.is(ModItems.DEMONBLOOD_SCRAP.get())) return Ingredient.DEMONBLOOD_SCRAP;
+        if (stack.is(ModItems.SERAPHIUM_SCRAP.get())) return Ingredient.SERAPHIUM_SCRAP;
         if (stack.is(Items.NETHERITE_INGOT)) return Ingredient.NETHERITE;
         if (stack.is(ModItems.TATTERED_WINGS.get())) return Ingredient.TATTERED_WINGS;
         return Ingredient.OTHER;
@@ -124,6 +137,7 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
             case FOREST -> new ItemStack(ModItems.EVERGARDEN_KEY.get());
             case OBLIVION -> new ItemStack(ModItems.OBLIVION_KEY.get());
             case ELYSIUM -> new ItemStack(ModItems.ELYSIUM_KEY.get());
+            case TATTERED_WINGS -> new ItemStack(ModItems.TATTERED_WINGS.get());
             case SERAPH_WINGS -> new ItemStack(ModItems.SERAPH_WINGS.get());
             case FALLEN_WINGS -> new ItemStack(ModItems.FALLEN_WINGS.get());
             default -> ItemStack.EMPTY;
@@ -195,9 +209,7 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
         } else {
             if (isCrafting()) return ItemStack.EMPTY;
             Ingredient kind = ingredient(stack);
-            // The Book is an offering for the Awakening and an El'ysium catalyst once the Box is open.
-            boolean catalyst = kind == Ingredient.STAR || kind == Ingredient.TATTERED_WINGS
-                    || (kind == Ingredient.BOOK && getCircle() >= ProgressionHelper.SECOND_CIRCLE);
+            boolean catalyst = kind == Ingredient.STAR || kind == Ingredient.DRACONIC || kind == Ingredient.HEART || kind == Ingredient.TATTERED_WINGS || kind == Ingredient.FALLEN_WINGS;
             if (catalyst && hasResult()) return ItemStack.EMPTY;
             if (!moveItemStackTo(stack, catalyst ? 3 : 0, catalyst ? 4 : 3, false)) return ItemStack.EMPTY;
         }
