@@ -36,5 +36,7 @@ public final class Column {
     public double grove;
     /** 0..1, a sunken, sodden hollow inside a grove (it reads as Gloommire). */
     public double mire;
+    /** Small-scale noise, -1 to 1, that roughens where the beach sand meets the sea bed. */
+    public double shore;
     public EvergardenBiome biome;
 }

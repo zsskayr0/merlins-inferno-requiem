@@ -59,12 +59,13 @@ class EvergardenCoreTest {
                 }
             }
             int size = 384;
-            int[] top = new int[size * size], fluid = new int[size * size];
+            int[] top = new int[size * size], fluid = new int[size * size], water = new int[size * size];
             for (int j = 0; j < size; j++) {
                 for (int i = 0; i < size; i++) {
                     world.sample(ox - size / 2 + i, oz - size / 2 + j, c);
                     top[j * size + i] = c.top;
                     fluid[j * size + i] = c.fluidTop;
+                    water[j * size + i] = c.water;
                 }
             }
             int[] neighbours = {1, -1, size, -size};
@@ -75,7 +76,9 @@ class EvergardenCoreTest {
                         continue;
                     }
                     for (int n : neighbours) {
+                        // a fall into water at sea level (a river mouth, the sea) is a step, not a leak
                         boolean held = fluid[k + n] != Column.NO_FLUID || top[k + n] >= fluid[k]
+                                || (water[k + n] != Column.WATER_NONE && top[k + n] < EvergardenWorld.SEA_TOP)
                                 || (top[k + n] < EvergardenWorld.SEA_TOP && fluid[k] - EvergardenWorld.SEA_TOP <= 1);
                         assertTrue(held, "seed " + seed + ": open water at " + (ox - size / 2 + i) + "," + (oz - size / 2 + j));
                     }

@@ -108,6 +108,13 @@ public final class EvergardenWorld {
                 }
             }
         }
+        // the shore line wanders: coves, points and bars, so a beach never runs as one ruled line with its steps
+        // parallel to the water
+        double shore = Math.abs(e);
+        if (shore < 0.045) {
+            double wander = 0.0045 * nDetail.fbm(x / 120.0 + 733.0, z / 120.0 - 291.0, 2) + 0.0016 * nDetail.fbm(x / 33.0 - 58.0, z / 33.0 + 144.0, 2);
+            e += wander * (1.0 - Noise.smoothstep(0.015, 0.045, shore));
+        }
         return e;
     }
 
@@ -116,10 +123,13 @@ public final class EvergardenWorld {
         if (e < 0) {
             double d = -e;
             // a short shelf, then a real drop: open sea lies 35 to 50 blocks deep
-            return d < 0.03 ? 63.0 - 300.0 * d : 54.0 - 29.0 * Noise.smoothstep(0.03, 0.22, d) - 13.0 * Noise.smoothstep(0.22, 0.65, d);
+            // the bed leaves the shore at once, a block under the water, and keeps sinking: no flat sill of uniform
+            // depth runs along the beach
+            return d < 0.03 ? 61.9 - 263.0 * d : 54.0 - 29.0 * Noise.smoothstep(0.03, 0.22, d) - 13.0 * Noise.smoothstep(0.22, 0.65, d);
         }
         if (e < 0.012) {
-            return 63.0 + 190.0 * e;
+            // the shore starts flush with the water (top block at sea level), not a block above it
+            return 62.2 + 256.7 * e;
         }
         return 65.28 + 13.0 * Noise.smoothstep(0.012, 0.30, e) + 46.0 * Noise.smoothstep(0.25, 0.95, e);
     }
@@ -127,6 +137,47 @@ public final class EvergardenWorld {
     /** Highest water block of a river or lake node at this elevation. */
     private static int levelOf(double e) {
         return Math.max(SEA_TOP, (int) Math.floor(floorY(e)) - 1);
+    }
+
+    /**
+     * The lowest the land can lie at a point: the valley floor less the small unevenness, brought down where an Emerald
+     * Grove levels the ground or a marsh lies almost at the water. Rivers are kept under it, so no river ever runs
+     * above the plain beside it on a bank of its own.
+     */
+    private double groundFloor(double x, double z) {
+        double e = elevation(x, z);
+        double g = floorY(e) - 0.9;
+        if (e <= 0) {
+            return g;
+        }
+        double[] at = new double[3];
+        double raw = groveRaw((int) Math.floor(x), (int) Math.floor(z), at);
+        if (raw > -0.4) {
+            double level = Noise.smoothstep(-0.4, 0.04, raw) * Noise.smoothstep(0.0, 0.07, e);
+            g = Math.min(g, Noise.lerp(g, at[2] - 3.4, level));
+        }
+        if (e < 0.11) {
+            double cliff = Noise.smoothstep(0.3, 0.5, nEro.fbm(x / 1500.0 - 301.0, z / 1500.0 + 77.0, 2));
+            double marsh = marsh(x, z, e, humidity(x, z), cliff);
+            g = Noise.lerp(g, Math.min(g, SEA_TOP + 0.3), marsh);
+        }
+        return g;
+    }
+
+    /** Highest water a river may carry at a point: a block and more under the lowest the ground can lie there. */
+    private int levelBound(double x, double z) {
+        return Math.max(SEA_TOP, (int) Math.floor(groundFloor(x, z) - 1.0));
+    }
+
+    /** Wet lowland weight by the coast and the river mouths (0 to 1). */
+    private double marsh(double x, double z, double e, double humidity, double cliff) {
+        // every condition fades in and out, so a marsh never ends on a line where the ground jumps
+        if (e < 0.11 && humidity > -0.1 && cliff < 0.5) {
+            double away = (1.0 - Noise.smoothstep(0.3, 0.5, cliff)) * (1.0 - Noise.smoothstep(0.0, 0.12, beltAt(x, z)));
+            return away * Noise.smoothstep(-0.1, 0.25, humidity) * (1.0 - Noise.smoothstep(0.07, 0.11, e)) * Noise.smoothstep(0.004, 0.014, e)
+                    * Noise.smoothstep(0.05, 0.3, nEro.fbm(x / 1100.0 + 613.0, z / 1100.0 - 207.0, 2) + 0.4);
+        }
+        return 0;
     }
 
     public double temperature(double x, double z) {
@@ -148,6 +199,8 @@ public final class EvergardenWorld {
         final boolean[] basin = new boolean[SIDE * SIDE];
         final int[] flow = new int[SIDE * SIDE];
         final int[] level = new int[SIDE * SIDE];
+        /** Lowest level bound met on the way to the node downstream (the water must pass under it). */
+        final int[] pass = new int[SIDE * SIDE];
 
         Region(int rx, int rz) {
             originX = rx * REGION - HALO;
@@ -228,7 +281,17 @@ public final class EvergardenWorld {
             }
             // water only ever falls: a node stands no higher than anything that reaches it within HOPS hops
             for (int k = 0; k < level.length; k++) {
-                level[k] = levelOf(e[k]);
+                level[k] = e[k] < 0 ? levelOf(e[k]) : Math.min(levelOf(e[k]), levelBound(x[k], z[k]));
+                pass[k] = Integer.MAX_VALUE;
+                if (e[k] >= 0 && down[k] >= 0) {
+                    // the ground between two nodes may dip below both: the water has to go under it, so the reach
+                    // downstream of the dip is lowered to it
+                    int to = k + DZ[down[k]] * SIDE + DX[down[k]];
+                    for (int q = 1; q <= 3; q++) {
+                        double t = q / 4.0;
+                        pass[k] = Math.min(pass[k], levelBound(x[k] + (x[to] - x[k]) * t, z[k] + (z[to] - z[k]) * t));
+                    }
+                }
             }
             for (int hop = 0; hop < HOPS; hop++) {
                 int[] before = level.clone();
@@ -236,8 +299,9 @@ public final class EvergardenWorld {
                 for (int k = 0; k < level.length; k++) {
                     if (e[k] >= 0 && down[k] >= 0) {
                         int to = k + DZ[down[k]] * SIDE + DX[down[k]];
-                        if (before[k] < level[to]) {
-                            level[to] = before[k];
+                        int carried = Math.min(before[k], pass[k]);
+                        if (carried < level[to]) {
+                            level[to] = carried;
                             any = true;
                         }
                     }
@@ -294,7 +358,7 @@ public final class EvergardenWorld {
     /** A node as seen from its own region, where its flow is exact. */
     private static final class Node {
         double x, z, e;
-        int flow, down, level;
+        int flow, down, level, pass;
         boolean sea, basin;
 
         boolean stream() {
@@ -312,6 +376,7 @@ public final class EvergardenWorld {
         out.down = r.down[k];
         out.sea = out.e < 0;
         out.level = r.level[k];
+        out.pass = r.pass[k];
         out.basin = r.basin[k];
     }
 
@@ -359,7 +424,7 @@ public final class EvergardenWorld {
                     node(i + DX[b.down], j + DZ[b.down], d);
                     endX = (b.x + d.x) * 0.5;
                     endZ = (b.z + d.z) * 0.5;
-                    endLevel = (b.level + d.level) * 0.5;
+                    endLevel = Math.min((b.level + d.level) * 0.5, b.pass);
                 }
                 boolean fed = false;
                 for (int u = 0; u < 8; u++) {
@@ -374,7 +439,7 @@ public final class EvergardenWorld {
                         buf = java.util.Arrays.copyOf(buf, buf.length * 2);
                     }
                     n = curve(buf, n, (a.x + b.x) * 0.5, (a.z + b.z) * 0.5, b.x, b.z, endX, endZ, wa, wa, wb,
-                            (a.level + b.level) * 0.5, b.level, endLevel, minX, maxX, minZ, maxZ);
+                            Math.min((a.level + b.level) * 0.5, a.pass), b.level, endLevel, minX, maxX, minZ, maxZ);
                 }
                 if (!fed && hasDown) {
                     // a spring: the stream starts at the node itself
@@ -391,7 +456,7 @@ public final class EvergardenWorld {
     }
 
     /** Appends a quadratic curve as sub-segments, keeping those near the box; width and level run start, middle, end. */
-    private static int curve(float[] buf, int n, double x0, double z0, double cx, double cz, double x1, double z1,
+    private int curve(float[] buf, int n, double x0, double z0, double cx, double cz, double x1, double z1,
             double w0, double wm, double w1, double l0, double lm, double l1, double minX, double maxX, double minZ, double maxZ) {
         double px = x0, pz = z0, pw = w0, pl = l0;
         for (int s = 1; s <= SUBDIV; s++) {
@@ -399,6 +464,11 @@ public final class EvergardenWorld {
             double qx = it * it * x0 + 2 * it * t * cx + t * t * x1, qz = it * it * z0 + 2 * it * t * cz + t * t * z1;
             double qw = t <= 0.5 ? Noise.lerp(w0, wm, t * 2) : Noise.lerp(wm, w1, t * 2 - 1);
             double ql = t <= 0.5 ? Noise.lerp(l0, lm, t * 2) : Noise.lerp(lm, l1, t * 2 - 1);
+            if (s < SUBDIV && s != SUBDIV / 2) {
+                // the water stays under the ground beside it all along and never rises again downstream; nor does it
+                // drop below where this stretch has to arrive, since the next one starts there
+                ql = Math.max(t <= 0.5 ? lm : l1, Math.min(Math.min(ql, pl), levelBound(qx, qz)));
+            }
             double pad = Math.max(pw, qw);
             if (Math.max(px, qx) + pad >= minX && Math.min(px, qx) - pad <= maxX
                     && Math.max(pz, qz) + pad >= minZ && Math.min(pz, qz) - pad <= maxZ) {
@@ -457,18 +527,39 @@ public final class EvergardenWorld {
                 continue;
             }
             double edge = Math.max(0, Math.sqrt(ox * ox + oz * oz) - half);
-            double level = Math.min(Math.floor(s[i + 6] + (s[i + 7] - s[i + 6]) * t + 1e-4), coastCap);
-            double drop = natural - (level + 1.2);
+            double len = Math.sqrt(len2);
+            double level = Math.min(Math.floor(reachLevel(s, i, Math.max(0, t - BANK_REACH / Math.max(1.0, len)), len) + 1e-4), coastCap);
+            // the valley sides follow the river's fall smoothly (not its single steps and falls), so they never break
+            // into ledges; only the bank right at the water keeps to the water's own level
+            double slope = Math.min(s[i + 6] + (s[i + 7] - s[i + 6]) * t, coastCap);
+            double drop = natural - (slope + 1.2);
             double side = Math.max(12.0 + 0.24 * half, Math.min(MAX_VALLEY, 6.0 + drop * 5.0));
             if (edge < side) {
-                double pulled = Noise.lerp(Math.min(natural, level + 1.2), natural, Noise.smoothstep(0.0, 1.0, edge / side));
+                double pulled = Noise.lerp(Math.min(natural, Math.min(slope, level) + 0.6), natural, Noise.smoothstep(0.0, 1.0, edge / side));
                 low = Math.min(low, lesser ? Noise.lerp(pulled, natural, fade) : pulled);
             }
-            // the bank holds its water in, and falls away gently behind
-            hold = Math.max(hold, level + 1.0 - Math.max(0, edge - 4.0) * 0.4);
+            // the bank holds its water in, flush with it (no step up from the water), and falls away gently behind
+            hold = Math.max(hold, level + 0.3 - Math.max(0, edge - 4.0) * 0.4);
         }
         return Math.max(low, hold);
     }
+
+    /**
+     * Water level along one stretch at {@code t}. A small drop runs down it in single steps; a big one (where the land
+     * falls away under the river) is taken at once, in a waterfall a few blocks across at the middle of the stretch,
+     * instead of a long staircase of rapids.
+     */
+    private static double reachLevel(float[] s, int i, double t, double len) {
+        double l0 = s[i + 6], l1 = s[i + 7], drop = l0 - l1;
+        if (drop < 2.5) {
+            return l0 + (l1 - l0) * t;
+        }
+        double w = Math.min(0.5, 1.5 / Math.max(1.0, len));
+        return l0 - drop * Noise.smoothstep(0.5 - w, 0.5 + w, t);
+    }
+
+    /** Blocks upstream of a point whose water its banks still hold in: the pool above a fall keeps its banks past it. */
+    private static final double BANK_REACH = 8.0;
 
     public void river(double x, double z, RiverHit hit) {
         double mx = x + 26.0 * nMeander.fbm(x / 190.0, z / 190.0, 2);
@@ -483,13 +574,14 @@ public final class EvergardenWorld {
             double ox = mx - (ax + dx * t), oz = mz - (az + dz * t);
             double half = s[i + 4] + (s[i + 5] - s[i + 4]) * t;
             double edge = Math.sqrt(ox * ox + oz * oz) - half;
+            double len = Math.sqrt(len2);
             if (edge < 5.0) {
-                held = Math.max(held, s[i + 6] + (s[i + 7] - s[i + 6]) * t);
+                held = Math.max(held, reachLevel(s, i, Math.max(0, t - BANK_REACH / Math.max(1.0, len)), len));
             }
             if (edge < best) {
                 best = edge;
                 bestW = half * 2;
-                bestL = s[i + 6] + (s[i + 7] - s[i + 6]) * t;
+                bestL = reachLevel(s, i, t, len);
             }
         }
         hit.edge = best;
@@ -570,19 +662,24 @@ public final class EvergardenWorld {
         double groveRaw = e > -0.05 ? groveRaw(x, z, groveAt) : -1;
         c.grove = Math.max(0, groveRaw);
         // now and then a grove holds a sodden hollow: Gloommire under the giants
+        c.shore = nDetail.fbm(x / 26.0 - 377.0, z / 26.0 + 812.0, 2);
         c.mire = c.grove > 0.12 ? Noise.smoothstep(0.12, 0.3, c.grove) * Noise.smoothstep(0.28, 0.44, nEro.fbm(x / 520.0 - 711.0, z / 520.0 + 419.0, 2)) : 0;
 
         double h;
         boolean beachable = false;
         if (e < 0) {
             // the sea floor rolls more the deeper it lies, and never rises out of the water: land begins at the shore line
-            h = Math.min(SEA_TOP - 0.4, floor + (0.6 + 3.4 * Noise.smoothstep(0.0, 0.08, -e)) * nDetail.fbm(x / 95.0, z / 95.0, 2));
+            h = Math.min(SEA_TOP - 0.4, floor + (0.6 + 3.4 * Noise.smoothstep(0.0, 0.08, -e)) * nDetail.fbm(x / 95.0, z / 95.0, 2)
+                    + 0.7 * nDetail.fbm(x / 21.0 + 57.0, z / 21.0 - 160.0, 2) * (1.0 - Noise.smoothstep(0.0, 0.03, -e)));
             beachable = Noise.smoothstep(0.3, 0.5, nEro.fbm(x / 1500.0 - 301.0, z / 1500.0 + 77.0, 2)) < 0.5;
             RiverHit hit = HIT.get();
             river(x, z, hit);
             if (hit.edge < 0) {
-                // an estuary keeps its channel a little way out to sea
-                h = Math.min(h, SEA_TOP - 2.0 - Math.min(6.0, hit.width * 0.05));
+                // an estuary keeps its channel a little way out to sea, with the river's own cross-section, so the bed runs
+                // on from the land without a step and its sides rise to the sea floor without walls
+                double half = hit.width * 0.5;
+                double in = Math.min(1.0, -hit.edge / half);
+                h = Math.min(h, SEA_TOP - 1.0 - Math.min(9.0, 0.8 + hit.width * 0.08) * in * (2.0 - in));
             }
             c.water = Column.WATER_OCEAN;
         } else {
@@ -612,11 +709,7 @@ public final class EvergardenWorld {
             double belt = belt(wx, wz) * Noise.smoothstep(0.02, 0.3, e);
             c.belt = belt;
             // marshes: wet lowlands by the coast and the river mouths lie almost level with the water
-            double marsh = 0;
-            if (e < 0.11 && humidity > -0.1 && belt == 0 && cliff < 0.5) {
-                marsh = Noise.smoothstep(-0.1, 0.25, humidity) * (1.0 - Noise.smoothstep(0.07, 0.11, e)) * Noise.smoothstep(0.004, 0.014, e)
-                        * Noise.smoothstep(0.05, 0.3, nEro.fbm(x / 1100.0 + 613.0, z / 1100.0 - 207.0, 2) + 0.4);
-            }
+            double marsh = marsh(x, z, e, humidity, cliff);
             c.marsh = marsh;
             double mountains = 0;
             if (belt > 0) {
@@ -628,11 +721,12 @@ public final class EvergardenWorld {
             }
 
             // only a giant river cuts through the mountains; a lesser stream does not exist where they stand, so no
-            // thread of water saws a range in two. It ends against the foot of the slope and runs on beyond it.
-            if (hit.width < GIANT_RIVER && mountains * coast > MOUNTAIN_FOOT) {
-                hit.edge = Double.MAX_VALUE;
-                hit.held = Integer.MIN_VALUE;
-                open = 1.0;
+            // thread of water saws a range in two. It ends against the foot of the slope and runs on beyond it; its
+            // valley closes up gradually as the slope rises, so the range never stands over it as a wall.
+            boolean dry = false;
+            if (hit.width < GIANT_RIVER) {
+                open = Noise.lerp(open, 1.0, Noise.smoothstep(MOUNTAIN_FOOT * 0.4, MOUNTAIN_FOOT * 2.5, mountains * coast));
+                dry = mountains * coast > MOUNTAIN_FOOT * 0.4;
             }
 
             double natural = floor + coast * (hills * (0.3 + 0.7 * open) + mountains * open);
@@ -646,12 +740,17 @@ public final class EvergardenWorld {
                 double mire = SEA_TOP + 0.9 + 1.7 * nDetail.fbm(x / 23.0 + 5.0, z / 23.0 - 3.0, 2) + 0.9 * nDetail.fbm(x / 70.0, z / 70.0 + 11.0, 2);
                 natural = Noise.lerp(natural, mire, marsh);
             }
-            // a little unevenness, a block or so, so long gentle slopes do not read as perfect stairs
-            natural += 1.1 * nDetail.fbm(x / 19.0 + 301.0, z / 19.0 - 77.0, 2) * Noise.smoothstep(0.004, 0.03, e);
+            // a little unevenness, a block or so, so long gentle slopes do not read as perfect stairs; on the sand it is
+            // dunes and swales, never dipping under the sea beside it
+            natural += 1.1 * nDetail.fbm(x / 19.0 + 301.0, z / 19.0 - 77.0, 2) * Noise.smoothstep(0.004, 0.03, e)
+                    + 0.9 * nDetail.fbm(x / 13.0 - 411.0, z / 13.0 + 95.0, 2) * Noise.smoothstep(0.0, 0.004, e) * (1.0 - Noise.smoothstep(0.004, 0.03, e));
+            if (e < 0.03 && marsh == 0) {
+                natural = Math.max(natural, SEA_TOP + 0.05);
+            }
             h = natural;
             // the valley side runs as far back as the drop needs, about one block down for every five across, so a
             // river lies in a valley and never at the foot of a wall
-            if (hit.edge >= 0) {
+            if (hit.edge >= 0 || dry) {
                 h = valleyGround(x, z, natural, e, mountains * coast);
             } else if (hit.edge < 0) {
                 // toward the coast a river comes down to the sea in single steps
@@ -660,7 +759,8 @@ public final class EvergardenWorld {
                     double half = hit.width * 0.5;
                     double in = Math.min(1.0, -hit.edge / half);
                     double depth = Math.min(9.0, 0.8 + hit.width * 0.08);
-                    h = level - 1.0 - depth * in * (2.0 - in);
+                    // the bed leaves the bank a block under the water and deepens from there
+                    h = level - 0.6 - depth * in * (2.0 - in);
                     c.water = Column.WATER_RIVER;
                     c.riverWidth = hit.width;
                     if (level > SEA_TOP) {
@@ -722,7 +822,7 @@ public final class EvergardenWorld {
                     }
                 } else if (c.water != Column.WATER_RIVER) {
                     // the rim holds the lake in and falls away gently behind it, never as a wall
-                    h = Math.max(h, n.level + 1.0 - Math.max(0, d - radius - 6.0) * 0.4);
+                    h = Math.max(h, n.level + 0.3 - Math.max(0, d - radius - 6.0) * 0.4);
                 }
             }
         }
@@ -783,7 +883,8 @@ public final class EvergardenWorld {
         // the shore reaches a few blocks out under the water, so sand (or shingle, or black rock) runs on below the
         // surf and the waterline never falls on a seam between the sea's ground and the beach's
         boolean sea = c.water == Column.WATER_OCEAN || (c.elevation < 0 && c.top <= SEA_TOP);
-        if (sea && c.elevation < -SHALLOWS) {
+        // where the beach's sand gives way to the sea's bed wanders, so the change is a ragged fringe and not a line
+        if (sea && c.elevation < -SHALLOWS * (1.0 + 0.7 * c.shore)) {
             boolean deep = c.top < 40;
             if (t < -0.5) {
                 return deep ? EvergardenBiome.DEEP_FROZEN_OCEAN : EvergardenBiome.FROZEN_OCEAN;
@@ -802,9 +903,10 @@ public final class EvergardenWorld {
         if (c.water == Column.WATER_RIVER || c.water == Column.WATER_LAKE) {
             return EvergardenBiome.RIVER;
         }
-        boolean volcanicShore = c.volcano > 0 && c.top <= 70;
-        boolean coldShore = t < -0.2 && c.region < 0.15;
-        if (volcanicShore || (coldShore && c.top <= 68 && c.elevation < 0.03 && c.volcano == 0)) {
+        // Vestra is the tropical coast: it needs warmth, so it never turns up on the icy shores
+        boolean volcanicShore = c.volcano > 0 && c.top <= 70 && t > 0.0;
+        boolean warmShore = t > 0.12 && c.region < 0.15;
+        if (volcanicShore || (warmShore && c.top <= 68 && c.elevation < 0.03 && c.volcano == 0)) {
             return EvergardenBiome.VESTRA;
         }
         if (c.marsh > 0.4) {

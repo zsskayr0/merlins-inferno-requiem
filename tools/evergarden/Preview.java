@@ -229,6 +229,10 @@ public final class Preview {
                             steps++;
                             maxStep = Math.max(maxStep, fluid[k] - fluid[m]);
                         }
+                    } else if (dWater[m] != Column.WATER_NONE && top[m] < EvergardenWorld.SEA_TOP) {
+                        // a fall into water at sea level (a river mouth, the sea): a step, not a leak
+                        steps++;
+                        maxStep = Math.max(maxStep, fluid[k] - EvergardenWorld.SEA_TOP);
                     } else if (top[m] < fluid[k] && !(top[m] < EvergardenWorld.SEA_TOP && fluid[k] - EvergardenWorld.SEA_TOP <= 1)) {
                         leaks++;
                     }
