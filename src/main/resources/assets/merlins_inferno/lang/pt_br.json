@@ -766,7 +766,7 @@
   "item.merlins_inferno.tattered_wings": "Asas Esfarrapadas",
   "item.merlins_inferno.seraph_wings": "Asas de Serafim",
   "item.merlins_inferno.tattered_wings.tooltip": "Rasgadas demais para conserto. Gastam o dobro em Oblivion.",
-  "item.merlins_inferno.seraph_wings.tooltip": "Perdem força nas costas ou com armadura de outra rota.",
+  "item.merlins_inferno.seraph_wings.tooltip": "Amortecem quedas e impactos. Perdem força nas costas ou com armadura de outra rota.",
   "item.merlins_inferno.fallen_wings.tooltip": "Enfraquecem no El'ysium. Perdem força nas costas ou com armadura de outra rota.",
   "jei.merlins_inferno.magmatic_melting.heat_route": "Só quando aquecido por Soul Lava",
   "jei.merlins_inferno.pandora_box": "Caixa de Pandora",
@@ -968,5 +968,8 @@
   "advancements.merlins_inferno.second_circle.title": "O Segundo Círculo",
   "advancements.merlins_inferno.second_circle.description": "Viva para ver o Segundo Círculo se abrir",
   "advancements.merlins_inferno.third_circle.title": "O Terceiro Círculo",
-  "advancements.merlins_inferno.third_circle.description": "Viva para ver o Terceiro Círculo se abrir"
+  "advancements.merlins_inferno.third_circle.description": "Viva para ver o Terceiro Círculo se abrir",
+  "subtitles.merlins_inferno.item.wings.boost": "Asas disparam",
+  "subtitles.merlins_inferno.item.wings.ready": "Asas prontas",
+  "subtitles.merlins_inferno.item.wings.pullout": "Asas se endireitam"
 }

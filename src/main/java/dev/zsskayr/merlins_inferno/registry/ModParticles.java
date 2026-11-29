@@ -41,6 +41,14 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PANDORA_RUNE = PARTICLE_TYPES.register("pandora_rune",
             () -> new SimpleParticleType(false));
 
+    // The feathers each pair of wings sheds (client.FeatherParticle); the colour is in the sprite.
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> TATTERED_FEATHER = PARTICLE_TYPES.register("tattered_feather",
+            () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SERAPH_FEATHER = PARTICLE_TYPES.register("seraph_feather",
+            () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FALLEN_FEATHER = PARTICLE_TYPES.register("fallen_feather",
+            () -> new SimpleParticleType(false));
+
     private ModParticles() {
     }
 

@@ -83,17 +83,22 @@ public class ExcaliburAwakeningRenderer extends EntityRenderer<ExcaliburAwakenin
 
     /** EnderDragonRenderer#renderRays, in gold. */
     private static void renderRays(PoseStack poseStack, float completion, VertexConsumer consumer, boolean red) {
-        int edge = red ? RAY_EDGE_RED : RAY_EDGE;
+        renderRays(poseStack, completion, consumer, 1.0F, red ? 0.35F : 0.82F, red ? 0.25F : 0.38F, red ? RAY_EDGE_RED : RAY_EDGE, 60);
+    }
+
+    /** The rays in any colour: {@code r, g, b} for the core, {@code edge} for the transparent tips, up to {@code maxRays} of them. */
+    static void renderRays(PoseStack poseStack, float completion, VertexConsumer consumer, float red, float green, float blue,
+                           int edge, int maxRays) {
         poseStack.pushPose();
         float fade = Math.min(completion > 0.8F ? (completion - 0.8F) / 0.2F : 0.0F, 1.0F);
-        int core = FastColor.ARGB32.colorFromFloat(1.0F - fade, 1.0F, red ? 0.35F : 0.82F, red ? 0.25F : 0.38F);
+        int core = FastColor.ARGB32.colorFromFloat(1.0F - fade, red, green, blue);
         RandomSource random = RandomSource.create(432L);
         Vector3f center = new Vector3f();
         Vector3f a = new Vector3f();
         Vector3f b = new Vector3f();
         Vector3f c = new Vector3f();
         Quaternionf rotation = new Quaternionf();
-        int count = Mth.floor((completion + completion * completion) / 2.0F * 60.0F);
+        int count = Mth.floor((completion + completion * completion) / 2.0F * maxRays);
         for (int i = 0; i < count; i++) {
             rotation.rotationXYZ(random.nextFloat() * Mth.TWO_PI, random.nextFloat() * Mth.TWO_PI, random.nextFloat() * Mth.TWO_PI)
                     .rotateXYZ(random.nextFloat() * Mth.TWO_PI, random.nextFloat() * Mth.TWO_PI,

@@ -125,9 +125,47 @@ public final class WingsBank {
         }
     }
 
+    /** The shake is a secondary touch: small, and only in two situations (see {@link #shakeTarget}). */
+    private static final float SHAKE_THIRD = 0.7F, SHAKE_FIRST = 0.4F;
+    private static final double DIVE_FROM_DEGREES = 30, DIVE_FULL_DEGREES = 62, DIVE_MIN_SPEED = 38;
+    private static double shakeLevel, shakeTime = Double.NaN;
+
+    /** 0 to 1: a boost under way gives a good share, a fast steep dive gives up to all of it; otherwise nothing. */
+    private static double shakeTarget(Player player) {
+        double speed = player.getDeltaMovement().length() * 20;
+        boolean boosting = player.level().getGameTime() < player.getData(dev.zsskayr.merlins_inferno.registry.ModAttachments.WINGS_BOOST_UNTIL);
+        double dive = speed < DIVE_MIN_SPEED ? 0 : Mth.clamp((player.getXRot() - DIVE_FROM_DEGREES) / (DIVE_FULL_DEGREES - DIVE_FROM_DEGREES), 0, 1);
+        return Math.max(boosting ? 0.8 : 0, dive);
+    }
+
+    /**
+     * A faint tremor of the camera on the wings, only during a boost or a fast steep dive, eased in and out so it swells
+     * and fades instead of switching on: smooth layered noise, smaller in first person. It follows the FOV Effects slider
+     * (0 turns it off). The halo has none.
+     */
+    private static void shake(ViewportEvent.ComputeCameraAngles event, Player player) {
+        double time = player.tickCount + event.getPartialTick();
+        double elapsed = Double.isNaN(shakeTime) ? 0 : Mth.clamp(time - shakeTime, 0, 4);
+        shakeTime = time;
+        double target = player.isFallFlying() ? shakeTarget(player) : 0;
+        // swells in over ~7 ticks, fades over ~20
+        shakeLevel = Mth.lerp(1 - Math.exp(-elapsed / (target > shakeLevel ? 7 : 20)), shakeLevel, target);
+        float scale = Minecraft.getInstance().options.fovEffectScale().get().floatValue();
+        if (shakeLevel < 0.01 || scale <= 0F) return;
+        float amount = (float) shakeLevel * scale * (event.getCamera().isDetached() ? SHAKE_THIRD : SHAKE_FIRST);
+        float roll = (float) (Math.sin(time * 1.3) * 0.6 + Math.sin(time * 2.1 + 1.3) * 0.4);
+        float pitch = (float) (Math.sin(time * 1.7 + 0.7) * 0.6 + Math.sin(time * 2.7 + 2.1) * 0.4);
+        float yaw = (float) (Math.sin(time * 1.1 + 2.9) * 0.6 + Math.sin(time * 3.0) * 0.4);
+        event.setRoll(event.getRoll() + roll * amount);
+        event.setPitch(event.getPitch() + pitch * amount * 0.6F);
+        event.setYaw(event.getYaw() + yaw * amount * 0.4F);
+    }
+
     @SubscribeEvent static void camera(ViewportEvent.ComputeCameraAngles event) {
         Entity entity = event.getCamera().getEntity();
-        if (!(entity instanceof Player player) || !banking(player)) return;
+        if (!(entity instanceof Player player)) return;
+        shake(event, player);
+        if (!banking(player)) return;
         if (onHalo(player) && !event.getCamera().isDetached()) return; // the halo sways the camera in third person only
         // slow and capped, and a little in first person, so long flights stay comfortable
         float share = event.getCamera().isDetached() ? 1F : 0.5F;

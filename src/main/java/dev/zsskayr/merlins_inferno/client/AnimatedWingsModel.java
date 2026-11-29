@@ -34,7 +34,7 @@ final class AnimatedWingsModel {
 
     private record Model(Bone root, Map<String, Clip> clips) {}
     private record Bone(float[] offset, float[] rest, int channel, int mirror, float[][] faces, Bone[] children) {
-        void draw(PoseStack stack, VertexConsumer buffer, int light, float[] frame, boolean root, float flightTilt, float diveFold) {
+        void draw(PoseStack stack, VertexConsumer buffer, int light, int color, float[] frame, boolean root, float flightTilt, float diveFold) {
             stack.pushPose();
             stack.translate(offset[0], offset[1], offset[2]);
             if (channel == SHOULDER_CHANNEL && diveFold > 0)
@@ -55,12 +55,12 @@ final class AnimatedWingsModel {
             var pose = stack.last();
             for (float[] face : faces) {
                 for (int v = 3; v < face.length; v += 5) {
-                    buffer.addVertex(pose, face[v], face[v+1], face[v+2]).setColor(-1)
+                    buffer.addVertex(pose, face[v], face[v+1], face[v+2]).setColor(color)
                             .setUv(face[v+3], face[v+4]).setOverlay(OverlayTexture.NO_OVERLAY)
                             .setLight(light).setNormal(pose, face[0], face[1], face[2]);
                 }
             }
-            for (Bone child : children) child.draw(stack, buffer, light, frame, false, flightTilt, diveFold);
+            for (Bone child : children) child.draw(stack, buffer, light, color, frame, false, flightTilt, diveFold);
             stack.popPose();
         }
     }
@@ -186,6 +186,12 @@ final class AnimatedWingsModel {
 
     static void render(AbstractClientPlayer player, float partialTick, PoseStack stack, VertexConsumer buffer, int light,
                        boolean atChestJoint) {
+        render(player, partialTick, stack, buffer, light, atChestJoint, -1);
+    }
+
+    /** {@code color} is the vertex colour (ARGB): white for the wings themselves, a tint for the glint pass drawn over them. */
+    static void render(AbstractClientPlayer player, float partialTick, PoseStack stack, VertexConsumer buffer, int light,
+                       boolean atChestJoint, int color) {
         Model model = sharedModel;
         Playback playback = PLAYERS.get(player);
         if (playback == null || playback.model != model) {
@@ -253,7 +259,7 @@ final class AnimatedWingsModel {
             // Keep the normal flight alignment; close the fan only around the torso's z axis.
             for (int i = 1; i < frame.length; i++) frame[i] = Mth.lerp(tuck, frame[i], level[i]);
         }
-        model.root.draw(stack, buffer, light, frame, true, flightTilt, tuck);
+        model.root.draw(stack, buffer, light, color, frame, true, flightTilt, tuck);
         stack.popPose();
     }
 }

@@ -37,6 +37,28 @@
       "merlins_inferno:entity/starved/charge"
     ]
   },
+  "item.wings.boost": {
+    "subtitle": "subtitles.merlins_inferno.item.wings.boost",
+    "sounds": [
+      {
+        "name": "merlins_inferno:item/wings/wing_flap",
+        "volume": 1.0
+      },
+      {
+        "name": "merlins_inferno:item/wings/bird_flap",
+        "volume": 0.9
+      }
+    ]
+  },
+  "item.wings.ready": {
+    "subtitle": "subtitles.merlins_inferno.item.wings.ready",
+    "sounds": [
+      {
+        "name": "merlins_inferno:item/wings/bird_flap",
+        "volume": 0.6
+      }
+    ]
+  },
   "event.circle.boom": {
     "sounds": [
       {
@@ -58,6 +80,15 @@
       {
         "name": "merlins_inferno:event/circle_scream",
         "volume": 1.0
+      }
+    ]
+  },
+  "item.wings.pullout": {
+    "subtitle": "subtitles.merlins_inferno.item.wings.pullout",
+    "sounds": [
+      {
+        "name": "merlins_inferno:item/wings/wing_flap",
+        "volume": 0.7
       }
     ]
   }

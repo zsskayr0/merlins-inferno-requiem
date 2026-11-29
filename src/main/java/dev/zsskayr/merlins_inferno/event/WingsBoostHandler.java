@@ -22,6 +22,16 @@ public final class WingsBoostHandler {
         WingsItem.tickGroundRecharge(player);
     }
 
+    /** The Seraph Wings take most of the sting out of falls and of flying into a wall. */
+    @SubscribeEvent static void cushion(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.player.Player player)) return;
+        var source = event.getSource();
+        if (!source.is(net.minecraft.world.damagesource.DamageTypes.FALL) && !source.is(net.minecraft.world.damagesource.DamageTypes.FLY_INTO_WALL)) return;
+        if (WingsItem.find(player).getItem() == dev.zsskayr.merlins_inferno.registry.ModItems.SERAPH_WINGS.get()) {
+            event.setAmount(event.getAmount() * 0.4F);
+        }
+    }
+
     /** The mod's wings fly on their own boost only: a firework rocket does nothing while gliding on them. */
     @SubscribeEvent static void noRockets(PlayerInteractEvent.RightClickItem event) {
         var player = event.getEntity();

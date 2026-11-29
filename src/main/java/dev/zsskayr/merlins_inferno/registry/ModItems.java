@@ -75,13 +75,18 @@ public final class ModItems {
                             new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.45, 0.45, 0.45).withElysium(0.45),
                             new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1.6, 1.6, 1.6).withElysium(1.6),
                             ModTags.Items.SERAPH_WINGS_ARMOR, ModItems.LUMINITE_GEM))); // Oryon Ingot once it exists
-    // The Fallen Wings also count as an iron chestplate's worth of armour while worn in the chest slot.
+    // The Fallen Wings also count as an iron chestplate's worth of armour, with a netherite chestplate's toughness, while worn in the chest slot.
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WingsItem> FALLEN_WINGS = ITEMS.registerItem("fallen_wings",
             props -> new dev.zsskayr.merlins_inferno.item.WingsItem(props.rarity(Rarity.EPIC).fireResistant().durability(432 * 3)
                     .attributes(net.minecraft.world.item.component.ItemAttributeModifiers.builder().add(
                             net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
                             new net.minecraft.world.entity.ai.attributes.AttributeModifier(
                                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "fallen_wings_armor"), 6.0,
+                                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                            net.minecraft.world.entity.EquipmentSlotGroup.CHEST).add(
+                            net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS,
+                            new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "fallen_wings_toughness"), 3.0,
                                     net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
                             net.minecraft.world.entity.EquipmentSlotGroup.CHEST).build()),
                     new dev.zsskayr.merlins_inferno.item.WingsProfile(13 * 20, net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,

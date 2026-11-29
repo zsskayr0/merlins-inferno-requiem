@@ -51,6 +51,19 @@ public final class WingsItem extends Item implements Equipable {
     }
 
     public ResourceLocation texture() { return profile.texture(); }
+    /** 0 the Tattered Wings, 1 the Fallen, 2 the Seraph: the pitch of their sounds follows it, lighter and higher to heavier and deeper. */
+    public float soundPitch(boolean ready) {
+        if (this == dev.zsskayr.merlins_inferno.registry.ModItems.SERAPH_WINGS.get()) return ready ? 1.2F : 0.85F;
+        if (this == dev.zsskayr.merlins_inferno.registry.ModItems.FALLEN_WINGS.get()) return ready ? 0.8F : 0.95F;
+        return ready ? 1.0F : 1.15F;
+    }
+
+    /** The feathers this pair sheds, looked up when needed (the particle types are registered after the items). */
+    public net.minecraft.core.particles.ParticleOptions trail() {
+        if (this == dev.zsskayr.merlins_inferno.registry.ModItems.SERAPH_WINGS.get()) return dev.zsskayr.merlins_inferno.registry.ModParticles.SERAPH_FEATHER.get();
+        if (this == dev.zsskayr.merlins_inferno.registry.ModItems.FALLEN_WINGS.get()) return dev.zsskayr.merlins_inferno.registry.ModParticles.FALLEN_FEATHER.get();
+        return dev.zsskayr.merlins_inferno.registry.ModParticles.TATTERED_FEATHER.get();
+    }
 
     /** The wings the entity wears, chest slot first, then Curios; empty when it has none. */
     public static ItemStack find(LivingEntity entity) {
@@ -113,7 +126,7 @@ public final class WingsItem extends Item implements Equipable {
         int cooldown = profile.cooldownIn(level);
         player.getCooldowns().addCooldown(this, cooldown);
         player.setData(ModAttachments.WINGS_READY_AT, level.getGameTime() + cooldown);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.0F, 1.2F);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), dev.zsskayr.merlins_inferno.registry.ModSounds.WINGS_BOOST.get(), SoundSource.PLAYERS, 1.0F, soundPitch(false));
         tickBoost(player);
     }
 
@@ -161,7 +174,7 @@ public final class WingsItem extends Item implements Equipable {
                 look.z * 0.1 + (look.z * speed - motion.z) * 0.5));
         player.hurtMarked = true;
         if (player.level() instanceof ServerLevel level) {
-            level.sendParticles(wings.profile.trail(), player.getX(), player.getY() + 0.9, player.getZ(), 3, 0.3, 0.3, 0.3, 0.02);
+            level.sendParticles(wings.trail(), player.getX(), player.getY() + 0.9, player.getZ(), 2, 0.3, 0.3, 0.3, 0.02);
         }
     }
 

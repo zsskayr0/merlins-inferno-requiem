@@ -766,7 +766,7 @@
   "item.merlins_inferno.tattered_wings": "Tattered Wings",
   "item.merlins_inferno.seraph_wings": "Seraph Wings",
   "item.merlins_inferno.tattered_wings.tooltip": "Torn and past mending. Wears twice as fast in Oblivion.",
-  "item.merlins_inferno.seraph_wings.tooltip": "Slowed on the back or beside foreign armour.",
+  "item.merlins_inferno.seraph_wings.tooltip": "Cushions falls and impacts. Slowed on the back or beside foreign armour.",
   "item.merlins_inferno.fallen_wings.tooltip": "Weakened in El'ysium. Slowed on the back or beside foreign armour.",
   "jei.merlins_inferno.magmatic_melting.heat_route": "Only when heated by Soul Lava",
   "jei.merlins_inferno.pandora_box": "Pandora's Box",
@@ -968,5 +968,8 @@
   "advancements.merlins_inferno.second_circle.title": "The Second Circle",
   "advancements.merlins_inferno.second_circle.description": "Live to see the Second Circle open",
   "advancements.merlins_inferno.third_circle.title": "The Third Circle",
-  "advancements.merlins_inferno.third_circle.description": "Live to see the Third Circle open"
+  "advancements.merlins_inferno.third_circle.description": "Live to see the Third Circle open",
+  "subtitles.merlins_inferno.item.wings.boost": "Wings burst",
+  "subtitles.merlins_inferno.item.wings.ready": "Wings ready",
+  "subtitles.merlins_inferno.item.wings.pullout": "Wings pull out"
 }

@@ -20,6 +20,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STARVED_ATTACK = register("entity.starved.attack");
     public static final DeferredHolder<SoundEvent, SoundEvent> STARVED_CHARGE = register("entity.starved.charge");
 
+    // The wings: the boost, the cue that they are ready again, and the rush of pulling out of a dive. Mapped to vanilla
+    // sounds in sounds.json (the pitch of each pair is set where they are played, see item.WingsItem#soundPitch).
+    public static final DeferredHolder<SoundEvent, SoundEvent> WINGS_BOOST = register("item.wings.boost");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WINGS_READY = register("item.wings.ready");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WINGS_PULLOUT = register("item.wings.pullout");
+
     // Layered when a Circle opens (Pandora's Box awakening and every later Circle change).
     public static final DeferredHolder<SoundEvent, SoundEvent> CIRCLE_BOOM = register("event.circle.boom");
     public static final DeferredHolder<SoundEvent, SoundEvent> CIRCLE_MONSTER = register("event.circle.monster");
