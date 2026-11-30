@@ -1,12 +1,12 @@
 package dev.zsskayr.merlins_inferno.worldgen.evergarden.core;
 
 /**
- * The Evergarden's day, twice as long as its night. A day is still 24000 ticks, so clocks, moon phases and sleeping
+ * The Evergarden's day runs from 6:00 to 20:00, a little longer than the vanilla one. A day is still 24000 ticks, so clocks, moon phases and sleeping
  * stay in step with the world outside; only what the sky shows is bent.
  */
 public final class DayCycle {
     /** Of the 24000 ticks of a day, the sun is up for this many. */
-    public static final int DAY_TICKS = 16000;
+    public static final int DAY_TICKS = 14000;
 
     private DayCycle() {
     }

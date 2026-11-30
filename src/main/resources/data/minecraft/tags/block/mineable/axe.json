@@ -1,6 +1,15 @@
 {
   "replace": false,
   "values": [
+    "merlins_inferno:orange_mushroom_block",
+    "merlins_inferno:yellow_mushroom_block",
+    "merlins_inferno:green_mushroom_block",
+    "merlins_inferno:pink_mushroom_block",
+    "merlins_inferno:white_mushroom_block",
+    "merlins_inferno:purple_mushroom_block",
+    "merlins_inferno:blue_mushroom_block",
+    "merlins_inferno:mushroom_fleck",
+    "merlins_inferno:mushroom_pores",
     "merlins_inferno:ashwood_log",
     "merlins_inferno:ashwood_wood",
     "merlins_inferno:ashwood_planks",

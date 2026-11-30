@@ -156,9 +156,9 @@ public final class EvergardenWorld {
             double level = Noise.smoothstep(-0.4, 0.04, raw) * Noise.smoothstep(0.0, 0.07, e);
             g = Math.min(g, Noise.lerp(g, at[2] - 3.4, level));
         }
-        if (e < 0.11) {
+        if (e < 0.17) {
             double cliff = Noise.smoothstep(0.3, 0.5, nEro.fbm(x / 1500.0 - 301.0, z / 1500.0 + 77.0, 2));
-            double marsh = marsh(x, z, e, humidity(x, z), cliff);
+            double marsh = marsh(x, z, e, humidity(x, z), cliff) * (1.0 - Noise.smoothstep(-0.35, -0.05, raw));
             g = Noise.lerp(g, Math.min(g, SEA_TOP + 0.3), marsh);
         }
         return g;
@@ -172,10 +172,10 @@ public final class EvergardenWorld {
     /** Wet lowland weight by the coast and the river mouths (0 to 1). */
     private double marsh(double x, double z, double e, double humidity, double cliff) {
         // every condition fades in and out, so a marsh never ends on a line where the ground jumps
-        if (e < 0.11 && humidity > -0.1 && cliff < 0.5) {
+        if (e < 0.17 && humidity > -0.1 && cliff < 0.5) {
             double away = (1.0 - Noise.smoothstep(0.3, 0.5, cliff)) * (1.0 - Noise.smoothstep(0.0, 0.12, beltAt(x, z)));
-            return away * Noise.smoothstep(-0.1, 0.25, humidity) * (1.0 - Noise.smoothstep(0.07, 0.11, e)) * Noise.smoothstep(0.004, 0.014, e)
-                    * Noise.smoothstep(0.05, 0.3, nEro.fbm(x / 1100.0 + 613.0, z / 1100.0 - 207.0, 2) + 0.4);
+            return away * Noise.smoothstep(-0.1, 0.25, humidity) * (1.0 - Noise.smoothstep(0.11, 0.17, e)) * Noise.smoothstep(0.004, 0.014, e)
+                    * Noise.smoothstep(0.05, 0.3, nEro.fbm(x / 1700.0 + 613.0, z / 1700.0 - 207.0, 2) + 0.45);
         }
         return 0;
     }
@@ -675,7 +675,8 @@ public final class EvergardenWorld {
         c.grove = Math.max(0, groveRaw);
         // now and then a grove holds a sodden hollow: Gloommire under the giants
         c.shore = nDetail.fbm(x / 26.0 - 377.0, z / 26.0 + 812.0, 2);
-        c.mire = c.grove > 0.12 ? Noise.smoothstep(0.12, 0.3, c.grove) * Noise.smoothstep(0.28, 0.44, nEro.fbm(x / 520.0 - 711.0, z / 520.0 + 419.0, 2)) : 0;
+        // the groves hold no marsh of their own: the Gloommire lies apart from them
+        c.mire = 0;
 
         double h;
         boolean beachable = false;
@@ -721,7 +722,7 @@ public final class EvergardenWorld {
             double belt = belt(wx, wz) * Noise.smoothstep(0.02, 0.3, e);
             c.belt = belt;
             // marshes: wet lowlands by the coast and the river mouths lie almost level with the water
-            double marsh = marsh(x, z, e, humidity, cliff);
+            double marsh = marsh(x, z, e, humidity, cliff) * (1.0 - Noise.smoothstep(-0.35, -0.05, groveRaw));
             c.marsh = marsh;
             double mountains = 0;
             if (belt > 0) {
@@ -931,11 +932,8 @@ public final class EvergardenWorld {
             return EvergardenBiome.STONY_SHORE;
         }
         // a grove is one round, ragged-edged stand: whatever the climate or relief under it (only water, shores and
-        // the odd marsh within it keep their own biome)
+        // the rivers within it keep their own biome)
         if (c.grove > 0 && c.volcano == 0) {
-            if (c.mire > 0.5) {
-                return EvergardenBiome.GLOOMMIRE;
-            }
             return EvergardenBiome.EMERALD_GROVE;
         }
         if (c.belt > 0.7 || c.top > 150) {
@@ -949,7 +947,7 @@ public final class EvergardenWorld {
             return c.humidity > -0.05 ? EvergardenBiome.BLACKBRIAR_FOREST : EvergardenBiome.DROWNVEIL;
         }
         if (c.humidity > 0.08) {
-            return EvergardenBiome.ELDERWOOD_FOREST;
+            return EvergardenBiome.SPOREBLOOM;
         }
         if (c.humidity > -0.35 && c.region > 0.0 && t < 0.45) {
             return EvergardenBiome.AMBERWOOD;

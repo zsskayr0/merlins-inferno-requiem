@@ -35,6 +35,9 @@ public final class ModStructurePieceTypes {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> ANCIENT_BATTLEFIELD_SCRUB = STRUCTURE_PIECE_TYPES.register("ancient_battlefield_scrub",
             () -> (StructurePieceType) (context, tag) -> new AncientBattlefieldScrubPiece(tag));
 
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> GRAVEYARD = STRUCTURE_PIECE_TYPES.register("graveyard",
+            () -> (StructurePieceType) (context, tag) -> new dev.zsskayr.merlins_inferno.worldgen.structure.GraveyardPiece(tag));
+
     public static final DeferredHolder<StructurePieceType, StructurePieceType> GEODE_FORT = STRUCTURE_PIECE_TYPES.register("geode_fort",
             () -> (StructurePieceType) (context, tag) -> new GeodeFortPiece(tag));
 

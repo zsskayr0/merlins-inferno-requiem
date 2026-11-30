@@ -1,7 +1,9 @@
 {
-  "parent": "minecraft:block/cube_column",
+  "parent": "merlins_inferno:block/ymir_glow_column",
   "textures": {
     "end": "merlins_inferno:block/ymir_touched_log",
-    "side": "merlins_inferno:block/ymir_touched_log"
+    "side": "merlins_inferno:block/ymir_touched_log",
+    "veins": "merlins_inferno:block/ymir_touched_log_veins",
+    "veins_end": "merlins_inferno:block/ymir_touched_log_veins"
   }
 }

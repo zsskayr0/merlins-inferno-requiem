@@ -38,7 +38,7 @@ public final class Preview {
         BIOME_RGB[EvergardenBiome.SNOWY_BEACH.ordinal()] = 0xf2f2f2;
         BIOME_RGB[EvergardenBiome.RIVER.ordinal()] = 0x4fa0ff;
         BIOME_RGB[EvergardenBiome.EVERSPRING.ordinal()] = 0x9ccb5c;
-        BIOME_RGB[EvergardenBiome.ELDERWOOD_FOREST.ordinal()] = 0x2f7d3a;
+        BIOME_RGB[EvergardenBiome.SPOREBLOOM.ordinal()] = 0xc57e9e;
         BIOME_RGB[EvergardenBiome.AMBERWOOD.ordinal()] = 0xd08a2e;
         BIOME_RGB[EvergardenBiome.RUNIC_HIGHLANDS.ordinal()] = 0x9a9482;
         BIOME_RGB[EvergardenBiome.FROSTPINE_WOODS.ordinal()] = 0x7fb8a8;

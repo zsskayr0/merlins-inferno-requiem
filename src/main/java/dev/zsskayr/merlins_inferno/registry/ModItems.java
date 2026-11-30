@@ -579,6 +579,8 @@ public final class ModItems {
     public static final DeferredItem<Item> POLISHED_PORCELAIN_DUST = ITEMS.registerSimpleItem("polished_porcelain_dust", new Item.Properties());
     public static final DeferredItem<Item> TILED_PORCELAIN_DUST = ITEMS.registerSimpleItem("tiled_porcelain_dust", new Item.Properties());
     public static final DeferredItem<BlockItem> MOUTH_BLOCK_ITEM =ITEMS.registerSimpleBlockItem(ModBlocks.MOUTH_BLOCK);
+    public static final DeferredItem<BlockItem> MIRE_SOIL_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MIRE_SOIL);
+    public static final DeferredItem<BlockItem> QUICKSILT_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.QUICKSILT);
     public static final DeferredItem<BlockItem> FLESH_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.FLESH_BLOCK);
     public static final DeferredItem<BlockItem> HAUNTED_LOG_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HAUNTED_LOG, new Item.Properties().fireResistant());
     public static final DeferredItem<BlockItem> HAUNTED_SHELF_SHROOM_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HAUNTED_SHELF_SHROOM);

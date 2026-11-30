@@ -24,7 +24,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * hand-edited copies of every file.
  */
 public record StructurePasteConfiguration(List<ResourceLocation> structures, Map<Block, Block> blockSwaps,
-                                           int maxUnevenness, int clearance) implements FeatureConfiguration {
+                                           int maxUnevenness, int clearance, boolean requireSoilFootprint,
+                                           boolean weave) implements FeatureConfiguration {
     /** Room kept between a tree's footprint and any other tree: positive is breathing space, negative lets the crowns mesh. */
     public static final int DEFAULT_CLEARANCE = 4;
 
@@ -36,8 +37,16 @@ public record StructurePasteConfiguration(List<ResourceLocation> structures, Map
             Codec.intRange(0, 16).optionalFieldOf("max_unevenness", 8)
                     .forGetter(StructurePasteConfiguration::maxUnevenness),
             Codec.intRange(-16, 16).optionalFieldOf("clearance", DEFAULT_CLEARANCE)
-                    .forGetter(StructurePasteConfiguration::clearance)
+                    .forGetter(StructurePasteConfiguration::clearance),
+            Codec.BOOL.optionalFieldOf("require_soil_footprint", false)
+                    .forGetter(StructurePasteConfiguration::requireSoilFootprint),
+            // true: the pasted tree leaves standing wood, leaves and vines alone (crowns mesh, nothing is cut)
+            Codec.BOOL.optionalFieldOf("weave", false)
+                    .forGetter(StructurePasteConfiguration::weave)
     ).apply(instance, StructurePasteConfiguration::new));
+    public StructurePasteConfiguration(List<ResourceLocation> structures, Map<Block, Block> blockSwaps, int maxUnevenness, int clearance) {
+        this(structures, blockSwaps, maxUnevenness, clearance, false, false);
+    }
     public StructurePasteConfiguration(List<ResourceLocation> structures, Map<Block, Block> blockSwaps, int maxUnevenness) {
         this(structures, blockSwaps, maxUnevenness, DEFAULT_CLEARANCE);
     }

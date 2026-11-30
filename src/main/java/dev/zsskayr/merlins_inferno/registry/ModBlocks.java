@@ -395,7 +395,7 @@ public final class ModBlocks {
                     .strength(50.0F, 1200.0F)
                     .sound(SoundType.WOOD)
                     .ignitedByLava());
-    // Ymir-Touched Log/Wood: a Rowanwood trunk block that took Ymir's Blood, found in 3% of the Emerald Grove's
+    // Ymir-Touched Log/Wood: a Rowanwood trunk block that took Ymir's Blood, found in 1% of the Emerald Grove's
     // trunk blocks (YmirTouchedProcessor). Smelted in the Magmatic Forge into Ymir's Blood. Drops itself only to an axe with Druid's Touch or a Paragon Axe
     // (hand-authored loot table, like the Rowanwood log).
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> YMIR_TOUCHED_LOG = BLOCKS.registerBlock("ymir_touched_log",
@@ -818,6 +818,14 @@ public final class ModBlocks {
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.MouthBlock> MOUTH_BLOCK =
             BLOCKS.registerBlock("mouth_block", dev.zsskayr.merlins_inferno.block.MouthBlock::new,
                     fleshProperties().noOcclusion().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false));
+    // Gloommire mud: Mire Soil slows and sinks a walker a little; Quicksilt swallows whoever steps in (see the classes).
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.MireSoilBlock> MIRE_SOIL =
+            BLOCKS.registerBlock("mire_soil", dev.zsskayr.merlins_inferno.block.MireSoilBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.MUD));
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.QuicksiltBlock> QUICKSILT =
+            BLOCKS.registerBlock("quicksilt", dev.zsskayr.merlins_inferno.block.QuicksiltBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.MUD).noOcclusion().dynamicShape()
+                            .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false));
     public static final DeferredBlock<SlabBlock> FLESH_SLAB = BLOCKS.registerBlock("flesh_slab",
             SlabBlock::new, fleshProperties());
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.OrnatedCarpetBlock> ORNATED_CARPET =

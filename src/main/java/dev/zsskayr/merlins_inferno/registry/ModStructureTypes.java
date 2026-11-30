@@ -56,6 +56,12 @@ public final class ModStructureTypes {
     /** The Emerald Grove's trees and ruins, laid out together (see EmeraldGroveStructure). */
     public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.EmeraldGroveStructure>> EMERALD_GROVE =
             STRUCTURE_TYPES.register("emerald_grove", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.EmeraldGroveStructure.CODEC);
+    /** The Gloommire's graveyards and lone graves (see GraveyardStructure). */
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.GraveyardStructure>> GRAVEYARD =
+            STRUCTURE_TYPES.register("graveyard", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.GraveyardStructure.CODEC);
+    /** The Gloommire's great willow, too wide for a feature (see GloommireWillowStructure). */
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.GloommireWillowStructure>> GLOOMMIRE_WILLOW =
+            STRUCTURE_TYPES.register("gloommire_willow", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.GloommireWillowStructure.CODEC);
 
     public static void register(IEventBus modEventBus) {
         STRUCTURE_TYPES.register(modEventBus);

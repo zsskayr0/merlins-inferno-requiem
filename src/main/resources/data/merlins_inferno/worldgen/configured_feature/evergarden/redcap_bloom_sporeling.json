@@ -1,0 +1,49 @@
+{
+  "type": "merlins_inferno:sporebloom",
+  "config": {
+    "models": [
+      "merlins_inferno:sporebloom/small_01",
+      "merlins_inferno:sporebloom/small_02",
+      "merlins_inferno:sporebloom/small_03",
+      "merlins_inferno:sporebloom/small_04",
+      "merlins_inferno:sporebloom/small_05",
+      "merlins_inferno:sporebloom/small_06",
+      "merlins_inferno:sporebloom/small_07",
+      "merlins_inferno:sporebloom/small_08",
+      "merlins_inferno:sporebloom/small_09",
+      "merlins_inferno:sporebloom/small_10",
+      "merlins_inferno:sporebloom/garden_01",
+      "merlins_inferno:sporebloom/garden_02",
+      "merlins_inferno:sporebloom/garden_03",
+      "merlins_inferno:sporebloom/garden_04",
+      "merlins_inferno:sporebloom/garden_05",
+      "merlins_inferno:sporebloom/garden_06",
+      "merlins_inferno:sporebloom/garden_07",
+      "merlins_inferno:sporebloom/garden_08",
+      "merlins_inferno:sporebloom/garden_09",
+      "merlins_inferno:sporebloom/garden_10"
+    ],
+    "species": "redcap_bloom",
+    "amanitas": [
+      "merlins_inferno:sporebloom/amanita_01",
+      "merlins_inferno:sporebloom/amanita_02",
+      "merlins_inferno:sporebloom/amanita_03",
+      "merlins_inferno:sporebloom/amanita_04",
+      "merlins_inferno:sporebloom/amanita_05",
+      "merlins_inferno:sporebloom/amanita_06",
+      "merlins_inferno:sporebloom/amanita_07",
+      "merlins_inferno:sporebloom/amanita_08",
+      "merlins_inferno:sporebloom/amanita_09",
+      "merlins_inferno:sporebloom/amanita_10",
+      "merlins_inferno:sporebloom/amanita_11",
+      "merlins_inferno:sporebloom/amanita_12",
+      "merlins_inferno:sporebloom/amanita_13",
+      "merlins_inferno:sporebloom/amanita_14",
+      "merlins_inferno:sporebloom/amanita_15",
+      "merlins_inferno:sporebloom/amanita_16",
+      "merlins_inferno:sporebloom/amanita_17",
+      "merlins_inferno:sporebloom/amanita_18",
+      "merlins_inferno:sporebloom/amanita_19"
+    ]
+  }
+}

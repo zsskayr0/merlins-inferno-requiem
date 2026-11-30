@@ -81,6 +81,10 @@ With [Patchouli](https://modrinth.com/mod/patchouli) installed you get a guide b
 
 Available in English and Brazilian Portuguese.
 
+## Credits
+
+The ten imported conifers in Frostpine Woods were adapted from Bealzechan's SprucePack.
+
 ## License
 
 All Rights Reserved.

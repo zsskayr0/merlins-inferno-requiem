@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "merlins_inferno:gloommire_graves",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 8,
+    "separation": 3,
+    "salt": 182739401
+  }
+}

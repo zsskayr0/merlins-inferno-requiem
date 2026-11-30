@@ -2,7 +2,6 @@
   "type": "merlins_inferno:giant_tree",
   "kind": "dark_oak",
   "biomes": [
-    "merlins_inferno:elderwood_forest",
     "merlins_inferno:blackbriar_forest"
   ],
   "spawn_overrides": {},

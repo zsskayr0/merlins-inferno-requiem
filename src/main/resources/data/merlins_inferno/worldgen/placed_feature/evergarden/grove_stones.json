@@ -1,0 +1,139 @@
+{
+  "feature": "merlins_inferno:evergarden/grove_stones",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 3
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:any_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "merlins_inferno:rowanwood_log",
+              "merlins_inferno:rowanwood_wood",
+              "merlins_inferno:ymir_touched_log",
+              "merlins_inferno:ymir_touched_wood"
+            ],
+            "offset": [
+              3,
+              1,
+              0
+            ]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "merlins_inferno:rowanwood_log",
+              "merlins_inferno:rowanwood_wood",
+              "merlins_inferno:ymir_touched_log",
+              "merlins_inferno:ymir_touched_wood"
+            ],
+            "offset": [
+              -3,
+              1,
+              0
+            ]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "merlins_inferno:rowanwood_log",
+              "merlins_inferno:rowanwood_wood",
+              "merlins_inferno:ymir_touched_log",
+              "merlins_inferno:ymir_touched_wood"
+            ],
+            "offset": [
+              0,
+              1,
+              3
+            ]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "merlins_inferno:rowanwood_log",
+              "merlins_inferno:rowanwood_wood",
+              "merlins_inferno:ymir_touched_log",
+              "merlins_inferno:ymir_touched_wood"
+            ],
+            "offset": [
+              0,
+              1,
+              -3
+            ]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "merlins_inferno:rowanwood_log",
+              "merlins_inferno:rowanwood_wood",
+              "merlins_inferno:ymir_touched_log",
+              "merlins_inferno:ymir_touched_wood"
+            ],
+            "offset": [
+              4,
+              1,
+              4
+            ]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "merlins_inferno:rowanwood_log",
+              "merlins_inferno:rowanwood_wood",
+              "merlins_inferno:ymir_touched_log",
+              "merlins_inferno:ymir_touched_wood"
+            ],
+            "offset": [
+              -4,
+              1,
+              -4
+            ]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "merlins_inferno:rowanwood_log",
+              "merlins_inferno:rowanwood_wood",
+              "merlins_inferno:ymir_touched_log",
+              "merlins_inferno:ymir_touched_wood"
+            ],
+            "offset": [
+              4,
+              1,
+              -4
+            ]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "merlins_inferno:rowanwood_log",
+              "merlins_inferno:rowanwood_wood",
+              "merlins_inferno:ymir_touched_log",
+              "merlins_inferno:ymir_touched_wood"
+            ],
+            "offset": [
+              -4,
+              1,
+              4
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

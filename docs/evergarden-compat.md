@@ -29,7 +29,7 @@ Target these from your own datapack instead of listing biomes one by one.
 |---|---|
 | `#merlins_inferno:evergarden_biomes` | Every biome the mod adds to the dimension |
 | `#merlins_inferno:evergarden_overworld_like` | The land biomes and the river: where ordinary overworld resources belong |
-| `#merlins_inferno:evergarden_forest` | Elderwood Forest, Amberwood, Frostpine Woods |
+| `#merlins_inferno:evergarden_forest` | Amberwood, Frostpine Woods, Blackbriar Forest, Emerald Grove |
 | `#merlins_inferno:evergarden_cold` | Frostpine Woods, Runic Highlands, Vestra |
 | `#merlins_inferno:evergarden_wet` | Gloommire, the river |
 | `#merlins_inferno:evergarden_coast` | Vestra |

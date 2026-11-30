@@ -15,7 +15,7 @@ public enum EvergardenBiome {
     SNOWY_BEACH("minecraft", "snowy_beach"),
     RIVER("merlins_inferno", "evergarden_river"),
     EVERSPRING("merlins_inferno", "everspring"),
-    ELDERWOOD_FOREST("merlins_inferno", "elderwood_forest"),
+    SPOREBLOOM("merlins_inferno", "sporebloom"),
     AMBERWOOD("merlins_inferno", "amberwood"),
     RUNIC_HIGHLANDS("merlins_inferno", "runic_highlands"),
     FROSTPINE_WOODS("merlins_inferno", "frostpine_woods"),

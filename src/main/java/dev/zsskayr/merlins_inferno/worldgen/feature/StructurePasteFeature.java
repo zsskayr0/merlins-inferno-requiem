@@ -76,15 +76,27 @@ public class StructurePasteFeature extends Feature<StructurePasteConfiguration> 
 
         int minHeight = Integer.MAX_VALUE;
         int maxHeight = Integer.MIN_VALUE;
-        for (int x = 0; x <= size.getX(); x += SAMPLE_STEP) {
-            for (int z = 0; z <= size.getZ(); z += SAMPLE_STEP) {
-                int height = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, corner.getX() + x, corner.getZ() + z);
+        // For Frostpine, inspect each occupied footprint column so even the outermost
+        // branches of an existing monumental spruce keep their space.
+        boolean requireSoil = config.requireSoilFootprint();
+        int step = requireSoil ? 1 : SAMPLE_STEP;
+        int endX = requireSoil ? size.getX() - 1 : size.getX();
+        int endZ = requireSoil ? size.getZ() - 1 : size.getZ();
+        var biome = requireSoil ? level.getBiome(origin) : null;
+        var heightmap = requireSoil ? Heightmap.Types.MOTION_BLOCKING : Heightmap.Types.OCEAN_FLOOR_WG;
+        for (int x = 0; x <= endX; x += step) {
+            for (int z = 0; z <= endZ; z += step) {
+                int height = level.getHeight(heightmap, corner.getX() + x, corner.getZ() + z);
+                if (requireSoil) {
+                    var surface = new BlockPos(corner.getX() + x, height, corner.getZ() + z);
+                    if (!level.ensureCanWrite(surface) || !biome.equals(level.getBiome(surface))
+                            || !level.getFluidState(surface).isEmpty()
+                            || !level.getBlockState(surface.below()).is(BlockTags.DIRT)) return false;
+                }
                 minHeight = Math.min(minHeight, height);
                 maxHeight = Math.max(maxHeight, height);
+                if (maxHeight - minHeight > config.maxUnevenness()) return false;
             }
-        }
-        if (maxHeight - minHeight > config.maxUnevenness()) {
-            return false;
         }
 
         BlockPos placeAt = new BlockPos(corner.getX(), minHeight, corner.getZ());
@@ -92,6 +104,9 @@ public class StructurePasteFeature extends Feature<StructurePasteConfiguration> 
             return false;
         }
         if (footprintHasExistingTree(level, placeAt, size, config.clearance())) {
+            return false;
+        }
+        if (config.weave() && footprintHasWoodOrMasonry(level, placeAt, size)) {
             return false;
         }
 
@@ -103,10 +118,39 @@ public class StructurePasteFeature extends Feature<StructurePasteConfiguration> 
         if (!config.blockSwaps().isEmpty()) {
             settings.addProcessor(new BlockPaletteSwapProcessor(config.blockSwaps()));
         }
+        if (config.weave()) {
+            settings.addProcessor(KeepTreesProcessor.INSTANCE);
+        }
 
         // Flag 4 (Block.UPDATE_INVISIBLE) matches vanilla FossilFeature - worldgen doesn't need
         // client update notifications, the chunk isn't sent to anyone yet.
         return template.placeInWorld(level, placeAt, placeAt, settings, random, 4);
+    }
+
+    /**
+     * For a tree that weaves into its neighbours: crowns may mesh, but it does not grow where its whole box (every
+     * second column, from the ground to its top) already holds another tree's wood or a structure's masonry. So no
+     * tree springs up inside a graveyard or under the boughs of a great willow, and a clearing opens round them.
+     */
+    private static boolean footprintHasWoodOrMasonry(WorldGenLevel level, BlockPos corner, Vec3i size) {
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int x = 0; x < size.getX(); x += 2) {
+            for (int z = 0; z < size.getZ(); z += 2) {
+                for (int y = 1; y < size.getY(); y++) {
+                    at.set(corner.getX() + x, corner.getY() + y, corner.getZ() + z);
+                    if (!level.ensureCanWrite(at)) {
+                        break;
+                    }
+                    BlockState state = level.getBlockState(at);
+                    if (state.is(BlockTags.LOGS) || state.is(BlockTags.WALLS) || state.is(BlockTags.STONE_BRICKS)
+                            || state.is(BlockTags.SLABS) || state.is(BlockTags.STAIRS) || state.is(net.minecraft.world.level.block.Blocks.IRON_BARS)
+                            || state.is(net.minecraft.world.level.block.Blocks.CHISELED_STONE_BRICKS)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /**

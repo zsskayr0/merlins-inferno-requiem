@@ -16,6 +16,8 @@ import dev.zsskayr.merlins_inferno.worldgen.feature.StructurePasteFeature;
  */
 public final class ModFeatures {
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, Merlins_inferno.MODID);
+    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.SporebloomFeature> SPOREBLOOM =
+            FEATURES.register("sporebloom", dev.zsskayr.merlins_inferno.worldgen.feature.SporebloomFeature::new);
     public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.VestraPalmFeature> VESTRA_PALM =
             FEATURES.register("vestra_palm", () -> new dev.zsskayr.merlins_inferno.worldgen.feature.VestraPalmFeature());
     public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.VestraPalmFeature> PALM_GROWTH =
@@ -33,7 +35,10 @@ public final class ModFeatures {
             FEATURES.register("everspring_trees", dev.zsskayr.merlins_inferno.worldgen.feature.EverspringTreesFeature::new);
 
     public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature> BEE_NEST =
-            FEATURES.register("bee_nest", dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature::new);
+            FEATURES.register("bee_nest", () -> new dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature());
+
+    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature> GROVE_BEE_NEST =
+            FEATURES.register("grove_bee_nest", () -> new dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature(true));
 
     // Pastes a randomly-picked pre-made NBT structure (see StructurePasteConfiguration) instead of
     // growing a procedural tree - used for the Old Growth Pine Taiga fir trees ported from a

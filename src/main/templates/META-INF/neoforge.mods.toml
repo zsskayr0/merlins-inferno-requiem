@@ -27,7 +27,10 @@ displayName = "${mod_name}" #mandatory
 # A file name (in the root of the mod JAR) containing a logo for display
 logoFile="merlins_inferno.png" #optional
 # A text field displayed in the mod UI
-#credits="" #optional
+credits="""Sporebloom mushroom structures adapted from Mushroom Repository by Lentebriesje
+https://www.planetminecraft.com/project/mushroom-repository/
+and Realistic Mushrooms by EREMILION
+https://www.planetminecraft.com/project/download--130-realistic-mushrooms--/"""
 # A text field displayed in the mod UI
 authors = "${mod_authors}" #optional
 

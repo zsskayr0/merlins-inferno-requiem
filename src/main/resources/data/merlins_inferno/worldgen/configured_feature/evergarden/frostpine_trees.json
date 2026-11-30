@@ -1,0 +1,40 @@
+{
+  "type": "merlins_inferno:structure_paste",
+  "config": {
+    "structures": [
+      "merlins_inferno:frostpine/green_1",
+      "merlins_inferno:frostpine/green_2",
+      "merlins_inferno:frostpine/green_2",
+      "merlins_inferno:frostpine/green_2",
+      "merlins_inferno:frostpine/green_3",
+      "merlins_inferno:frostpine/green_3",
+      "merlins_inferno:frostpine/green_3",
+      "merlins_inferno:frostpine/green_3",
+      "merlins_inferno:frostpine/green_3",
+      "merlins_inferno:frostpine/green_3",
+      "merlins_inferno:frostpine/green_3",
+      "merlins_inferno:frostpine/green_3",
+      "merlins_inferno:frostpine/green_4",
+      "merlins_inferno:frostpine/green_4",
+      "merlins_inferno:frostpine/green_4",
+      "merlins_inferno:frostpine/green_4",
+      "merlins_inferno:frostpine/green_4",
+      "merlins_inferno:frostpine/green_4",
+      "merlins_inferno:frostpine/green_4",
+      "merlins_inferno:frostpine/green_4",
+      "merlins_inferno:frostpine/green_5",
+      "merlins_inferno:frostpine/green_5",
+      "merlins_inferno:frostpine/green_5",
+      "merlins_inferno:frostpine/green_5",
+      "merlins_inferno:frostpine/green_5",
+      "merlins_inferno:frostpine/dry_1",
+      "merlins_inferno:frostpine/dry_2",
+      "merlins_inferno:frostpine/dry_3",
+      "merlins_inferno:frostpine/dry_4",
+      "merlins_inferno:frostpine/dry_5"
+    ],
+    "clearance": 0,
+    "max_unevenness": 3,
+    "require_soil_footprint": true
+  }
+}

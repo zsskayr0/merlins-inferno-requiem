@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "merlins_inferno:redcap_bloom"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "merlins_inferno:redcap_bloom_cluster",
+          "properties": {
+            "age": "2"
+          }
+        }
+      ]
+    }
+  ]
+}

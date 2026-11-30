@@ -1,0 +1,10 @@
+{
+  "type": "merlins_inferno:gloommire_willow",
+  "templates": [
+    "merlins_inferno:gloommire_tree/willow"
+  ],
+  "biomes": "merlins_inferno:gloommire",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

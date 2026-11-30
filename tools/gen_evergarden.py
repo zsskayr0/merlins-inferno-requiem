@@ -128,7 +128,11 @@ def noise_settings():
     heights = when({"type": "minecraft:above_preliminary_surface"}, seq(
         # Vestra: ordinary sand only; mineral deposits replace small patches later.
         when(biome("vestra"), when(floor, block("minecraft:sand"))),
-        when(biome("gloommire"), when(top, when(noise("surface_swamp", 0.05), block("minecraft:mud")))),
+        # Gloommire: its mud patches have soft Mire Soil at their hearts and, here and there, small pockets of
+        # Quicksilt two blocks deep (in thin bands, like the powder snow of the slopes)
+        when(biome("gloommire"), when(noise("surface_swamp", 0.05), seq(
+            when({**top, "offset": 1}, when(noise("powder_snow", 0.5, 0.62), block(f"{MOD}:quicksilt"))),
+            when(top, seq(when(noise("surface_swamp", 0.18), block(f"{MOD}:mire_soil")), block("minecraft:mud")))))),
         when(biome("amberwood"), when(top, when(dry, seq(
             when(noise("surface", 0.3), block("minecraft:podzol")),
             when(noise("surface", -BIG, -0.45), block("minecraft:coarse_dirt")))))),
@@ -145,7 +149,7 @@ def noise_settings():
             when(noise("calcite", 0.3), block("minecraft:stone")),
             when(noise("surface", 0.35), block("minecraft:coarse_dirt")),
             when(noise("gravel", 0.3), block("minecraft:gravel")))))),
-        when(biome("everspring", "elderwood_forest", "amberwood", "runic_highlands", "frostpine_woods", "blackbriar_forest", "drownveil"),
+        when(biome("everspring", "sporebloom", "amberwood", "runic_highlands", "frostpine_woods", "blackbriar_forest", "drownveil"),
              when(floor, seq(
                  when(above(224, 2), block("minecraft:snow_block")),
                  when(above(172, 3), block("minecraft:stone")),
@@ -193,16 +197,30 @@ def merge_tag(namespace, name, values):
 
 # Tree shapes: the same logs in a normal, a tall and an elder form. Elder trees are the mod's own configurations;
 # the monumental ones are structures, not features.
-SAPLING = {"oak": "oak", "birch": "birch", "spruce": "spruce", "pine": "spruce", "dark_oak": "dark_oak", "ashwood": None, "briarwood": None}
+SAPLING = {"sprucepack": "spruce", "oak": "oak", "birch": "birch", "spruce": "spruce", "pine": "spruce", "dark_oak": "dark_oak", "ashwood": None, "briarwood": None, "swamp": None}
 TREES = {
+    "sprucepack": f"{MOD}:evergarden/frostpine_trees",
     "oak": "minecraft:oak_bees_0002", "oak_tall": "minecraft:fancy_oak_bees_0002", "oak_elder": f"{MOD}:evergarden/elder_oak",
-    "birch": "minecraft:birch_bees_0002", "birch_tall": "minecraft:super_birch_bees_0002", "birch_elder": f"{MOD}:evergarden/elder_birch",
+    "birch": "minecraft:birch_bees_0002", "birch_tall": "minecraft:super_birch_bees_0002",
     "spruce": "minecraft:spruce", "pine": "minecraft:pine", "spruce_tall": "minecraft:mega_spruce", "pine_tall": "minecraft:mega_pine",
     "spruce_elder": f"{MOD}:evergarden/elder_spruce",
     "dark_oak": "minecraft:dark_oak", "dark_oak_elder": f"{MOD}:evergarden/elder_dark_oak",
     "ashwood": f"{MOD}:ashwood_tree",
     "briarwood": f"{MOD}:evergarden/briarwood_tree",
+    "swamp": f"{MOD}:evergarden/gloommire_trees",
 }
+
+
+def gloommire_trees():
+    """The Gloommire's mangroves, pasted from their templates (four turns each)."""
+    folder = os.path.join(OUT, "structure", "gloommire_tree")
+    names = sorted(f[:-4] for f in os.listdir(folder) if f.endswith(".nbt"))
+    # the great willow is far wider than a feature may write: it is a structure of its own (gloommire_willow)
+    picks = [f"{MOD}:gloommire_tree/{n}" for n in names if not n.startswith("willow")]
+    # crowns may mesh (negative clearance keeps only the trunks apart), and "weave" leaves standing wood, leaves and
+    # vines alone, so a tree pasted next to another grows into it instead of cutting through it
+    write({"type": f"{MOD}:structure_paste", "config": {"structures": picks, "clearance": -2, "weave": True}},
+          "worldgen", "configured_feature", "evergarden", "gloommire_trees.json")
 
 
 def briarwood_tree():
@@ -223,9 +241,6 @@ def elder_trees():
     dark = load("worldgen", "configured_feature", "dark_oak.json")
     dark["config"]["trunk_placer"].update({"base_height": 10, "height_rand_a": 3, "height_rand_b": 3})
     write(dark, "worldgen", "configured_feature", "evergarden", "elder_dark_oak.json")
-    birch = load("worldgen", "configured_feature", "super_birch_bees_0002.json")
-    birch["config"]["trunk_placer"].update({"base_height": 11, "height_rand_a": 3, "height_rand_b": 7})
-    write(birch, "worldgen", "configured_feature", "evergarden", "elder_birch.json")
     spruce = load("worldgen", "configured_feature", "mega_spruce.json")
     spruce["config"]["trunk_placer"].update({"base_height": 22, "height_rand_a": 4, "height_rand_b": 9})
     write(spruce, "worldgen", "configured_feature", "evergarden", "elder_spruce.json")
@@ -241,8 +256,15 @@ def tree(biome, kind, per_chunk):
         placement = [{"type": "minecraft:count", "count": count}]
     else:
         placement = [{"type": "minecraft:rarity_filter", "chance": max(2, round(1 / per_chunk))}]
-    placement += [{"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
-                  {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}]
+    placement += [{"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 3 if kind == "swamp" else 0},
+                  {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING" if kind == "swamp" else "OCEAN_FLOOR"}]
+    if kind == "swamp":
+        # nothing grows under a crown already standing (the great willow above all): the highest solid block here must
+        # not be leaves or wood
+        placement.append({"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:not", "predicate": {
+            "type": "minecraft:any_of", "predicates": [
+                {"type": "minecraft:matching_block_tag", "offset": [0, -1, 0], "tag": "minecraft:leaves"},
+                {"type": "minecraft:matching_block_tag", "offset": [0, -1, 0], "tag": "minecraft:logs"}]}}})
     sapling = SAPLING[kind.replace("_tall", "").replace("_elder", "")]
     if sapling:
         placement.append({"type": "minecraft:block_predicate_filter", "predicate": {
@@ -337,8 +359,8 @@ def emerald_grove():
 
 def structures():
     """The monumental trees: one structure per family, all in one set so no two ever stand close."""
-    where = {"oak": ["elderwood_forest"], "dark_oak": ["elderwood_forest", "blackbriar_forest"],
-             "ashwood": ["elderwood_forest"], "birch": ["elderwood_forest"], "spruce": ["frostpine_woods"]}
+    where = {"oak": [], "dark_oak": ["blackbriar_forest"],
+             "ashwood": [], "birch": [], "spruce": ["frostpine_woods"]}
     weight = {"oak": 5, "dark_oak": 4, "ashwood": 2, "birch": 2, "spruce": 5}
     for kind, at in where.items():
         write({"type": f"{MOD}:giant_tree", "kind": kind, "biomes": [f"{MOD}:{b}" for b in at], "spawn_overrides": {},
@@ -355,18 +377,20 @@ def tags(own):
     def own_tag(name, values):
         write({"replace": False, "values": values}, "tags", "worldgen", "biome", name + ".json")
 
-    land = ["everspring", "elderwood_forest", "amberwood", "runic_highlands", "frostpine_woods", "gloommire", "vestra",
+    land = ["everspring", "sporebloom", "amberwood", "runic_highlands", "frostpine_woods", "gloommire", "vestra",
             "blackbriar_forest", "drownveil", "emerald_grove"]
     # the mod's own groups: what its own biome modifiers and structures, and pack makers, should target
     own_tag("evergarden_biomes", ids(*own))
     own_tag("evergarden_overworld_like", ids(*land, "evergarden_river"))
-    own_tag("evergarden_forest", ids("elderwood_forest", "amberwood", "frostpine_woods", "blackbriar_forest", "emerald_grove"))
+    own_tag("evergarden_forest", ids("amberwood", "frostpine_woods", "blackbriar_forest", "emerald_grove"))
     own_tag("evergarden_cold", ids("frostpine_woods", "runic_highlands", "vestra"))
     own_tag("evergarden_wet", ids("gloommire", "evergarden_river"))
     own_tag("evergarden_coast", ids("vestra"))
     own_tag("evergarden_cave", ids("webbed_nest"))
     # surface biomes where monsters spawn under the open sky, by day too
-    own_tag("evergarden_hostile_surface", ids("blackbriar_forest", "drownveil"))
+    own_tag("evergarden_hostile_surface", ids("blackbriar_forest", "drownveil", "gloommire"))
+    # where death has stopped working: the only biomes of the Evergarden where the undead rise (and the sun spares them)
+    own_tag("undead_haunts", ids("gloommire"))
 
     os.makedirs(ENHANCED, exist_ok=True)
     with open(os.path.join(ENHANCED, "pack.mcmeta"), "w", encoding="utf-8", newline="\n") as f:
@@ -375,16 +399,16 @@ def tags(own):
     everywhere = ids(*own)
     for namespace, name, values in [
         ("minecraft", "is_overworld", everywhere), ("c", "is_overworld", everywhere),
-        ("minecraft", "is_forest", ids("elderwood_forest", "amberwood", "blackbriar_forest", "emerald_grove")), ("minecraft", "is_taiga", ids("frostpine_woods")),
+        ("minecraft", "is_forest", ids("amberwood", "blackbriar_forest", "emerald_grove")), ("minecraft", "is_taiga", ids("frostpine_woods")),
         ("minecraft", "is_hill", ids("runic_highlands")), ("minecraft", "is_beach", ids("vestra")),
         ("minecraft", "is_river", ids("evergarden_river")),
-        ("c", "is_plains", ids("everspring")), ("c", "is_forest", ids("elderwood_forest", "amberwood")),
+        ("c", "is_plains", ids("everspring")), ("c", "is_forest", ids("amberwood")),
         ("c", "is_swamp", ids("gloommire")), ("c", "is_snowy", ids("frostpine_woods")), ("c", "is_river", ids("evergarden_river")),
         ("c", "is_beach", ids("vestra")), ("c", "is_hill", ids("runic_highlands")),
-        ("c", "is_temperate/overworld", ids("everspring", "elderwood_forest", "amberwood")),
+        ("c", "is_temperate/overworld", ids("everspring", "sporebloom", "amberwood")),
         ("c", "is_cold/overworld", ids("frostpine_woods", "runic_highlands", "vestra")),
         ("c", "is_wet/overworld", ids("gloommire", "evergarden_river")),
-        ("c", "is_coniferous_tree", ids("frostpine_woods")), ("c", "is_deciduous_tree", ids("elderwood_forest", "amberwood")),
+        ("c", "is_coniferous_tree", ids("frostpine_woods")), ("c", "is_deciduous_tree", ids("amberwood")),
     ]:
         merge_tag(namespace, name, values)
 
@@ -392,20 +416,22 @@ def tags(own):
 def biomes():
     elder_trees()
     briarwood_tree()
+    gloommire_trees()
     own = {}
     own["everspring"] = make("everspring", "plains", {},
                              replace="minecraft:trees_plains",
                              effects={"grass_color": 0x86B45A, "foliage_color": 0x6FA347, "sky_color": 0x7FB2E8, "fog_color": 0xC6DCEC},
                              creature=[spawn("rabbit", 6, 2, 3), spawn("bee", 2, 2, 3)],
                              extra=[(9, "merlins_inferno:evergarden/everspring_trees", "minecraft:flower_plains")])
-    own["elderwood_forest"] = make("elderwood_forest", "forest",
-                                   {"oak": 4, "oak_tall": 2.5, "oak_elder": 0.8, "birch": 1.2, "birch_tall": 0.5, "birch_elder": 0.25, "dark_oak": 1.5,
-                                    "dark_oak_elder": 0.4, "spruce": 0.3, "ashwood": 0.5},
-                                   replace="minecraft:trees_birch_and_oak",
-                                   effects={"grass_color": 0x4F7F45, "foliage_color": 0x446B45, "sky_color": 0x7AA9DA, "fog_color": 0xB9CFD9},
-                                   creature=[spawn("fox", 6, 2, 4), spawn("rabbit", 4, 2, 3)],
-                                   extra=[(2, "minecraft:forest_rock", "minecraft:amethyst_geode"),
-                                          (9, "minecraft:patch_large_fern", "minecraft:glow_lichen")])
+    # The legacy biome JSON remains readable in saved chunk palettes.
+    own["sporebloom"] = make("sporebloom", "forest", {}, replace="minecraft:trees_birch_and_oak",
+                            effects={"grass_color": 0x91A65B, "foliage_color": 0x83974F,
+                                     "sky_color": 0x7AA9DA, "fog_color": 0xB9CFD9},
+                            creature=[spawn("fox", 6, 2, 4), spawn("rabbit", 4, 2, 3)])
+    own["sporebloom"]["features"][9] = ["minecraft:glow_lichen", f"{MOD}:evergarden/sporebloom_hosts",
+                                       "minecraft:patch_grass_forest", "minecraft:brown_mushroom_normal",
+                                       "minecraft:red_mushroom_normal"]
+    write(own["sporebloom"], "worldgen", "biome", "sporebloom.json")
     # Imported Amberwood templates use vanilla oak logs and their own orange oak-textured leaves.
     own["amberwood"] = make("amberwood", "forest", {},
                             replace="minecraft:trees_birch_and_oak",
@@ -422,10 +448,21 @@ def biomes():
                                   effects={"grass_color": 0x8A9E63, "foliage_color": 0x70894F, "sky_color": 0x84A9D6, "fog_color": 0xC3CFD6},
                                   drop_creature=("minecraft:llama", "minecraft:pig"), creature=[spawn("goat", 8, 2, 4)])
     own["frostpine_woods"] = make("frostpine_woods", "snowy_taiga",
-                                  {"spruce": 5, "pine": 3, "spruce_tall": 0.8, "pine_tall": 0.6, "spruce_elder": 0.25},
+                                  {"sprucepack": 2.5},
                                   replace="minecraft:trees_taiga")
-    own["gloommire"] = make("gloommire", "swamp", {"dark_oak": 0.3},
+    own["frostpine_woods"]["features"][1] = []
+    write(own["frostpine_woods"], "worldgen", "biome", "frostpine_woods.json")
+    # the Gloommire's own trees: Luna's mangroves; the great willow is a structure (gloommire_willow); see
+    # tools/evergarden/gloommire_trees.py for the templates
+    own["gloommire"] = make("gloommire", "swamp", {"swamp": 2.5}, replace="minecraft:trees_swamp",
                             effects={"sky_color": 0x6E8E9E, "fog_color": 0x9AA89A, "water_color": 0x4C6559, "water_fog_color": 0x232317})
+    # no lava lakes in the swamp: neither pools on the surface nor underground
+    own["gloommire"]["features"][1] = []
+    # the one biome of the Evergarden where the dead rise, by day as by night (EvergardenRules, GloommireUndead)
+    monsters = [m for m in own["gloommire"]["spawners"]["monster"] if m["type"] != "minecraft:witch"]
+    own["gloommire"]["spawners"]["monster"] = monsters + [
+        spawn("zombie", 95, 2, 4), spawn("skeleton", 90, 2, 3), spawn("zombie_villager", 12, 1, 1), spawn("witch", 15, 1, 1)]
+    write(own["gloommire"], "worldgen", "biome", "gloommire.json")
     # the wild country. Its monsters are stand-ins from vanilla until the bestiary exists: no undead, by design.
     predators = [spawn("spider", 100, 2, 4), spawn("cave_spider", 40, 2, 3), spawn("witch", 4, 1, 1)]
     own["blackbriar_forest"] = make("blackbriar_forest", "dark_forest",

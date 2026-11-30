@@ -77,6 +77,7 @@ public class Merlins_inferno {
         dev.zsskayr.merlins_inferno.registry.ModLootConditions.register(modEventBus);
         ModRecipeTypes.register(modEventBus);
         ModRecipeSerializers.register(modEventBus);
+        dev.zsskayr.merlins_inferno.registry.SporebloomFlora.register();
         ModItems.register(modEventBus);
         ModBlocks.register(modEventBus);
         dev.zsskayr.merlins_inferno.registry.ModFluids.register(modEventBus);

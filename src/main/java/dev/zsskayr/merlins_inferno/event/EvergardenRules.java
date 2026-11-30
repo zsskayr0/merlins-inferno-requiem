@@ -30,8 +30,13 @@ import dev.zsskayr.merlins_inferno.portal.EvergardenDimension;
  * well as by night. Everywhere else the surface is safe at any hour. Underground and under cover monsters spawn as
  * anywhere, so caves stay dangerous and mob farms keep working. Water dwellers are left alone.
  *
- * <p><b>No undead.</b> Nothing undead comes into being in the Evergarden: not from the night, a spawner, a structure
- * or a reinforcement call. Only a spawn egg or a command still makes one.
+ * <p><b>No undead, save where death has stopped working.</b> Nothing undead comes into being in the Evergarden: not
+ * from the night, a spawner, a structure or a reinforcement call; only a spawn egg or a command still makes one. The
+ * exception is the biomes tagged {@code #merlins_inferno:undead_haunts} (the Gloommire): there the dead rise as
+ * anywhere, by day as by night, and the sun does not burn them (see {@link GloommireUndead}).
+ *
+ * <p><b>Light still keeps them off.</b> In a haunt the daylight does not stop a monster spawning, but a block lit by
+ * torches or lamps (any block light above 0) does.
  *
  * <p><b>A ceiling on the hunt.</b> The wild country never fills up: a monster does not spawn on the surface there
  * with {@value #SURFACE_CAP} others already within {@value #CAP_RADIUS} blocks.
@@ -45,6 +50,9 @@ import dev.zsskayr.merlins_inferno.portal.EvergardenDimension;
 public final class EvergardenRules {
     public static final TagKey<Biome> HOSTILE_SURFACE = TagKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "evergarden_hostile_surface"));
+    /** Biomes where the undead may come into being in the Evergarden, spawn by day and do not burn in the sun. */
+    public static final TagKey<Biome> UNDEAD_HAUNTS = TagKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "undead_haunts"));
 
     private static final int SURFACE_CAP = 6;
     private static final int CAP_RADIUS = 40;
@@ -76,7 +84,14 @@ public final class EvergardenRules {
         if (level.getLevel().dimension() != EvergardenDimension.LEVEL || level.getDifficulty() == Difficulty.PEACEFUL) {
             return;
         }
-        if (surface(level, pos) && level.getBiome(pos).is(HOSTILE_SURFACE) && level.getBlockState(pos.below()).isSolid()) {
+        if (surface(level, pos) && level.getBiome(pos).is(HOSTILE_SURFACE) && level.getBlockState(pos.below()).isSolid()
+                && (!level.getBiome(pos).is(UNDEAD_HAUNTS) || level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) == 0)) {
+            event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.SUCCEED);
+        } else if (level.getBiome(pos).is(UNDEAD_HAUNTS) && level.getFluidState(pos).isEmpty() && level.getBlockState(pos.below()).isSolid()
+                && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) == 0
+                && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos) > 0) {
+            // in a haunt the dead rise in the half-light under the crowns as well, where the sky is not seen but day
+            // still filters through (caves keep vanilla's rules); only lamplight keeps them off
             event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.SUCCEED);
         }
     }
@@ -88,7 +103,8 @@ public final class EvergardenRules {
             return;
         }
         if (event.getLevel().getLevel().dimension() == EvergardenDimension.LEVEL
-                && event.getEntity().getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD)) {
+                && event.getEntity().getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD)
+                && !event.getLevel().getBiome(event.getEntity().blockPosition()).is(UNDEAD_HAUNTS)) {
             event.setSpawnCancelled(true);
         }
     }
@@ -104,6 +120,15 @@ public final class EvergardenRules {
             return;
         }
         BlockPos pos = mob.blockPosition();
+        if (level.getBiome(pos).is(UNDEAD_HAUNTS) && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos) > 0) {
+            // a haunt, in the open or under its crowns: daylight does not turn a monster away, lamplight does, and the
+            // same ceiling on the hunt holds
+            int near = level.getLevel().getEntitiesOfClass(Mob.class, new AABB(pos).inflate(CAP_RADIUS),
+                    other -> other.getType().getCategory() == MobCategory.MONSTER).size();
+            boolean lit = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) > 0;
+            event.setResult(lit || near >= SURFACE_CAP ? MobSpawnEvent.PositionCheck.Result.FAIL : MobSpawnEvent.PositionCheck.Result.SUCCEED);
+            return;
+        }
         if (!surface(level, pos)) {
             return;
         }

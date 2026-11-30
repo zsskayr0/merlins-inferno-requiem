@@ -130,12 +130,14 @@ class EvergardenCoreTest {
     }
 
     @Test
-    void theDayIsTwiceTheNight() {
+    void theDayOutlastsTheNight() {
+        // the sun is up for DayCycle.DAY_TICKS of the 24000 ticks; the sky shows a vanilla day over them, then a night
+        int day = DayCycle.DAY_TICKS, night = 24000 - day;
         assertEquals(0L, DayCycle.skyTime(0L));
-        assertEquals(12000L, DayCycle.skyTime(16000L));
-        assertEquals(18000L, DayCycle.skyTime(20000L));
+        assertEquals(12000L, DayCycle.skyTime(day));
+        assertEquals(18000L, DayCycle.skyTime(day + night / 2));
         assertEquals(24000L, DayCycle.skyTime(24000L));
-        assertEquals(24000L * 3 + 6000L, DayCycle.skyTime(24000L * 3 + 8000L));
+        assertEquals(24000L * 3 + 6000L, DayCycle.skyTime(24000L * 3 + day / 2));
         long previous = -1;
         for (long t = 0; t < 48000; t += 7) {
             long shown = DayCycle.skyTime(t);

@@ -73,9 +73,10 @@ public final class ModBlockStateProvider extends BlockStateProvider {
         axisBlock(ModBlocks.ROWANWOOD_WOOD.get(), blockTexture(ModBlocks.ROWANWOOD_LOG.get()), blockTexture(ModBlocks.ROWANWOOD_LOG.get()));
         itemModels().simpleBlockItem(ModBlocks.ROWANWOOD_WOOD.get());
         // Ymir-Touched Log/Wood: the same trunks, darker, veined with Ymir's Blood.
-        axisBlock(ModBlocks.YMIR_TOUCHED_LOG.get(), blockTexture(ModBlocks.YMIR_TOUCHED_LOG.get()), modLoc("block/ymir_touched_log_top"));
+        // Green veins sit on an emissive, pulsing overlay (parent ymir_glow_column).
+        ymirGlowAxis(ModBlocks.YMIR_TOUCHED_LOG.get(), "ymir_touched_log", "ymir_touched_log_top");
         itemModels().simpleBlockItem(ModBlocks.YMIR_TOUCHED_LOG.get());
-        axisBlock(ModBlocks.YMIR_TOUCHED_WOOD.get(), blockTexture(ModBlocks.YMIR_TOUCHED_LOG.get()), blockTexture(ModBlocks.YMIR_TOUCHED_LOG.get()));
+        ymirGlowAxis(ModBlocks.YMIR_TOUCHED_WOOD.get(), "ymir_touched_wood", "ymir_touched_log");
         itemModels().simpleBlockItem(ModBlocks.YMIR_TOUCHED_WOOD.get());
         simpleBlock(ModBlocks.ROWANWOOD_LEAVES.get());
         itemModels().simpleBlockItem(ModBlocks.ROWANWOOD_LEAVES.get());
@@ -393,6 +394,19 @@ public final class ModBlockStateProvider extends BlockStateProvider {
     }
 
     /** Lining block and the directional crystal cluster. */
+    private void ymirGlowAxis(net.minecraft.world.level.block.RotatedPillarBlock block, String name, String endTex) {
+        ResourceLocation end = modLoc("block/" + endTex);
+        ResourceLocation veinsEnd = modLoc("block/" + endTex + "_veins");
+        String parent = "ymir_glow_column";
+        ResourceLocation side = modLoc("block/ymir_touched_log");
+        ResourceLocation veins = modLoc("block/ymir_touched_log_veins");
+        ModelFile vertical = models().withExistingParent(name, modLoc("block/" + parent))
+                .texture("side", side).texture("end", end).texture("veins", veins).texture("veins_end", veinsEnd);
+        ModelFile horizontal = models().withExistingParent(name + "_horizontal", modLoc("block/" + parent))
+                .texture("side", side).texture("end", end).texture("veins", veins).texture("veins_end", veinsEnd);
+        axisBlock(block, vertical, horizontal);
+    }
+
     private void registerLyrium() {
         simpleBlock(ModBlocks.LYRIUM_BLOCK.get());
         itemModels().simpleBlockItem(ModBlocks.LYRIUM_BLOCK.get());

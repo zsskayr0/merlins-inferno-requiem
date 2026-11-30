@@ -1,0 +1,816 @@
+{
+  "name": "merlins_inferno:sporebloom_canopies",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_01",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 15,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_02",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_03",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_04",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_05",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 15,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_06",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_07",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_08",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 15,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_09",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 15,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_10",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_01",
+        "processors": "merlins_inferno:sporebloom/orange",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 12,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_02",
+        "processors": "merlins_inferno:sporebloom/orange",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_03",
+        "processors": "merlins_inferno:sporebloom/orange",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_04",
+        "processors": "merlins_inferno:sporebloom/orange",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_05",
+        "processors": "merlins_inferno:sporebloom/orange",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 12,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_06",
+        "processors": "merlins_inferno:sporebloom/orange",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_07",
+        "processors": "merlins_inferno:sporebloom/orange",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_08",
+        "processors": "merlins_inferno:sporebloom/orange",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 12,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_09",
+        "processors": "merlins_inferno:sporebloom/orange",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 12,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_10",
+        "processors": "merlins_inferno:sporebloom/orange",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_01",
+        "processors": "merlins_inferno:sporebloom/yellow",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 12,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_02",
+        "processors": "merlins_inferno:sporebloom/yellow",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_03",
+        "processors": "merlins_inferno:sporebloom/yellow",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_04",
+        "processors": "merlins_inferno:sporebloom/yellow",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_05",
+        "processors": "merlins_inferno:sporebloom/yellow",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 12,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_06",
+        "processors": "merlins_inferno:sporebloom/yellow",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_07",
+        "processors": "merlins_inferno:sporebloom/yellow",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_08",
+        "processors": "merlins_inferno:sporebloom/yellow",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 12,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_09",
+        "processors": "merlins_inferno:sporebloom/yellow",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 12,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_10",
+        "processors": "merlins_inferno:sporebloom/yellow",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_01",
+        "processors": "merlins_inferno:sporebloom/green",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 6,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_02",
+        "processors": "merlins_inferno:sporebloom/green",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_03",
+        "processors": "merlins_inferno:sporebloom/green",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_04",
+        "processors": "merlins_inferno:sporebloom/green",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_05",
+        "processors": "merlins_inferno:sporebloom/green",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 6,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_06",
+        "processors": "merlins_inferno:sporebloom/green",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_07",
+        "processors": "merlins_inferno:sporebloom/green",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_08",
+        "processors": "merlins_inferno:sporebloom/green",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 6,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_09",
+        "processors": "merlins_inferno:sporebloom/green",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 6,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_10",
+        "processors": "merlins_inferno:sporebloom/green",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_01",
+        "processors": "merlins_inferno:sporebloom/pink",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 6,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_02",
+        "processors": "merlins_inferno:sporebloom/pink",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_03",
+        "processors": "merlins_inferno:sporebloom/pink",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_04",
+        "processors": "merlins_inferno:sporebloom/pink",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_05",
+        "processors": "merlins_inferno:sporebloom/pink",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 6,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_06",
+        "processors": "merlins_inferno:sporebloom/pink",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_07",
+        "processors": "merlins_inferno:sporebloom/pink",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_08",
+        "processors": "merlins_inferno:sporebloom/pink",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 6,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_09",
+        "processors": "merlins_inferno:sporebloom/pink",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 6,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_10",
+        "processors": "merlins_inferno:sporebloom/pink",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_01",
+        "processors": "merlins_inferno:sporebloom/white",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 6,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_02",
+        "processors": "merlins_inferno:sporebloom/white",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_03",
+        "processors": "merlins_inferno:sporebloom/white",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_04",
+        "processors": "merlins_inferno:sporebloom/white",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_05",
+        "processors": "merlins_inferno:sporebloom/white",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 6,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_06",
+        "processors": "merlins_inferno:sporebloom/white",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_07",
+        "processors": "merlins_inferno:sporebloom/white",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_08",
+        "processors": "merlins_inferno:sporebloom/white",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 6,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_09",
+        "processors": "merlins_inferno:sporebloom/white",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 6,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_10",
+        "processors": "merlins_inferno:sporebloom/white",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_01",
+        "processors": "merlins_inferno:sporebloom/brown",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 15,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_02",
+        "processors": "merlins_inferno:sporebloom/brown",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_03",
+        "processors": "merlins_inferno:sporebloom/brown",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_04",
+        "processors": "merlins_inferno:sporebloom/brown",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_05",
+        "processors": "merlins_inferno:sporebloom/brown",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 15,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_06",
+        "processors": "merlins_inferno:sporebloom/brown",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_07",
+        "processors": "merlins_inferno:sporebloom/brown",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_08",
+        "processors": "merlins_inferno:sporebloom/brown",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 15,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_09",
+        "processors": "merlins_inferno:sporebloom/brown",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 15,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_10",
+        "processors": "merlins_inferno:sporebloom/brown",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_01",
+        "processors": "merlins_inferno:sporebloom/purple",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_02",
+        "processors": "merlins_inferno:sporebloom/purple",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_03",
+        "processors": "merlins_inferno:sporebloom/purple",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_04",
+        "processors": "merlins_inferno:sporebloom/purple",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_05",
+        "processors": "merlins_inferno:sporebloom/purple",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_06",
+        "processors": "merlins_inferno:sporebloom/purple",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_07",
+        "processors": "merlins_inferno:sporebloom/purple",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_08",
+        "processors": "merlins_inferno:sporebloom/purple",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_09",
+        "processors": "merlins_inferno:sporebloom/purple",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_10",
+        "processors": "merlins_inferno:sporebloom/purple",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_01",
+        "processors": "merlins_inferno:sporebloom/blue",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_02",
+        "processors": "merlins_inferno:sporebloom/blue",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_03",
+        "processors": "merlins_inferno:sporebloom/blue",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_04",
+        "processors": "merlins_inferno:sporebloom/blue",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_05",
+        "processors": "merlins_inferno:sporebloom/blue",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_06",
+        "processors": "merlins_inferno:sporebloom/blue",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_07",
+        "processors": "merlins_inferno:sporebloom/blue",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_08",
+        "processors": "merlins_inferno:sporebloom/blue",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_09",
+        "processors": "merlins_inferno:sporebloom/blue",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "merlins_inferno:sporebloom/giant_10",
+        "processors": "merlins_inferno:sporebloom/blue",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

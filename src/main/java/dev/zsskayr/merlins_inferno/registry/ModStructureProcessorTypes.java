@@ -23,6 +23,10 @@ public final class ModStructureProcessorTypes {
     public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<dev.zsskayr.merlins_inferno.worldgen.feature.YmirTouchedProcessor>> YMIR_TOUCHED =
             STRUCTURE_PROCESSOR_TYPES.register("ymir_touched", () -> () -> dev.zsskayr.merlins_inferno.worldgen.feature.YmirTouchedProcessor.CODEC);
 
+    // A pasted tree weaves into trees already standing instead of cutting through them - see KeepTreesProcessor.
+    public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<dev.zsskayr.merlins_inferno.worldgen.feature.KeepTreesProcessor>> KEEP_TREES =
+            STRUCTURE_PROCESSOR_TYPES.register("keep_trees", () -> () -> dev.zsskayr.merlins_inferno.worldgen.feature.KeepTreesProcessor.CODEC);
+
     private ModStructureProcessorTypes() {
     }
 

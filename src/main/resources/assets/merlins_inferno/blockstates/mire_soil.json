@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "merlins_inferno:block/mire_soil"
+      },
+      {
+        "model": "merlins_inferno:block/mire_soil",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/mire_soil",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/mire_soil",
+        "y": 270
+      }
+    ]
+  }
+}

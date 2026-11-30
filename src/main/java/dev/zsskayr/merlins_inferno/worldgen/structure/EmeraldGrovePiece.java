@@ -58,7 +58,7 @@ public class EmeraldGrovePiece extends TemplateStructurePiece {
     }
 
     /** Share of a tree's trunk blocks that become Ymir-Touched Log/Wood. */
-    public static final float YMIR_TOUCHED_CHANCE = 0.03F;
+    public static final float YMIR_TOUCHED_CHANCE = 0.01F;
 
     private static StructurePlaceSettings settings(Rotation rotation, BlockPos pivot, boolean ruin) {
         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE).setRotationPivot(pivot)

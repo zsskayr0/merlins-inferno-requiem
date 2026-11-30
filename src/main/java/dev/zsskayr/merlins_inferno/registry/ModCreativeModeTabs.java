@@ -298,12 +298,15 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.TILED_PORCELAIN_DUST.get());
                         output.accept(ModItems.FLESH_BLOCK_ITEM.get());
                         output.accept(ModItems.MOUTH_BLOCK_ITEM.get());
+                        output.accept(ModItems.MIRE_SOIL_ITEM.get());
+                        output.accept(ModItems.QUICKSILT_ITEM.get());
                         output.accept(ModItems.HAUNTED_LOG_ITEM.get());
                         output.accept(ModItems.HAUNTED_LEAVES_ITEM.get());
                         output.accept(ModItems.HAUNTED_SHELF_SHROOM_ITEM.get());
                         output.accept(ModItems.CHARRED_FLESH_ITEM.get());
                         output.accept(ModItems.MONAZITE_SAND_ITEM.get());
                         output.accept(ModItems.PALM_SAPLING_ITEM.get());
+                        SporebloomFlora.display(output);
                         output.accept(ModItems.PALM_LEAVES_ITEM.get());
                         output.accept(ModItems.MONAZITE.get());
                         output.accept(ModItems.MONAZITE_BLOCK_ITEM.get());

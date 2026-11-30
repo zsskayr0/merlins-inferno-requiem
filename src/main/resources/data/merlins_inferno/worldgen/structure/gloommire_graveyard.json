@@ -1,0 +1,8 @@
+{
+  "type": "merlins_inferno:graveyard",
+  "large": true,
+  "biomes": "merlins_inferno:gloommire",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

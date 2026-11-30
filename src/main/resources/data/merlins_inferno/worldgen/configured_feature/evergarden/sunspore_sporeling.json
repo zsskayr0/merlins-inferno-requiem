@@ -1,0 +1,28 @@
+{
+  "type": "merlins_inferno:sporebloom",
+  "config": {
+    "models": [
+      "merlins_inferno:sporebloom/small_01",
+      "merlins_inferno:sporebloom/small_02",
+      "merlins_inferno:sporebloom/small_03",
+      "merlins_inferno:sporebloom/small_04",
+      "merlins_inferno:sporebloom/small_05",
+      "merlins_inferno:sporebloom/small_06",
+      "merlins_inferno:sporebloom/small_07",
+      "merlins_inferno:sporebloom/small_08",
+      "merlins_inferno:sporebloom/small_09",
+      "merlins_inferno:sporebloom/small_10",
+      "merlins_inferno:sporebloom/garden_01",
+      "merlins_inferno:sporebloom/garden_02",
+      "merlins_inferno:sporebloom/garden_03",
+      "merlins_inferno:sporebloom/garden_04",
+      "merlins_inferno:sporebloom/garden_05",
+      "merlins_inferno:sporebloom/garden_06",
+      "merlins_inferno:sporebloom/garden_07",
+      "merlins_inferno:sporebloom/garden_08",
+      "merlins_inferno:sporebloom/garden_09",
+      "merlins_inferno:sporebloom/garden_10"
+    ],
+    "species": "sunspore"
+  }
+}

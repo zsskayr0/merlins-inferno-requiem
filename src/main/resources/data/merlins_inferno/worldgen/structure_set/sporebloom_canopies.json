@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "merlins_inferno:sporebloom_canopies",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 61383027,
+    "spacing": 5,
+    "separation": 2
+  }
+}
