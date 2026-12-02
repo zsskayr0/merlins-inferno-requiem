@@ -76,6 +76,11 @@ public class ExcaliburAwakening extends Entity {
     /** Bearers whose ritual is running, so one sword does not start a second one. Server side. */
     private static final Map<UUID, ExcaliburAwakening> RUNNING = new HashMap<>();
 
+    /** The server stopped: no ritual is running any more. */
+    public static void forgetAll() {
+        RUNNING.clear();
+    }
+
     /** Where the sword stands: picked in front of the bearer when the ritual starts, then fixed. Server side. */
     private Vec3 anchor;
 

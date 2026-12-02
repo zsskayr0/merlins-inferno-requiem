@@ -53,6 +53,12 @@ public final class GraciousHaloLayer extends RenderLayer<AbstractClientPlayer, P
     private static final java.util.Map<java.util.UUID, long[]> FEEDING = new java.util.HashMap<>();
     /** Per wearer: the colour being shown (1 = blue) and the time it last changed, for the change animation. */
     private static final java.util.Map<java.util.UUID, float[]> COLOUR_FX = new java.util.HashMap<>();
+
+    /** Leaving a world forgets every player's halo state. */
+    public static void forgetAll() {
+        FEEDING.clear();
+        COLOUR_FX.clear();
+    }
     private static final float COLOUR_CHANGE_TICKS = 14.0F;
 
     private static ModelResourceLocation part(String name) {

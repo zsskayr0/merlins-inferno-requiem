@@ -27,8 +27,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(value = ItemRenderer.class, priority = 500)
 public class ItemRendererMixin {
-    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
-    private static boolean merlins_inferno$loggedRemember, merlins_inferno$loggedFoil;
 
     @Inject(method = "render(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IILnet/minecraft/client/resources/model/BakedModel;)V",
             at = @At("HEAD"), require = 0)
@@ -37,10 +35,6 @@ public class ItemRendererMixin {
         boolean coven = stack.getItem() instanceof DarkCovenItem sword && sword.getStage() >= 3 && DarkCovenItem.isInvoked(stack);
         boolean active = coven || stack.getItem() instanceof LavaLensItem && LavaLensItem.isActive(stack);
         HellSightGlint.STRONG.set(coven);
-        if (active && !merlins_inferno$loggedRemember) {
-            merlins_inferno$loggedRemember = true;
-            LOGGER.info("Hell Sight glint: an active lens is being rendered (foil={})", stack.hasFoil());
-        }
         HellSightGlint.ACTIVE.set(active);
     }
 
@@ -56,10 +50,6 @@ public class ItemRendererMixin {
     private static void merlins_inferno$redFoil(MultiBufferSource buffer, RenderType renderType, boolean isItem, boolean glint,
                                                 CallbackInfoReturnable<VertexConsumer> cir) {
         if (!glint || !HellSightGlint.ACTIVE.get()) return;
-        if (!merlins_inferno$loggedFoil) {
-            merlins_inferno$loggedFoil = true;
-            LOGGER.info("Hell Sight glint: red glint buffer handed out (getFoilBuffer)");
-        }
         boolean strong = HellSightGlint.STRONG.get();
         RenderType red = Minecraft.useShaderTransparency() && renderType == Sheets.translucentItemSheet()
                 ? (strong ? HellSightGlint.STRONG_GLINT_TRANSLUCENT : HellSightGlint.GLINT_TRANSLUCENT)
@@ -72,10 +62,6 @@ public class ItemRendererMixin {
     private static void merlins_inferno$redFoilDirect(MultiBufferSource buffer, RenderType renderType, boolean noEntity, boolean withGlint,
                                                       CallbackInfoReturnable<VertexConsumer> cir) {
         if (!withGlint || !HellSightGlint.ACTIVE.get()) return;
-        if (!merlins_inferno$loggedFoil) {
-            merlins_inferno$loggedFoil = true;
-            LOGGER.info("Hell Sight glint: red glint buffer handed out (getFoilBufferDirect)");
-        }
         boolean strong = HellSightGlint.STRONG.get();
         RenderType red = noEntity ? (strong ? HellSightGlint.STRONG_GLINT : HellSightGlint.GLINT)
                 : (strong ? HellSightGlint.STRONG_ENTITY_GLINT : HellSightGlint.ENTITY_GLINT);

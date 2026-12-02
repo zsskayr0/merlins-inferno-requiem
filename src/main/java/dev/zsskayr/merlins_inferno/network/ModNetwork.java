@@ -24,7 +24,7 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() ->
                         dev.zsskayr.merlins_inferno.forge.ForgeThermalData.receive(payload.json())));
         event.registrar(PROTOCOL).playToServer(WingsBoostPayload.TYPE, WingsBoostPayload.CODEC,
-                (payload, context) -> WingsItem.tryBoost(context.player()));
+                (payload, context) -> context.enqueueWork(() -> WingsItem.tryBoost(context.player())));
         event.registrar(PROTOCOL).playToServer(ZaeldrisBarragePayload.TYPE, ZaeldrisBarragePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) {
