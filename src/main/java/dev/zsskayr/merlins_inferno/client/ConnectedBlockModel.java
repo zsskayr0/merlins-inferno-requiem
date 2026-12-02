@@ -1,7 +1,11 @@
 package dev.zsskayr.merlins_inferno.client;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -47,18 +51,65 @@ public final class ConnectedBlockModel extends BakedModelWrapper<BakedModel> {
     private static final int GRID_W = 32, GRID_H = 24, VARIANTS = 16;
     /** Folded key -> tile index; -1 for keys that are not folded. */
     private static final int[] TILE_OF_KEY = new int[256];
+    /** How many distinct looks a face has (47). */
+    private static final int TILES;
+    private static final Direction.Axis[] AXES = Direction.Axis.values();
+    /** Far more quads than any block model has. */
+    private static final int MAX_FACES = 1024;
 
     static {
         int next = 0;
         for (int key = 0; key < 256; key++) {
             TILE_OF_KEY[key] = fold(key) == key ? next++ : -1;
         }
+        TILES = next;
     }
 
     private final TextureAtlasSprite sheet;
     /** When set, only the quads that use this sprite are remapped (a pane's edge keeps its own texture). */
     private final @Nullable TextureAtlasSprite only;
     private final boolean pairs;
+    /** Per original quad: which way its texture runs in the world, and its remapped copies by sheet index, each made once. */
+    private final Map<BakedQuad, Face> faces = new ConcurrentHashMap<>();
+
+    private static final class Face {
+        final BakedQuad quad;
+        final Direction right, down;
+        final float[] relU = new float[4], relV = new float[4];
+        final AtomicReferenceArray<BakedQuad> remapped = new AtomicReferenceArray<>(TILES * VARIANTS);
+
+        Face(BakedQuad quad) {
+            this.quad = quad;
+            int[] v = quad.getVertices();
+            TextureAtlasSprite sprite = quad.getSprite();
+            float uSpan = sprite.getU1() - sprite.getU0();
+            float vSpan = sprite.getV1() - sprite.getV0();
+            float[] x = new float[4], y = new float[4], z = new float[4];
+            for (int i = 0; i < 4; i++) {
+                int o = i * VERTEX_SIZE;
+                x[i] = Float.intBitsToFloat(v[o]);
+                y[i] = Float.intBitsToFloat(v[o + 1]);
+                z[i] = Float.intBitsToFloat(v[o + 2]);
+                relU[i] = (Float.intBitsToFloat(v[o + UV_OFFSET]) - sprite.getU0()) / uSpan;
+                relV[i] = (Float.intBitsToFloat(v[o + UV_OFFSET + 1]) - sprite.getV0()) / vSpan;
+            }
+            // The world directions the texture's U (right) and V (down) run towards on this quad: the gradient of U and V
+            // over all four corners. (Comparing just the lowest and highest corner is wrong whenever those two happen to be
+            // diagonal, which depends on the quad's vertex order and picked the wrong axis on some faces.)
+            float meanU = (relU[0] + relU[1] + relU[2] + relU[3]) / 4f, meanV = (relV[0] + relV[1] + relV[2] + relV[3]) / 4f;
+            float ux = 0, uy = 0, uz = 0, vx = 0, vy = 0, vz = 0;
+            for (int i = 0; i < 4; i++) {
+                ux += (relU[i] - meanU) * x[i];
+                uy += (relU[i] - meanU) * y[i];
+                uz += (relU[i] - meanU) * z[i];
+                vx += (relV[i] - meanV) * x[i];
+                vy += (relV[i] - meanV) * y[i];
+                vz += (relV[i] - meanV) * z[i];
+            }
+            this.right = along(ux, uy, uz);
+            this.down = along(vx, vy, vz);
+        }
+    }
 
     public ConnectedBlockModel(BakedModel original, TextureAtlasSprite sheet) {
         this(original, sheet, null, false);
@@ -101,6 +152,11 @@ public final class ConnectedBlockModel extends BakedModelWrapper<BakedModel> {
         // Framed Blocks (and similar) hand us their own state; what matters is the block they are camouflaged as.
         BlockState self = camouflaged(level, pos, state);
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        byte[] halves = null;
+        if (pairs) {
+            halves = new byte[3 * 27];
+            Arrays.fill(halves, (byte) -1);
+        }
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
                 for (int dz = -1; dz <= 1; dz++) {
@@ -109,7 +165,7 @@ public final class ConnectedBlockModel extends BakedModelWrapper<BakedModel> {
                     }
                     at.setWithOffset(pos, dx, dy, dz);
                     BlockState other = camouflaged(level, at, level.getBlockState(at));
-                    if (other.is(self.getBlock()) && (!pairs || sameGroup(level, pos, at, self, dx, dy, dz))) {
+                    if (other.is(self.getBlock()) && (!pairs || sameGroup(level, pos, self, halves, dx, dy, dz))) {
                         bits |= bit(dx, dy, dz);
                     }
                 }
@@ -138,56 +194,41 @@ public final class ConnectedBlockModel extends BakedModelWrapper<BakedModel> {
     }
 
     private BakedQuad remap(BakedQuad quad, int neighbours, BlockPos pos) {
-        int[] v = quad.getVertices().clone();
-        TextureAtlasSprite sprite = quad.getSprite();
-        float uSpan = sprite.getU1() - sprite.getU0();
-        float vSpan = sprite.getV1() - sprite.getV0();
-
-        float[] relU = new float[4], relV = new float[4], x = new float[4], y = new float[4], z = new float[4];
-        for (int i = 0; i < 4; i++) {
-            int o = i * VERTEX_SIZE;
-            x[i] = Float.intBitsToFloat(v[o]);
-            y[i] = Float.intBitsToFloat(v[o + 1]);
-            z[i] = Float.intBitsToFloat(v[o + 2]);
-            relU[i] = (Float.intBitsToFloat(v[o + UV_OFFSET]) - sprite.getU0()) / uSpan;
-            relV[i] = (Float.intBitsToFloat(v[o + UV_OFFSET + 1]) - sprite.getV0()) / vSpan;
+        if (faces.size() > MAX_FACES) {
+            faces.clear(); // only if a wrapped model hands out new quads on every call: then nothing is worth keeping
         }
-        // The world directions the texture's U (right) and V (down) run towards on this quad: the gradient of U and V
-        // over all four corners. (Comparing just the lowest and highest corner is wrong whenever those two happen to be
-        // diagonal, which depends on the quad's vertex order and picked the wrong axis on some faces.)
-        float meanU = (relU[0] + relU[1] + relU[2] + relU[3]) / 4f, meanV = (relV[0] + relV[1] + relV[2] + relV[3]) / 4f;
-        float ux = 0, uy = 0, uz = 0, vx = 0, vy = 0, vz = 0;
-        for (int i = 0; i < 4; i++) {
-            ux += (relU[i] - meanU) * x[i];
-            uy += (relU[i] - meanU) * y[i];
-            uz += (relU[i] - meanU) * z[i];
-            vx += (relV[i] - meanV) * x[i];
-            vy += (relV[i] - meanV) * y[i];
-            vz += (relV[i] - meanV) * z[i];
-        }
-        Direction right = along(ux, uy, uz);
-        Direction down = along(vx, vy, vz);
-
-        int key = (at(neighbours, pos, right, down, -1, 0) ? 1 : 0)
-                | (at(neighbours, pos, right, down, 1, 0) ? 2 : 0)
-                | (at(neighbours, pos, right, down, 0, -1) ? 4 : 0)
-                | (at(neighbours, pos, right, down, 0, 1) ? 8 : 0)
-                | (at(neighbours, pos, right, down, -1, -1) ? 16 : 0)
-                | (at(neighbours, pos, right, down, 1, -1) ? 32 : 0)
-                | (at(neighbours, pos, right, down, -1, 1) ? 64 : 0)
-                | (at(neighbours, pos, right, down, 1, 1) ? 128 : 0);
+        Face face = faces.computeIfAbsent(quad, Face::new);
+        Direction right = face.right, down = face.down;
+        int key = (at(neighbours, right, down, -1, 0) ? 1 : 0)
+                | (at(neighbours, right, down, 1, 0) ? 2 : 0)
+                | (at(neighbours, right, down, 0, -1) ? 4 : 0)
+                | (at(neighbours, right, down, 0, 1) ? 8 : 0)
+                | (at(neighbours, right, down, -1, -1) ? 16 : 0)
+                | (at(neighbours, right, down, 1, -1) ? 32 : 0)
+                | (at(neighbours, right, down, -1, 1) ? 64 : 0)
+                | (at(neighbours, right, down, 1, 1) ? 128 : 0);
         int tile = TILE_OF_KEY[fold(key)];
         // Which window of the face pattern: the block's place along the face's own right and down, wrapping every 4.
         int across = Math.floorMod(pos.getX() * right.getStepX() + pos.getY() * right.getStepY() + pos.getZ() * right.getStepZ(), 4);
         int downward = Math.floorMod(pos.getX() * down.getStepX() + pos.getY() * down.getStepY() + pos.getZ() * down.getStepZ(), 4);
         int index = tile * VARIANTS + across + 4 * downward;
-        int col = index % GRID_W, row = index / GRID_W;
+        BakedQuad done = face.remapped.get(index);
+        if (done == null) {
+            done = build(face, index);
+            face.remapped.set(index, done);
+        }
+        return done;
+    }
 
+    private BakedQuad build(Face face, int index) {
+        BakedQuad quad = face.quad;
+        int[] v = quad.getVertices().clone();
+        int col = index % GRID_W, row = index / GRID_W;
         float su0 = sheet.getU0(), su1 = sheet.getU1(), sv0 = sheet.getV0(), sv1 = sheet.getV1();
         for (int i = 0; i < 4; i++) {
             int o = i * VERTEX_SIZE + UV_OFFSET;
-            v[o] = Float.floatToRawIntBits(su0 + (su1 - su0) * ((col + relU[i]) / GRID_W));
-            v[o + 1] = Float.floatToRawIntBits(sv0 + (sv1 - sv0) * ((row + relV[i]) / GRID_H));
+            v[o] = Float.floatToRawIntBits(su0 + (su1 - su0) * ((col + face.relU[i]) / GRID_W));
+            v[o + 1] = Float.floatToRawIntBits(sv0 + (sv1 - sv0) * ((row + face.relV[i]) / GRID_H));
         }
         return new BakedQuad(v, quad.getTintIndex(), quad.getDirection(), sheet, quad.isShade(), quad.hasAmbientOcclusion());
     }
@@ -196,7 +237,7 @@ public final class ConnectedBlockModel extends BakedModelWrapper<BakedModel> {
      * Whether the block {@code r} steps along the face's right and {@code d} steps along its down counts as connected:
      * it is the same block and, in pairs mode, lies in the same 2x2 group as this one.
      */
-    private boolean at(int neighbours, BlockPos pos, Direction right, Direction down, int r, int d) {
+    private static boolean at(int neighbours, Direction right, Direction down, int r, int d) {
         int dx = right.getStepX() * r + down.getStepX() * d;
         int dy = right.getStepY() * r + down.getStepY() * d;
         int dz = right.getStepZ() * r + down.getStepZ() * d;
@@ -212,15 +253,28 @@ public final class ConnectedBlockModel extends BakedModelWrapper<BakedModel> {
      * Tiled Porcelain starts, so a row builds tiles from its low end however it was placed. Across an axis they differ on, this
      * one must be the first half going up (the second going down); on an axis they share, both must be the same half.
      */
-    private static boolean sameGroup(BlockAndTintGetter level, BlockPos pos, BlockPos other, BlockState self, int dx, int dy, int dz) {
-        return sameHalf(level, pos, other, self, Direction.Axis.X, dx) && sameHalf(level, pos, other, self, Direction.Axis.Y, dy)
-                && sameHalf(level, pos, other, self, Direction.Axis.Z, dz);
+    private static boolean sameGroup(BlockAndTintGetter level, BlockPos pos, BlockState self, byte[] halves, int dx, int dy, int dz) {
+        return sameHalf(level, pos, self, halves, 0, dx, dx, dy, dz) && sameHalf(level, pos, self, halves, 1, dy, dx, dy, dz)
+                && sameHalf(level, pos, self, halves, 2, dz, dx, dy, dz);
     }
 
-    private static boolean sameHalf(BlockAndTintGetter level, BlockPos pos, BlockPos other, BlockState self, Direction.Axis axis, int d) {
-        boolean second = secondHalf(level, pos, self, axis);
-        boolean otherSecond = secondHalf(level, other, self, axis);
+    private static boolean sameHalf(BlockAndTintGetter level, BlockPos pos, BlockState self, byte[] halves, int axis, int d,
+                                    int dx, int dy, int dz) {
+        boolean second = half(level, pos, self, halves, axis, 0, 0, 0);
+        boolean otherSecond = half(level, pos, self, halves, axis, dx, dy, dz);
         return d == 0 ? second == otherSecond : (second == (d < 0) && otherSecond != second);
+    }
+
+    /** {@link #secondHalf} of the block at the offset, asked once per block and axis while one block's data is built. */
+    private static boolean half(BlockAndTintGetter level, BlockPos pos, BlockState self, byte[] halves, int axis,
+                                int dx, int dy, int dz) {
+        int slot = axis * 27 + (dx + 1) + 3 * (dy + 1) + 9 * (dz + 1);
+        byte known = halves[slot];
+        if (known < 0) {
+            known = (byte) (secondHalf(level, pos.offset(dx, dy, dz), self, AXES[axis]) ? 1 : 0);
+            halves[slot] = known;
+        }
+        return known == 1;
     }
 
     /** Whether the block is the second half of its pair along the axis: an odd number of blocks above the start of its line. */
