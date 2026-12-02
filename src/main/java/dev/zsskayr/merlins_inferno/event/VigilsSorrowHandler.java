@@ -17,9 +17,9 @@ import dev.zsskayr.merlins_inferno.registry.ModTags;
  * {@link SanctifiedCombatHandler#canUseSanctified}):
  * <ul>
  *   <li><b>Sanctified II:</b> inflicted on the victim outright, whatever it is.</li>
- *   <li><b>Holy I, built in:</b> the effect of the Holy enchantment at level 1 without the enchantment - +3 vs
- *       {@link ModTags.EntityTypes#DEMON}, +2 vs the Undead, -1 vs {@link ModTags.EntityTypes#NEUTRAL_MOBS}, -2 vs
- *       {@link ModTags.EntityTypes#PASSIVE_MOBS}, +1 vs any other {@link Monster} (the numbers of
+ *   <li><b>Holy I, built in:</b> the effect of the Holy enchantment at level 1 without the enchantment - +15% vs
+ *       {@link ModTags.EntityTypes#DEMON}, +10% vs the Undead, -5% vs {@link ModTags.EntityTypes#NEUTRAL_MOBS}, -10% vs
+ *       {@link ModTags.EntityTypes#PASSIVE_MOBS}, +5% vs any other {@link Monster} (the numbers of
  *       {@code data/merlins_inferno/enchantment/holy.json} and {@link HolyCombatHandler}).</li>
  *   <li><b>Giant-slayer:</b> {@link #STRONGER_MULTIPLIER}x damage to anything with more maximum health than the wielder.</li>
  * </ul>
@@ -32,7 +32,7 @@ public final class VigilsSorrowHandler {
     @SubscribeEvent
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
         Entity source = event.getSource().getEntity();
-        if (!(source instanceof LivingEntity attacker) || !attacker.getMainHandItem().is(ModItems.VIGILS_SORROW.get())
+        if (!(source instanceof LivingEntity attacker) || !CombatWeapon.of(event.getSource()).is(ModItems.VIGILS_SORROW.get())
                 || !SanctifiedCombatHandler.canUseSanctified(attacker)) {
             return;
         }
@@ -41,15 +41,15 @@ public final class VigilsSorrowHandler {
 
         float amount = event.getAmount();
         if (victim.getType().is(ModTags.EntityTypes.DEMON)) {
-            amount += 3.0F;
+            amount *= 1.15F;
         } else if (victim.getType().is(EntityTypeTags.UNDEAD)) {
-            amount += 2.0F;
+            amount *= 1.10F;
         } else if (victim.getType().is(ModTags.EntityTypes.NEUTRAL_MOBS)) {
-            amount = Math.max(0.0F, amount - 1.0F);
+            amount *= 0.95F;
         } else if (victim.getType().is(ModTags.EntityTypes.PASSIVE_MOBS)) {
-            amount = Math.max(0.0F, amount - 2.0F);
+            amount *= 0.90F;
         } else if (victim instanceof Monster) {
-            amount += 1.0F;
+            amount *= 1.05F;
         }
         if (victim.getMaxHealth() > attacker.getMaxHealth()) {
             amount *= STRONGER_MULTIPLIER;

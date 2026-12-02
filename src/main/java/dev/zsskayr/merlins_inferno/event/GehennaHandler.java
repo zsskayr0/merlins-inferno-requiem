@@ -124,11 +124,6 @@ public final class GehennaHandler {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        // A player left with NaN health (or absorption) by some damage overflow can never die nor heal: put them right.
-        if (Float.isNaN(player.getHealth()) || Float.isNaN(player.getAbsorptionAmount())) {
-            player.setAbsorptionAmount(0.0F);
-            player.setHealth(player.getMaxHealth());
-        }
         long until = player.getData(ModAttachments.GEHENNA_FRENZY_UNTIL);
         if (until > 0 && player.level().getGameTime() >= until) {
             float toll = player.getData(ModAttachments.GEHENNA_LAST_DAMAGE) * RECOIL_PERCENT / 100.0F;

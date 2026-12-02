@@ -16,8 +16,7 @@ import dev.zsskayr.merlins_inferno.registry.ModTags;
  * a weapon/item tag, unlike {@code DemonbloodCombatHandler} - Sanctified is a status the attacker
  * carries, so anything they hit with counts, bare fists included):
  * <ul>
- *     <li>bonus damage against {@link EntityTypeTags#UNDEAD}, matching the Smite enchantment's own
- *     scaling (+2.5 per level);</li>
+ *     <li>bonus damage against {@link EntityTypeTags#UNDEAD}: +8% of the blow per level;</li>
  *     <li>contagion - a melee hit (not a projectile/indirect source) copies the attacker's current
  *     Sanctified instance onto the victim.</li>
  * </ul>
@@ -27,7 +26,7 @@ import dev.zsskayr.merlins_inferno.registry.ModTags;
  * {@link ModTags.EntityTypes#SANCTIFIED_CARRIERS} (empty by default).
  */
 public final class SanctifiedCombatHandler {
-    private static final float UNDEAD_DAMAGE_PER_LEVEL = 2.5F; // matches vanilla Smite
+    private static final float UNDEAD_BONUS_PER_LEVEL = 0.08F;
 
     @SubscribeEvent
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -47,7 +46,7 @@ public final class SanctifiedCombatHandler {
 
         if (event.getEntity().getType().is(EntityTypeTags.UNDEAD)) {
             int level = sanctified.getAmplifier() + 1;
-            event.setAmount(event.getAmount() + UNDEAD_DAMAGE_PER_LEVEL * level);
+            event.setAmount(event.getAmount() * (1.0F + UNDEAD_BONUS_PER_LEVEL * level));
         }
 
         // Melee only: a projectile/indirect hit has a direct entity different from the causing one.

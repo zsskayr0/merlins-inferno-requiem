@@ -353,7 +353,7 @@ public class MarkOfCainHandler {
             amount *= TAKEN_FACTOR;
             changed = true;
             if (source instanceof LivingEntity attacker) {
-                ItemStack weapon = attacker.getMainHandItem();
+                ItemStack weapon = CombatWeapon.of(event.getSource());
                 int holy = ModEnchantments.getHolyLevel(attacker.level(), weapon);
                 if (holy > 0) {
                     amount *= HOLY_FACTOR + HOLY_FACTOR_PER_LEVEL_ABOVE_FIRST * (holy - 1);

@@ -45,7 +45,7 @@ public final class HolyCombatHandler {
             return; // not aggressive, or already handled by holy.json's own tagged tiers
         }
 
-        ItemStack weapon = attacker.getMainHandItem();
+        ItemStack weapon = CombatWeapon.of(event.getSource());
         int level = ModEnchantments.getHolyLevel(attacker.level(), weapon);
         if (level > 0) {
             event.setAmount(event.getAmount() * (1.0F + BASE_BONUS + BONUS_PER_LEVEL_ABOVE_FIRST * (level - 1)));
