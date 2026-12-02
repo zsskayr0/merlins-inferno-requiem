@@ -109,6 +109,10 @@ public final class EvergardenRules {
         }
     }
 
+    /**
+     * Also runs for chunk-generation spawns, on a worldgen thread with a {@code WorldGenRegion} as the level. The monster
+     * count therefore goes through the accessor (which sees no entities while generating) and never the ServerLevel.
+     */
     @SubscribeEvent
     public static void onPositionCheck(MobSpawnEvent.PositionCheck event) {
         if (!natural(event.getSpawnType())) {
@@ -123,7 +127,7 @@ public final class EvergardenRules {
         if (level.getBiome(pos).is(UNDEAD_HAUNTS) && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos) > 0) {
             // a haunt, in the open or under its crowns: daylight does not turn a monster away, lamplight does, and the
             // same ceiling on the hunt holds
-            int near = level.getLevel().getEntitiesOfClass(Mob.class, new AABB(pos).inflate(CAP_RADIUS),
+            int near = level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(CAP_RADIUS),
                     other -> other.getType().getCategory() == MobCategory.MONSTER).size();
             boolean lit = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) > 0;
             event.setResult(lit || near >= SURFACE_CAP ? MobSpawnEvent.PositionCheck.Result.FAIL : MobSpawnEvent.PositionCheck.Result.SUCCEED);
@@ -136,7 +140,7 @@ public final class EvergardenRules {
             event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
             return;
         }
-        int near = level.getLevel().getEntitiesOfClass(Mob.class, new AABB(pos).inflate(CAP_RADIUS),
+        int near = level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(CAP_RADIUS),
                 other -> other.getType().getCategory() == MobCategory.MONSTER).size();
         if (near >= SURFACE_CAP) {
             event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
