@@ -20,7 +20,7 @@ public final class SalamanderBracelet {
 
     /** With Curios the bracelet must be in a Curios slot; without it, anywhere in the inventory counts. */
     public static boolean wearing(Player player) {
-        if (!ModList.get().isLoaded("curios")) return player.getInventory().contains(ModItems.SALAMANDER_BRACELET.get().getDefaultInstance());
+        if (!ModList.get().isLoaded("curios")) return player.getInventory().contains(stack -> stack.is(ModItems.SALAMANDER_BRACELET.get()));
         for (var stack : OptionalCurios.equipped(player)) if (stack.is(ModItems.SALAMANDER_BRACELET.get())) return true;
         return false;
     }
