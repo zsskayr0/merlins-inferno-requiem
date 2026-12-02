@@ -93,8 +93,9 @@ public final class SanctifiedTickHandler {
             return;
         }
 
-        int amplifier = rawLevel - 1;
+        // Retain the last level during the one-second release grace period (rawLevel is 0 then).
         MobEffectInstance current = player.getEffect(ModEffects.SANCTIFIED);
+        int amplifier = rawLevel > 0 ? rawLevel - 1 : current != null ? current.getAmplifier() : 0;
         if (current == null || current.getAmplifier() != amplifier || current.getDuration() < REFRESH_DURATION / 2) {
             player.addEffect(new MobEffectInstance(ModEffects.SANCTIFIED, REFRESH_DURATION, amplifier, false, true, true));
             progress.appliedByLyrium = true;

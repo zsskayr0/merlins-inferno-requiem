@@ -327,10 +327,8 @@ public class MarkOfCainHandler {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
         // Red Lyrium's corruption has nothing left to take from Cain's bearer, or from whoever wields the Dark Coven.
-        if (effect.is(dev.zsskayr.merlins_inferno.registry.ModEffects.DEMONIFIED) && (bearsCain(entity)
-                || dev.zsskayr.merlins_inferno.mark.DemonifiedWard.isWarded(entity)
-                || entity.getMainHandItem().getItem() instanceof dev.zsskayr.merlins_inferno.item.DarkCovenItem
-                || entity.getOffhandItem().getItem() instanceof dev.zsskayr.merlins_inferno.item.DarkCovenItem)) {
+        if (effect.is(dev.zsskayr.merlins_inferno.registry.ModEffects.DEMONIFIED)
+                && dev.zsskayr.merlins_inferno.mark.DemonifiedWard.isImmune(entity)) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }

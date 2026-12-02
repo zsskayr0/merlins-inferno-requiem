@@ -28,4 +28,7 @@ public class SanctifiedProgress {
      * belongs to whoever applied it and must run its course.
      */
     public boolean appliedByLyrium;
+
+    /** Demonified only: the last check found the body immune (warded, Cain's bearer, Dark Coven in hand). */
+    public boolean immune;
 }
