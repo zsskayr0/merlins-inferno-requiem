@@ -347,9 +347,7 @@ public final class EvergardenWorld {
         long k = key(rx, rz);
         Region r = regions.get(k);
         if (r == null) {
-            if (regions.size() > 96) {
-                regions.clear();
-            }
+            dev.zsskayr.merlins_inferno.worldgen.GridCaches.trim(regions, 96, k);
             r = regions.computeIfAbsent(k, kk -> new Region(rx, rz));
         }
         return r;
