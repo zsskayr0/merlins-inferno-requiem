@@ -132,7 +132,6 @@ public final class ModEntityRenderers {
     static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.SANCTIFIED_TYPE, SanctifiedParticle.Provider::new);
         event.registerSpriteSet(ModParticles.OBLIVION_RUNE.get(), RuneParticle.OblivionProvider::new);
-        event.registerSpriteSet(ModParticles.DROWNVEIL_MIST.get(), DrownveilMist.Provider::new);
         event.registerSpriteSet(ModParticles.PANDORA_RUNE.get(), RuneParticle.PandoraProvider::new);
         event.registerSpriteSet(ModParticles.TATTERED_FEATHER.get(), FeatherParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SERAPH_FEATHER.get(), FeatherParticle.Provider::new);
