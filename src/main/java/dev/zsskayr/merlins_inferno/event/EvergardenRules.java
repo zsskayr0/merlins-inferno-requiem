@@ -69,6 +69,36 @@ public final class EvergardenRules {
         return level.getFluidState(pos).isEmpty() && level.canSeeSky(pos);
     }
 
+    /** Monster counts per 16-block section for the current tick; server thread only. */
+    private static final it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap NEAR = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+    private static long nearTick = Long.MIN_VALUE;
+
+    /**
+     * Monsters within {@value #CAP_RADIUS} blocks. On the live level the count is taken once per section and tick around the
+     * section's centre (the spawner tries many spots in the same few sections each tick); a chunk still being generated
+     * sees no entities and goes through the accessor.
+     */
+    private static int monstersNear(ServerLevelAccessor level, BlockPos pos) {
+        if (!(level instanceof ServerLevel server)) {
+            return level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(CAP_RADIUS),
+                    other -> other.getType().getCategory() == MobCategory.MONSTER).size();
+        }
+        long tick = server.getGameTime();
+        if (tick != nearTick) {
+            NEAR.clear();
+            nearTick = tick;
+        }
+        long key = net.minecraft.core.SectionPos.asLong(pos);
+        int known = NEAR.getOrDefault(key, -1);
+        if (known < 0) {
+            BlockPos centre = net.minecraft.core.SectionPos.of(pos).center();
+            known = server.getEntitiesOfClass(Mob.class, new AABB(centre).inflate(CAP_RADIUS),
+                    other -> other.getType().getCategory() == MobCategory.MONSTER).size();
+            NEAR.put(key, known);
+        }
+        return known;
+    }
+
     private static boolean natural(MobSpawnType type) {
         return type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION;
     }
@@ -127,10 +157,9 @@ public final class EvergardenRules {
         if (level.getBiome(pos).is(UNDEAD_HAUNTS) && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos) > 0) {
             // a haunt, in the open or under its crowns: daylight does not turn a monster away, lamplight does, and the
             // same ceiling on the hunt holds
-            int near = level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(CAP_RADIUS),
-                    other -> other.getType().getCategory() == MobCategory.MONSTER).size();
             boolean lit = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) > 0;
-            event.setResult(lit || near >= SURFACE_CAP ? MobSpawnEvent.PositionCheck.Result.FAIL : MobSpawnEvent.PositionCheck.Result.SUCCEED);
+            event.setResult(lit || monstersNear(level, pos) >= SURFACE_CAP
+                    ? MobSpawnEvent.PositionCheck.Result.FAIL : MobSpawnEvent.PositionCheck.Result.SUCCEED);
             return;
         }
         if (!surface(level, pos)) {
@@ -140,9 +169,7 @@ public final class EvergardenRules {
             event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
             return;
         }
-        int near = level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(CAP_RADIUS),
-                other -> other.getType().getCategory() == MobCategory.MONSTER).size();
-        if (near >= SURFACE_CAP) {
+        if (monstersNear(level, pos) >= SURFACE_CAP) {
             event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
         }
     }

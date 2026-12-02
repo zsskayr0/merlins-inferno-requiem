@@ -56,6 +56,14 @@ public class DemonicPactEffect extends MobEffect {
      * hand, so a Pact kept going with the sword put away no longer lends its damage to another weapon. Called every tick
      * (event.DemonicPactHandler); everything else the effect carries stays on for as long as the effect does.
      */
+    /** Takes the coven's Strength off, whatever is in hand. */
+    public static void clearStrength(LivingEntity entity) {
+        var instance = entity.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (instance != null && instance.hasModifier(STRENGTH)) {
+            instance.removeModifier(STRENGTH);
+        }
+    }
+
     public static void syncStrength(LivingEntity entity) {
         var instance = entity.getAttribute(Attributes.ATTACK_DAMAGE);
         if (instance == null) {

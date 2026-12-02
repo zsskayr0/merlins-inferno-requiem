@@ -26,7 +26,9 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 public final class GloommireUndead {
     public static final TagKey<EntityType<?>> SUN_SHIELDED = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "sun_shielded"));
-    private static final String WAS_BURNING = "merlins_inferno_was_burning";
+    /** The mob between its Pre and Post tick events and whether it was burning before; server thread only. */
+    private static Mob ticking;
+    private static boolean wasBurning;
 
     private GloommireUndead() {
     }
@@ -34,7 +36,8 @@ public final class GloommireUndead {
     @SubscribeEvent
     public static void beforeTick(EntityTickEvent.Pre event) {
         if (event.getEntity() instanceof Mob mob && !mob.level().isClientSide && mob.getType().is(SUN_SHIELDED)) {
-            mob.getPersistentData().putBoolean(WAS_BURNING, mob.getRemainingFireTicks() > 0);
+            ticking = mob;
+            wasBurning = mob.getRemainingFireTicks() > 0;
         }
     }
 
@@ -43,7 +46,9 @@ public final class GloommireUndead {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide || !mob.getType().is(SUN_SHIELDED)) {
             return;
         }
-        if (mob.getRemainingFireTicks() <= 0 || mob.getPersistentData().getBoolean(WAS_BURNING)) {
+        boolean before = ticking != mob || wasBurning; // no Pre seen: assume it was, and leave the fire alone
+        ticking = null;
+        if (mob.getRemainingFireTicks() <= 0 || before) {
             return;
         }
         if (!mob.level().getBiome(mob.blockPosition()).is(EvergardenRules.UNDEAD_HAUNTS)) {
