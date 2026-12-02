@@ -17,6 +17,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import dev.zsskayr.merlins_inferno.block.HellForgeControllerBlock;
 import dev.zsskayr.merlins_inferno.block.HellForgeVaultBlock;
+import dev.zsskayr.merlins_inferno.multiblock.HellForgeIndex;
 import dev.zsskayr.merlins_inferno.multiblock.HellForgeStructure;
 
 /**
@@ -26,9 +27,9 @@ import dev.zsskayr.merlins_inferno.multiblock.HellForgeStructure;
  * while the structure is not formed.
  * <p>
  * The handler never keeps the Controller or the mode: every call looks both up again. Pipe mods and
- * cable managers cache capabilities, and a cache is only invalidated when the vault's own block
- * changes - not when the Core/Controller around it is placed, broken or replaced - so anything
- * captured at lookup time could go stale.
+ * cable managers cache capabilities, so anything captured at lookup time could go stale. The lookup
+ * is one entry in {@link HellForgeIndex}, so calling it on every slot read costs nothing; the forge
+ * also invalidates its Vaults' capabilities when it forms or unforms.
  */
 public final class HellForgeVaultHandler implements IItemHandler {
     /** How many items one automatic transfer moves at most. */
@@ -61,9 +62,21 @@ public final class HellForgeVaultHandler implements IItemHandler {
         return forge != null && forge.isFormed() && forge.vaultFace(vaultPos) >= 0 ? forge : null;
     }
 
-    /** The forge that has this block anywhere in its shell or interior, or null. */
+    /**
+     * The forge that has this block anywhere in its shell or interior, or null. On the server that is one lookup in
+     * {@link HellForgeIndex} (only formed forges are there); the client, which has no index, searches the blocks around.
+     */
     @Nullable
     public static HellForgeBlockEntity findForgeAround(Level level, BlockPos pos) {
+        if (!level.isClientSide) {
+            return HellForgeIndex.controllerFor(level, pos);
+        }
+        return searchAround(level, pos);
+    }
+
+    /** Looks for a Controller among the Cores whose box could hold the block: up to ~1,700 block reads, so never per pipe call. */
+    @Nullable
+    private static HellForgeBlockEntity searchAround(Level level, BlockPos pos) {
         for (HellForgeStructure.Core core : HellForgeStructure.coresAround(level, pos)) {
             for (Direction toController : Direction.Plane.HORIZONTAL) {
                 BlockPos controllerPos = core.layout().controllerPos(core.pos(), toController);

@@ -1,6 +1,11 @@
 package dev.zsskayr.merlins_inferno.blockentity;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 
 import javax.annotation.Nullable;
 
@@ -42,6 +47,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import dev.zsskayr.merlins_inferno.block.HellForgeControllerBlock;
 import dev.zsskayr.merlins_inferno.block.HellForgeCoreBlock;
 import dev.zsskayr.merlins_inferno.menu.HellForgeMenu;
+import dev.zsskayr.merlins_inferno.multiblock.HellForgeIndex;
 import dev.zsskayr.merlins_inferno.multiblock.HellForgeStructure;
 import dev.zsskayr.merlins_inferno.registry.ModBlockEntityTypes;
 import dev.zsskayr.merlins_inferno.registry.ModRecipeTypes;
@@ -122,7 +128,19 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
     private int wards;
     private Component structureError = Component.translatable("message.merlins_inferno.hell_forge.incomplete");
     private int structureCheckCountdown;
+    /** An unformed forge looks for its structure this often; a formed one is told when a block of it changes (HellForgeIndex). */
+    private static final int UNFORMED_CHECK_TICKS = 20;
+    /** A formed forge still checks itself now and then, for changes no block update announces. */
+    private static final int FORMED_CHECK_TICKS = 100;
     private boolean loadedFromDisk;
+    /** The box claimed in HellForgeIndex while formed. */
+    private long[] claimed = new long[0];
+    /** The face positions (Vault ports) of the formed forge, in port order, and each one's port number. */
+    private List<BlockPos> ports = List.of();
+    private final Long2IntOpenHashMap portIndex = new Long2IntOpenHashMap();
+    {
+        portIndex.defaultReturnValue(-1);
+    }
     // Client-facing fuel display: quantised fill (0-128), kind (0 none, 1 lava, 2 other) and shell radius (0 when unformed).
     private int renderFill;
     private int renderKind;
@@ -162,7 +180,7 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
         renderFill = fill;
         renderKind = kind;
         renderRadius = radius;
-        setChanged();
+        markForSave();
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
@@ -198,9 +216,20 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
         return structureCore == null ? ForgeThermalData.core(level) : structureCore.block().thermalProfile(level);
     }
 
+    /** The fuel list and id the last lookup was made for: the fuel is asked for many times a tick and rarely changes. */
+    @Nullable private List<ForgeThermalData.Fuel> fuelSource;
+    private String fuelKey = "";
+    @Nullable private ForgeThermalData.Fuel fuelMemo;
+
     private ForgeThermalData.Fuel fuel() {
-        return level == null ? null : ForgeThermalData.fuels(level).stream()
-                .filter(f -> f.id().equals(fuelId)).findFirst().orElse(null);
+        if (level == null) return null;
+        var fuels = ForgeThermalData.fuels(level);
+        if (fuels != fuelSource || !fuelId.equals(fuelKey)) {
+            fuelSource = fuels;
+            fuelKey = fuelId;
+            fuelMemo = fuels.stream().filter(f -> f.id().equals(fuelId)).findFirst().orElse(null);
+        }
+        return fuelMemo;
     }
     public boolean isLavaFuel() {
         var fuel = fuel();
@@ -247,14 +276,47 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
     }
 
     public BlockPos vaultPos(int face) {
-        if (structureCore == null || face < 0) return null;
-        var faces = shape.faces();
-        return face < faces.size() ? structureCore.pos().offset(faces.get(face)) : null;
+        return face < 0 || face >= ports.size() ? null : ports.get(face);
     }
 
     public int vaultFace(BlockPos pos) {
-        for (int face = 0; face < MAX_PORTS; face++) if (pos.equals(vaultPos(face))) return face;
-        return -1;
+        return portIndex.get(pos.asLong());
+    }
+
+    /** Rebuilds the port list for the current structure (empty while unformed). */
+    private void rebuildPorts() {
+        portIndex.clear();
+        if (structureCore == null) {
+            ports = List.of();
+            return;
+        }
+        var offsets = shape.faces();
+        List<BlockPos> built = new ArrayList<>(offsets.size());
+        for (int face = 0; face < offsets.size() && face < MAX_PORTS; face++) {
+            BlockPos pos = structureCore.pos().offset(offsets.get(face));
+            built.add(pos);
+            portIndex.put(pos.asLong(), face);
+        }
+        ports = List.copyOf(built);
+    }
+
+    /** A block of the forge changed: look at the structure again on the next tick. */
+    public void requestStructureCheck() {
+        structureCheckCountdown = Math.min(structureCheckCountdown, 1);
+    }
+
+    /** Marks the chunk for saving without the comparator update {@link #setChanged()} sends (nothing reads the Controller). */
+    private void markForSave() {
+        if (level != null) level.blockEntityChanged(worldPosition);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level != null) {
+            HellForgeIndex.release(level, worldPosition, claimed);
+        }
+        claimed = new long[0];
     }
     public int vaultMask(BlockPos pos) {
         int face = vaultFace(pos);
@@ -278,6 +340,7 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
         if (level == null || level.isClientSide) return;
         var result = HellForgeStructure.validate(level, worldPosition, getBlockState().getValue(HellForgeControllerBlock.FACING));
         var previous = structureCore;
+        var previousShape = shape;
         boolean wasFormed = formed;
         structureCore = result.formed() ? result.core() : null;
         formed = result.formed();
@@ -300,7 +363,27 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
         } else if (formed && !wasFormed && level instanceof ServerLevel server) {
             emitFormedEffect(server, structureCore, shape, ForgeThermalData.particle(fuel()));
         }
-        structureCheckCountdown = 20;
+        boolean changed = formed != wasFormed || !Objects.equals(previous, structureCore) || !shape.equals(previousShape);
+        if (changed || (formed && claimed.length == 0)) {
+            List<BlockPos> oldPorts = ports;
+            HellForgeIndex.release(level, worldPosition, claimed);
+            claimed = formed ? HellForgeIndex.claim(level, worldPosition, structureCore.pos(), shape) : new long[0];
+            rebuildPorts();
+            if (changed) {
+                // Pipes keep the Vault's handler; tell them its forge came or went.
+                invalidateVaults(oldPorts);
+                invalidateVaults(ports);
+            }
+        }
+        structureCheckCountdown = formed ? FORMED_CHECK_TICKS : UNFORMED_CHECK_TICKS;
+    }
+
+    private void invalidateVaults(List<BlockPos> positions) {
+        for (BlockPos pos : positions) {
+            if (level.hasChunkAt(pos) && level.getBlockState(pos).getBlock() instanceof HellForgeVaultBlock) {
+                level.invalidateCapabilities(pos);
+            }
+        }
     }
 
     /**
@@ -410,10 +493,12 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
         if (--forge.structureCheckCountdown <= 0) forge.refreshStructure();
         var core = forge.thermalCore();
         if (!forge.formed) {
+            double before = forge.temperature;
             forge.temperature += (core.rest() - forge.temperature) * core.cooling();
-            setActive(level, pos, state, null, false, false);
+            setActive(level, pos, state, forge, null, false, false);
             forge.syncRender();
-            forge.setChanged();
+            // A cold, idle forge settles to its rest and stops dirtying the chunk.
+            if (Math.abs(forge.temperature - before) > 1.0E-3) forge.markForSave();
             return;
         }
         if (level.getGameTime() % 10 == 0) forge.tendRedstoneVaults();
@@ -423,10 +508,10 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
         if (forge.autoSort) forge.balanceInputs();
         boolean running = forge.process(core);
         var shownFuel = forge.fuel();
-        setActive(level, pos, state, forge.structureCore, running, running && shownFuel != null && shownFuel.soulGlow());
+        setActive(level, pos, state, forge, forge.structureCore, running, running && shownFuel != null && shownFuel.soulGlow());
         if (running) emitWorkingFeedback(level, forge.structureCore, forge.shape, ForgeThermalData.particle(forge.fuel()));
         forge.syncRender();
-        forge.setChanged();
+        forge.markForSave();
     }
 
     private void balanceInputs() {
@@ -888,9 +973,10 @@ public class HellForgeBlockEntity extends BaseContainerBlockEntity implements Wo
      * Drives the Controller's front-face animation and the Core's fireball animation: only changes
      * a blockstate when it actually flips.
      */
-    private static void setActive(Level level, BlockPos pos, BlockState state, @Nullable HellForgeStructure.Core core, boolean active, boolean soul) {
-        boolean ymir = active && level.getBlockEntity(pos) instanceof HellForgeBlockEntity forge
-                && forge.fuel() != null && forge.fuel().fluid().equals("merlins_inferno:ymirs_blood");
+    private static void setActive(Level level, BlockPos pos, BlockState state, HellForgeBlockEntity forge,
+                                  @Nullable HellForgeStructure.Core core, boolean active, boolean soul) {
+        var fuel = active ? forge.fuel() : null;
+        boolean ymir = fuel != null && fuel.fluid().equals("merlins_inferno:ymirs_blood");
         if (state.getValue(HellForgeControllerBlock.ACTIVE) != active || state.getValue(HellForgeControllerBlock.SOUL) != soul
                 || state.getValue(HellForgeControllerBlock.YMIR) != ymir) {
             level.setBlock(pos, state.setValue(HellForgeControllerBlock.ACTIVE, active)

@@ -2,6 +2,7 @@ package dev.zsskayr.merlins_inferno.gametest;
 
 import dev.zsskayr.merlins_inferno.block.HellForgeControllerBlock;
 import dev.zsskayr.merlins_inferno.blockentity.HellForgeBlockEntity;
+import dev.zsskayr.merlins_inferno.blockentity.HellForgeVaultHandler;
 import dev.zsskayr.merlins_inferno.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,6 +11,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -118,6 +120,34 @@ public final class HellForgeGameTests {
                 "The next ingredient gets a fresh exposure window");
         helper.succeed();
     }
+    /** A Vault finds its forge through the index while formed, and loses it as soon as a shell block goes or the Controller is broken. */
+    @GameTest(template = "bench_empty", batch = "hell_forge")
+    public static void vaultFollowsTheFormedForge(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos centre = helper.absolutePos(new BlockPos(4, 2, 4));
+        BlockPos vault = centre.east();
+        var forge = forge(helper);
+        level.setBlock(vault, ModBlocks.HELL_FORGE_VAULT.get().defaultBlockState(), 3);
+        forge.refreshStructure();
+        helper.assertTrue(HellForgeVaultHandler.findForge(level, vault) == forge, "A formed forge is found from its Vault");
+        helper.assertTrue(forge.vaultFace(vault) >= 0 && vault.equals(forge.vaultPos(forge.vaultFace(vault))),
+                "Port number and position agree");
+        helper.assertTrue(HellForgeVaultHandler.findForge(level, centre.west()) == null, "A shell block is not a Vault");
+
+        BlockPos corner = centre.offset(1, 1, 1);
+        level.setBlock(corner, Blocks.AIR.defaultBlockState(), 3);
+        HellForgeBlockEntity.serverTick(level, forge.getBlockPos(), forge.getBlockState(), forge);
+        helper.assertFalse(forge.isFormed(), "Breaking a shell block unforms the forge on its next tick");
+        helper.assertTrue(HellForgeVaultHandler.findForge(level, vault) == null, "An unformed forge is not found from its Vault");
+
+        level.setBlock(corner, ModBlocks.COMPRESSED_NETHERRACK.get().defaultBlockState(), 3);
+        forge.refreshStructure();
+        helper.assertTrue(HellForgeVaultHandler.findForge(level, vault) == forge, "Rebuilt, the forge is found again");
+        level.removeBlock(forge.getBlockPos(), false);
+        helper.assertTrue(HellForgeVaultHandler.findForge(level, vault) == null, "A broken Controller leaves no forge behind");
+        helper.succeed();
+    }
+
     @GameTest(template = "bench_empty", batch = "hell_forge")
     public static void fullScrapOutputCannotDeleteInputs(GameTestHelper helper) {
         var forge = forge(helper);
