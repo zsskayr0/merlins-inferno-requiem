@@ -302,6 +302,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.QUICKSILT_ITEM.get());
                         output.accept(ModItems.HAUNTED_LOG_ITEM.get());
                         output.accept(ModItems.HAUNTED_LEAVES_ITEM.get());
+                        output.accept(ModItems.HAUNTED_SAPLING_ITEM.get());
                         output.accept(ModItems.HAUNTED_SHELF_SHROOM_ITEM.get());
                         output.accept(ModItems.CHARRED_FLESH_ITEM.get());
                         output.accept(ModItems.MONAZITE_SAND_ITEM.get());
@@ -333,7 +334,6 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.VISCERA_ITEM.get());
                         output.accept(ModItems.HAIR_ITEM.get());
                         output.accept(ModItems.SKIN_ITEM.get());
-                        output.accept(ModItems.SPINE_ITEM.get());
                         output.accept(ModItems.NERVES_ITEM.get());
                         output.accept(ModItems.HEART_ITEM.get());
                         output.accept(ModItems.CAPILLARIES_ITEM.get());

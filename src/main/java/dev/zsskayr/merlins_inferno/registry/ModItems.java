@@ -585,6 +585,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> HAUNTED_LOG_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HAUNTED_LOG, new Item.Properties().fireResistant());
     public static final DeferredItem<BlockItem> HAUNTED_SHELF_SHROOM_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HAUNTED_SHELF_SHROOM);
     public static final DeferredItem<BlockItem> HAUNTED_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HAUNTED_LEAVES, new Item.Properties().fireResistant());
+    public static final DeferredItem<BlockItem> HAUNTED_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HAUNTED_SAPLING, new Item.Properties().fireResistant());
     public static final DeferredItem<Item> MONAZITE = ITEMS.registerSimpleItem("monazite", new Item.Properties());
     public static final DeferredItem<BlockItem> PALM_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_SAPLING);
     public static final DeferredItem<BlockItem> PALM_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_LEAVES);
@@ -616,7 +617,6 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> HAIR_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HAIR);
     public static final DeferredItem<BlockItem> SMALL_EYEBULB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SMALL_EYEBULB);
     public static final DeferredItem<BlockItem> SKIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SKIN);
-    public static final DeferredItem<BlockItem> SPINE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SPINE);
     public static final DeferredItem<BlockItem> NERVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.NERVES);
     public static final DeferredItem<BlockItem> HEART_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HEART);
     public static final DeferredItem<BlockItem> CAPILLARIES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CAPILLARIES);

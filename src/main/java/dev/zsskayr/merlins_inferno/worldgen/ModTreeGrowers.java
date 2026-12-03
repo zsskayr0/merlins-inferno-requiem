@@ -30,6 +30,10 @@ public final class ModTreeGrowers {
             net.minecraft.core.registries.Registries.CONFIGURED_FEATURE,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(dev.zsskayr.merlins_inferno.Merlins_inferno.MODID, "evergarden/amberwood_tree"))), Optional.empty());
 
+    public static final TreeGrower HAUNTED = new TreeGrower("merlins_inferno:haunted", Optional.empty(), Optional.of(net.minecraft.resources.ResourceKey.create(
+            net.minecraft.core.registries.Registries.CONFIGURED_FEATURE,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(dev.zsskayr.merlins_inferno.Merlins_inferno.MODID, "haunted_tree"))), Optional.empty());
+
     private ModTreeGrowers() {
     }
 }

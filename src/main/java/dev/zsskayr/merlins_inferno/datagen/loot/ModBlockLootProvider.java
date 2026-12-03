@@ -96,7 +96,7 @@ public final class ModBlockLootProvider extends BlockLootSubProvider {
                 ModBlocks.FLESH_BLOCK.get(), ModBlocks.MOUTH_BLOCK.get(), ModBlocks.VISCERA.get(), ModBlocks.FLESH_SLAB.get(), ModBlocks.FLESH_CARPET.get(), ModBlocks.RED_CHAIN.get(),
                 ModBlocks.BLACK_NYLIUM.get(), ModBlocks.BLIGHTSTONE_NYLIUM.get(), ModBlocks.TALL_CRIMSON_ROOTS.get(), ModBlocks.TALL_BLACK_GRASS.get(),
                 ModBlocks.LUST_FLOWER.get(),
-                ModBlocks.SKIN.get(), ModBlocks.SPINE.get()));
+                ModBlocks.SKIN.get()));
         ModBlocks.GREAT_DOORS.forEach(door -> known.add(door.get()));
         return known;
         // lyrium_cluster is hand-authored (data/merlins_inferno/loot_table/blocks/lyrium_cluster.json).
@@ -207,7 +207,6 @@ public final class ModBlockLootProvider extends BlockLootSubProvider {
         add(ModBlocks.VISCERA.get(), noDrop());
         add(ModBlocks.FLESH_SLAB.get(), createSlabItemTable(ModBlocks.FLESH_SLAB.get()));
         dropSelf(ModBlocks.FLESH_CARPET.get());
-        dropSelf(ModBlocks.SPINE.get());
         add(ModBlocks.SKIN.get(), createSingleItemTableWithSilkTouch(ModBlocks.SKIN.get(), Blocks.NETHERRACK));
         dropSelf(ModBlocks.RED_CHAIN.get());
         dropSelf(ModBlocks.LUST_FLOWER.get());

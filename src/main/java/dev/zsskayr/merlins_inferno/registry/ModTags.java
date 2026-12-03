@@ -106,6 +106,10 @@ public final class ModTags {
         public static final TagKey<Block> SIGHT_REVEALED = TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "sight_revealed"));
 
+        /** Where Haunted Trees grow, in worldgen and from a sapling: netherrack and the nyliums. */
+        public static final TagKey<Block> HAUNTED_TREE_SOIL = TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "haunted_tree_soil"));
+
         /** What a Luminite tool cannot harvest: netherite's list, minus the Virtue Altar, which only Luminite may mine (see ModTiers.LUMINITE). */
         public static final TagKey<Block> INCORRECT_FOR_LUMINITE_TOOL = TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "incorrect_for_luminite_tool"));

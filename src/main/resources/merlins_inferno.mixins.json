@@ -3,6 +3,7 @@
   "package": "dev.zsskayr.merlins_inferno.mixin",
   "plugin": "dev.zsskayr.merlins_inferno.compat.MixinPlugin",
   "mixins": [
+    "EntitySoulLavaMixin",
     "ItemStackMixin",
     "LevelMixin",
     "LivingEntityMixin",

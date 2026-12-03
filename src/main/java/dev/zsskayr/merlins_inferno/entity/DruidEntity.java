@@ -178,7 +178,14 @@ public class DruidEntity extends PathfinderMob implements Merchant, GeoEntity {
             this.lastAttackClipTick = this.tickCount;
             this.triggerAnim("move", "attack");
         }
-        return super.doHurtTarget(target);
+        boolean hit = super.doHurtTarget(target);
+        // Many modded mobs have no HurtByTargetGoal and would take the beating without turning around:
+        // an idle victim fights back. One already busy (say, with a player) keeps its target.
+        if (hit && target instanceof net.minecraft.world.entity.Mob mob && mob.isAlive()
+                && (mob.getTarget() == null || !mob.getTarget().isAlive()) && mob.canAttack(this)) {
+            mob.setTarget(this);
+        }
+        return hit;
     }
 
     /** Lingers for the whole death clip instead of vanilla's 20 ticks. */

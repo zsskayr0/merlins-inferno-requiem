@@ -854,6 +854,10 @@ public final class ModBlocks {
                     .sound(SoundType.GRASS).noOcclusion().isValidSpawn((state, level, pos, type) -> false)
                     .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)
                     .isRedstoneConductor((state, level, pos) -> false).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.HauntedSaplingBlock> HAUNTED_SAPLING = BLOCKS.registerBlock("haunted_sapling",
+            dev.zsskayr.merlins_inferno.block.HauntedSaplingBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE).noCollission().randomTicks().instabreak().sound(SoundType.FUNGUS)
+                    .pushReaction(PushReaction.DESTROY));
     // Mineral sand found in veins along Vestra's beaches.
     public static final DeferredBlock<LeavesBlock> PALM_LEAVES = BLOCKS.registerBlock("palm_leaves",
             LeavesBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES));
@@ -928,11 +932,9 @@ public final class ModBlocks {
     public static final DeferredBlock<net.minecraft.world.level.block.NetherSproutsBlock> SMALL_EYEBULB = BLOCKS.registerBlock("small_eyebulb",
             net.minecraft.world.level.block.NetherSproutsBlock::new, netherPlantProperties(MapColor.COLOR_RED).lightLevel(state -> 5));
 
-    // Carnal Heap undergrowth: skin ground, spines and body-part plants (textures recoloured from packs).
+    // Carnal Heap undergrowth: skin ground and body-part plants (textures recoloured from packs).
     public static final DeferredBlock<Block> SKIN = BLOCKS.registerBlock("skin",
             Block::new, fleshProperties().sound(SoundType.NYLIUM));
-    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> SPINE = BLOCKS.registerBlock("spine",
-            net.minecraft.world.level.block.RotatedPillarBlock::new, fleshProperties().strength(1.0F));
     public static final DeferredBlock<net.minecraft.world.level.block.NetherSproutsBlock> NERVES = BLOCKS.registerBlock("nerves",
             net.minecraft.world.level.block.NetherSproutsBlock::new, netherPlantProperties(MapColor.COLOR_RED));
     public static final DeferredBlock<net.minecraft.world.level.block.NetherSproutsBlock> HEART = BLOCKS.registerBlock("heart",

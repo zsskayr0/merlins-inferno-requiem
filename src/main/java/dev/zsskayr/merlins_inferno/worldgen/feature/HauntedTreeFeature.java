@@ -41,7 +41,7 @@ public class HauntedTreeFeature extends Feature<HauntedTreeFeature.Config> {
         RandomSource random = context.random();
         Config config = context.config();
         BlockPos groundPos = origin.below();
-        if (!level.getBlockState(groundPos).isFaceSturdy(level, groundPos, Direction.UP)
+        if (!level.getBlockState(groundPos).is(dev.zsskayr.merlins_inferno.registry.ModTags.Blocks.HAUNTED_TREE_SOIL)
                 || !level.getBlockState(origin).canBeReplaced()) {
             return false;
         }
