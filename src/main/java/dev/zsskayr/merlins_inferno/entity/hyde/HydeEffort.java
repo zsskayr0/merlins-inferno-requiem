@@ -23,13 +23,17 @@ public final class HydeEffort {
     private int stamina = CAPACITY;
     private int fatigue;
     private boolean recovering;
+    private boolean pushed;
+
+    /** Under a rider nothing is refused for lack of breath: it goes on at zero and pays in health. */
+    public void ridden(boolean ridden) { this.pushed = ridden; }
 
     public int reserve() { return stamina; }
     public int fatigue() { return fatigue; }
     public boolean tired() { return recovering; }
 
     public boolean grip(boolean moving, int tick) {
-        if (recovering || stamina == 0) return false;
+        if (!pushed && (recovering || stamina == 0)) return false;
         if (moving) drain(CLIMB);
         else if ((tick & 1) == 0) drain(1);
         return true;
@@ -40,7 +44,7 @@ public final class HydeEffort {
     public void initialize(Build build) { this.build = build; }
 
     public boolean spend(int cost) {
-        if (recovering || cost <= 0 || stamina < cost) return false;
+        if (cost <= 0 || !pushed && (recovering || stamina < cost)) return false;
         drain(cost);
         return true;
     }
@@ -59,7 +63,7 @@ public final class HydeEffort {
             return;
         }
         if (attacking) return;
-        if (!recovering && sprint && speed > .35) {
+        if ((pushed || !recovering) && sprint && speed > .35) {
             drain(2);
         } else if (speed < .35) {
             boolean resting = speed < .025;

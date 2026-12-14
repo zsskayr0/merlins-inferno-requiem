@@ -34,6 +34,7 @@ public final class HydeLocomotion {
         }
     }
     private static final double DRIFT_MIN = .35; // above the trot, so Shift at a trot only slows to a walk
+    private static final double LOSE_PACE = .012, COAST = .018;
     private static final double DRIFT_TURN = 14;
     private static final double DRIFT_RETENTION = .986;
     private HydeLocomotion() {}
@@ -103,12 +104,13 @@ public final class HydeLocomotion {
                 // Sharp reversals dissipate momentum rather than sliding indefinitely at full speed.
                 double alignment = Math.cos(desired - direction);
                 target *= Math.max(.18, alignment);
-                speed = approach(speed, target, .045 * traction);
+                // Picking up pace is brisk, shedding it is not: the weight carries on.
+                speed = approach(speed, target, (target < speed ? LOSE_PACE : .045) * traction);
                 x = Math.cos(direction) * speed;
                 z = Math.sin(direction) * speed;
                 state = gait(speed);
             } else {
-                speed = Math.max(0, speed - (brake ? .075 : .035) * traction);
+                speed = Math.max(0, speed - (brake ? .075 : COAST) * traction);
                 double previous = Math.hypot(x, z);
                 x = previous > 0 ? x * speed / previous : 0;
                 z = previous > 0 ? z * speed / previous : 0;

@@ -7,7 +7,6 @@ import dev.zsskayr.merlins_inferno.entity.hyde.HydeInputBuffer;
 import dev.zsskayr.merlins_inferno.network.HydeInputPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -146,9 +145,6 @@ public final class HydeControls {
         event.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_debug"), (graphics, delta) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.options.hideGui || !(mc.player.getVehicle() instanceof HydeEntity hyde)) return;
-            var label = Component.translatable("hud.merlins_inferno.hyde_prototype", hyde.movementState().name(),
-                    String.format(java.util.Locale.ROOT, "%.1f", hyde.groundSpeed() * 20), hyde.stamina(), hyde.baseSprint());
-            graphics.drawCenteredString(mc.font, label, graphics.guiWidth() / 2, graphics.guiHeight() - 75, 0xD4C7B5);
             if (heldTicks > 0 && mount == hyde) {
                 int x = graphics.guiWidth() / 2 - 30, y = graphics.guiHeight() - 64;
                 graphics.fill(x, y, x + 60, y + 3, 0xAA241E1A);

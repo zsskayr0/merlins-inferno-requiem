@@ -7,6 +7,7 @@ package dev.zsskayr.merlins_inferno.entity.creature;
 public interface MountVitals {
     int mountStamina();
     int mountMaxStamina();
+    default CreatureBond.Friendship friendship() { return CreatureBond.Friendship.UNEASY; }
     /** Drained to zero and still recovering: the creature refuses effort until it catches its breath. */
     default boolean mountExhausted() { return false; }
 }

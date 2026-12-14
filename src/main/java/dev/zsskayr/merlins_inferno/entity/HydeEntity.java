@@ -72,6 +72,8 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     private static final EntityDataAccessor<Boolean> WINDED = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> BITING = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> JUMP_STAGE = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> FRIENDSHIP = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BYTE);
+    private static final CreatureBond.Friendship[] STAGES = CreatureBond.Friendship.values();
     private Jump arc = Jump.NONE;
     private static final String PHENOTYPE_TAG = "HydePhenotype";
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -97,6 +99,9 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     /** Leaning away from the wall to get round a block that juts out of it. */
     private boolean leaning;
     private int emptyTicks;
+    /** A spent Hyde that is brought to a halt stays down this long before it answers the reins again. */
+    private static final int CATCH_BREATH = 40;
+    private int catchingBreath;
     private float wall;
     private float previousWall;
     private int landingTicks;
@@ -155,6 +160,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         builder.define(STATE, 0); builder.define(SPEED, 0F); builder.define(MEMBRANE, 0F);
         builder.define(DRIFT, 0F);
         builder.define(PHENOTYPE, HydePhenotype.BASALT.id());
+        builder.define(FRIENDSHIP, (byte) CreatureBond.Friendship.UNEASY.ordinal());
     }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this) {
@@ -184,7 +190,9 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     public int jumpStage() { return entityData.get(JUMP_STAGE); }
     public float getPatagiumOpen(float partialTick) { return Mth.lerp(partialTick, previousMembrane, entityData.get(MEMBRANE)); }
     public float getDriftAmount(float partialTick) { return Mth.lerp(partialTick, previousDrift, entityData.get(DRIFT)); }
-    public CreatureBond.Friendship friendship() { return bond.friendship(); }
+    @Override public CreatureBond.Friendship friendship() {
+        return level().isClientSide ? STAGES[entityData.get(FRIENDSHIP)] : bond.friendship();
+    }
     public int glideTicks() { return glideTicks; }
     public double traction() { return traction; }
     public boolean isDevelopmentMount() { return developmentMount; }
@@ -327,6 +335,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
 
     @Override protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
+        catchingBreath = 0;
         inputs.clear();
         arc = Jump.NONE;
         entityData.set(JUMP_STAGE, 0);
@@ -379,6 +388,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         previousMembrane = entityData.get(MEMBRANE); previousDrift = entityData.get(DRIFT);
         if (!level().isClientSide && isAlive()) {
             if (isVehicle() && (rider() == null || !mayRide(rider()))) ejectPassengers();
+            effort.ridden(rider() != null);
             boolean strike = attack.advance();
             if (!isNoAi() || isVehicle()) behaviour.tick(strike);
         }
@@ -409,10 +419,12 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             motion.updateDrying(HydeEntity::clipTicks);
         } else {
             updateRestAnimation(Math.min(beforeRecovery, effort.reserve()));
+            if (catchingBreath > 0) entityData.set(STATE, HydeMovementState.EXHAUSTED_EXTREME.ordinal());
             var pose = behaviour.restPose(movementState());
             entityData.set(STATE, pose.ordinal());
             setInSittingPose(pose == HydeMovementState.SIT || pose == HydeMovementState.LIE);
             entityData.set(RESERVE, effort.reserve() / 10);
+            entityData.set(FRIENDSHIP, (byte) bond.friendship().ordinal());
             entityData.set(WINDED, effort.tired());
             entityData.set(BITING, attack.biting());
             float target = movementState() == HydeMovementState.GLIDE ? 1 : 0;
@@ -440,9 +452,9 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         if (effort.reserve() >= HydeEffort.CAPACITY * 9 / 10) restAnimation = HydeMovementState.IDLE;
         else if (reserve == 0) restAnimation = HydeMovementState.EXHAUSTED;
         var state = movementState();
-        // Depletion can happen during a sprint, before the first stationary tick regenerates stamina.
+        // Only standing still: a Hyde pushed past empty keeps its gait, it does not freeze into the collapse.
         if (effort.reserve() == 0 && onGround() && switch (state) {
-            case IDLE, WALK, TROT, RUN, SPRINT, BRAKE, EXHAUSTED, EXHAUSTED_EXTREME -> true;
+            case IDLE, EXHAUSTED, EXHAUSTED_EXTREME -> true;
             default -> false;
         }) {
             entityData.set(STATE, HydeMovementState.EXHAUSTED_EXTREME.ordinal());
@@ -550,6 +562,14 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         long now = level().getGameTime();
         var sample = inputs.poll(now, getYRot(), grounded && !isInWater(), groundSpeed() < .017F);
         entityData.set(JUMP_STAGE, inputs.charging(now).ordinal());
+        if (catchingBreath == 0 && grounded && effort.tired() && groundSpeed() < .025F
+                && sample.intent().forward() == 0 && sample.intent().strafe() == 0) catchingBreath = CATCH_BREATH;
+        if (catchingBreath > 0) {
+            // Whatever is pressed is ignored: no step, leap or bite until it has its wind back.
+            catchingBreath--;
+            sample = new HydeInputBuffer.Sample(HydeLocomotion.Intent.idle(getYRot()), false, false, Jump.NONE);
+            entityData.set(JUMP_STAGE, 0);
+        }
         var input = sample.intent();
         if (grounded || isInWater()) arc = Jump.NONE;
         if (isInWater()) {
@@ -558,7 +578,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             attack.cancel();
             setYRot(Mth.approachDegrees(getYRot(), input.yaw(), 10));
             boolean paddling = !input.brake() && (input.forward() != 0 || input.strafe() != 0);
-            boolean fast = input.sprint() && !effort.tired();
+            boolean fast = input.sprint();
             if (paddling || input.brake()) {
                 double pace = fast ? HydeLocomotion.FAST_SWIM_SPEED : HydeLocomotion.SWIM_SPEED;
                 Vec3 swim = paddling ? new Vec3(input.strafe(), 0, input.forward())
@@ -609,7 +629,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
                     && friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal();
         }
         var controls = new HydeLocomotion.Intent(input.forward(), input.strafe(), input.yaw(),
-                input.sprint() && !effort.tired(), input.drift(), input.brake(), jump, input.toggleGlide(), input.run() && !effort.tired());
+                input.sprint(), input.drift(), input.brake(), jump, input.toggleGlide(), input.run());
         double pace = getAttributeValue(Attributes.MOVEMENT_SPEED) / .26;
         if (getBodyArmorItem().is(Items.IRON_HORSE_ARMOR)) pace *= .94;
         var after = attack.charging() ? HydeLocomotion.charge(before, input.yaw(), pace)
@@ -629,10 +649,11 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         // Only the mount's collision box constrains travel. A rider inside an overhang must still be able to back out.
         setDeltaMovement(wanted);
         move(MoverType.SELF, wanted);
+        boolean crashed = horizontalCollision && !keepMomentum(start, wanted);
         float speed = displacement(start);
         var state = after.state();
-        boolean impact = horizontalCollision && wanted.horizontalDistance() - speed > .12;
-        if (horizontalCollision) {
+        boolean impact = crashed && wanted.horizontalDistance() - speed > .12;
+        if (crashed) {
             attack.cancel();
             if (grounded) state = impact && velocity.horizontalDistance() > .2 ? HydeMovementState.IMPACT
                     : HydeLocomotion.gait(speed);
@@ -660,7 +681,6 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
         boolean jumped = input.jump() && !jumpWasDown;
         jumpWasDown = input.jump();
-        if (climbing && effort.reserve() == 0) return slideDownWall();
         if (onWall()) return cling(input, wallNormal, jumped);
         if (input.forward() <= 0 || input.brake() || attack.active()) {
             if (climbing) letGo();
@@ -699,36 +719,6 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
 
     private boolean canGrip(Vec3 normal) {
         return wallAhead(normal, .05) && wallAhead(normal, maxUpStep() + .05);
-    }
-
-    private boolean slideDownWall() {
-        if (onGround() || !wallAhead(wallNormal, .05)) {
-            letGo();
-            return false;
-        }
-        // Keep the climbing pose but fall under the same gravity as an ordinary drop.
-        entityData.set(WALL, true);
-        double dy = (Math.min(0, getDeltaMovement().y) - .08) * .98;
-        crawl(new Vec3(0, dy, 0));
-        if (onGround() || !wallAhead(wallNormal, .05)) {
-            letGo();
-            entityData.set(STATE, (onGround() ? HydeMovementState.IDLE : HydeMovementState.JUMP).ordinal());
-            return true;
-        }
-        entityData.set(STATE, HydeMovementState.CLIMB_SLIDE.ordinal());
-        if (level() instanceof ServerLevel server && tickCount % 2 == 0) {
-            Vec3 paws = position().add(0, getBbHeight() * .8, 0).add(wallNormal.scale(getBbWidth() / 2 + .02));
-            BlockPos pos = BlockPos.containing(paws);
-            var block = server.getBlockState(pos);
-            if (block.isAir() || block.getCollisionShape(server, pos).isEmpty()) return true;
-            Vec3 dust = paws.subtract(wallNormal.scale(.12));
-            server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(
-                    net.minecraft.core.particles.ParticleTypes.BLOCK, block), dust.x, dust.y, dust.z,
-                    4, Math.abs(wallNormal.z) * .32, .15, Math.abs(wallNormal.x) * .32, .025);
-            if (tickCount % 6 == 0) server.playSound(null, pos, block.getSoundType(server, pos, this).getHitSound(),
-                    net.minecraft.sounds.SoundSource.NEUTRAL, .55F, .75F);
-        }
-        return true;
     }
 
     private boolean cling(HydeLocomotion.Intent input, Vec3 ahead, boolean jumped) {
@@ -834,6 +824,34 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         return !level().noCollision(this, getBoundingBox().move(ahead.x * .3, height, ahead.z * .3));
     }
 
+    /**
+     * A bump is not a stop. A ledge of up to a block is hopped onto, airborne and at an angle too, and a wall taken
+     * at a slant is slid along with nearly all the pace. Only running square into something costs it.
+     */
+    private boolean keepMomentum(Vec3 start, Vec3 wanted) {
+        Vec3 flat = new Vec3(wanted.x, 0, wanted.z);
+        double pace = flat.length();
+        if (pace < .05) return false;
+        Vec3 done = position().subtract(start);
+        Vec3 rest = flat.subtract(done.x, 0, done.z);
+        AABB box = getBoundingBox();
+        for (double up = .25; up <= 1.15; up += .15) {
+            if (!level().noCollision(this, box.expandTowards(0, up, 0))) break;
+            if (!level().noCollision(this, box.move(rest.x, up, rest.z))) continue;
+            move(MoverType.SELF, new Vec3(0, up, 0));
+            move(MoverType.SELF, rest);
+            setDeltaMovement(flat);
+            return true;
+        }
+        // The collision has already dropped the blocked axis: what is left runs along the wall.
+        Vec3 along = getDeltaMovement().multiply(1, 0, 1);
+        double kept = along.length();
+        if (kept < pace * .35) return false;
+        Vec3 slide = along.scale(pace * .99 / kept);
+        setDeltaMovement(slide.x, getDeltaMovement().y, slide.z);
+        return true;
+    }
+
     private float displacement(Vec3 start) {
         float speed = (float)position().subtract(start).horizontalDistance();
         entityData.set(SPEED, speed);
@@ -896,6 +914,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         UUID owner = getOwnerUUID() != null ? getOwnerUUID() : bond.owner();
         setOwnerUUID(owner);
         setTame(owner != null, false);
+        entityData.set(FRIENDSHIP, (byte) bond.friendship().ordinal());
         developmentMount = tag.getBoolean("HydeDevelopmentMount");
         glideTicks = Math.max(0, tag.getInt("HydeGlideTicks"));
         glideRequested = tag.getBoolean("HydeGlideRequested");
