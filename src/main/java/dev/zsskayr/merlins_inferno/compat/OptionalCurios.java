@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 
@@ -36,6 +37,10 @@ public final class OptionalCurios {
     /** Every non-empty stack in the entity's Curios slots. */
     public static List<ItemStack> equipped(LivingEntity entity) {
         return loaded() ? CuriosStacks.equipped(entity) : List.of();
+    }
+
+    public static boolean isEquipped(LivingEntity entity, Item item) {
+        return loaded() && CuriosStacks.isEquipped(entity, item);
     }
 
     /** Like {@link #equipped}, but skips the stacks whose Curios visibility (eye) toggle is switched off. */

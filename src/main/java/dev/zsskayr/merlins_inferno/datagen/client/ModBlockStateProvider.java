@@ -62,6 +62,7 @@ public final class ModBlockStateProvider extends BlockStateProvider {
         registerCompressedNetherrack();
         registerBlightstone();
         registerArganiteAndPorcelain();
+        registerCarmiteAndCeramite();
         registerMeteorite();
         registerGraceFire();
         registerFleshAndNetherFlora();
@@ -234,6 +235,37 @@ public final class ModBlockStateProvider extends BlockStateProvider {
                 ModBlocks.SMOOTH_METEORITE_SLAB.get(), ModBlocks.SMOOTH_METEORITE_WALL.get(), "smooth_meteorite");
         registerStoneSet(ModBlocks.METEORITE_BRICKS.get(), ModBlocks.METEORITE_BRICKS_STAIRS.get(),
                 ModBlocks.METEORITE_BRICKS_SLAB.get(), ModBlocks.METEORITE_BRICKS_WALL.get(), "meteorite_bricks");
+    }
+
+    /** The Oblivion's twins of Arganite and Porcelain: same shapes, Ceramite with three weighted variants, Chiseled and Tiled connected at bake time. */
+    private void registerCarmiteAndCeramite() {
+        registerStoneSet(ModBlocks.CARMITE.get(), ModBlocks.CARMITE_STAIRS.get(), ModBlocks.CARMITE_SLAB.get(),
+                ModBlocks.CARMITE_WALL.get(), "carmite");
+        registerStoneSet(ModBlocks.COBBLED_CARMITE.get(), ModBlocks.COBBLED_CARMITE_STAIRS.get(), ModBlocks.COBBLED_CARMITE_SLAB.get(),
+                ModBlocks.COBBLED_CARMITE_WALL.get(), "cobbled_carmite");
+        registerStoneSet(ModBlocks.CARMITE_BRICKS.get(), ModBlocks.CARMITE_BRICKS_STAIRS.get(), ModBlocks.CARMITE_BRICKS_SLAB.get(),
+                ModBlocks.CARMITE_BRICKS_WALL.get(), "carmite_bricks");
+        registerStoneSet(ModBlocks.POLISHED_CARMITE.get(), ModBlocks.POLISHED_CARMITE_STAIRS.get(), ModBlocks.POLISHED_CARMITE_SLAB.get(),
+                ModBlocks.POLISHED_CARMITE_WALL.get(), "polished_carmite");
+        simpleBlock(ModBlocks.TILED_CERAMITE.get());
+        itemModels().simpleBlockItem(ModBlocks.TILED_CERAMITE.get());
+
+        ModelFile[] variants = new ModelFile[3];
+        for (int i = 0; i < 3; i++) {
+            String name = i == 0 ? "ceramite" : "ceramite_" + i;
+            variants[i] = models().cubeAll(name, modLoc("block/" + name));
+        }
+        getVariantBuilder(ModBlocks.CERAMITE.get()).partialState().setModels(
+                new ConfiguredModel(variants[0]), new ConfiguredModel(variants[1]), new ConfiguredModel(variants[2]));
+        itemModels().withExistingParent("ceramite", modLoc("block/ceramite"));
+        registerStairsAndSlab(ModBlocks.CERAMITE.get(), ModBlocks.CERAMITE_STAIRS.get(), ModBlocks.CERAMITE_SLAB.get(),
+                variants[0], "ceramite");
+
+        ModelFile chiseledCube = models().cubeAll("chiseled_ceramite", modLoc("block/chiseled_ceramite"));
+        simpleBlock(ModBlocks.CHISELED_CERAMITE.get(), chiseledCube);
+        itemModels().simpleBlockItem(ModBlocks.CHISELED_CERAMITE.get());
+        registerStairsAndSlab(ModBlocks.CHISELED_CERAMITE.get(), ModBlocks.CHISELED_CERAMITE_STAIRS.get(),
+                ModBlocks.CHISELED_CERAMITE_SLAB.get(), chiseledCube, "chiseled_ceramite", "chiseled_ceramite_step");
     }
 
     private void registerStairsAndSlab(Block full, net.minecraft.world.level.block.StairBlock stairs,

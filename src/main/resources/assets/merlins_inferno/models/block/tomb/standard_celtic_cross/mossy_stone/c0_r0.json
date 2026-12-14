@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/tomb/standard_celtic_cross/c0_r0",
+  "textures": {
+    "t": "merlins_inferno:block/tomb/standard_celtic_cross_mossy_stone"
+  }
+}

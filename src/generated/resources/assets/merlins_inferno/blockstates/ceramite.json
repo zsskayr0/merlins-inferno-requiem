@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "merlins_inferno:block/ceramite"
+      },
+      {
+        "model": "merlins_inferno:block/ceramite_1"
+      },
+      {
+        "model": "merlins_inferno:block/ceramite_2"
+      }
+    ]
+  }
+}

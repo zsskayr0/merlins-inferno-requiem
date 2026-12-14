@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/tomb/monumental_hooded/c0_r0",
+  "textures": {
+    "t": "merlins_inferno:block/tomb/monumental_hooded_stone"
+  }
+}

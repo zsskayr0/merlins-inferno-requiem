@@ -222,6 +222,16 @@
           "weight": 8
         }
       ]
+    },
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "merlins_inferno:compat/numismatic/crypt"
+        }
+      ]
     }
   ]
 }

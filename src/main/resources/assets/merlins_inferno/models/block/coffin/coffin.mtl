@@ -1,0 +1,3 @@
+# the wood atlas of each coffin model, set by its JSON (textures.t)
+newmtl wood
+map_Kd #t

@@ -21,6 +21,14 @@ public final class LootrCompat {
     private LootrCompat() {
     }
 
+    /**
+     * Whether Lootr is installed. Containers of this mod that Lootr cannot convert (the sarcophagi) then give each player
+     * their own roll of their loot table, the way Lootr's own chests do; without Lootr they stay vanilla, shared.
+     */
+    public static boolean isLoaded() {
+        return net.neoforged.fml.ModList.get().isLoaded("lootr");
+    }
+
     /** Lootr's chest, or empty if Lootr is not installed - then boss loot simply drops, as it always did. */
     public static Optional<Block> rewardChest() {
         return BuiltInRegistries.BLOCK.getOptional(LOOTR_CHEST);

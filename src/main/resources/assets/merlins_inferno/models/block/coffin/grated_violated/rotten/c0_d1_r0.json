@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/coffin/grated_violated/c0_d1_r0",
+  "textures": {
+    "t": "merlins_inferno:block/coffin/grated_violated_rotten"
+  }
+}

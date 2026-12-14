@@ -1,0 +1,3244 @@
+{
+  "variants": {
+    "col=0,depth=0,facing=north,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0"
+    },
+    "col=0,depth=0,facing=north,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0_nolid"
+    },
+    "col=0,depth=0,facing=north,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1"
+    },
+    "col=0,depth=0,facing=north,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1_nolid"
+    },
+    "col=0,depth=0,facing=north,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2"
+    },
+    "col=0,depth=0,facing=north,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2_nolid"
+    },
+    "col=0,depth=1,facing=north,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0"
+    },
+    "col=0,depth=1,facing=north,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0_nolid"
+    },
+    "col=0,depth=1,facing=north,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1"
+    },
+    "col=0,depth=1,facing=north,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1_nolid"
+    },
+    "col=0,depth=1,facing=north,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2"
+    },
+    "col=0,depth=1,facing=north,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2_nolid"
+    },
+    "col=0,depth=2,facing=north,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0"
+    },
+    "col=0,depth=2,facing=north,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0_nolid"
+    },
+    "col=0,depth=2,facing=north,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1"
+    },
+    "col=0,depth=2,facing=north,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1_nolid"
+    },
+    "col=0,depth=2,facing=north,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2"
+    },
+    "col=0,depth=2,facing=north,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2_nolid"
+    },
+    "col=0,depth=3,facing=north,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0"
+    },
+    "col=0,depth=3,facing=north,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0_nolid"
+    },
+    "col=0,depth=3,facing=north,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1"
+    },
+    "col=0,depth=3,facing=north,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1_nolid"
+    },
+    "col=0,depth=3,facing=north,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2"
+    },
+    "col=0,depth=3,facing=north,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2_nolid"
+    },
+    "col=1,depth=0,facing=north,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0"
+    },
+    "col=1,depth=0,facing=north,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0_nolid"
+    },
+    "col=1,depth=0,facing=north,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1"
+    },
+    "col=1,depth=0,facing=north,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1_nolid"
+    },
+    "col=1,depth=0,facing=north,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2"
+    },
+    "col=1,depth=0,facing=north,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2_nolid"
+    },
+    "col=1,depth=1,facing=north,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0"
+    },
+    "col=1,depth=1,facing=north,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0_nolid"
+    },
+    "col=1,depth=1,facing=north,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1"
+    },
+    "col=1,depth=1,facing=north,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1_nolid"
+    },
+    "col=1,depth=1,facing=north,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2"
+    },
+    "col=1,depth=1,facing=north,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2_nolid"
+    },
+    "col=1,depth=2,facing=north,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0"
+    },
+    "col=1,depth=2,facing=north,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0_nolid"
+    },
+    "col=1,depth=2,facing=north,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1"
+    },
+    "col=1,depth=2,facing=north,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1_nolid"
+    },
+    "col=1,depth=2,facing=north,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2"
+    },
+    "col=1,depth=2,facing=north,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2_nolid"
+    },
+    "col=1,depth=3,facing=north,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0"
+    },
+    "col=1,depth=3,facing=north,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0_nolid"
+    },
+    "col=1,depth=3,facing=north,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1"
+    },
+    "col=1,depth=3,facing=north,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1_nolid"
+    },
+    "col=1,depth=3,facing=north,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2"
+    },
+    "col=1,depth=3,facing=north,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2_nolid"
+    },
+    "col=2,depth=0,facing=north,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0"
+    },
+    "col=2,depth=0,facing=north,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0_nolid"
+    },
+    "col=2,depth=0,facing=north,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1"
+    },
+    "col=2,depth=0,facing=north,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1_nolid"
+    },
+    "col=2,depth=0,facing=north,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2"
+    },
+    "col=2,depth=0,facing=north,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2_nolid"
+    },
+    "col=2,depth=1,facing=north,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0"
+    },
+    "col=2,depth=1,facing=north,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0_nolid"
+    },
+    "col=2,depth=1,facing=north,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1"
+    },
+    "col=2,depth=1,facing=north,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1_nolid"
+    },
+    "col=2,depth=1,facing=north,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2"
+    },
+    "col=2,depth=1,facing=north,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2_nolid"
+    },
+    "col=2,depth=2,facing=north,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0"
+    },
+    "col=2,depth=2,facing=north,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0_nolid"
+    },
+    "col=2,depth=2,facing=north,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1"
+    },
+    "col=2,depth=2,facing=north,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1_nolid"
+    },
+    "col=2,depth=2,facing=north,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2"
+    },
+    "col=2,depth=2,facing=north,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2_nolid"
+    },
+    "col=2,depth=3,facing=north,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0"
+    },
+    "col=2,depth=3,facing=north,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0_nolid"
+    },
+    "col=2,depth=3,facing=north,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1"
+    },
+    "col=2,depth=3,facing=north,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1_nolid"
+    },
+    "col=2,depth=3,facing=north,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2"
+    },
+    "col=2,depth=3,facing=north,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2_nolid"
+    },
+    "col=0,depth=0,facing=north,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0"
+    },
+    "col=0,depth=0,facing=north,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0_nolid"
+    },
+    "col=0,depth=0,facing=north,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1"
+    },
+    "col=0,depth=0,facing=north,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1_nolid"
+    },
+    "col=0,depth=0,facing=north,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2"
+    },
+    "col=0,depth=0,facing=north,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2_nolid"
+    },
+    "col=0,depth=1,facing=north,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0"
+    },
+    "col=0,depth=1,facing=north,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0_nolid"
+    },
+    "col=0,depth=1,facing=north,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1"
+    },
+    "col=0,depth=1,facing=north,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1_nolid"
+    },
+    "col=0,depth=1,facing=north,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2"
+    },
+    "col=0,depth=1,facing=north,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2_nolid"
+    },
+    "col=0,depth=2,facing=north,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0"
+    },
+    "col=0,depth=2,facing=north,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0_nolid"
+    },
+    "col=0,depth=2,facing=north,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1"
+    },
+    "col=0,depth=2,facing=north,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1_nolid"
+    },
+    "col=0,depth=2,facing=north,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2"
+    },
+    "col=0,depth=2,facing=north,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2_nolid"
+    },
+    "col=0,depth=3,facing=north,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0"
+    },
+    "col=0,depth=3,facing=north,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0_nolid"
+    },
+    "col=0,depth=3,facing=north,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1"
+    },
+    "col=0,depth=3,facing=north,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1_nolid"
+    },
+    "col=0,depth=3,facing=north,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2"
+    },
+    "col=0,depth=3,facing=north,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2_nolid"
+    },
+    "col=1,depth=0,facing=north,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0"
+    },
+    "col=1,depth=0,facing=north,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0_nolid"
+    },
+    "col=1,depth=0,facing=north,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1"
+    },
+    "col=1,depth=0,facing=north,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1_nolid"
+    },
+    "col=1,depth=0,facing=north,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2"
+    },
+    "col=1,depth=0,facing=north,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2_nolid"
+    },
+    "col=1,depth=1,facing=north,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0"
+    },
+    "col=1,depth=1,facing=north,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0_nolid"
+    },
+    "col=1,depth=1,facing=north,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1"
+    },
+    "col=1,depth=1,facing=north,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1_nolid"
+    },
+    "col=1,depth=1,facing=north,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2"
+    },
+    "col=1,depth=1,facing=north,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2_nolid"
+    },
+    "col=1,depth=2,facing=north,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0"
+    },
+    "col=1,depth=2,facing=north,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0_nolid"
+    },
+    "col=1,depth=2,facing=north,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1"
+    },
+    "col=1,depth=2,facing=north,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1_nolid"
+    },
+    "col=1,depth=2,facing=north,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2"
+    },
+    "col=1,depth=2,facing=north,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2_nolid"
+    },
+    "col=1,depth=3,facing=north,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0"
+    },
+    "col=1,depth=3,facing=north,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0_nolid"
+    },
+    "col=1,depth=3,facing=north,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1"
+    },
+    "col=1,depth=3,facing=north,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1_nolid"
+    },
+    "col=1,depth=3,facing=north,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2"
+    },
+    "col=1,depth=3,facing=north,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2_nolid"
+    },
+    "col=2,depth=0,facing=north,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0"
+    },
+    "col=2,depth=0,facing=north,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0_nolid"
+    },
+    "col=2,depth=0,facing=north,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1"
+    },
+    "col=2,depth=0,facing=north,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1_nolid"
+    },
+    "col=2,depth=0,facing=north,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2"
+    },
+    "col=2,depth=0,facing=north,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2_nolid"
+    },
+    "col=2,depth=1,facing=north,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0"
+    },
+    "col=2,depth=1,facing=north,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0_nolid"
+    },
+    "col=2,depth=1,facing=north,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1"
+    },
+    "col=2,depth=1,facing=north,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1_nolid"
+    },
+    "col=2,depth=1,facing=north,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2"
+    },
+    "col=2,depth=1,facing=north,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2_nolid"
+    },
+    "col=2,depth=2,facing=north,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0"
+    },
+    "col=2,depth=2,facing=north,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0_nolid"
+    },
+    "col=2,depth=2,facing=north,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1"
+    },
+    "col=2,depth=2,facing=north,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1_nolid"
+    },
+    "col=2,depth=2,facing=north,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2"
+    },
+    "col=2,depth=2,facing=north,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2_nolid"
+    },
+    "col=2,depth=3,facing=north,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0"
+    },
+    "col=2,depth=3,facing=north,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0_nolid"
+    },
+    "col=2,depth=3,facing=north,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1"
+    },
+    "col=2,depth=3,facing=north,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1_nolid"
+    },
+    "col=2,depth=3,facing=north,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2"
+    },
+    "col=2,depth=3,facing=north,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2_nolid"
+    },
+    "col=0,depth=0,facing=east,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0_nolid",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1_nolid",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2_nolid",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0_nolid",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1_nolid",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2_nolid",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0_nolid",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1_nolid",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2_nolid",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0_nolid",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1_nolid",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2_nolid",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0_nolid",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1_nolid",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2_nolid",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0_nolid",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1_nolid",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2_nolid",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0_nolid",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1_nolid",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2_nolid",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0_nolid",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1_nolid",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2_nolid",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0_nolid",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1_nolid",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2_nolid",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0_nolid",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1_nolid",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2_nolid",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0_nolid",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1_nolid",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2_nolid",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0_nolid",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1_nolid",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2_nolid",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0_nolid",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1_nolid",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2_nolid",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0_nolid",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1_nolid",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2_nolid",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0_nolid",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1_nolid",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2_nolid",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0_nolid",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1_nolid",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2_nolid",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0_nolid",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1_nolid",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2_nolid",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0_nolid",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1_nolid",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2_nolid",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0_nolid",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1_nolid",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2_nolid",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0_nolid",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1_nolid",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2_nolid",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0_nolid",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1_nolid",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2_nolid",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0_nolid",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1_nolid",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2_nolid",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0_nolid",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1_nolid",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2_nolid",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0_nolid",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1_nolid",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2_nolid",
+      "y": 90
+    },
+    "col=0,depth=0,facing=south,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0_nolid",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1_nolid",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2_nolid",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0_nolid",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1_nolid",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2_nolid",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0_nolid",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1_nolid",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2_nolid",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0_nolid",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1_nolid",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2_nolid",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0_nolid",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1_nolid",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2_nolid",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0_nolid",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1_nolid",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2_nolid",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0_nolid",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1_nolid",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2_nolid",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0_nolid",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1_nolid",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2_nolid",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0_nolid",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1_nolid",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2_nolid",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0_nolid",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1_nolid",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2_nolid",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0_nolid",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1_nolid",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2_nolid",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0_nolid",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1_nolid",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2_nolid",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0_nolid",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1_nolid",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2_nolid",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0_nolid",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1_nolid",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2_nolid",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0_nolid",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1_nolid",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2_nolid",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0_nolid",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1_nolid",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2_nolid",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0_nolid",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1_nolid",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2_nolid",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0_nolid",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1_nolid",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2_nolid",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0_nolid",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1_nolid",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2_nolid",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0_nolid",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1_nolid",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2_nolid",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0_nolid",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1_nolid",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2_nolid",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0_nolid",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1_nolid",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2_nolid",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0_nolid",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1_nolid",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2_nolid",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0_nolid",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1_nolid",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2_nolid",
+      "y": 180
+    },
+    "col=0,depth=0,facing=west,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0_nolid",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1_nolid",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2_nolid",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0_nolid",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1_nolid",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2_nolid",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0_nolid",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1_nolid",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2_nolid",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0_nolid",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1_nolid",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2_nolid",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0_nolid",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1_nolid",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2_nolid",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0_nolid",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1_nolid",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2_nolid",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0_nolid",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1_nolid",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2_nolid",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0_nolid",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1_nolid",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2_nolid",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0_nolid",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1_nolid",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2_nolid",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0_nolid",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1_nolid",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2_nolid",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0_nolid",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1_nolid",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2_nolid",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=false,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=false,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0_nolid",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=false,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=false,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1_nolid",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=false,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=false,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2_nolid",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r0_nolid",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r1_nolid",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d0_r2_nolid",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r0_nolid",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r1_nolid",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d1_r2_nolid",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r0_nolid",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r1_nolid",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d2_r2_nolid",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r0_nolid",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r1_nolid",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c2_d3_r2_nolid",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r0_nolid",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r1_nolid",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d0_r2_nolid",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r0_nolid",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r1_nolid",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d1_r2_nolid",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r0_nolid",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r1_nolid",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d2_r2_nolid",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r0_nolid",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r1_nolid",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c1_d3_r2_nolid",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r0_nolid",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r1_nolid",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d0_r2_nolid",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r0_nolid",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r1_nolid",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d1_r2_nolid",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r0_nolid",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r1_nolid",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d2_r2_nolid",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=true,open=false,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=true,open=true,row=0,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r0_nolid",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=true,open=false,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=true,open=true,row=1,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r1_nolid",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=true,open=false,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=true,open=true,row=2,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_royal/stone/c0_d3_r2_nolid",
+      "y": 270
+    },
+    "col=0,depth=0,facing=north,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r0"
+    },
+    "col=0,depth=0,facing=north,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r1"
+    },
+    "col=0,depth=0,facing=north,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r2"
+    },
+    "col=0,depth=1,facing=north,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r0"
+    },
+    "col=0,depth=1,facing=north,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r1"
+    },
+    "col=0,depth=1,facing=north,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r2"
+    },
+    "col=0,depth=2,facing=north,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r0"
+    },
+    "col=0,depth=2,facing=north,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r1"
+    },
+    "col=0,depth=2,facing=north,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r2"
+    },
+    "col=0,depth=3,facing=north,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r0"
+    },
+    "col=0,depth=3,facing=north,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r1"
+    },
+    "col=0,depth=3,facing=north,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r2"
+    },
+    "col=1,depth=0,facing=north,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r0"
+    },
+    "col=1,depth=0,facing=north,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r1"
+    },
+    "col=1,depth=0,facing=north,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r2"
+    },
+    "col=1,depth=1,facing=north,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r0"
+    },
+    "col=1,depth=1,facing=north,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r1"
+    },
+    "col=1,depth=1,facing=north,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r2"
+    },
+    "col=1,depth=2,facing=north,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r0"
+    },
+    "col=1,depth=2,facing=north,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r1"
+    },
+    "col=1,depth=2,facing=north,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r2"
+    },
+    "col=1,depth=3,facing=north,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r0"
+    },
+    "col=1,depth=3,facing=north,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r1"
+    },
+    "col=1,depth=3,facing=north,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r2"
+    },
+    "col=2,depth=0,facing=north,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r0"
+    },
+    "col=2,depth=0,facing=north,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r1"
+    },
+    "col=2,depth=0,facing=north,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r2"
+    },
+    "col=2,depth=1,facing=north,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r0"
+    },
+    "col=2,depth=1,facing=north,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r1"
+    },
+    "col=2,depth=1,facing=north,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r2"
+    },
+    "col=2,depth=2,facing=north,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r0"
+    },
+    "col=2,depth=2,facing=north,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r1"
+    },
+    "col=2,depth=2,facing=north,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r2"
+    },
+    "col=2,depth=3,facing=north,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r0"
+    },
+    "col=2,depth=3,facing=north,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r1"
+    },
+    "col=2,depth=3,facing=north,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r2"
+    },
+    "col=0,depth=0,facing=north,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r0"
+    },
+    "col=0,depth=0,facing=north,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r1"
+    },
+    "col=0,depth=0,facing=north,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r2"
+    },
+    "col=0,depth=1,facing=north,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r0"
+    },
+    "col=0,depth=1,facing=north,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r1"
+    },
+    "col=0,depth=1,facing=north,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r2"
+    },
+    "col=0,depth=2,facing=north,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r0"
+    },
+    "col=0,depth=2,facing=north,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r1"
+    },
+    "col=0,depth=2,facing=north,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r2"
+    },
+    "col=0,depth=3,facing=north,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r0"
+    },
+    "col=0,depth=3,facing=north,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r1"
+    },
+    "col=0,depth=3,facing=north,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r2"
+    },
+    "col=1,depth=0,facing=north,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r0"
+    },
+    "col=1,depth=0,facing=north,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r1"
+    },
+    "col=1,depth=0,facing=north,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r2"
+    },
+    "col=1,depth=1,facing=north,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r0"
+    },
+    "col=1,depth=1,facing=north,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r1"
+    },
+    "col=1,depth=1,facing=north,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r2"
+    },
+    "col=1,depth=2,facing=north,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r0"
+    },
+    "col=1,depth=2,facing=north,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r1"
+    },
+    "col=1,depth=2,facing=north,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r2"
+    },
+    "col=1,depth=3,facing=north,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r0"
+    },
+    "col=1,depth=3,facing=north,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r1"
+    },
+    "col=1,depth=3,facing=north,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r2"
+    },
+    "col=2,depth=0,facing=north,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r0"
+    },
+    "col=2,depth=0,facing=north,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r1"
+    },
+    "col=2,depth=0,facing=north,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r2"
+    },
+    "col=2,depth=1,facing=north,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r0"
+    },
+    "col=2,depth=1,facing=north,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r1"
+    },
+    "col=2,depth=1,facing=north,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r2"
+    },
+    "col=2,depth=2,facing=north,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r0"
+    },
+    "col=2,depth=2,facing=north,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r1"
+    },
+    "col=2,depth=2,facing=north,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r2"
+    },
+    "col=2,depth=3,facing=north,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r0"
+    },
+    "col=2,depth=3,facing=north,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r1"
+    },
+    "col=2,depth=3,facing=north,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r2"
+    },
+    "col=0,depth=0,facing=east,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r0",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r1",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r2",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r0",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r1",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r2",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r0",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r1",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r2",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r0",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r1",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r2",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r0",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r1",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r2",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r0",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r1",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r2",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r0",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r1",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r2",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r0",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r1",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r2",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r0",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r1",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r2",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r0",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r1",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r2",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r0",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r1",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r2",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r0",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r1",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r2",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r0",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r1",
+      "y": 90
+    },
+    "col=0,depth=0,facing=east,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r2",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r0",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r1",
+      "y": 90
+    },
+    "col=0,depth=1,facing=east,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r2",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r0",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r1",
+      "y": 90
+    },
+    "col=0,depth=2,facing=east,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r2",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r0",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r1",
+      "y": 90
+    },
+    "col=0,depth=3,facing=east,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r2",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r0",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r1",
+      "y": 90
+    },
+    "col=1,depth=0,facing=east,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r2",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r0",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r1",
+      "y": 90
+    },
+    "col=1,depth=1,facing=east,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r2",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r0",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r1",
+      "y": 90
+    },
+    "col=1,depth=2,facing=east,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r2",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r0",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r1",
+      "y": 90
+    },
+    "col=1,depth=3,facing=east,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r2",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r0",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r1",
+      "y": 90
+    },
+    "col=2,depth=0,facing=east,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r2",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r0",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r1",
+      "y": 90
+    },
+    "col=2,depth=1,facing=east,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r2",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r0",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r1",
+      "y": 90
+    },
+    "col=2,depth=2,facing=east,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r2",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r0",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r1",
+      "y": 90
+    },
+    "col=2,depth=3,facing=east,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r2",
+      "y": 90
+    },
+    "col=0,depth=0,facing=south,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r0",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r1",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r2",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r0",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r1",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r2",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r0",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r1",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r2",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r0",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r1",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r2",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r0",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r1",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r2",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r0",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r1",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r2",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r0",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r1",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r2",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r0",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r1",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r2",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r0",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r1",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r2",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r0",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r1",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r2",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r0",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r1",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r2",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r0",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r1",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r2",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r0",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r1",
+      "y": 180
+    },
+    "col=0,depth=0,facing=south,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r2",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r0",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r1",
+      "y": 180
+    },
+    "col=0,depth=1,facing=south,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r2",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r0",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r1",
+      "y": 180
+    },
+    "col=0,depth=2,facing=south,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r2",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r0",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r1",
+      "y": 180
+    },
+    "col=0,depth=3,facing=south,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r2",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r0",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r1",
+      "y": 180
+    },
+    "col=1,depth=0,facing=south,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r2",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r0",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r1",
+      "y": 180
+    },
+    "col=1,depth=1,facing=south,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r2",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r0",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r1",
+      "y": 180
+    },
+    "col=1,depth=2,facing=south,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r2",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r0",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r1",
+      "y": 180
+    },
+    "col=1,depth=3,facing=south,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r2",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r0",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r1",
+      "y": 180
+    },
+    "col=2,depth=0,facing=south,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r2",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r0",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r1",
+      "y": 180
+    },
+    "col=2,depth=1,facing=south,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r2",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r0",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r1",
+      "y": 180
+    },
+    "col=2,depth=2,facing=south,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r2",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r0",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r1",
+      "y": 180
+    },
+    "col=2,depth=3,facing=south,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r2",
+      "y": 180
+    },
+    "col=0,depth=0,facing=west,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r0",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r1",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r2",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r0",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r1",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r2",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r0",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r1",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r2",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r0",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r1",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r2",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r0",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r1",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r2",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r0",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r1",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r2",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r0",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r1",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r2",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r0",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r1",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r2",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r0",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r1",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r2",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r0",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r1",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r2",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r0",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r1",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r2",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=false,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r0",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=false,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r1",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=false,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r2",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r0",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r1",
+      "y": 270
+    },
+    "col=0,depth=0,facing=west,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d0_r2",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r0",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r1",
+      "y": 270
+    },
+    "col=0,depth=1,facing=west,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d1_r2",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r0",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r1",
+      "y": 270
+    },
+    "col=0,depth=2,facing=west,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d2_r2",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r0",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r1",
+      "y": 270
+    },
+    "col=0,depth=3,facing=west,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c2_d3_r2",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r0",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r1",
+      "y": 270
+    },
+    "col=1,depth=0,facing=west,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d0_r2",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r0",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r1",
+      "y": 270
+    },
+    "col=1,depth=1,facing=west,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d1_r2",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r0",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r1",
+      "y": 270
+    },
+    "col=1,depth=2,facing=west,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d2_r2",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r0",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r1",
+      "y": 270
+    },
+    "col=1,depth=3,facing=west,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c1_d3_r2",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r0",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r1",
+      "y": 270
+    },
+    "col=2,depth=0,facing=west,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d0_r2",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r0",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r1",
+      "y": 270
+    },
+    "col=2,depth=1,facing=west,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d1_r2",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r0",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r1",
+      "y": 270
+    },
+    "col=2,depth=2,facing=west,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d2_r2",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=true,row=0,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r0",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=true,row=1,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r1",
+      "y": 270
+    },
+    "col=2,depth=3,facing=west,flipped=true,row=2,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/monumental_desecrated/stone/c0_d3_r2",
+      "y": 270
+    }
+  }
+}

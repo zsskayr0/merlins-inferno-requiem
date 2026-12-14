@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 
@@ -14,6 +15,11 @@ import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 /** What an entity wears in its Curios slots, read straight from the API. Only loaded when Curios is (see OptionalCurios). */
 public final class CuriosStacks {
     private CuriosStacks() {
+    }
+
+    public static boolean isEquipped(LivingEntity entity, Item item) {
+        ICuriosItemHandler inventory = CuriosApi.getCuriosInventory(entity).orElse(null);
+        return inventory != null && inventory.isEquipped(item);
     }
 
     /** Every equipped curio. */

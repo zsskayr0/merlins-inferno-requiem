@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "merlins_inferno:carmite"
+  },
+  "result": {
+    "count": 1,
+    "id": "merlins_inferno:polished_carmite_stairs"
+  }
+}

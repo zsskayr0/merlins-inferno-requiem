@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "merlins_inferno:block/witchlight_torch"
+    },
+    "lit=false": {
+      "model": "merlins_inferno:block/witchlight_torch_off"
+    }
+  }
+}

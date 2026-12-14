@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "depth=0,facing=north,open=false,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d0_r0"
+    },
+    "depth=0,facing=north,open=true,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d0_r0_nolid"
+    },
+    "depth=1,facing=north,open=false,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d1_r0"
+    },
+    "depth=1,facing=north,open=true,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d1_r0_nolid"
+    },
+    "depth=0,facing=east,open=false,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d0_r0",
+      "y": 90
+    },
+    "depth=0,facing=east,open=true,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d0_r0_nolid",
+      "y": 90
+    },
+    "depth=1,facing=east,open=false,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d1_r0",
+      "y": 90
+    },
+    "depth=1,facing=east,open=true,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d1_r0_nolid",
+      "y": 90
+    },
+    "depth=0,facing=south,open=false,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d0_r0",
+      "y": 180
+    },
+    "depth=0,facing=south,open=true,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d0_r0_nolid",
+      "y": 180
+    },
+    "depth=1,facing=south,open=false,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d1_r0",
+      "y": 180
+    },
+    "depth=1,facing=south,open=true,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d1_r0_nolid",
+      "y": 180
+    },
+    "depth=0,facing=west,open=false,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d0_r0",
+      "y": 270
+    },
+    "depth=0,facing=west,open=true,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d0_r0_nolid",
+      "y": 270
+    },
+    "depth=1,facing=west,open=false,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d1_r0",
+      "y": 270
+    },
+    "depth=1,facing=west,open=true,variant=0": {
+      "model": "merlins_inferno:block/sarcophagus/standard_sealed/mossy_stone/c0_d1_r0_nolid",
+      "y": 270
+    },
+    "depth=0,facing=north,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/standard_desecrated/mossy_stone/c0_d0_r0"
+    },
+    "depth=1,facing=north,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/standard_desecrated/mossy_stone/c0_d1_r0"
+    },
+    "depth=0,facing=east,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/standard_desecrated/mossy_stone/c0_d0_r0",
+      "y": 90
+    },
+    "depth=1,facing=east,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/standard_desecrated/mossy_stone/c0_d1_r0",
+      "y": 90
+    },
+    "depth=0,facing=south,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/standard_desecrated/mossy_stone/c0_d0_r0",
+      "y": 180
+    },
+    "depth=1,facing=south,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/standard_desecrated/mossy_stone/c0_d1_r0",
+      "y": 180
+    },
+    "depth=0,facing=west,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/standard_desecrated/mossy_stone/c0_d0_r0",
+      "y": 270
+    },
+    "depth=1,facing=west,variant=1": {
+      "model": "merlins_inferno:block/sarcophagus/standard_desecrated/mossy_stone/c0_d1_r0",
+      "y": 270
+    }
+  }
+}

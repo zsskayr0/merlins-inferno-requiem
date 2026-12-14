@@ -1,7 +1,47 @@
 {
   "render_type": "minecraft:cutout",
-  "parent": "minecraft:block/cross",
+  "ambientocclusion": false,
   "textures": {
-    "cross": "merlins_inferno:block/edenweed_bush_stage3"
-  }
+    "particle": "merlins_inferno:block/edenweed_bush_stage3",
+    "cross": "merlins_inferno:block/edenweed_bush_stage3",
+    "glow": "merlins_inferno:block/edenweed_bush_stage3_glow"
+  },
+  "elements": [
+    {
+      "from": [0.8, 0, 8], "to": [15.2, 16, 8],
+      "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": true},
+      "shade": false,
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#cross"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#cross"}
+      }
+    },
+    {
+      "from": [8, 0, 0.8], "to": [8, 16, 15.2],
+      "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": true},
+      "shade": false,
+      "faces": {
+        "west": {"uv": [0, 0, 16, 16], "texture": "#cross"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#cross"}
+      }
+    },
+    {
+      "from": [0.8, 0, 7.98], "to": [15.2, 16, 8.02],
+      "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": true},
+      "shade": false,
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#glow", "neoforge_data": {"block_light": 15, "sky_light": 15}},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#glow", "neoforge_data": {"block_light": 15, "sky_light": 15}}
+      }
+    },
+    {
+      "from": [7.98, 0, 0.8], "to": [8.02, 16, 15.2],
+      "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": true},
+      "shade": false,
+      "faces": {
+        "west": {"uv": [0, 0, 16, 16], "texture": "#glow", "neoforge_data": {"block_light": 15, "sky_light": 15}},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#glow", "neoforge_data": {"block_light": 15, "sky_light": 15}}
+      }
+    }
+  ]
 }

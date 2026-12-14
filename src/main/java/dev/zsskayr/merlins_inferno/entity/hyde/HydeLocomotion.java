@@ -1,0 +1,180 @@
+package dev.zsskayr.merlins_inferno.entity.hyde;
+
+/** Tick-based prototype physics, independent of Minecraft, rendering and networking. Units: blocks/tick. */
+public final class HydeLocomotion {
+    public static final double WALK_SPEED = .30; // the trot, 6 blocks a second
+    public static final double RUN_SPEED = .75; // 15 blocks a second
+    public static final double SPRINT_SPEED = HydeEffort.Build.BALANCED.sprintSpeed;
+    public static final double SWIM_SPEED = 5.0 / 20;
+    public static final double FAST_SWIM_SPEED = 10.0 / 20;
+    public static final double GLIDE_BONUS = 5.0 / 20;
+    public static final double CLIMB_SPEED = 3.7 / 20;
+    public static final double FAST_CLIMB_SPEED = 15.0 / 20; // Ctrl held on a wall
+    /** Cosine of 40 degrees: how squarely the Hyde has to face a wall to take hold of it. */
+    public static final double CLIMB_FACING = .766;
+
+    /** Only the approach into the wall contributes, not motion parallel to it. */
+    public static double climbEntry(double approach) {
+        return CLIMB_SPEED + .7 * clamp(approach - WALK_SPEED, 0, .9);
+    }
+
+    public static double climbCruise(double previous) {
+        return Math.max(CLIMB_SPEED, previous - .035);
+    }
+    // A short bound starts faster but decelerates much sooner. Only the vertical arc varies.
+    public enum Jump {
+        NONE(0, 0), SHORT(1.22, .39), MEDIUM(1.15, .16), LONG(1.08, .085);
+        public final double launch, gravity;
+        Jump(double launch, double gravity) {
+            this.launch = launch;
+            this.gravity = gravity;
+        }
+        public static Jump forTicks(long ticks) {
+            return ticks >= 7 ? LONG : ticks >= 3 ? MEDIUM : SHORT;
+        }
+    }
+    private static final double DRIFT_MIN = .35; // above the trot, so Shift at a trot only slows to a walk
+    private static final double DRIFT_TURN = 14;
+    private static final double DRIFT_RETENTION = .986;
+    private HydeLocomotion() {}
+
+    public record Intent(float forward, float strafe, float yaw, boolean sprint, boolean drift,
+                         boolean brake, boolean jump, boolean toggleGlide, boolean run) {
+        public Intent(float forward, float strafe, float yaw, boolean sprint, boolean drift,
+                      boolean brake, boolean jump, boolean toggleGlide) {
+            this(forward, strafe, yaw, sprint, drift, brake, jump, toggleGlide, false);
+        }
+        public static Intent idle(float yaw) { return new Intent(0, 0, yaw, false, false, true, false, false); }
+        public boolean finite() { return Float.isFinite(forward) && Float.isFinite(strafe) && Float.isFinite(yaw); }
+        public Intent sanitized() {
+            if (!finite()) return idle(0);
+            double length = Math.max(1, Math.hypot(forward, strafe));
+            return new Intent((float)(clamp(forward, -1, 1) / length),
+                    (float)(clamp(strafe, -1, 1) / length), (float)wrap(yaw), sprint, drift, brake, jump, toggleGlide, run);
+        }
+    }
+    public record Motion(double x, double y, double z, float yaw, HydeMovementState state,
+                         boolean glideRequested, int glideTicks) {}
+
+    public static Motion step(Motion old, Intent raw, boolean grounded, double traction, double speedScale) {
+        return step(old, raw, grounded, traction, speedScale, raw.jump ? Jump.SHORT : Jump.NONE, SPRINT_SPEED);
+    }
+
+    public static Motion step(Motion old, Intent raw, boolean grounded, double traction, double speedScale,
+                              Jump arc, double sprintSpeed) {
+        Intent in = raw.sanitized();
+        traction = clamp(traction, .45, 1.3);
+        speedScale = clamp(speedScale, .1, 1.5);
+        double speed = Math.hypot(old.x, old.z);
+        double facing = Math.toRadians(old.yaw);
+        boolean brake = in.brake || (in.forward < 0 && -Math.sin(facing) * old.x + Math.cos(facing) * old.z > .02);
+        boolean moving = Math.hypot(in.forward, in.strafe) > .05 && !brake;
+        double targetSpeed = (in.forward <= 0 ? WALK_SPEED : in.sprint ? sprintSpeed : in.run ? RUN_SPEED : WALK_SPEED)
+                * speedScale * Math.min(1, Math.hypot(in.forward, in.strafe));
+        if (in.forward < 0) targetSpeed *= .55;
+        double heading = Math.toDegrees(Math.atan2(-old.x, old.z));
+        double bend = wrap(in.yaw - heading - Math.toDegrees(Math.atan2(in.strafe, Math.max(0, in.forward))));
+        boolean drifting = grounded && in.drift && !brake && in.forward >= 0
+                && speed >= DRIFT_MIN && Math.abs(bend) > 3;
+        float yaw = (float)approachAngle(old.yaw, in.yaw, grounded ? (drifting ? 18 : speed < .35 ? 24 : 9) : 4);
+        double x = old.x, z = old.z, y;
+        boolean request = grounded ? false : old.glideRequested;
+        int used = grounded ? 0 : old.glideTicks;
+        if (!grounded && in.toggleGlide) request = !request;
+        HydeMovementState state;
+        if (grounded) {
+            y = -.08;
+            double radians = Math.toRadians(yaw);
+            double dx = -Math.sin(radians) * in.forward + Math.cos(radians) * in.strafe;
+            double dz = Math.cos(radians) * in.forward + Math.sin(radians) * in.strafe;
+            if (drifting) {
+                // Redirect existing kinetic energy; holding drift never adds energy or a release boost.
+                double desired = moving ? Math.atan2(dz, dx) : Math.toRadians(yaw + 90);
+                double direction = approachRadians(Math.atan2(z, x), desired, Math.toRadians(DRIFT_TURN * traction));
+                speed *= DRIFT_RETENTION;
+                x = Math.cos(direction) * speed;
+                z = Math.sin(direction) * speed;
+                state = bend < 0 ? HydeMovementState.DRIFT_LEFT : HydeMovementState.DRIFT_RIGHT;
+            } else if (moving) {
+                double target = targetSpeed;
+                double desired = Math.atan2(dz, dx);
+                double direction = speed < .1 ? desired : approachRadians(Math.atan2(z, x), desired,
+                        Math.toRadians((speed < .35 ? 65 : 11) * traction));
+                // Sharp reversals dissipate momentum rather than sliding indefinitely at full speed.
+                double alignment = Math.cos(desired - direction);
+                target *= Math.max(.18, alignment);
+                speed = approach(speed, target, .045 * traction);
+                x = Math.cos(direction) * speed;
+                z = Math.sin(direction) * speed;
+                state = gait(speed);
+            } else {
+                speed = Math.max(0, speed - (brake ? .075 : .035) * traction);
+                double previous = Math.hypot(x, z);
+                x = previous > 0 ? x * speed / previous : 0;
+                z = previous > 0 ? z * speed / previous : 0;
+                state = speed > .025 ? HydeMovementState.BRAKE : HydeMovementState.IDLE;
+            }
+            if (in.jump) {
+                // Carry momentum through takeoff without undoing steering or acceleration.
+                double incoming = Math.hypot(old.x, old.z);
+                if (!brake && incoming > speed) {
+                    if (moving && speed > .001) {
+                        x *= incoming / speed;
+                        z *= incoming / speed;
+                    } else { x = old.x; z = old.z; }
+                }
+                y = arc.launch;
+                state = HydeMovementState.JUMP;
+            }
+        } else {
+            if (request) {
+                // Open immediately without adding lift or cutting the remaining jump arc.
+                y = old.y > 0 ? (arc == Jump.NONE ? (old.y - .08) * .98 : old.y - arc.gravity)
+                        : Math.min(-.12, old.y + .045);
+                used++;
+                double headingRad = Math.toRadians(yaw) + Math.PI / 2;
+                double direction = speed > .01 ? Math.atan2(z, x) : headingRad;
+                if (moving) direction = approachRadians(direction, headingRad, Math.toRadians(2.2));
+                if (brake) speed = approach(speed, 0, .075);
+                else if (moving || speed > .01) speed = approach(speed, sprintSpeed * speedScale + GLIDE_BONUS, .05);
+                x = Math.cos(direction) * speed;
+                z = Math.sin(direction) * speed;
+                state = HydeMovementState.GLIDE;
+            } else {
+                y = arc != Jump.NONE && old.y > -arc.launch ? old.y - arc.gravity : (old.y - .08) * .98;
+                if (arc != Jump.NONE && (moving || brake)) {
+                    double direction = Math.atan2(z, x);
+                    if (brake) {
+                        speed = approach(speed, 0, .055);
+                    } else {
+                        double desired = Math.toRadians(yaw + 90) - Math.atan2(in.strafe, in.forward);
+                        direction = speed < .05 ? desired : approachRadians(direction, desired, Math.toRadians(5));
+                        speed = approach(speed, Math.max(speed, targetSpeed), .035);
+                    }
+                    x = Math.cos(direction) * speed;
+                    z = Math.sin(direction) * speed;
+                }
+                state = HydeMovementState.JUMP;
+            }
+        }
+        return new Motion(x, y, z, yaw, state, request, used);
+    }
+    public static Motion charge(Motion old, float aim, double scale) {
+        float yaw = (float)approachAngle(old.yaw, aim, 2.5);
+        double speed = Math.min(1.30 * clamp(scale, .1, 1.15), Math.hypot(old.x, old.z) + .03);
+        double radians = Math.toRadians(yaw);
+        return new Motion(-Math.sin(radians) * speed, -.08, Math.cos(radians) * speed, yaw,
+                HydeMovementState.CHARGE, false, 0);
+    }
+
+    public static HydeMovementState gait(double speed) {
+        return speed < .017 ? HydeMovementState.IDLE : speed < .22 ? HydeMovementState.WALK
+                : speed < .45 ? HydeMovementState.TROT : speed < .85 ? HydeMovementState.RUN : HydeMovementState.SPRINT;
+    }
+
+    private static double approach(double from, double to, double max) { return from + clamp(to - from, -max, max); }
+    private static double approachAngle(double from, double to, double max) { return wrap(from + clamp(wrap(to - from), -max, max)); }
+    private static double approachRadians(double from, double to, double max) { return from + Math.toRadians(clamp(wrap(Math.toDegrees(to - from)), -Math.toDegrees(max), Math.toDegrees(max))); }
+    public static double wrap(double angle) { return ((angle + 180) % 360 + 360) % 360 - 180; }
+    private static double clamp(double n, double min, double max) { return Math.max(min, Math.min(max, n)); }
+}

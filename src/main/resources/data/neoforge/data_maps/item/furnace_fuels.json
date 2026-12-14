@@ -14,6 +14,12 @@
     },
     "merlins_inferno:soul_lava_shard": {
       "burn_time": 5000
+    },
+    "merlins_inferno:dawn_coal": {
+      "burn_time": 1600
+    },
+    "merlins_inferno:dawn_coal_block": {
+      "burn_time": 16000
     }
   }
 }

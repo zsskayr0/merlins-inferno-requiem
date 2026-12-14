@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_dawn_coal": {
+      "conditions": {
+        "items": [
+          {
+            "items": "merlins_inferno:dawn_coal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "merlins_inferno:witchlight_campfire"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_dawn_coal"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "merlins_inferno:witchlight_campfire"
+    ]
+  }
+}

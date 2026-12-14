@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/sarcophagus/standard_sealed/c0_d1_r0",
+  "textures": {
+    "t": "merlins_inferno:block/sarcophagus/standard_sealed_mossy_dark_stone"
+  }
+}

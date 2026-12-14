@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "merlins_inferno:mortar_and_pestle"
+    },
+    {
+      "item": "merlins_inferno:dawn_coal"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "merlins_inferno:dawn_ash"
+  }
+}

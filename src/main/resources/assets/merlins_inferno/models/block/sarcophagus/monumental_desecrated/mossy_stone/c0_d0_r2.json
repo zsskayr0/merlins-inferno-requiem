@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/sarcophagus/monumental_desecrated/c0_d0_r2",
+  "textures": {
+    "t": "merlins_inferno:block/sarcophagus/monumental_desecrated_mossy_stone"
+  }
+}

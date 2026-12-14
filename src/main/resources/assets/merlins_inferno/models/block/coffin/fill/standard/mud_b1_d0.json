@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/coffin/fill/standard/b1_d0",
+  "textures": {
+    "soil": "minecraft:block/mud"
+  }
+}

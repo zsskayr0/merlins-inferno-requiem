@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "merlins_inferno:block/carmite",
+    "side": "merlins_inferno:block/carmite",
+    "top": "merlins_inferno:block/carmite"
+  }
+}

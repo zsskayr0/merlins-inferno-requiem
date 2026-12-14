@@ -36,9 +36,33 @@ public final class ConnectedTextures {
             var model = event.getModels().get(key);
             if (model != null) event.getModels().put(key, new MonaziteSandBlendModel(model, monaziteBlend));
         }
+        var mireOverlay = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "block/mire_soil_overlay")));
+        var siltOverlay = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "block/quicksilt_overlay")));
+        for (Block ground : List.of(ModBlocks.MIRE_SOIL.get(), ModBlocks.QUICKSILT.get(),
+                net.minecraft.world.level.block.Blocks.GRASS_BLOCK,
+                net.minecraft.world.level.block.Blocks.DIRT, net.minecraft.world.level.block.Blocks.COARSE_DIRT,
+                net.minecraft.world.level.block.Blocks.ROOTED_DIRT, net.minecraft.world.level.block.Blocks.MUD,
+                net.minecraft.world.level.block.Blocks.PACKED_MUD, net.minecraft.world.level.block.Blocks.MOSS_BLOCK,
+                net.minecraft.world.level.block.Blocks.PODZOL, net.minecraft.world.level.block.Blocks.MYCELIUM)) {
+            for (BlockState state : ground.getStateDefinition().getPossibleStates()) {
+                var key = BlockModelShaper.stateToModelLocation(state);
+                var model = event.getModels().get(key);
+                if (model != null) {
+                    event.getModels().put(key, new MireSoilOverlayModel(model, List.of(
+                            new MireSoilOverlayModel.Layer(ModBlocks.MIRE_SOIL.get(), mireOverlay, 0.002f, List.of()),
+                            new MireSoilOverlayModel.Layer(ModBlocks.QUICKSILT.get(), siltOverlay, 0.001f,
+                                    List.of(ModBlocks.MIRE_SOIL.get())))));
+                }
+            }
+        }
         wrap(event, ModBlocks.POLISHED_BLIGHTSTONE.get(), "block/polished_blightstone_connected");
         wrap(event, ModBlocks.POLISHED_PORCELAIN.get(), "block/polished_porcelain_connected");
         wrap(event, ModBlocks.TILED_PORCELAIN.get(), "block/tiled_porcelain_connected", true);
+        wrap(event, ModBlocks.POLISHED_CARMITE.get(), "block/polished_carmite_connected");
+        wrap(event, ModBlocks.CHISELED_CERAMITE.get(), "block/chiseled_ceramite_connected");
+        wrap(event, ModBlocks.TILED_CERAMITE.get(), "block/tiled_ceramite_connected", true);
         wrap(event, ModBlocks.CRYPT_GLASS.get(), "block/crypt_glass_connected");
         wrap(event, ModBlocks.HELLGLASS.get(), "block/hellglass_connected");
         wrap(event, ModBlocks.BLIGHTSTEEL_CASING.get(), "block/blightsteel_casing_connected");

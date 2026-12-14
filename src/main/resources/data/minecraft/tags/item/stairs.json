@@ -11,6 +11,12 @@
     "merlins_inferno:porcelain_stairs",
     "merlins_inferno:polished_porcelain_stairs",
     "merlins_inferno:smooth_meteorite_stairs",
-    "merlins_inferno:meteorite_bricks_stairs"
+    "merlins_inferno:meteorite_bricks_stairs",
+    "merlins_inferno:carmite_stairs",
+    "merlins_inferno:cobbled_carmite_stairs",
+    "merlins_inferno:carmite_bricks_stairs",
+    "merlins_inferno:polished_carmite_stairs",
+    "merlins_inferno:ceramite_stairs",
+    "merlins_inferno:chiseled_ceramite_stairs"
   ]
 }

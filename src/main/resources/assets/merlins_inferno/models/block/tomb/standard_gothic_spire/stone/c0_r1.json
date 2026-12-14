@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/tomb/standard_gothic_spire/c0_r1",
+  "textures": {
+    "t": "merlins_inferno:block/tomb/standard_gothic_spire_stone"
+  }
+}

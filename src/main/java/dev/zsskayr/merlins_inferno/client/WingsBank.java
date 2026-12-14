@@ -48,6 +48,15 @@ public final class WingsBank {
 
     private WingsBank() {}
 
+    static float turnTarget(float turn) {
+        return Mth.clamp(turn * DEGREES_PER_YAW_TICK, -MAX_DEGREES, MAX_DEGREES);
+    }
+
+    static float mountedLean(float previous, float turn, float speed) {
+        float share = Mth.clamp(speed / 2.2F, 0, .65F);
+        return Mth.lerp(FOLLOW, previous, turnTarget(turn) * share / MAX_DEGREES);
+    }
+
     /** The lean in degrees, positive when turning right, smoothed between ticks. */
     public static float degrees(Entity entity, float partialTick) {
         State state = STATES.get(entity);
@@ -112,7 +121,7 @@ public final class WingsBank {
             state.xRot = player.getXRot();
             state.yaw = player.getYRot();
             state.seen = gliding;
-            float target = Mth.clamp(turn * DEGREES_PER_YAW_TICK, -MAX_DEGREES, MAX_DEGREES);
+            float target = turnTarget(turn);
             // the camera reads this lean too; on a halo it follows sooner (less inertia) and the camera smooths it instead
             float follow = gliding && onHalo(player) ? HALO_FOLLOW : FOLLOW;
             state.current = Mth.lerp(gliding ? follow : 0.2F, state.current, target);

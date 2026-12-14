@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:dirt",
+    "minecraft:dirt_path",
+    "minecraft:farmland",
+    "minecraft:gravel",
+    "minecraft:soul_soil",
+    "minecraft:soul_sand",
+    "merlins_inferno:mire_soil",
+    "merlins_inferno:grave_sand"
+  ]
+}

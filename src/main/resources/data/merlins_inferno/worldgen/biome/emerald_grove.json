@@ -85,7 +85,9 @@
       "minecraft:patch_sugar_cane",
       "minecraft:patch_pumpkin",
       "merlins_inferno:evergarden/grove_stones",
-      "merlins_inferno:evergarden/grove_bee_nests"
+      "merlins_inferno:evergarden/grove_bee_nests",
+      "merlins_inferno:evergarden/queens_veil_patch",
+        "merlins_inferno:evergarden/edenweed_patch"
     ],
     [
       "minecraft:freeze_top_layer"

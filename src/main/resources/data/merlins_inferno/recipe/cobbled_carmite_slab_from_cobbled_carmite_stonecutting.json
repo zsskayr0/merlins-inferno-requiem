@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "merlins_inferno:cobbled_carmite"
+  },
+  "result": {
+    "count": 2,
+    "id": "merlins_inferno:cobbled_carmite_slab"
+  }
+}

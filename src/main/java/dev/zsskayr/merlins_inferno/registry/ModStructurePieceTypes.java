@@ -56,6 +56,17 @@ public final class ModStructurePieceTypes {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> SOUL_CALDERA = STRUCTURE_PIECE_TYPES.register("soul_caldera",
             () -> (StructurePieceType) (context, tag) -> new dev.zsskayr.merlins_inferno.worldgen.structure.SoulCalderaPiece(tag));
 
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> DUNGEON_ROOM = STRUCTURE_PIECE_TYPES.register("dungeon_room",
+            () -> (StructurePieceType.StructureTemplateType) dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonRoomPiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> DUNGEON_SURFACE = STRUCTURE_PIECE_TYPES.register("dungeon_surface",
+            () -> (StructurePieceType.StructureTemplateType) dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonSurfacePiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> DUNGEON_STAIR = STRUCTURE_PIECE_TYPES.register("dungeon_stair",
+            () -> (StructurePieceType) (context, tag) -> new dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonShapedPiece.Stair(tag));
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> DUNGEON_CORRIDOR = STRUCTURE_PIECE_TYPES.register("dungeon_corridor",
+            () -> (StructurePieceType) (context, tag) -> new dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonShapedPiece.Corridor(tag));
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> DUNGEON_SEAL = STRUCTURE_PIECE_TYPES.register("dungeon_seal",
+            () -> (StructurePieceType) (context, tag) -> new dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonShapedPiece.Seal(tag));
+
     public static void register(IEventBus modEventBus) {
         STRUCTURE_PIECE_TYPES.register(modEventBus);
     }

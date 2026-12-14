@@ -36,6 +36,9 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.block.tomb.CoffinBlock;
+import dev.zsskayr.merlins_inferno.block.tomb.SarcophagusBlock;
+import dev.zsskayr.merlins_inferno.block.tomb.TombBlock;
 import dev.zsskayr.merlins_inferno.block.BlackNyliumBlock;
 import dev.zsskayr.merlins_inferno.block.BlightstoneNyliumBlock;
 import dev.zsskayr.merlins_inferno.block.CorruptedObsidianBlock;
@@ -345,6 +348,16 @@ public final class ModBlocks {
     public static final DeferredBlock<WallHangingSignBlock> HAUNTED_WALL_HANGING_SIGN = BLOCKS.registerBlock("haunted_wall_hanging_sign",
             props -> new WallHangingSignBlock(ModWoodTypes.HAUNTED, props), hauntedSignProperties().lootFrom(HAUNTED_HANGING_SIGN));
 
+    private static BlockBehaviour.Properties tombProperties(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).instrument(NoteBlockInstrument.BASEDRUM).strength(2.0F, 6.0F)
+                .sound(SoundType.STONE).noOcclusion().pushReaction(PushReaction.BLOCK);
+    }
+
+    private static BlockBehaviour.Properties coffinProperties(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F)
+                .sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK).ignitedByLava();
+    }
+
     private static BlockBehaviour.Properties hauntedSignProperties() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).forceSolidOn().instrument(NoteBlockInstrument.BASS)
                 .noCollission().strength(1.0F).sound(SoundType.WOOD);
@@ -477,6 +490,53 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> CRACKED_BLIGHTSTONE_BRICKS = BLOCKS.registerBlock("cracked_blightstone_bricks",
             Block::new, blightstoneProperties());
 
+    // --- Carmite & Ceramite: the Oblivion's red rock and the ceramic fired from it, the infernal twins of Arganite and
+    // Porcelain. Carmite breaks into Cobbled Carmite; Polished Carmite joins its neighbours like Polished Blightstone. ---
+    public static final DeferredBlock<Block> CARMITE = BLOCKS.registerBlock("carmite", Block::new, carmiteProperties());
+    public static final DeferredBlock<StairBlock> CARMITE_STAIRS = BLOCKS.registerBlock("carmite_stairs",
+            props -> new StairBlock(CARMITE.get().defaultBlockState(), props), carmiteProperties());
+    public static final DeferredBlock<SlabBlock> CARMITE_SLAB = BLOCKS.registerBlock("carmite_slab",
+            SlabBlock::new, carmiteProperties());
+    public static final DeferredBlock<WallBlock> CARMITE_WALL = BLOCKS.registerBlock("carmite_wall",
+            WallBlock::new, carmiteProperties().forceSolidOn());
+    public static final DeferredBlock<Block> COBBLED_CARMITE = BLOCKS.registerBlock("cobbled_carmite",
+            Block::new, cobbledCarmiteProperties());
+    public static final DeferredBlock<StairBlock> COBBLED_CARMITE_STAIRS = BLOCKS.registerBlock("cobbled_carmite_stairs",
+            props -> new StairBlock(COBBLED_CARMITE.get().defaultBlockState(), props), cobbledCarmiteProperties());
+    public static final DeferredBlock<SlabBlock> COBBLED_CARMITE_SLAB = BLOCKS.registerBlock("cobbled_carmite_slab",
+            SlabBlock::new, cobbledCarmiteProperties());
+    public static final DeferredBlock<WallBlock> COBBLED_CARMITE_WALL = BLOCKS.registerBlock("cobbled_carmite_wall",
+            WallBlock::new, cobbledCarmiteProperties().forceSolidOn());
+    public static final DeferredBlock<Block> CARMITE_BRICKS = BLOCKS.registerBlock("carmite_bricks",
+            Block::new, dressedCarmiteProperties());
+    public static final DeferredBlock<StairBlock> CARMITE_BRICKS_STAIRS = BLOCKS.registerBlock("carmite_bricks_stairs",
+            props -> new StairBlock(CARMITE_BRICKS.get().defaultBlockState(), props), dressedCarmiteProperties());
+    public static final DeferredBlock<SlabBlock> CARMITE_BRICKS_SLAB = BLOCKS.registerBlock("carmite_bricks_slab",
+            SlabBlock::new, dressedCarmiteProperties());
+    public static final DeferredBlock<WallBlock> CARMITE_BRICKS_WALL = BLOCKS.registerBlock("carmite_bricks_wall",
+            WallBlock::new, dressedCarmiteProperties().forceSolidOn());
+    public static final DeferredBlock<Block> POLISHED_CARMITE = BLOCKS.registerBlock("polished_carmite",
+            Block::new, dressedCarmiteProperties());
+    public static final DeferredBlock<StairBlock> POLISHED_CARMITE_STAIRS = BLOCKS.registerBlock("polished_carmite_stairs",
+            props -> new StairBlock(POLISHED_CARMITE.get().defaultBlockState(), props), dressedCarmiteProperties());
+    public static final DeferredBlock<SlabBlock> POLISHED_CARMITE_SLAB = BLOCKS.registerBlock("polished_carmite_slab",
+            SlabBlock::new, dressedCarmiteProperties());
+    public static final DeferredBlock<WallBlock> POLISHED_CARMITE_WALL = BLOCKS.registerBlock("polished_carmite_wall",
+            WallBlock::new, dressedCarmiteProperties().forceSolidOn());
+    public static final DeferredBlock<Block> CERAMITE = BLOCKS.registerBlock("ceramite", Block::new, ceramiteProperties());
+    public static final DeferredBlock<StairBlock> CERAMITE_STAIRS = BLOCKS.registerBlock("ceramite_stairs",
+            props -> new StairBlock(CERAMITE.get().defaultBlockState(), props), ceramiteProperties());
+    public static final DeferredBlock<SlabBlock> CERAMITE_SLAB = BLOCKS.registerBlock("ceramite_slab",
+            SlabBlock::new, ceramiteProperties());
+    public static final DeferredBlock<Block> CHISELED_CERAMITE = BLOCKS.registerBlock("chiseled_ceramite",
+            Block::new, ceramiteProperties());
+    public static final DeferredBlock<StairBlock> CHISELED_CERAMITE_STAIRS = BLOCKS.registerBlock("chiseled_ceramite_stairs",
+            props -> new StairBlock(CHISELED_CERAMITE.get().defaultBlockState(), props), ceramiteProperties());
+    public static final DeferredBlock<SlabBlock> CHISELED_CERAMITE_SLAB = BLOCKS.registerBlock("chiseled_ceramite_slab",
+            SlabBlock::new, ceramiteProperties());
+    public static final DeferredBlock<Block> TILED_CERAMITE = BLOCKS.registerBlock("tiled_ceramite",
+            Block::new, ceramiteProperties());
+
     // --- Arganite & Porcelain: the angelic realm's pale rock (Arganite, Quartzite) and the porcelain built from it
     // (ground, mixed into dusts, smelted). Arganite hurts to land on (x2), porcelain is gentle (x0.2). ---
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.ArganiteBlock> ARGANITE = BLOCKS.registerBlock("arganite",
@@ -593,6 +653,33 @@ public final class ModBlocks {
                 .requiresCorrectToolForDrops()
                 .strength(1.5F, 6.0F)
                 .sound(SoundType.DEEPSLATE_BRICKS);
+    }
+
+    /**
+     * The Carmite family is dungeon stone, locked until Circle 3 (tag circle_3_locked, see event.CircleLockedBlocks): bedrock's
+     * blast resistance and no pistons, so nothing gets around the lock. Hardness only matters once it opens.
+     */
+    private static BlockBehaviour.Properties carmiteProperties() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).instrument(NoteBlockInstrument.BASEDRUM)
+                .requiresCorrectToolForDrops().strength(1.5F, CIRCLE_LOCKED_BLAST_RESISTANCE).sound(SoundType.STONE)
+                .pushReaction(PushReaction.BLOCK);
+    }
+
+    /** Bedrock's blast resistance. */
+    public static final float CIRCLE_LOCKED_BLAST_RESISTANCE = 3_600_000.0F;
+
+    private static BlockBehaviour.Properties cobbledCarmiteProperties() {
+        return carmiteProperties().strength(2.0F, CIRCLE_LOCKED_BLAST_RESISTANCE);
+    }
+
+    private static BlockBehaviour.Properties dressedCarmiteProperties() {
+        return carmiteProperties().sound(SoundType.DEEPSLATE_BRICKS);
+    }
+
+    private static BlockBehaviour.Properties ceramiteProperties() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_NYLIUM).instrument(NoteBlockInstrument.BASEDRUM)
+                .requiresCorrectToolForDrops().strength(1.5F, CIRCLE_LOCKED_BLAST_RESISTANCE).sound(SoundType.DEEPSLATE_BRICKS)
+                .pushReaction(PushReaction.BLOCK);
     }
 
     private static BlockBehaviour.Properties compressedNetherrackProperties() {
@@ -910,9 +997,56 @@ public final class ModBlocks {
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.ChurchCandelabreBlock> CHURCH_CANDELABRE = BLOCKS.registerBlock("church_candelabre",
             dev.zsskayr.merlins_inferno.block.ChurchCandelabreBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
                     .strength(1.0F).sound(SoundType.LANTERN).noOcclusion().lightLevel(s -> 14).pushReaction(PushReaction.DESTROY));
-    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.ChurchTombstoneBlock> CHURCH_TOMBSTONE = BLOCKS.registerBlock("church_tombstone",
-            dev.zsskayr.merlins_inferno.block.ChurchTombstoneBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
-                    .strength(1.5F, 6.0F).sound(SoundType.STONE).noOcclusion().pushReaction(PushReaction.DESTROY));
+    // Gloommire tombs: four sizes x four stone finishes, decorative, some with a write-once epitaph (see block.tomb.TombBlock).
+    public static final DeferredBlock<TombBlock> SMALL_TOMB = BLOCKS.registerBlock("small_tomb", TombBlock.Small::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<TombBlock> MOSSY_SMALL_TOMB = BLOCKS.registerBlock("mossy_small_tomb", TombBlock.Small::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<TombBlock> DARK_SMALL_TOMB = BLOCKS.registerBlock("dark_small_tomb", TombBlock.Small::new, tombProperties(MapColor.DEEPSLATE));
+    public static final DeferredBlock<TombBlock> MOSSY_DARK_SMALL_TOMB = BLOCKS.registerBlock("mossy_dark_small_tomb", TombBlock.Small::new, tombProperties(MapColor.DEEPSLATE));
+    public static final DeferredBlock<TombBlock> STANDARD_TOMB = BLOCKS.registerBlock("standard_tomb", TombBlock.Standard::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<TombBlock> MOSSY_STANDARD_TOMB = BLOCKS.registerBlock("mossy_standard_tomb", TombBlock.Standard::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<TombBlock> DARK_STANDARD_TOMB = BLOCKS.registerBlock("dark_standard_tomb", TombBlock.Standard::new, tombProperties(MapColor.DEEPSLATE));
+    public static final DeferredBlock<TombBlock> MOSSY_DARK_STANDARD_TOMB = BLOCKS.registerBlock("mossy_dark_standard_tomb", TombBlock.Standard::new, tombProperties(MapColor.DEEPSLATE));
+    public static final DeferredBlock<TombBlock> GRAND_TOMB = BLOCKS.registerBlock("grand_tomb", TombBlock.Grand::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<TombBlock> MOSSY_GRAND_TOMB = BLOCKS.registerBlock("mossy_grand_tomb", TombBlock.Grand::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<TombBlock> DARK_GRAND_TOMB = BLOCKS.registerBlock("dark_grand_tomb", TombBlock.Grand::new, tombProperties(MapColor.DEEPSLATE));
+    public static final DeferredBlock<TombBlock> MOSSY_DARK_GRAND_TOMB = BLOCKS.registerBlock("mossy_dark_grand_tomb", TombBlock.Grand::new, tombProperties(MapColor.DEEPSLATE));
+    public static final DeferredBlock<TombBlock> MONUMENTAL_TOMB = BLOCKS.registerBlock("monumental_tomb", TombBlock.Monumental::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<TombBlock> MOSSY_MONUMENTAL_TOMB = BLOCKS.registerBlock("mossy_monumental_tomb", TombBlock.Monumental::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<TombBlock> DARK_MONUMENTAL_TOMB = BLOCKS.registerBlock("dark_monumental_tomb", TombBlock.Monumental::new, tombProperties(MapColor.DEEPSLATE));
+    public static final DeferredBlock<TombBlock> MOSSY_DARK_MONUMENTAL_TOMB = BLOCKS.registerBlock("mossy_dark_monumental_tomb", TombBlock.Monumental::new, tombProperties(MapColor.DEEPSLATE));
+    public static final java.util.List<DeferredBlock<TombBlock>> TOMBS = java.util.List.of(SMALL_TOMB, MOSSY_SMALL_TOMB, DARK_SMALL_TOMB, MOSSY_DARK_SMALL_TOMB, STANDARD_TOMB, MOSSY_STANDARD_TOMB, DARK_STANDARD_TOMB, MOSSY_DARK_STANDARD_TOMB, GRAND_TOMB, MOSSY_GRAND_TOMB, DARK_GRAND_TOMB, MOSSY_DARK_GRAND_TOMB, MONUMENTAL_TOMB, MOSSY_MONUMENTAL_TOMB, DARK_MONUMENTAL_TOMB, MOSSY_DARK_MONUMENTAL_TOMB);
+    // Gloommire sarcophagi: three sizes x four stone finishes, loot containers (see block.tomb.SarcophagusBlock).
+    public static final DeferredBlock<SarcophagusBlock> STANDARD_SARCOPHAGUS = BLOCKS.registerBlock("standard_sarcophagus", SarcophagusBlock.Standard::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<SarcophagusBlock> MOSSY_STANDARD_SARCOPHAGUS = BLOCKS.registerBlock("mossy_standard_sarcophagus", SarcophagusBlock.Standard::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<SarcophagusBlock> DARK_STANDARD_SARCOPHAGUS = BLOCKS.registerBlock("dark_standard_sarcophagus", SarcophagusBlock.Standard::new, tombProperties(MapColor.DEEPSLATE));
+    public static final DeferredBlock<SarcophagusBlock> MOSSY_DARK_STANDARD_SARCOPHAGUS = BLOCKS.registerBlock("mossy_dark_standard_sarcophagus", SarcophagusBlock.Standard::new, tombProperties(MapColor.DEEPSLATE));
+    public static final DeferredBlock<SarcophagusBlock> GRAND_SARCOPHAGUS = BLOCKS.registerBlock("grand_sarcophagus", SarcophagusBlock.Grand::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<SarcophagusBlock> MOSSY_GRAND_SARCOPHAGUS = BLOCKS.registerBlock("mossy_grand_sarcophagus", SarcophagusBlock.Grand::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<SarcophagusBlock> DARK_GRAND_SARCOPHAGUS = BLOCKS.registerBlock("dark_grand_sarcophagus", SarcophagusBlock.Grand::new, tombProperties(MapColor.DEEPSLATE));
+    public static final DeferredBlock<SarcophagusBlock> MOSSY_DARK_GRAND_SARCOPHAGUS = BLOCKS.registerBlock("mossy_dark_grand_sarcophagus", SarcophagusBlock.Grand::new, tombProperties(MapColor.DEEPSLATE));
+    public static final DeferredBlock<SarcophagusBlock> MONUMENTAL_SARCOPHAGUS = BLOCKS.registerBlock("monumental_sarcophagus", SarcophagusBlock.Monumental::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<SarcophagusBlock> MOSSY_MONUMENTAL_SARCOPHAGUS = BLOCKS.registerBlock("mossy_monumental_sarcophagus", SarcophagusBlock.Monumental::new, tombProperties(MapColor.STONE));
+    public static final DeferredBlock<SarcophagusBlock> DARK_MONUMENTAL_SARCOPHAGUS = BLOCKS.registerBlock("dark_monumental_sarcophagus", SarcophagusBlock.Monumental::new, tombProperties(MapColor.DEEPSLATE));
+    public static final DeferredBlock<SarcophagusBlock> MOSSY_DARK_MONUMENTAL_SARCOPHAGUS = BLOCKS.registerBlock("mossy_dark_monumental_sarcophagus", SarcophagusBlock.Monumental::new, tombProperties(MapColor.DEEPSLATE));
+    public static final java.util.List<DeferredBlock<SarcophagusBlock>> SARCOPHAGI = java.util.List.of(STANDARD_SARCOPHAGUS, MOSSY_STANDARD_SARCOPHAGUS, DARK_STANDARD_SARCOPHAGUS, MOSSY_DARK_STANDARD_SARCOPHAGUS, GRAND_SARCOPHAGUS, MOSSY_GRAND_SARCOPHAGUS, DARK_GRAND_SARCOPHAGUS, MOSSY_DARK_GRAND_SARCOPHAGUS, MONUMENTAL_SARCOPHAGUS, MOSSY_MONUMENTAL_SARCOPHAGUS, DARK_MONUMENTAL_SARCOPHAGUS, MOSSY_DARK_MONUMENTAL_SARCOPHAGUS);
+    // Wooden coffins for the graveyards, four woods in three looks (six-sided, six-sided with a grille, plain); they sink
+    // into the soil of a grave (see block.tomb.CoffinBlock).
+    public static final DeferredBlock<CoffinBlock> SPRUCE_COFFIN = BLOCKS.registerBlock("spruce_coffin", CoffinBlock.Standard::new, coffinProperties(MapColor.PODZOL));
+    public static final DeferredBlock<CoffinBlock> DARK_OAK_COFFIN = BLOCKS.registerBlock("dark_oak_coffin", CoffinBlock.Standard::new, coffinProperties(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<CoffinBlock> BRIARWOOD_COFFIN = BLOCKS.registerBlock("briarwood_coffin", CoffinBlock.Standard::new, coffinProperties(MapColor.WOOD));
+    public static final DeferredBlock<CoffinBlock> ROTTEN_COFFIN = BLOCKS.registerBlock("rotten_coffin", CoffinBlock.Standard::new, coffinProperties(MapColor.TERRACOTTA_GRAY));
+    public static final DeferredBlock<CoffinBlock> SPRUCE_GRATED_COFFIN = BLOCKS.registerBlock("spruce_grated_coffin", CoffinBlock.Grated::new, coffinProperties(MapColor.PODZOL));
+    public static final DeferredBlock<CoffinBlock> DARK_OAK_GRATED_COFFIN = BLOCKS.registerBlock("dark_oak_grated_coffin", CoffinBlock.Grated::new, coffinProperties(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<CoffinBlock> BRIARWOOD_GRATED_COFFIN = BLOCKS.registerBlock("briarwood_grated_coffin", CoffinBlock.Grated::new, coffinProperties(MapColor.WOOD));
+    public static final DeferredBlock<CoffinBlock> ROTTEN_GRATED_COFFIN = BLOCKS.registerBlock("rotten_grated_coffin", CoffinBlock.Grated::new, coffinProperties(MapColor.TERRACOTTA_GRAY));
+    public static final DeferredBlock<CoffinBlock> SPRUCE_PLAIN_COFFIN = BLOCKS.registerBlock("spruce_plain_coffin", CoffinBlock.Plain::new, coffinProperties(MapColor.PODZOL));
+    public static final DeferredBlock<CoffinBlock> DARK_OAK_PLAIN_COFFIN = BLOCKS.registerBlock("dark_oak_plain_coffin", CoffinBlock.Plain::new, coffinProperties(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<CoffinBlock> BRIARWOOD_PLAIN_COFFIN = BLOCKS.registerBlock("briarwood_plain_coffin", CoffinBlock.Plain::new, coffinProperties(MapColor.WOOD));
+    public static final DeferredBlock<CoffinBlock> ROTTEN_PLAIN_COFFIN = BLOCKS.registerBlock("rotten_plain_coffin", CoffinBlock.Plain::new, coffinProperties(MapColor.TERRACOTTA_GRAY));
+    public static final java.util.List<DeferredBlock<CoffinBlock>> COFFINS = java.util.List.of(
+            SPRUCE_COFFIN, DARK_OAK_COFFIN, BRIARWOOD_COFFIN, ROTTEN_COFFIN,
+            SPRUCE_GRATED_COFFIN, DARK_OAK_GRATED_COFFIN, BRIARWOOD_GRATED_COFFIN, ROTTEN_GRATED_COFFIN,
+            SPRUCE_PLAIN_COFFIN, DARK_OAK_PLAIN_COFFIN, BRIARWOOD_PLAIN_COFFIN, ROTTEN_PLAIN_COFFIN);
     public static final DeferredBlock<Block> CHARRED_FLESH = BLOCKS.registerBlock("charred_flesh",
             Block::new, fleshProperties().mapColor(MapColor.COLOR_BLACK).strength(0.6F));
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.FleshTendonsBlock> TENDONS = BLOCKS.registerBlock("tendons",
@@ -1105,6 +1239,8 @@ public final class ModBlocks {
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "paragon_" + id));
         }
         BLOCKS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "raw_paragonium_block"), RAW_PARAGON_BLOCK.getId());
+        // The Church Tombstone gave way to the Gloommire tombs: the ones already in players' worlds become small tombs.
+        BLOCKS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "church_tombstone"), SMALL_TOMB.getId());
         BLOCKS.register(modEventBus);
     }
 }

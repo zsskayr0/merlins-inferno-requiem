@@ -61,6 +61,7 @@ public class Merlins_inferno {
             modEventBus.addListener(dev.zsskayr.merlins_inferno.compat.curios.CuriosMarks::register);
             if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
                 modEventBus.addListener(dev.zsskayr.merlins_inferno.compat.curios.CuriosBraceletRenderer::onClientSetup);
+                modEventBus.addListener(dev.zsskayr.merlins_inferno.compat.curios.CuriosLanternRenderer::onClientSetup);
             }
         }
 
@@ -89,6 +90,8 @@ public class Merlins_inferno {
         modEventBus.addListener(dev.zsskayr.merlins_inferno.event.EvergardenCompat::addPacks);
         ModStructureTypes.register(modEventBus);
         ModStructurePieceTypes.register(modEventBus);
+        modEventBus.addListener(dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonCommands::registerRegistry);
+        NeoForge.EVENT_BUS.addListener(dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonCommands::register);
         ModEntityTypes.register(modEventBus);
         dev.zsskayr.merlins_inferno.registry.ModSounds.register(modEventBus);
         ModCreativeModeTabs.register(modEventBus);
@@ -140,6 +143,8 @@ public class Merlins_inferno {
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, dev.zsskayr.merlins_inferno.forge.ForgeClientConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.CLIENT, dev.zsskayr.merlins_inferno.client.MountHudConfig.SPEC,
+                dev.zsskayr.merlins_inferno.client.MountHudConfig.FILE);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

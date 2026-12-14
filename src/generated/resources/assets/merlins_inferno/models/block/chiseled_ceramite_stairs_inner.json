@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "merlins_inferno:block/chiseled_ceramite_step",
+    "side": "merlins_inferno:block/chiseled_ceramite_step",
+    "top": "merlins_inferno:block/chiseled_ceramite_step"
+  }
+}

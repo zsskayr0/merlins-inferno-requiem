@@ -1,0 +1,9 @@
+{
+  "type": "material",
+  "items": [
+    "merlins_inferno:ceramite_powder"
+  ],
+  "min_temperature": 1123.15,
+  "max_temperature": 1373.15,
+  "heat_capacity": 6
+}

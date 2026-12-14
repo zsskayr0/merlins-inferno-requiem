@@ -26,7 +26,9 @@ public class MireSoilBlock extends Block {
 
     @Override
     public void stepOn(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.Entity entity) {
-        if (entity instanceof net.minecraft.world.entity.LivingEntity living && dev.zsskayr.merlins_inferno.event.MireStride.striding(living)) {
+        if (entity instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity) {
+            // Broad traction paws: the species neither sinks nor slows.
+        } else if (entity instanceof net.minecraft.world.entity.LivingEntity living && dev.zsskayr.merlins_inferno.event.MireStride.striding(living)) {
             dev.zsskayr.merlins_inferno.event.MireStride.stride(living);
         } else {
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(SLOW, 1.0, SLOW));
@@ -36,6 +38,9 @@ public class MireSoilBlock extends Block {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        // A Hyde's broad paws stay on top of the mud.
+        if (context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext entity
+                && entity.getEntity() instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity) return Shapes.block();
         return SUNK;
     }
 

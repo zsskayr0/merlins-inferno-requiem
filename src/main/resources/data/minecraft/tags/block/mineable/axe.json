@@ -79,6 +79,19 @@
     "merlins_inferno:briarwood_sign",
     "merlins_inferno:briarwood_wall_sign",
     "merlins_inferno:briarwood_hanging_sign",
-    "merlins_inferno:briarwood_wall_hanging_sign"
+    "merlins_inferno:briarwood_wall_hanging_sign",
+    "merlins_inferno:witchlight_campfire",
+    "merlins_inferno:spruce_coffin",
+    "merlins_inferno:dark_oak_coffin",
+    "merlins_inferno:briarwood_coffin",
+    "merlins_inferno:rotten_coffin",
+    "merlins_inferno:spruce_grated_coffin",
+    "merlins_inferno:spruce_plain_coffin",
+    "merlins_inferno:dark_oak_grated_coffin",
+    "merlins_inferno:dark_oak_plain_coffin",
+    "merlins_inferno:briarwood_grated_coffin",
+    "merlins_inferno:briarwood_plain_coffin",
+    "merlins_inferno:rotten_grated_coffin",
+    "merlins_inferno:rotten_plain_coffin"
   ]
 }

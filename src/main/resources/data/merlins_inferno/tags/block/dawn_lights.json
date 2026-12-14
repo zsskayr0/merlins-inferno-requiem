@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "merlins_inferno:witchlight_torch",
+    "merlins_inferno:witchlight_wall_torch",
+    "merlins_inferno:witchlight_lantern",
+    "merlins_inferno:witchlight_fire",
+    "merlins_inferno:witchlight_campfire",
+    "merlins_inferno:witchlight_brazier",
+    "merlins_inferno:witchlight_candelabrum",
+    "merlins_inferno:witchlight_candle"
+  ]
+}

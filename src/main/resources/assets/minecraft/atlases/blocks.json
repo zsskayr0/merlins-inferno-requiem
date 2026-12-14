@@ -26,6 +26,18 @@
     },
     {
       "type": "minecraft:single",
+      "resource": "merlins_inferno:block/polished_carmite_connected"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "merlins_inferno:block/chiseled_ceramite_connected"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "merlins_inferno:block/tiled_ceramite_connected"
+    },
+    {
+      "type": "minecraft:single",
       "resource": "merlins_inferno:block/runic_gate_connected"
     },
     {
@@ -183,6 +195,14 @@
     {
       "type": "minecraft:single",
       "resource": "merlins_inferno:block/monazite_sand_blend"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "merlins_inferno:block/mire_soil_overlay"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "merlins_inferno:block/quicksilt_overlay"
     }
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    { "script": "ancient", "lines": ["HERE SLEEPS", "THE WARDEN"], "weight": 3 },
+    { "script": "ancient", "lines": ["THE MIRE", "REMEMBERS"], "weight": 3 },
+    { "script": "ancient", "lines": ["HE KNELT", "TO THE ROT"], "weight": 2 },
+    { "script": "ancient", "lines": ["NO LIGHT", "REACHED HER"], "weight": 2 },
+    { "script": "ancient", "lines": ["BURIED TWICE", "RISEN ONCE"], "weight": 2 },
+    { "script": "ancient", "lines": ["ASH OWES", "NOTHING"], "weight": 2 },
+    { "script": "ancient", "lines": ["DO NOT DIG"], "weight": 1 },
+    { "script": "common", "lines": ["Here lies", "a creeper's", "last hug"], "weight": 1 },
+    { "script": "common", "lines": ["Should have", "brought", "a torch"], "weight": 1 },
+    { "script": "common", "lines": ["Fell.", "Again."], "weight": 1 },
+    { "script": "common", "lines": ["Try", "finger, but", "hole"], "weight": 1 }
+  ]
+}

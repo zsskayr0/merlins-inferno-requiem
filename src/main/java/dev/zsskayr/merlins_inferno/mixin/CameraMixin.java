@@ -53,6 +53,9 @@ public abstract class CameraMixin {
         Vec3 left = new Vec3(camera.getLeftVector());
         double target = dev.zsskayr.merlins_inferno.client.WingsBank.banking(player)
                 ? 2.3 * dev.zsskayr.merlins_inferno.client.WingsBank.cameraShare(player) * dev.zsskayr.merlins_inferno.client.WingsBank.DRIFT_SIGN * dev.zsskayr.merlins_inferno.client.WingsBank.fraction(player, partialTick) : 0;
+        if (player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity hyde) {
+            target = dev.zsskayr.merlins_inferno.client.HydeChaseCamera.drift(hyde, partialTick);
+        }
         double liftTarget = dev.zsskayr.merlins_inferno.client.WingsBank.banking(player)
                 ? 2.3 * dev.zsskayr.merlins_inferno.client.WingsBank.cameraShare(player) * dev.zsskayr.merlins_inferno.client.WingsBank.PITCH_CAMERA_SIGN * dev.zsskayr.merlins_inferno.client.WingsBank.pitchFraction(player, partialTick) : 0;
         double ease = 1 - Math.exp(-elapsed / (dev.zsskayr.merlins_inferno.client.WingsBank.onHalo(player) ? 6.0 : 1.5)); // a light smoothing, about 1.5 ticks: responsive but no jitter

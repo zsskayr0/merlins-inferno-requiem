@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/tomb/grand_leaning/c1_r0",
+  "textures": {
+    "t": "merlins_inferno:block/tomb/grand_leaning_dark_stone"
+  }
+}

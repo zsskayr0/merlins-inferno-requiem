@@ -1,0 +1,202 @@
+{
+  "templates": {
+    "rooms": {
+      "antechamber": [
+        "merlins_inferno:catacomb/antechamber/a",
+        "merlins_inferno:catacomb/antechamber/b"
+      ],
+      "burial_chamber": [
+        "merlins_inferno:catacomb/burial_chamber/a",
+        "merlins_inferno:catacomb/burial_chamber/b"
+      ],
+      "catacombs": [
+        "merlins_inferno:catacomb/catacombs/a",
+        "merlins_inferno:catacomb/catacombs/b"
+      ],
+      "collapsed_chamber": [
+        "merlins_inferno:catacomb/collapsed_chamber/a",
+        "merlins_inferno:catacomb/collapsed_chamber/b"
+      ],
+      "flooded_crypt": [
+        "merlins_inferno:catacomb/flooded_crypt/a",
+        "merlins_inferno:catacomb/flooded_crypt/b"
+      ],
+      "founders_chamber": [
+        "merlins_inferno:catacomb/founders_chamber/a",
+        "merlins_inferno:catacomb/founders_chamber/b"
+      ],
+      "mortuary_chapel": [
+        "merlins_inferno:catacomb/mortuary_chapel/a",
+        "merlins_inferno:catacomb/mortuary_chapel/b"
+      ],
+      "ossuary": [
+        "merlins_inferno:catacomb/ossuary/a",
+        "merlins_inferno:catacomb/ossuary/b",
+        "merlins_inferno:catacomb/ossuary/c"
+      ],
+      "sarcophagus_hall": [
+        "merlins_inferno:catacomb/sarcophagus_hall/a",
+        "merlins_inferno:catacomb/sarcophagus_hall/b"
+      ],
+      "treasury": [
+        "merlins_inferno:catacomb/treasury/a",
+        "merlins_inferno:catacomb/treasury/b"
+      ]
+    },
+    "corridors": {
+      "merlins_inferno:catacomb/corridor/straight_5": 3.0,
+      "merlins_inferno:catacomb/corridor/straight_7": 3.0,
+      "merlins_inferno:catacomb/corridor/straight_9": 1.0,
+      "merlins_inferno:catacomb/corridor/turn": 3.0,
+      "merlins_inferno:catacomb/corridor/tee": 1.0,
+      "merlins_inferno:catacomb/corridor/narrow": 1.0,
+      "merlins_inferno:catacomb/corridor/gate": 1.0
+    },
+    "turn": "merlins_inferno:catacomb/corridor/turn"
+  },
+  "layout": {
+    "entry_depth": {
+      "min": 11,
+      "max": 12
+    },
+    "main_rooms": {
+      "min": 1,
+      "max": 2
+    },
+    "total_rooms": {
+      "min": 3,
+      "max": 5
+    },
+    "corridor_chain": {
+      "min": 1,
+      "max": 2
+    },
+    "branches": {
+      "min": 0,
+      "max": 1
+    },
+    "branch_chain": {
+      "min": 1,
+      "max": 1
+    },
+    "branch_deeper": 0.0,
+    "main_pool": {
+      "ossuary": 2,
+      "catacombs": 2,
+      "burial_chamber": 2,
+      "collapsed_chamber": 1,
+      "mortuary_chapel": 1
+    },
+    "branch_pool": {
+      "burial_chamber": 2,
+      "collapsed_chamber": 1,
+      "catacombs": 1
+    },
+    "required": [],
+    "final_room": "burial_chamber",
+    "max_count": {
+      "burial_chamber": 2,
+      "ossuary": 1,
+      "mortuary_chapel": 1,
+      "catacombs": 1
+    },
+    "secret_room": "treasury",
+    "secret_chance": 0.5,
+    "loops": 0,
+    "bounds": {
+      "radius": 34,
+      "max_depth": 26,
+      "replans": 8
+    }
+  },
+  "encounters": {
+    "budget": {
+      "min": 2,
+      "max": 3
+    },
+    "final_guard": 1,
+    "ritual_tables": [
+      "hex"
+    ],
+    "ritual_max": 0,
+    "quiet_chance": 0.25,
+    "spawner": {
+      "spawn_count": 3,
+      "max_nearby": 5,
+      "player_range": 12,
+      "min_delay": 240,
+      "max_delay": 640,
+      "spawn_range": 4
+    },
+    "tables": {
+      "bones": [
+        {
+          "entity": "minecraft:skeleton",
+          "weight": 6
+        },
+        {
+          "entity": "minecraft:stray",
+          "weight": 1
+        }
+      ],
+      "rot": [
+        {
+          "entity": "minecraft:zombie",
+          "weight": 5
+        },
+        {
+          "entity": "minecraft:zombie_villager",
+          "weight": 3
+        }
+      ],
+      "crypt": [
+        {
+          "entity": "minecraft:zombie",
+          "weight": 3
+        },
+        {
+          "entity": "minecraft:skeleton",
+          "weight": 3
+        },
+        {
+          "entity": "minecraft:zombie_villager",
+          "weight": 2
+        }
+      ],
+      "hex": [
+        {
+          "entity": "minecraft:witch",
+          "weight": 2
+        },
+        {
+          "entity": "minecraft:zombie_villager",
+          "weight": 2
+        },
+        {
+          "entity": "minecraft:skeleton",
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "loot": {
+    "minor_chance": 0.5,
+    "tables": {
+      "minor": "merlins_inferno:chests/catacomb/burial",
+      "pot": "merlins_inferno:chests/catacomb/pot",
+      "major": "merlins_inferno:chests/catacomb/crypt",
+      "treasury": "merlins_inferno:chests/catacomb/treasury",
+      "founder": "merlins_inferno:chests/catacomb/founder"
+    }
+  },
+  "decay": {
+    "moss": 0.25,
+    "crack": 0.12,
+    "web": 0.04,
+    "roots": 0.02,
+    "mire": 0.0,
+    "puddle": 0.0,
+    "quicksilt": 0.0,
+    "rubble": 0.02
+  }
+}

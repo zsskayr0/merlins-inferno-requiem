@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_four_candles",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "merlins_inferno:block/witchlight_candle_lit",
+    "particle": "merlins_inferno:block/witchlight_candle_lit"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#merlins_inferno:hyde_habitat",
+  "spawners": {
+    "type": "merlins_inferno:hyde",
+    "weight": 6,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

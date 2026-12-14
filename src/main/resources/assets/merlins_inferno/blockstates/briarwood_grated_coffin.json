@@ -1,0 +1,2326 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "buried": "0",
+        "depth": "0",
+        "facing": "north",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0"
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "0",
+        "facing": "north",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_nolid"
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "north",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_b1"
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "north",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_nolid_b1"
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "north",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_b2"
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "north",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_nolid_b2"
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "1",
+        "facing": "north",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0"
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "1",
+        "facing": "north",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_nolid"
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "north",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_b1"
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "north",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_nolid_b1"
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "north",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_b2"
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "north",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_nolid_b2"
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "0",
+        "facing": "east",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "0",
+        "facing": "east",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_nolid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "east",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_b1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "east",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_nolid_b1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "east",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_b2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "east",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_nolid_b2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "1",
+        "facing": "east",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "1",
+        "facing": "east",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_nolid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "east",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_b1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "east",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_nolid_b1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "east",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_b2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "east",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_nolid_b2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "0",
+        "facing": "south",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "0",
+        "facing": "south",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_nolid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "south",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_b1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "south",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_nolid_b1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "south",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_b2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "south",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_nolid_b2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "1",
+        "facing": "south",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "1",
+        "facing": "south",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_nolid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "south",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_b1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "south",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_nolid_b1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "south",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_b2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "south",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_nolid_b2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "0",
+        "facing": "west",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "0",
+        "facing": "west",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_nolid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "west",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_b1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "west",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_nolid_b1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "west",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_b2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "west",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d0_r0_nolid_b2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "1",
+        "facing": "west",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "1",
+        "facing": "west",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_nolid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "west",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_b1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "west",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_nolid_b1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "west",
+        "variant": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_b2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "west",
+        "variant": "0",
+        "open": "true"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_sealed/briarwood/c0_d1_r0_nolid_b2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "0",
+        "facing": "north",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d0_r0"
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "north",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d0_r0_b1"
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "north",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d0_r0_b2"
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "1",
+        "facing": "north",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d1_r0"
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "north",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d1_r0_b1"
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "north",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d1_r0_b2"
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "0",
+        "facing": "east",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d0_r0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "east",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d0_r0_b1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "east",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d0_r0_b2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "1",
+        "facing": "east",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d1_r0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "east",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d1_r0_b1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "east",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d1_r0_b2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "0",
+        "facing": "south",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d0_r0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "south",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d0_r0_b1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "south",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d0_r0_b2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "1",
+        "facing": "south",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d1_r0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "south",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d1_r0_b1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "south",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d1_r0_b2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "0",
+        "facing": "west",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d0_r0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "west",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d0_r0_b1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "west",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d0_r0_b2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "0",
+        "depth": "1",
+        "facing": "west",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d1_r0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "west",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d1_r0_b1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "west",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/grated_violated/briarwood/c0_d1_r0_b2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "north",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b1_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "north",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b1_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "east",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b1_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "east",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b1_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "south",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b1_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "south",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b1_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "west",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b1_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "west",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b1_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "north",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b1_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "north",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b1_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "east",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b1_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "east",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b1_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "south",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b1_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "south",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b1_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "west",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b1_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "west",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b1_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "north",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b1_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "north",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b1_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "east",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b1_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "east",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b1_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "south",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b1_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "south",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b1_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "west",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b1_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "west",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b1_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "north",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b1_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "north",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b1_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "east",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b1_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "east",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b1_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "south",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b1_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "south",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b1_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "west",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b1_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "west",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b1_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "north",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b1_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "north",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b1_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "east",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b1_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "east",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b1_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "south",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b1_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "south",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b1_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "west",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b1_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "west",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b1_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "north",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b1_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "north",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b1_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "east",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b1_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "east",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b1_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "south",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b1_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "south",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b1_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "west",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b1_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "west",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b1_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "north",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b1_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "north",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b1_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "east",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b1_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "east",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b1_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "south",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b1_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "south",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b1_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "0",
+        "facing": "west",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b1_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "1",
+        "depth": "1",
+        "facing": "west",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b1_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "north",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b2_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "north",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b2_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "east",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b2_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "east",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b2_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "south",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b2_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "south",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b2_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "west",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b2_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "west",
+        "soil": "dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/dirt_b2_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "north",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b2_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "north",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b2_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "east",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b2_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "east",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b2_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "south",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b2_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "south",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b2_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "west",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b2_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "west",
+        "soil": "coarse_dirt"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/coarse_dirt_b2_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "north",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b2_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "north",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b2_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "east",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b2_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "east",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b2_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "south",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b2_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "south",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b2_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "west",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b2_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "west",
+        "soil": "mud"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mud_b2_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "north",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b2_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "north",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b2_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "east",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b2_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "east",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b2_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "south",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b2_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "south",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b2_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "west",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b2_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "west",
+        "soil": "gravel"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/gravel_b2_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "north",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b2_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "north",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b2_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "east",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b2_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "east",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b2_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "south",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b2_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "south",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b2_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "west",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b2_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "west",
+        "soil": "soul_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/soul_soil_b2_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "north",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b2_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "north",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b2_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "east",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b2_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "east",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b2_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "south",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b2_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "south",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b2_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "west",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b2_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "west",
+        "soil": "mire_soil"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/mire_soil_b2_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "north",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b2_d0",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "north",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b2_d1",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "east",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b2_d0",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "east",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b2_d1",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "south",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b2_d0",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "south",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b2_d1",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "0",
+        "facing": "west",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b2_d0",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "buried": "2",
+        "depth": "1",
+        "facing": "west",
+        "soil": "grave_sand"
+      },
+      "apply": {
+        "model": "merlins_inferno:block/coffin/fill/grated/grave_sand_b2_d1",
+        "uvlock": true,
+        "y": 270
+      }
+    }
+  ]
+}

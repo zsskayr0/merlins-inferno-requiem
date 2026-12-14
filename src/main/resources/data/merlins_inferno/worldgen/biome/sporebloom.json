@@ -79,7 +79,8 @@
       "merlins_inferno:evergarden/sporebloom_hosts",
       "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",
-      "minecraft:red_mushroom_normal"
+      "minecraft:red_mushroom_normal",
+      "merlins_inferno:evergarden/witchspore_patch"
     ],
     [
       "minecraft:freeze_top_layer"

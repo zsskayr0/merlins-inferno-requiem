@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/tomb/small_broken_cross/c0_r0",
+  "textures": {
+    "t": "merlins_inferno:block/tomb/small_broken_cross_stone"
+  }
+}

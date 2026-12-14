@@ -106,6 +106,10 @@ public final class ModTags {
         public static final TagKey<Block> SIGHT_REVEALED = TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "sight_revealed"));
 
+        /** Blocks no player can break before the world reaches Circle 3 (the Carmite family, dungeon walls). See {@code event.CircleLockedBlocks}. */
+        public static final TagKey<Block> CIRCLE_3_LOCKED = TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "circle_3_locked"));
+
         /** Where Haunted Trees grow, in worldgen and from a sapling: netherrack and the nyliums. */
         public static final TagKey<Block> HAUNTED_TREE_SOIL = TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "haunted_tree_soil"));

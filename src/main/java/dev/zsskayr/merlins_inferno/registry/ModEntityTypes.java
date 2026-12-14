@@ -34,6 +34,13 @@ import dev.zsskayr.merlins_inferno.entity.ImpEntity;
 public final class ModEntityTypes {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, Merlins_inferno.MODID);
 
+    // Solitary C2 encounter. The biome tag is further constrained by HydeBehaviour.spawnAllowed.
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.HydeEntity>> HYDE =
+            ENTITY_TYPES.register("hyde", () -> EntityType.Builder
+                    .of(dev.zsskayr.merlins_inferno.entity.HydeEntity::new, MobCategory.CREATURE)
+                    .sized(1.35F, 1.55F).eyeHeight(1.3F).fireImmune().clientTrackingRange(12).updateInterval(1)
+                    .build(Merlins_inferno.MODID + ":hyde"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.BenchSeatEntity>> BENCH_SEAT =
             ENTITY_TYPES.register("bench_seat", () -> EntityType.Builder
                     .of(dev.zsskayr.merlins_inferno.entity.BenchSeatEntity::new, MobCategory.MISC)

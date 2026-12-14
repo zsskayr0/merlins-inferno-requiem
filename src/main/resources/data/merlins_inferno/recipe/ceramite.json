@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "group": "ceramite",
+  "cookingtime": 160,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "merlins_inferno:ceramite_powder"
+  },
+  "result": {
+    "id": "merlins_inferno:ceramite"
+  }
+}

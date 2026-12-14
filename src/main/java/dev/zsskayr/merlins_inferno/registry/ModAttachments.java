@@ -17,6 +17,11 @@ import dev.zsskayr.merlins_inferno.attachment.SanctifiedProgress;
 public final class ModAttachments {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Merlins_inferno.MODID);
 
+    /** Brightness of the carried Dawn flame, shared with the carrier's shader and observers' belt renderers. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> WITCHLIGHT_HAND_LIGHT =
+            ATTACHMENT_TYPES.register("witchlight_hand_light", () -> AttachmentType.builder(() -> 0)
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+
     /** See {@link SanctifiedProgress} - deliberately not serialized, this is throwaway state. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<SanctifiedProgress>> SANCTIFIED_PROGRESS =
             ATTACHMENT_TYPES.register("sanctified_progress", () -> AttachmentType.builder(SanctifiedProgress::new).build());

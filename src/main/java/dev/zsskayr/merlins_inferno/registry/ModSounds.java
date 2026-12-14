@@ -31,6 +31,18 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CIRCLE_MONSTER = register("event.circle.monster");
     public static final DeferredHolder<SoundEvent, SoundEvent> CIRCLE_SCREAM = register("event.circle.scream");
 
+    // Sarcophagus lids: stone ones grind open and shut (cut from a cobblestone recording, one length per size to match
+    // the lid animation), wooden coffins creak (mapped to vanilla sounds in sounds.json).
+    public static final DeferredHolder<SoundEvent, SoundEvent> SARCOPHAGUS_OPEN_STANDARD = register("block.sarcophagus.open.standard");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SARCOPHAGUS_OPEN_GRAND = register("block.sarcophagus.open.grand");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SARCOPHAGUS_OPEN_MONUMENTAL = register("block.sarcophagus.open.monumental");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SARCOPHAGUS_CLOSE_STANDARD = register("block.sarcophagus.close.standard");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SARCOPHAGUS_CLOSE_GRAND = register("block.sarcophagus.close.grand");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SARCOPHAGUS_CLOSE_MONUMENTAL = register("block.sarcophagus.close.monumental");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COFFIN_OPEN = register("block.coffin.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COFFIN_CLOSE = register("block.coffin.close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SARCOPHAGUS_AWAKEN = register("block.sarcophagus.awaken");
+
     private ModSounds() {
     }
 

@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "merlins_inferno:gloommire_catacomb_medium",
+      "weight": 3
+    },
+    {
+      "structure": "merlins_inferno:gloommire_catacomb_large_01",
+      "weight": 1
+    },
+    {
+      "structure": "merlins_inferno:gloommire_catacomb_large_02",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 14,
+    "salt": 518230447
+  }
+}

@@ -3,7 +3,11 @@
   "package": "dev.zsskayr.merlins_inferno.mixin",
   "plugin": "dev.zsskayr.merlins_inferno.compat.MixinPlugin",
   "mixins": [
+    "BaseFireBlockMixin",
+    "BlockStateBaseMixin",
+    "EpicFightPetHitMixin",
     "EntitySoulLavaMixin",
+    "HydeTeleportMixin",
     "ItemStackMixin",
     "LevelMixin",
     "LivingEntityMixin",
@@ -13,10 +17,13 @@
   ],
   "client": [
     "MinecraftMixin",
+    "HydeKeyMappingMixin",
+    "HydeMountHintMixin",
     "EntityRenderDispatcherMixin",
     "CameraMixin",
     "PlayerWingBankMixin",
     "EpicFightWingBankMixin",
+    "EpicFightPetFocusMixin",
     "EpicFightGeoChestMixin",
     "EpicFightGeoLimbMixin",
     "ItemRendererMixin",
@@ -26,6 +33,8 @@
     "Ae2FacadeAccessMixin",
     "Ae2FacadeBuilderMixin",
     "IrisGrassAliasesMixin",
+    "IrisLightAliasesMixin",
+    "IrisBeltLanternMixin",
     "IrisDimensionAliasesMixin"
   ],
   "injectors": {

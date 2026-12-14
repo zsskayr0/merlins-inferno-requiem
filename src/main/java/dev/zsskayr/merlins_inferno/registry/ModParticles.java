@@ -44,6 +44,16 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FALLEN_FEATHER = PARTICLE_TYPES.register("fallen_feather",
             () -> new SimpleParticleType(false));
 
+    // Witchlight Fire's green flames: the big one for torches and braziers, the small one for candles (vanilla flame motion,
+    // see ModEntityRenderers). Plain instances because the torch blocks take them in their constructors, and blocks register
+    // before particle types.
+    public static final SimpleParticleType WITCHLIGHT_FLAME_TYPE = new SimpleParticleType(false);
+    public static final SimpleParticleType SMALL_WITCHLIGHT_FLAME_TYPE = new SimpleParticleType(false);
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WITCHLIGHT_FLAME = PARTICLE_TYPES.register("witchlight_flame",
+            () -> WITCHLIGHT_FLAME_TYPE);
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SMALL_WITCHLIGHT_FLAME = PARTICLE_TYPES.register("small_witchlight_flame",
+            () -> SMALL_WITCHLIGHT_FLAME_TYPE);
+
     private ModParticles() {
     }
 

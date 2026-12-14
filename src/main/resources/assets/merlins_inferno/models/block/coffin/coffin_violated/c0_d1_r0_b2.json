@@ -1,0 +1,9 @@
+{
+  "loader": "neoforge:obj",
+  "model": "merlins_inferno:models/block/coffin/coffin_violated/c0_d1_r0_b2.obj",
+  "flip_v": false,
+  "emissive_ambient": false,
+  "textures": {
+    "particle": "#t"
+  }
+}

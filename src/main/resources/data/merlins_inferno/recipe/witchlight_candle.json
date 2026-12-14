@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "minecraft:candles"
+    },
+    {
+      "item": "merlins_inferno:dawn_ash"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "merlins_inferno:witchlight_candle"
+  }
+}

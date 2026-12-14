@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_dawn_ash": {
+      "conditions": {
+        "items": [
+          {
+            "items": "merlins_inferno:dawn_ash"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "merlins_inferno:dawn_coal_from_dawn_ash"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_dawn_ash"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "merlins_inferno:dawn_coal_from_dawn_ash"
+    ]
+  }
+}

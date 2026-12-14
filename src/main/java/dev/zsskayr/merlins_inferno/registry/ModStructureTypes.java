@@ -63,6 +63,10 @@ public final class ModStructureTypes {
     public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.GloommireWillowStructure>> GLOOMMIRE_WILLOW =
             STRUCTURE_TYPES.register("gloommire_willow", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.GloommireWillowStructure.CODEC);
 
+    /** Template dungeons planned by {@code worldgen.dungeon.DungeonPlanner} from a datapack profile (Gloommire catacombs first). */
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonStructure>> DUNGEON =
+            STRUCTURE_TYPES.register("dungeon", () -> () -> dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonStructure.CODEC);
+
     public static void register(IEventBus modEventBus) {
         STRUCTURE_TYPES.register(modEventBus);
     }

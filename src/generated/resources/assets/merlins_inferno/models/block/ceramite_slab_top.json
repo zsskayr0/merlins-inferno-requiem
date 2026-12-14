@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "merlins_inferno:block/ceramite",
+    "side": "merlins_inferno:block/ceramite",
+    "top": "merlins_inferno:block/ceramite"
+  }
+}

@@ -99,6 +99,15 @@ public final class ProgressionHelper {
         PacketDistributor.sendToPlayer(player, new CirclePayload(circle(player.server)));
     }
 
+    /**
+     * The Circle for code that only has a {@link net.minecraft.world.level.BlockGetter} that is not a Level (render regions,
+     * path regions): the server's last known value or the client's synced copy, whichever this side holds. Each is FIRST_CIRCLE
+     * on the side that does not track it, so the higher one is this side's truth.
+     */
+    public static int anySideCircle() {
+        return Math.max(known, clientCircle);
+    }
+
     /** The client's synced copy of the Circle, for rendering code that has no player at hand. */
     public static int clientCircle() {
         return clientCircle;

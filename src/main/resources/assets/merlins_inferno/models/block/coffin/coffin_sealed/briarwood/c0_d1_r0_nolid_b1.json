@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/coffin/coffin_sealed/c0_d1_r0_nolid_b1",
+  "textures": {
+    "t": "merlins_inferno:block/coffin/coffin_sealed_briarwood"
+  }
+}

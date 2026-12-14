@@ -1,0 +1,113 @@
+{
+  "loader": "neoforge:obj",
+  "model": "merlins_inferno:models/block/coffin/coffin_violated/item.obj",
+  "flip_v": false,
+  "emissive_ambient": false,
+  "textures": {
+    "particle": "#t"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.377,
+        0.377,
+        0.377
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.15080000000000002,
+        0.15080000000000002,
+        0.15080000000000002
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.30160000000000003,
+        0.30160000000000003,
+        0.30160000000000003
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.22619999999999998,
+        0.22619999999999998,
+        0.22619999999999998
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.24505000000000002,
+        0.24505000000000002,
+        0.24505000000000002
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.24505000000000002,
+        0.24505000000000002,
+        0.24505000000000002
+      ]
+    }
+  }
+}

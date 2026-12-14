@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/sarcophagus/grand_effigy/lid_c0_d1_r0",
+  "textures": {
+    "t": "merlins_inferno:block/sarcophagus/grand_effigy_mossy_dark_stone"
+  }
+}

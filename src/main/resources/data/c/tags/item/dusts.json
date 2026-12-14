@@ -6,6 +6,8 @@
     "#c:dusts/quartz",
     "#c:dusts/porcelain",
     "#c:dusts/polished_porcelain",
-    "#c:dusts/tiled_porcelain"
+    "#c:dusts/tiled_porcelain",
+    "#c:dusts/carmite",
+    "#c:dusts/ceramite"
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "merlins_inferno:dawn_coal"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "D",
+    "S"
+  ],
+  "result": {
+    "count": 4,
+    "id": "merlins_inferno:witchlight_torch"
+  }
+}

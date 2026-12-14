@@ -1,0 +1,15 @@
+{
+  "type": "merlins_inferno:dungeon",
+  "biomes": "merlins_inferno:gloommire",
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "surface": [
+    {
+      "data": "merlins_inferno:gloommire_graveyard/small_03",
+      "weight": 1
+    }
+  ],
+  "max_unevenness": 4,
+  "rotate_surface": true
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "D": {
+      "item": "merlins_inferno:dawn_coal"
+    },
+    "B": {
+      "item": "minecraft:stone_bricks"
+    }
+  },
+  "pattern": [
+    "IDI",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "merlins_inferno:witchlight_brazier"
+  }
+}

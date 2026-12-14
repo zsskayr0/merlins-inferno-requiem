@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/coffin/fill/grated/b2_d0",
+  "textures": {
+    "soil": "minecraft:block/coarse_dirt"
+  }
+}

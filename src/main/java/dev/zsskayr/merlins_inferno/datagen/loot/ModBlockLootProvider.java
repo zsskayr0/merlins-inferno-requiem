@@ -66,6 +66,14 @@ public final class ModBlockLootProvider extends BlockLootSubProvider {
                 ModBlocks.BLIGHTSTONE_SMALL_BRICKS.get(), ModBlocks.BLIGHTSTONE_SMALL_BRICK_STAIRS.get(),
                 ModBlocks.BLIGHTSTONE_SMALL_BRICK_SLAB.get(), ModBlocks.BLIGHTSTONE_SMALL_BRICK_WALL.get(),
                 ModBlocks.CRACKED_BLIGHTSTONE_BRICKS.get(),
+                ModBlocks.CARMITE.get(), ModBlocks.CARMITE_STAIRS.get(), ModBlocks.CARMITE_SLAB.get(), ModBlocks.CARMITE_WALL.get(),
+                ModBlocks.COBBLED_CARMITE.get(), ModBlocks.COBBLED_CARMITE_STAIRS.get(), ModBlocks.COBBLED_CARMITE_SLAB.get(),
+                ModBlocks.COBBLED_CARMITE_WALL.get(), ModBlocks.CARMITE_BRICKS.get(), ModBlocks.CARMITE_BRICKS_STAIRS.get(),
+                ModBlocks.CARMITE_BRICKS_SLAB.get(), ModBlocks.CARMITE_BRICKS_WALL.get(), ModBlocks.POLISHED_CARMITE.get(),
+                ModBlocks.POLISHED_CARMITE_STAIRS.get(), ModBlocks.POLISHED_CARMITE_SLAB.get(), ModBlocks.POLISHED_CARMITE_WALL.get(),
+                ModBlocks.CERAMITE.get(), ModBlocks.CERAMITE_STAIRS.get(), ModBlocks.CERAMITE_SLAB.get(),
+                ModBlocks.CHISELED_CERAMITE.get(), ModBlocks.CHISELED_CERAMITE_STAIRS.get(), ModBlocks.CHISELED_CERAMITE_SLAB.get(),
+                ModBlocks.TILED_CERAMITE.get(),
                 ModBlocks.ARGANITE.get(),
                 ModBlocks.MOSSY_ARGANITE.get(),
                 ModBlocks.CASCADE_GRASS.get(),
@@ -168,6 +176,30 @@ public final class ModBlockLootProvider extends BlockLootSubProvider {
         add(ModBlocks.BLIGHTSTONE_SMALL_BRICK_SLAB.get(), createSlabItemTable(ModBlocks.BLIGHTSTONE_SMALL_BRICK_SLAB.get()));
         dropSelf(ModBlocks.BLIGHTSTONE_SMALL_BRICK_WALL.get());
         dropSelf(ModBlocks.CRACKED_BLIGHTSTONE_BRICKS.get());
+        // Carmite breaks into Cobbled Carmite unless mined with Silk Touch.
+        add(ModBlocks.CARMITE.get(), createSingleItemTableWithSilkTouch(ModBlocks.CARMITE.get(), ModBlocks.COBBLED_CARMITE.get()));
+        dropSelf(ModBlocks.CARMITE_STAIRS.get());
+        dropSelf(ModBlocks.CARMITE_WALL.get());
+        dropSelf(ModBlocks.COBBLED_CARMITE.get());
+        dropSelf(ModBlocks.COBBLED_CARMITE_STAIRS.get());
+        dropSelf(ModBlocks.COBBLED_CARMITE_WALL.get());
+        dropSelf(ModBlocks.CARMITE_BRICKS.get());
+        dropSelf(ModBlocks.CARMITE_BRICKS_STAIRS.get());
+        dropSelf(ModBlocks.CARMITE_BRICKS_WALL.get());
+        dropSelf(ModBlocks.POLISHED_CARMITE.get());
+        dropSelf(ModBlocks.POLISHED_CARMITE_STAIRS.get());
+        dropSelf(ModBlocks.POLISHED_CARMITE_WALL.get());
+        dropSelf(ModBlocks.CERAMITE.get());
+        dropSelf(ModBlocks.CERAMITE_STAIRS.get());
+        dropSelf(ModBlocks.CHISELED_CERAMITE.get());
+        dropSelf(ModBlocks.CHISELED_CERAMITE_STAIRS.get());
+        dropSelf(ModBlocks.TILED_CERAMITE.get());
+        add(ModBlocks.CARMITE_SLAB.get(), createSlabItemTable(ModBlocks.CARMITE_SLAB.get()));
+        add(ModBlocks.COBBLED_CARMITE_SLAB.get(), createSlabItemTable(ModBlocks.COBBLED_CARMITE_SLAB.get()));
+        add(ModBlocks.CARMITE_BRICKS_SLAB.get(), createSlabItemTable(ModBlocks.CARMITE_BRICKS_SLAB.get()));
+        add(ModBlocks.POLISHED_CARMITE_SLAB.get(), createSlabItemTable(ModBlocks.POLISHED_CARMITE_SLAB.get()));
+        add(ModBlocks.CERAMITE_SLAB.get(), createSlabItemTable(ModBlocks.CERAMITE_SLAB.get()));
+        add(ModBlocks.CHISELED_CERAMITE_SLAB.get(), createSlabItemTable(ModBlocks.CHISELED_CERAMITE_SLAB.get()));
         dropSelf(ModBlocks.ARGANITE.get());
         dropSelf(ModBlocks.MOSSY_ARGANITE.get());
         add(ModBlocks.CASCADE_GRASS.get(), createSingleItemTableWithSilkTouch(ModBlocks.CASCADE_GRASS.get(), ModBlocks.ARGANITE.get()));

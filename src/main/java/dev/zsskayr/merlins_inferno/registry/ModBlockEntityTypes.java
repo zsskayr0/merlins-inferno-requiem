@@ -7,6 +7,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.block.tomb.SarcophagusBlockEntity;
+import dev.zsskayr.merlins_inferno.block.tomb.TombBlockEntity;
 import dev.zsskayr.merlins_inferno.blockentity.DryingRackBlockEntity;
 import dev.zsskayr.merlins_inferno.blockentity.GreatDoorBlockEntity;
 import dev.zsskayr.merlins_inferno.blockentity.PandoraBoxBlockEntity;
@@ -44,6 +46,15 @@ public final class ModBlockEntityTypes {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MouthBlockEntity>> MOUTH_BLOCK = BLOCK_ENTITY_TYPES.register("mouth_block",
             () -> BlockEntityType.Builder.of(MouthBlockEntity::new, ModBlocks.MOUTH_BLOCK.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TombBlockEntity>> TOMB = BLOCK_ENTITY_TYPES.register("tomb",
+            () -> BlockEntityType.Builder.of(TombBlockEntity::new,
+                    ModBlocks.TOMBS.stream().map(tomb -> (net.minecraft.world.level.block.Block) tomb.get()).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SarcophagusBlockEntity>> SARCOPHAGUS = BLOCK_ENTITY_TYPES.register("sarcophagus",
+            () -> BlockEntityType.Builder.of(SarcophagusBlockEntity::new,
+                    java.util.stream.Stream.concat(ModBlocks.SARCOPHAGI.stream().map(s -> (net.minecraft.world.level.block.Block) s.get()),
+                            ModBlocks.COFFINS.stream().map(c -> (net.minecraft.world.level.block.Block) c.get()))
+                            .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
 
     private ModBlockEntityTypes() {
     }

@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/sarcophagus/grand_desecrated/c1_d1_r1",
+  "textures": {
+    "t": "merlins_inferno:block/sarcophagus/grand_desecrated_dark_stone"
+  }
+}

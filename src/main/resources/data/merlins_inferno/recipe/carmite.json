@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "group": "carmite",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "merlins_inferno:cobbled_carmite"
+  },
+  "result": {
+    "id": "merlins_inferno:carmite"
+  }
+}

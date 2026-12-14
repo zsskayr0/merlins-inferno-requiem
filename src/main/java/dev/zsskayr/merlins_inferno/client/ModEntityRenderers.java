@@ -55,6 +55,7 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntityTypes.SACRED_CULTIST.get(), SacredCultistRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.TEMPLAR.get(), TemplarRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.CINDER.get(), CinderRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.HYDE.get(), HydeRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SACRED_PRIEST.get(), SacredPriestRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.ANDRAS.get(), AndrasRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.OSTARA.get(), OstaraRenderer::new);
@@ -63,6 +64,8 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntityTypes.ZAELDRIS_SPEAR.get(), ZaeldrisSpearRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.EXCALIBUR_AWAKENING.get(), ExcaliburAwakeningRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.DRYING_RACK.get(), DryingRackRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntityTypes.TOMB.get(), FuneraryRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntityTypes.SARCOPHAGUS.get(), FuneraryRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.HELL_FORGE.get(), context -> new HellForgeFuelRenderer());
         event.registerBlockEntityRenderer(ModBlockEntityTypes.PANDORA_BOX.get(), context -> new PandoraBoxRenderer());
         event.registerBlockEntityRenderer(ModBlockEntityTypes.SACRED_ALTAR.get(), context -> new CelestialAltarRenderer<>("celestial_altar"));
@@ -136,6 +139,8 @@ public final class ModEntityRenderers {
         event.registerSpriteSet(ModParticles.TATTERED_FEATHER.get(), FeatherParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SERAPH_FEATHER.get(), FeatherParticle.Provider::new);
         event.registerSpriteSet(ModParticles.FALLEN_FEATHER.get(), FeatherParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.WITCHLIGHT_FLAME_TYPE, net.minecraft.client.particle.FlameParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.SMALL_WITCHLIGHT_FLAME_TYPE, net.minecraft.client.particle.FlameParticle.SmallFlameProvider::new);
     }
 
     /**

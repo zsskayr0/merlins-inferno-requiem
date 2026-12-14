@@ -39,6 +39,7 @@ import dev.zsskayr.merlins_inferno.item.MinorSightPotionItem;
 import dev.zsskayr.merlins_inferno.item.GrimmoriumItem;
 import dev.zsskayr.merlins_inferno.item.OblivionKeyItem;
 import dev.zsskayr.merlins_inferno.item.PandoraBoxItem;
+import dev.zsskayr.merlins_inferno.item.SoulOfServingItem;
 import dev.zsskayr.merlins_inferno.item.ModTiers;
 
 /**
@@ -549,6 +550,31 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BLIGHTSTONE_SMALL_BRICK_SLAB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BLIGHTSTONE_SMALL_BRICK_SLAB);
     public static final DeferredItem<BlockItem> BLIGHTSTONE_SMALL_BRICK_WALL_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BLIGHTSTONE_SMALL_BRICK_WALL);
     public static final DeferredItem<BlockItem> CRACKED_BLIGHTSTONE_BRICKS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CRACKED_BLIGHTSTONE_BRICKS);
+    public static final DeferredItem<BlockItem> CARMITE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CARMITE);
+    public static final DeferredItem<BlockItem> CARMITE_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CARMITE_STAIRS);
+    public static final DeferredItem<BlockItem> CARMITE_SLAB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CARMITE_SLAB);
+    public static final DeferredItem<BlockItem> CARMITE_WALL_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CARMITE_WALL);
+    public static final DeferredItem<BlockItem> COBBLED_CARMITE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.COBBLED_CARMITE);
+    public static final DeferredItem<BlockItem> COBBLED_CARMITE_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.COBBLED_CARMITE_STAIRS);
+    public static final DeferredItem<BlockItem> COBBLED_CARMITE_SLAB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.COBBLED_CARMITE_SLAB);
+    public static final DeferredItem<BlockItem> COBBLED_CARMITE_WALL_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.COBBLED_CARMITE_WALL);
+    public static final DeferredItem<BlockItem> CARMITE_BRICKS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CARMITE_BRICKS);
+    public static final DeferredItem<BlockItem> CARMITE_BRICKS_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CARMITE_BRICKS_STAIRS);
+    public static final DeferredItem<BlockItem> CARMITE_BRICKS_SLAB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CARMITE_BRICKS_SLAB);
+    public static final DeferredItem<BlockItem> CARMITE_BRICKS_WALL_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CARMITE_BRICKS_WALL);
+    public static final DeferredItem<BlockItem> POLISHED_CARMITE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.POLISHED_CARMITE);
+    public static final DeferredItem<BlockItem> POLISHED_CARMITE_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.POLISHED_CARMITE_STAIRS);
+    public static final DeferredItem<BlockItem> POLISHED_CARMITE_SLAB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.POLISHED_CARMITE_SLAB);
+    public static final DeferredItem<BlockItem> POLISHED_CARMITE_WALL_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.POLISHED_CARMITE_WALL);
+    public static final DeferredItem<BlockItem> CERAMITE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CERAMITE);
+    public static final DeferredItem<BlockItem> CERAMITE_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CERAMITE_STAIRS);
+    public static final DeferredItem<BlockItem> CERAMITE_SLAB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CERAMITE_SLAB);
+    public static final DeferredItem<BlockItem> CHISELED_CERAMITE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CHISELED_CERAMITE);
+    public static final DeferredItem<BlockItem> CHISELED_CERAMITE_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CHISELED_CERAMITE_STAIRS);
+    public static final DeferredItem<BlockItem> CHISELED_CERAMITE_SLAB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CHISELED_CERAMITE_SLAB);
+    public static final DeferredItem<BlockItem> TILED_CERAMITE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.TILED_CERAMITE);
+    public static final DeferredItem<Item> CARMITE_POWDER = ITEMS.registerSimpleItem("carmite_powder", new Item.Properties());
+    public static final DeferredItem<Item> CERAMITE_POWDER = ITEMS.registerSimpleItem("ceramite_powder", new Item.Properties());
     public static final DeferredItem<BlockItem> ARGANITE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ARGANITE);
     public static final DeferredItem<BlockItem> MOSSY_ARGANITE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_ARGANITE);
     public static final DeferredItem<BlockItem> CASCADE_GRASS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CASCADE_GRASS);
@@ -607,7 +633,52 @@ public final class ModItems {
             () -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.GOTHIC_GATE.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> HELLGLASS_PANE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HELLGLASS_PANE, new Item.Properties().fireResistant());
     public static final DeferredItem<BlockItem> CHURCH_CANDELABRE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CHURCH_CANDELABRE);
-    public static final DeferredItem<BlockItem> CHURCH_TOMBSTONE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CHURCH_TOMBSTONE);
+    public static final DeferredItem<BlockItem> SMALL_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SMALL_TOMB);
+    public static final DeferredItem<BlockItem> MOSSY_SMALL_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_SMALL_TOMB);
+    public static final DeferredItem<BlockItem> DARK_SMALL_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_SMALL_TOMB);
+    public static final DeferredItem<BlockItem> MOSSY_DARK_SMALL_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_DARK_SMALL_TOMB);
+    public static final DeferredItem<BlockItem> STANDARD_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.STANDARD_TOMB);
+    public static final DeferredItem<BlockItem> MOSSY_STANDARD_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_STANDARD_TOMB);
+    public static final DeferredItem<BlockItem> DARK_STANDARD_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_STANDARD_TOMB);
+    public static final DeferredItem<BlockItem> MOSSY_DARK_STANDARD_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_DARK_STANDARD_TOMB);
+    public static final DeferredItem<BlockItem> GRAND_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.GRAND_TOMB);
+    public static final DeferredItem<BlockItem> MOSSY_GRAND_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_GRAND_TOMB);
+    public static final DeferredItem<BlockItem> DARK_GRAND_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_GRAND_TOMB);
+    public static final DeferredItem<BlockItem> MOSSY_DARK_GRAND_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_DARK_GRAND_TOMB);
+    public static final DeferredItem<BlockItem> MONUMENTAL_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MONUMENTAL_TOMB);
+    public static final DeferredItem<BlockItem> MOSSY_MONUMENTAL_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_MONUMENTAL_TOMB);
+    public static final DeferredItem<BlockItem> DARK_MONUMENTAL_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_MONUMENTAL_TOMB);
+    public static final DeferredItem<BlockItem> MOSSY_DARK_MONUMENTAL_TOMB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_DARK_MONUMENTAL_TOMB);
+    public static final java.util.List<DeferredItem<BlockItem>> TOMB_ITEMS = java.util.List.of(SMALL_TOMB_ITEM, MOSSY_SMALL_TOMB_ITEM, DARK_SMALL_TOMB_ITEM, MOSSY_DARK_SMALL_TOMB_ITEM, STANDARD_TOMB_ITEM, MOSSY_STANDARD_TOMB_ITEM, DARK_STANDARD_TOMB_ITEM, MOSSY_DARK_STANDARD_TOMB_ITEM, GRAND_TOMB_ITEM, MOSSY_GRAND_TOMB_ITEM, DARK_GRAND_TOMB_ITEM, MOSSY_DARK_GRAND_TOMB_ITEM, MONUMENTAL_TOMB_ITEM, MOSSY_MONUMENTAL_TOMB_ITEM, DARK_MONUMENTAL_TOMB_ITEM, MOSSY_DARK_MONUMENTAL_TOMB_ITEM);
+    public static final DeferredItem<BlockItem> STANDARD_SARCOPHAGUS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.STANDARD_SARCOPHAGUS);
+    public static final DeferredItem<BlockItem> MOSSY_STANDARD_SARCOPHAGUS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_STANDARD_SARCOPHAGUS);
+    public static final DeferredItem<BlockItem> DARK_STANDARD_SARCOPHAGUS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_STANDARD_SARCOPHAGUS);
+    public static final DeferredItem<BlockItem> MOSSY_DARK_STANDARD_SARCOPHAGUS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_DARK_STANDARD_SARCOPHAGUS);
+    public static final DeferredItem<BlockItem> GRAND_SARCOPHAGUS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.GRAND_SARCOPHAGUS);
+    public static final DeferredItem<BlockItem> MOSSY_GRAND_SARCOPHAGUS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_GRAND_SARCOPHAGUS);
+    public static final DeferredItem<BlockItem> DARK_GRAND_SARCOPHAGUS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_GRAND_SARCOPHAGUS);
+    public static final DeferredItem<BlockItem> MOSSY_DARK_GRAND_SARCOPHAGUS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_DARK_GRAND_SARCOPHAGUS);
+    public static final DeferredItem<BlockItem> MONUMENTAL_SARCOPHAGUS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MONUMENTAL_SARCOPHAGUS);
+    public static final DeferredItem<BlockItem> MOSSY_MONUMENTAL_SARCOPHAGUS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_MONUMENTAL_SARCOPHAGUS);
+    public static final DeferredItem<BlockItem> DARK_MONUMENTAL_SARCOPHAGUS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_MONUMENTAL_SARCOPHAGUS);
+    public static final DeferredItem<BlockItem> MOSSY_DARK_MONUMENTAL_SARCOPHAGUS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_DARK_MONUMENTAL_SARCOPHAGUS);
+    public static final DeferredItem<BlockItem> SPRUCE_COFFIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SPRUCE_COFFIN);
+    public static final DeferredItem<BlockItem> DARK_OAK_COFFIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_OAK_COFFIN);
+    public static final DeferredItem<BlockItem> BRIARWOOD_COFFIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_COFFIN);
+    public static final DeferredItem<BlockItem> ROTTEN_COFFIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ROTTEN_COFFIN);
+    public static final DeferredItem<BlockItem> SPRUCE_GRATED_COFFIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SPRUCE_GRATED_COFFIN);
+    public static final DeferredItem<BlockItem> DARK_OAK_GRATED_COFFIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_OAK_GRATED_COFFIN);
+    public static final DeferredItem<BlockItem> BRIARWOOD_GRATED_COFFIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_GRATED_COFFIN);
+    public static final DeferredItem<BlockItem> ROTTEN_GRATED_COFFIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ROTTEN_GRATED_COFFIN);
+    public static final DeferredItem<BlockItem> SPRUCE_PLAIN_COFFIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SPRUCE_PLAIN_COFFIN);
+    public static final DeferredItem<BlockItem> DARK_OAK_PLAIN_COFFIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_OAK_PLAIN_COFFIN);
+    public static final DeferredItem<BlockItem> BRIARWOOD_PLAIN_COFFIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRIARWOOD_PLAIN_COFFIN);
+    public static final DeferredItem<BlockItem> ROTTEN_PLAIN_COFFIN_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ROTTEN_PLAIN_COFFIN);
+    public static final java.util.List<DeferredItem<BlockItem>> COFFIN_ITEMS = java.util.List.of(
+            SPRUCE_COFFIN_ITEM, DARK_OAK_COFFIN_ITEM, BRIARWOOD_COFFIN_ITEM, ROTTEN_COFFIN_ITEM,
+            SPRUCE_GRATED_COFFIN_ITEM, DARK_OAK_GRATED_COFFIN_ITEM, BRIARWOOD_GRATED_COFFIN_ITEM, ROTTEN_GRATED_COFFIN_ITEM,
+            SPRUCE_PLAIN_COFFIN_ITEM, DARK_OAK_PLAIN_COFFIN_ITEM, BRIARWOOD_PLAIN_COFFIN_ITEM, ROTTEN_PLAIN_COFFIN_ITEM);
+    public static final java.util.List<DeferredItem<BlockItem>> SARCOPHAGUS_ITEMS = java.util.List.of(STANDARD_SARCOPHAGUS_ITEM, MOSSY_STANDARD_SARCOPHAGUS_ITEM, DARK_STANDARD_SARCOPHAGUS_ITEM, MOSSY_DARK_STANDARD_SARCOPHAGUS_ITEM, GRAND_SARCOPHAGUS_ITEM, MOSSY_GRAND_SARCOPHAGUS_ITEM, DARK_GRAND_SARCOPHAGUS_ITEM, MOSSY_DARK_GRAND_SARCOPHAGUS_ITEM, MONUMENTAL_SARCOPHAGUS_ITEM, MOSSY_MONUMENTAL_SARCOPHAGUS_ITEM, DARK_MONUMENTAL_SARCOPHAGUS_ITEM, MOSSY_DARK_MONUMENTAL_SARCOPHAGUS_ITEM);
     // Rare result of feeding the Mouth Block (see MouthBlock); the heart of the Hell Sight.
     public static final DeferredItem<Item> WEEPING_EYE = ITEMS.registerSimpleItem("weeping_eye", new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant());
     public static final DeferredItem<BlockItem> CHARRED_FLESH_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CHARRED_FLESH);
@@ -682,6 +753,8 @@ public final class ModItems {
             props -> new DeferredSpawnEggItem(ModEntityTypes.OSTARA, 0x5FA85F, 0xF2B8D0, props));
     public static final DeferredItem<DeferredSpawnEggItem> DRUID_SPAWN_EGG = ITEMS.registerItem("druid_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.DRUID, 0x4A6B3D, 0xC9A66B, props));
+    public static final DeferredItem<DeferredSpawnEggItem> HYDE_SPAWN_EGG = ITEMS.registerItem("hyde_spawn_egg",
+            props -> new DeferredSpawnEggItem(ModEntityTypes.HYDE, 0x302C38, 0xD65942, props));
 
     // --- Circle 1 -> 2: the three boss key items (one per route) and the Pandora Box they are offered to.
     // Each route boss drops its Soul as the key: Andras the Soul of Avarice, Ostara the Soul of Spring, Elias the Soul of Vigil.
@@ -689,6 +762,20 @@ public final class ModItems {
     public static final DeferredItem<Item> SOUL_OF_SPRING = ITEMS.registerSimpleItem("soul_of_spring",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
     public static final DeferredItem<Item> SOUL_OF_VIGIL = ITEMS.registerSimpleItem("soul_of_vigil",
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<Item> SOUL_OF_SORROW = ITEMS.registerSimpleItem("soul_of_sorrow",
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<SoulOfServingItem> SOUL_OF_SERVING = ITEMS.registerItem("soul_of_serving",
+            SoulOfServingItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<Item> GRACE_OF_REVELATION = ITEMS.registerSimpleItem("grace_of_revelation",
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<Item> GRACE_OF_DEVOTION = ITEMS.registerSimpleItem("grace_of_devotion",
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<Item> GRACE_OF_RUIN = ITEMS.registerSimpleItem("grace_of_ruin",
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<Item> GRACE_OF_SEVERANCE = ITEMS.registerSimpleItem("grace_of_severance",
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<Item> GRACE_OF_SILENCE = ITEMS.registerSimpleItem("grace_of_silence",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
     /** Ostara's fruit, no longer a key: an enchanted golden apple's blessings for twenty minutes. */
     public static final DeferredItem<Item> EVES_SECRET = ITEMS.registerSimpleItem("eves_secret",
@@ -1031,6 +1118,9 @@ public final class ModItems {
         }
         ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "raw_paragonium"), RAW_PARAGON.getId());
         ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "raw_paragonium_block"), RAW_PARAGON_BLOCK_ITEM.getId());
+        // The Church Tombstone gave way to the Gloommire tombs.
+        ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "church_tombstone"), SMALL_TOMB_ITEM.getId());
+        WitchlightCollection.bootstrap();
         ITEMS.register(modEventBus);
     }
 }

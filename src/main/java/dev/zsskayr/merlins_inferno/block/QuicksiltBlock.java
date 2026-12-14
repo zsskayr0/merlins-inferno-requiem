@@ -1,5 +1,6 @@
 package dev.zsskayr.merlins_inferno.block;
 
+import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -33,7 +34,8 @@ public class QuicksiltBlock extends Block {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        if (context instanceof EntityCollisionContext entityContext && entityContext.getEntity() instanceof LivingEntity) {
+        if (context instanceof EntityCollisionContext entityContext && entityContext.getEntity() instanceof LivingEntity living
+                && !(living instanceof HydeEntity)) {
             return Shapes.empty();
         }
         return Shapes.block();
@@ -46,7 +48,7 @@ public class QuicksiltBlock extends Block {
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!(entity instanceof LivingEntity)) {
+        if (!(entity instanceof LivingEntity) || entity instanceof HydeEntity) {
             return;
         }
         entity.makeStuckInBlock(state, HOLD);
@@ -57,6 +59,7 @@ public class QuicksiltBlock extends Block {
 
     @Override
     public boolean isLadder(BlockState state, LevelReader level, BlockPos pos, LivingEntity entity) {
+        if (entity instanceof HydeEntity) return false;
         // climbing only works pressed against firm ground: the bank of the pocket, not more silt
         for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
             BlockState beside = level.getBlockState(pos.relative(side));

@@ -1,0 +1,6 @@
+{
+  "parent": "merlins_inferno:block/tomb/small_skull_slab/item",
+  "textures": {
+    "t": "merlins_inferno:block/tomb/small_skull_slab_mossy_dark_stone"
+  }
+}

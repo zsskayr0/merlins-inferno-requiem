@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "merlins_inferno:block/deathbell_bottom"
+    },
+    "half=upper": {
+      "model": "merlins_inferno:block/deathbell_top"
+    }
+  }
+}

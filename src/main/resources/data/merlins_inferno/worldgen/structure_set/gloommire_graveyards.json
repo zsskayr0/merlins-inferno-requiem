@@ -1,0 +1,38 @@
+{
+  "structures": [
+    {
+      "structure": "merlins_inferno:gloommire_graveyard_small_01",
+      "weight": 3
+    },
+    {
+      "structure": "merlins_inferno:gloommire_graveyard_small_02",
+      "weight": 3
+    },
+    {
+      "structure": "merlins_inferno:gloommire_graveyard_small_03",
+      "weight": 3
+    },
+    {
+      "structure": "merlins_inferno:gloommire_graveyard_small_04",
+      "weight": 3
+    },
+    {
+      "structure": "merlins_inferno:gloommire_graveyard_medium_01",
+      "weight": 2
+    },
+    {
+      "structure": "merlins_inferno:gloommire_graveyard_medium_03",
+      "weight": 2
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 6,
+    "salt": 291847365,
+    "exclusion_zone": {
+      "other_set": "merlins_inferno:gloommire_catacombs",
+      "chunk_count": 5
+    }
+  }
+}
