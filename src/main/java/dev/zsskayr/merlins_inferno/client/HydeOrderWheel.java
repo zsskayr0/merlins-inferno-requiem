@@ -62,6 +62,11 @@ public final class HydeOrderWheel extends Screen {
         return ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "textures/gui/mount_hud/" + path + ".png");
     }
 
+    private static boolean reserved(Minecraft mc) {
+        return mc.options.keyShift.isDown() || Screen.hasShiftDown()
+                || (mc.player != null && mc.player.isSecondaryUseActive());
+    }
+
     @SubscribeEvent
     static void button(InputEvent.MouseButton.Pre event) {
         Minecraft mc = Minecraft.getInstance();
@@ -69,16 +74,18 @@ public final class HydeOrderWheel extends Screen {
         if (event.getAction() == GLFW.GLFW_RELEASE && pending != null && event.getButton() == pending.button) {
             Press click = pending;
             pending = null;
-            if (Util.getMillis() - click.start < HOLD_MS) click.send(mc, -1);
+            if (Util.getMillis() - click.start < HOLD_MS && click.valid(mc) && !reserved(mc) && mc.gameMode != null) {
+                var result = mc.gameMode.interact(mc.player, click.target, InteractionHand.MAIN_HAND);
+                if (result.shouldSwing()) mc.player.swing(InteractionHand.MAIN_HAND);
+            }
             return;
         }
         if (event.getAction() != GLFW.GLFW_PRESS || !mc.options.keyUse.matchesMouse(event.getButton())
                 || mc.player == null || mc.player.isUsingItem() || !mc.mouseHandler.isMouseGrabbed()
-                || !(mc.options.keyShift.isDown() || Screen.hasShiftDown())
                 || !(mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof HydeEntity hyde)
                 || !hyde.canReceiveOrder(mc.player)) return;
-        // Consume the press before vanilla use starts repeating or cycles the order.
-        pending = new Press(hyde, event.getButton(), Util.getMillis());
+        // Defer mounting until release so holding use cannot mount before the wheel opens.
+        pending = reserved(mc) ? null : new Press(hyde, event.getButton(), Util.getMillis());
         event.setCanceled(true);
     }
 
@@ -86,13 +93,13 @@ public final class HydeOrderWheel extends Screen {
     static void tickPress(ClientTickEvent.Post event) {
         if (pending == null) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen != null || !pending.valid(mc)
+        if (mc.screen != null || !pending.valid(mc) || reserved(mc)
                 || GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), pending.button) != GLFW.GLFW_PRESS) {
             pending = null;
         } else if (Util.getMillis() - pending.start >= HOLD_MS) {
             Press held = pending;
             pending = null;
-            if (mc.options.keyShift.isDown() || Screen.hasShiftDown()) mc.setScreen(new HydeOrderWheel(held));
+            mc.setScreen(new HydeOrderWheel(held));
         }
     }
 

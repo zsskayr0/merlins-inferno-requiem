@@ -329,9 +329,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
 
     public void receiveOrder(Player player, int choice) {
         if (level().isClientSide || !canReceiveOrder(player)) return;
-        var orders = HydeBehaviour.Order.values();
-        if (choice == -1) behaviour.command(player);
-        else if (choice >= 0 && choice < orders.length) behaviour.command(player, orders[choice]);
+        if (choice >= 0 && choice < ORDERS.length) behaviour.command(player, ORDERS[choice]);
     }
 
     @Override public InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -361,8 +359,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
                 player.getInventory().placeItemBackInInventory(removed);
             }
         } else if (player.isSecondaryUseActive()) {
-            if (!empty) return InteractionResult.PASS;
-            if (!level().isClientSide) behaviour.command(player);
+            return InteractionResult.PASS;
         } else if (!level().isClientSide) {
             getNavigation().stop();
             inputs.clear();

@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/** -1 cycles the existing order, otherwise the index selects a specific order. */
+/** Only a direct selection from the command wheel sends an order. */
 public record HydeOrderPayload(int entityId, int choice) implements CustomPacketPayload {
     public static final Type<HydeOrderPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_order"));

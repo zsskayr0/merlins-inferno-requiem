@@ -141,16 +141,6 @@ public final class HydeBehaviour {
         mob.getNavigation().stop();
     }
 
-    public void command(Player owner) {
-        command(owner, switch (order) {
-            case STAY -> Order.FOLLOW;
-            case FOLLOW -> Order.GUARD.available(bond.friendship())
-                    ? Order.GUARD : Order.WANDER;
-            case GUARD -> Order.WANDER;
-            case WANDER -> Order.STAY;
-        });
-    }
-
     public void command(Player owner, Order requested) {
         if (!requested.available(bond.friendship())) return;
         following = null;
