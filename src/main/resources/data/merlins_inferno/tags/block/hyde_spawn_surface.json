@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "merlins_inferno:blightstone",
+    "merlins_inferno:blightstone_nylium",
+    "#minecraft:base_stone_nether",
+    "#minecraft:nylium",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil",
+    "minecraft:gravel"
+  ]
+}

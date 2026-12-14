@@ -1,0 +1,50 @@
+{
+  "_comment": "Provisional design values for wild Hydes in Oblivion. Every field is optional; missing ones use the built-in defaults (HydeHabitat.DEFAULT). Times are in ticks (24000 = one in-game day) and only pass while the area is loaded.",
+  "dimensions": ["merlins_inferno:oblivion"],
+  "biomes": "#merlins_inferno:hyde_habitat",
+  "surfaces": "#merlins_inferno:hyde_spawn_surface",
+  "min_y": 36,
+  "max_y": 210,
+  "max_block_light": 7,
+  "min_circle": 2,
+  "wanderers": {
+    "chance": 0.35,
+    "juvenile_chance": 0.25,
+    "spacing": 64,
+    "tamed_clearance": 48
+  },
+  "groups": {
+    "social_weights": {
+      "solitary_adult": 50,
+      "solitary_juvenile": 22,
+      "mother_and_offspring": 20,
+      "breeding_pair": 8
+    },
+    "twin_chance": 0.35,
+    "vacant_den_chance": 0.2,
+    "phenotype_weights": {"basalt": 1, "quartz": 1, "carmite": 1},
+    "inherit_chance": 0.9
+  },
+  "territory": {
+    "den_radius": 20,
+    "range_radius": 40,
+    "recolonize_cooldown": 72000,
+    "recolonize_chance": 0.35,
+    "settler_min_distance": 40,
+    "settler_max_distance": 112,
+    "disturbance_limit": 6,
+    "resident_timeout": 168000
+  },
+  "life": {
+    "wild_maturity": 96000,
+    "gestation": 24000,
+    "birth_cooldown": 96000,
+    "max_residents": 3,
+    "conceive_chance": 0.25
+  },
+  "hunting": {
+    "satiety_min": 3600,
+    "satiety_max": 9600,
+    "chase_ticks": 240
+  }
+}
