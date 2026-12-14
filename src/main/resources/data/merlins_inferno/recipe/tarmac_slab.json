@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TTT"
+  ],
+  "key": {
+    "T": {
+      "item": "merlins_inferno:tarmac"
+    }
+  },
+  "result": {
+    "id": "merlins_inferno:tarmac_slab",
+    "count": 6
+  }
+}

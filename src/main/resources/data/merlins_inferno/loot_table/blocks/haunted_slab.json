@@ -11,7 +11,23 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "merlins_inferno:haunted_slab"
+          "name": "merlins_inferno:haunted_slab",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 2.0,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "merlins_inferno:haunted_slab",
+                  "properties": {
+                    "type": "double"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "rolls": 1.0

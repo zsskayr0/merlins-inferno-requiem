@@ -949,7 +949,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     /** Like Soul Speed, a hop keeps what the ground underneath gave. */
     private void updateRoad() {
         if (!onGround()) return;
-        onRoad = level().getBlockState(getBlockPosBelowThatAffectsMyMovement()).is(ModTags.Blocks.HYDE_ROAD);
+        onRoad = level().getBlockState(getOnPos()).is(ModTags.Blocks.HYDE_ROAD);
         effort.road(onRoad);
     }
 

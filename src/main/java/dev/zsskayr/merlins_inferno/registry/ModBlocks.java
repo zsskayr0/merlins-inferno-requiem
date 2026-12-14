@@ -987,6 +987,10 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> TARMAC = BLOCKS.registerBlock("tarmac",
             Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops().strength(1.8F, 6.0F));
+    public static final DeferredBlock<SlabBlock> TARMAC_SLAB = BLOCKS.registerBlock("tarmac_slab",
+            SlabBlock::new, cementProperties(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<StairBlock> TARMAC_STAIRS = BLOCKS.registerBlock("tarmac_stairs",
+            props -> new StairBlock(TARMAC.get().defaultBlockState(), props), cementProperties(MapColor.COLOR_BLACK));
     public static final DeferredBlock<Block> GRAVE_SANDSTONE = BLOCKS.registerBlock("grave_sandstone",
             Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops().strength(0.8F));

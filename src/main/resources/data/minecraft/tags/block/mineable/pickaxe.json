@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "merlins_inferno:tarmac_slab",
+    "merlins_inferno:tarmac_stairs",
     "merlins_inferno:cement",
     "merlins_inferno:white_cement",
     "merlins_inferno:orange_cement",

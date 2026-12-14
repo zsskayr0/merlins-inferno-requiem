@@ -117,7 +117,7 @@ public final class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.ASHWOOD_PLANKS.get());
         dropSelf(ModBlocks.ASHWOOD_SAPLING.get());
         dropSelf(ModBlocks.ASHWOOD_STAIRS.get());
-        dropSelf(ModBlocks.ASHWOOD_SLAB.get());
+        add(ModBlocks.ASHWOOD_SLAB.get(), createSlabItemTable(ModBlocks.ASHWOOD_SLAB.get()));
         dropSelf(ModBlocks.ASHWOOD_FENCE.get());
         dropSelf(ModBlocks.STRIPPED_ASHWOOD_LOG.get());
         dropSelf(ModBlocks.STRIPPED_ASHWOOD_WOOD.get());
