@@ -17,6 +17,7 @@
   ],
   "client": [
     "MinecraftMixin",
+    "ChatLinesAccessor",
     "HydeKeyMappingMixin",
     "HydeMountHintMixin",
     "EntityRenderDispatcherMixin",

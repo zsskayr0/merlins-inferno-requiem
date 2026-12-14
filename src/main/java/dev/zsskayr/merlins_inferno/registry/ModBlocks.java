@@ -963,6 +963,30 @@ public final class ModBlocks {
             props -> new net.minecraft.world.level.block.ColoredFallingBlock(new net.minecraft.util.ColorRGBA(0xA89F94), props),
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).instrument(NoteBlockInstrument.SNARE)
                     .strength(0.5F).sound(SoundType.SAND));
+    // Road making: the powder sets into cement by itself, and cement is what tarmac is bound with.
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.CementPowderBlock> CEMENT_POWDER = BLOCKS.registerBlock("cement_powder",
+            dev.zsskayr.merlins_inferno.block.CementPowderBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE)
+                    .instrument(NoteBlockInstrument.SNARE).randomTicks().strength(0.5F).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> CEMENT = BLOCKS.registerBlock("cement",
+            Block::new, cementProperties(MapColor.TERRACOTTA_WHITE));
+    /** Cured cement dyed for building. Only the natural one binds tarmac. */
+    public static final java.util.Map<net.minecraft.world.item.DyeColor, DeferredBlock<Block>> COLORED_CEMENT = coloredCement();
+
+    private static BlockBehaviour.Properties cementProperties(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).instrument(NoteBlockInstrument.BASEDRUM)
+                .requiresCorrectToolForDrops().strength(1.8F, 6.0F);
+    }
+
+    private static java.util.Map<net.minecraft.world.item.DyeColor, DeferredBlock<Block>> coloredCement() {
+        var blocks = new java.util.EnumMap<net.minecraft.world.item.DyeColor, DeferredBlock<Block>>(net.minecraft.world.item.DyeColor.class);
+        for (var dye : net.minecraft.world.item.DyeColor.values()) {
+            blocks.put(dye, BLOCKS.registerBlock(dye.getName() + "_cement", Block::new, cementProperties(dye.getMapColor())));
+        }
+        return java.util.Collections.unmodifiableMap(blocks);
+    }
+    public static final DeferredBlock<Block> TARMAC = BLOCKS.registerBlock("tarmac",
+            Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM)
+                    .requiresCorrectToolForDrops().strength(1.8F, 6.0F));
     public static final DeferredBlock<Block> GRAVE_SANDSTONE = BLOCKS.registerBlock("grave_sandstone",
             Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops().strength(0.8F));

@@ -34,7 +34,11 @@ public final class HydeLocomotion {
         }
     }
     private static final double DRIFT_MIN = .35; // above the trot, so Shift at a trot only slows to a walk
-    private static final double LOSE_PACE = .012, COAST = .018;
+    private static final double CHARGE_BOOST = 1.4;
+    /** What a road gives: a faster sprint, a smaller gain on the charge, and more grip to get there and to steer. */
+    public static final double ROAD_SPRINT = 1.8, ROAD_CHARGE = 1.4;
+    private static final double ROAD_GRIP = 1.25;
+    private static final double LOSE_PACE = .045, COAST = .09;
     private static final double DRIFT_TURN = 14;
     private static final double DRIFT_RETENTION = .986;
     private HydeLocomotion() {}
@@ -63,6 +67,11 @@ public final class HydeLocomotion {
 
     public static Motion step(Motion old, Intent raw, boolean grounded, double traction, double speedScale,
                               Jump arc, double sprintSpeed) {
+        return step(old, raw, grounded, traction, speedScale, arc, sprintSpeed, false);
+    }
+
+    public static Motion step(Motion old, Intent raw, boolean grounded, double traction, double speedScale,
+                              Jump arc, double sprintSpeed, boolean road) {
         Intent in = raw.sanitized();
         traction = clamp(traction, .45, 1.3);
         speedScale = clamp(speedScale, .1, 1.5);
@@ -73,6 +82,10 @@ public final class HydeLocomotion {
         double targetSpeed = (in.forward <= 0 ? WALK_SPEED : in.sprint ? sprintSpeed : in.run ? RUN_SPEED : WALK_SPEED)
                 * speedScale * Math.min(1, Math.hypot(in.forward, in.strafe));
         if (in.forward < 0) targetSpeed *= .55;
+        else if (road && in.forward > 0 && in.sprint) targetSpeed *= ROAD_SPRINT;
+        double grip = road ? ROAD_GRIP : 1;
+        // Stopping from road pace takes as long as stopping from a sprint anywhere else.
+        double weight = road ? ROAD_SPRINT : 1;
         double heading = Math.toDegrees(Math.atan2(-old.x, old.z));
         double bend = wrap(in.yaw - heading - Math.toDegrees(Math.atan2(in.strafe, Math.max(0, in.forward))));
         boolean drifting = grounded && in.drift && !brake && in.forward >= 0
@@ -100,17 +113,17 @@ public final class HydeLocomotion {
                 double target = targetSpeed;
                 double desired = Math.atan2(dz, dx);
                 double direction = speed < .1 ? desired : approachRadians(Math.atan2(z, x), desired,
-                        Math.toRadians((speed < .35 ? 65 : 11) * traction));
+                        Math.toRadians((speed < .35 ? 65 : 11) * traction * grip));
                 // Sharp reversals dissipate momentum rather than sliding indefinitely at full speed.
                 double alignment = Math.cos(desired - direction);
                 target *= Math.max(.18, alignment);
                 // Picking up pace is brisk, shedding it is not: the weight carries on.
-                speed = approach(speed, target, (target < speed ? LOSE_PACE : .045) * traction);
+                speed = approach(speed, target, (target < speed ? LOSE_PACE * weight : .045 * grip) * traction);
                 x = Math.cos(direction) * speed;
                 z = Math.sin(direction) * speed;
                 state = gait(speed);
             } else {
-                speed = Math.max(0, speed - (brake ? .075 : COAST) * traction);
+                speed = Math.max(0, speed - (brake ? .13 : COAST) * weight * traction);
                 double previous = Math.hypot(x, z);
                 x = previous > 0 ? x * speed / previous : 0;
                 z = previous > 0 ? z * speed / previous : 0;
@@ -161,9 +174,15 @@ public final class HydeLocomotion {
         }
         return new Motion(x, y, z, yaw, state, request, used);
     }
-    public static Motion charge(Motion old, float aim, double scale) {
-        float yaw = (float)approachAngle(old.yaw, aim, 2.5);
-        double speed = Math.min(1.30 * clamp(scale, .1, 1.15), Math.hypot(old.x, old.z) + .03);
+    /** A boost over the sprint: it leaps to 1.4 times the individual's own top speed. */
+    public static Motion charge(Motion old, float aim, double sprintSpeed, double scale) {
+        return charge(old, aim, sprintSpeed, scale, false);
+    }
+
+    public static Motion charge(Motion old, float aim, double sprintSpeed, double scale, boolean road) {
+        float yaw = (float)approachAngle(old.yaw, aim, 9);
+        double speed = approach(Math.hypot(old.x, old.z), sprintSpeed * CHARGE_BOOST * (road ? ROAD_CHARGE : 1) * clamp(scale, .1, 1.5),
+                road ? .12 * ROAD_GRIP : .12);
         double radians = Math.toRadians(yaw);
         return new Motion(-Math.sin(radians) * speed, -.08, Math.cos(radians) * speed, yaw,
                 HydeMovementState.CHARGE, false, 0);

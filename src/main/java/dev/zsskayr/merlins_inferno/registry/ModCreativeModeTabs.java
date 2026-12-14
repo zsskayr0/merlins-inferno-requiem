@@ -345,6 +345,10 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.MONAZITE.get());
                         output.accept(ModItems.MONAZITE_BLOCK_ITEM.get());
                         output.accept(ModItems.RARE_EARTH_ELEMENT.get());
+                        output.accept(ModItems.CEMENT_POWDER_ITEM.get());
+                        output.accept(ModItems.CEMENT_ITEM.get());
+                        ModItems.COLORED_CEMENT_ITEMS.forEach(item -> output.accept(item.get()));
+                        output.accept(ModItems.TARMAC_ITEM.get());
                         output.accept(ModItems.GRAVE_SAND_ITEM.get());
                         output.accept(ModItems.GRAVE_SANDSTONE_ITEM.get());
                         output.accept(ModItems.CRYPT_GLASS_ITEM.get());

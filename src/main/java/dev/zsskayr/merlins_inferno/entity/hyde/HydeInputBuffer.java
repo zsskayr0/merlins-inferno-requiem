@@ -34,6 +34,8 @@ public final class HydeInputBuffer {
         return latest != null && now >= timestamp && now - timestamp <= TIMEOUT;
     }
 
+    public boolean chargeHeld(long now) { return fresh(now) && (held & CHARGE) != 0; }
+
     public Jump charging(long now) {
         return jumpStart < 0 ? Jump.NONE : Jump.forTicks(now - jumpStart);
     }

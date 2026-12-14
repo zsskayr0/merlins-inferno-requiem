@@ -70,6 +70,10 @@ public final class ModTags {
         public static final TagKey<EntityType<?>> RIGID_MOBS = TagKey.create(Registries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "rigid_mobs"));
 
+        /** The meat animals a wild Hyde hunts. */
+        public static final TagKey<EntityType<?>> HYDE_PREY = TagKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_prey"));
+
         /**
          * Demons (the Imp so far; future demons join here): take extra damage from Seraphium
          * weapons - see {@code event.SeraphiumCombatHandler}.
@@ -111,6 +115,9 @@ public final class ModTags {
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "circle_3_locked"));
 
         /** Where Haunted Trees grow, in worldgen and from a sapling: netherrack and the nyliums. */
+        /** Ground a Hyde runs faster and cheaper on. */
+        public static final TagKey<Block> HYDE_ROAD = TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_road"));
         public static final TagKey<Block> HAUNTED_TREE_SOIL = TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "haunted_tree_soil"));
 

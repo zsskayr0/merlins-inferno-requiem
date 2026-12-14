@@ -1,11 +1,17 @@
 package dev.zsskayr.merlins_inferno.entity.hyde;
 
+import net.minecraft.world.entity.decoration.ArmorStand;
+import dev.zsskayr.merlins_inferno.registry.ModTags;
+import dev.zsskayr.merlins_inferno.entity.TemplarEntity;
+import net.minecraft.world.entity.animal.Animal;
+import java.util.function.Predicate;
 import dev.zsskayr.merlins_inferno.attachment.ProgressionHelper;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond;
 import dev.zsskayr.merlins_inferno.portal.OblivionDimension;
 import java.util.Comparator;
 import java.util.UUID;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -22,7 +28,13 @@ import net.minecraft.world.phys.Vec3;
 
 /** Server-side encounter, companion orders and strike resolution. Motion remains in travel. */
 public final class HydeBehaviour {
-    private enum Order { STAY, FOLLOW, GUARD, WANDER }
+    public enum Order {
+        STAY, FOLLOW, GUARD, WANDER;
+
+        public boolean available(CreatureBond.Friendship bond) {
+            return this != GUARD || bond.ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal();
+        }
+    }
     private BlockPos wanderCenter;
     private int wanderDelay, idleTicks, poseTicks;
     private boolean ownerNear, orderChanged;
@@ -35,6 +47,7 @@ public final class HydeBehaviour {
     private final HydeResolve resolve = new HydeResolve();
     private HydeResolve.Temper temper;
     private Order order = Order.STAY;
+    public Order order() { return order; }
     private UUID opponent;
     private BlockPos home, landmark;
     private int warning, youth, retreat, careDelay;
@@ -115,24 +128,33 @@ public final class HydeBehaviour {
         }
     }
 
+    private static final double HUNT_RANGE = 16;
+    private LivingEntity quarry;
+
     private void resetEncounter() {
         resolve.cancel();
         opponent = null;
         prey = null;
+        quarry = null;
         warning = 0;
         attack.cancel();
         mob.getNavigation().stop();
     }
 
     public void command(Player owner) {
-        following = null;
-        order = switch (order) {
+        command(owner, switch (order) {
             case STAY -> Order.FOLLOW;
-            case FOLLOW -> bond.friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal()
+            case FOLLOW -> Order.GUARD.available(bond.friendship())
                     ? Order.GUARD : Order.WANDER;
             case GUARD -> Order.WANDER;
             case WANDER -> Order.STAY;
-        };
+        });
+    }
+
+    public void command(Player owner, Order requested) {
+        if (!requested.available(bond.friendship())) return;
+        following = null;
+        order = requested;
         wanderCenter = order == Order.WANDER ? mob.blockPosition() : null;
         orderChanged = true;
         wanderDelay = 40;
@@ -140,11 +162,14 @@ public final class HydeBehaviour {
         tell(owner, "order." + order.name().toLowerCase(java.util.Locale.ROOT), temper(), bond.friendship(), effort.build());
     }
 
-    public boolean care() {
-        if (careDelay > 0 || mob.getHealth() >= mob.getMaxHealth()) return false;
-        mob.heal(5);
-        careDelay = 200;
-        share(CreatureBond.Experience.CARE);
+    /** Every meal heals; only one in ten seconds counts towards the bond. */
+    public boolean care(float healing) {
+        if (healing <= 0 || mob.getHealth() >= mob.getMaxHealth()) return false;
+        mob.heal(healing);
+        if (careDelay == 0) {
+            careDelay = 200;
+            share(CreatureBond.Experience.CARE);
+        }
         return true;
     }
 
@@ -159,9 +184,25 @@ public final class HydeBehaviour {
     }
 
     private boolean hostile(LivingEntity target, Player owner) {
-        return target instanceof Enemy && !(target instanceof OwnableEntity) && target.isAlive()
+        return (target instanceof Enemy || aggressor(target, owner)) && !(target instanceof OwnableEntity) && target.isAlive()
                 && !target.isInvulnerable() && mob.canAttack(target) && !mob.isAlliedTo(target)
                 && (owner == null || !owner.isAlliedTo(target) && owner.canAttack(target));
+    }
+
+    /** A mob that is after the Hyde or its owner is an enemy, whatever the game files it as (Templars are not monsters). */
+    private boolean aggressor(LivingEntity target, Player owner) {
+        if (!(target instanceof Mob other)) return false;
+        return other.getTarget() == mob || mob.getLastHurtByMob() == other
+                || owner != null && (other.getTarget() == owner || owner.getLastHurtByMob() == other);
+    }
+
+    /** The jaws and horns are wide: up to two more foes in front take the same blow. */
+    private void sweep(LivingEntity aimed, Vec3 direction, double reach, Predicate<LivingEntity> foe) {
+        mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(reach),
+                        target -> target != aimed && foe.test(target) && inArc(target, direction, reach)).stream()
+                .sorted(Comparator.comparingDouble(mob::distanceToSqr)).limit(2).forEach(target -> {
+                    if (mob.doHurtTarget(target) && !target.isAlive() && mob.owned()) share(CreatureBond.Experience.DEFEND);
+                });
     }
 
     private boolean inArc(LivingEntity target, Vec3 direction, double reach) {
@@ -170,18 +211,47 @@ public final class HydeBehaviour {
                 && mob.hasLineOfSight(target);
     }
 
-    /** Charge stops on its first contact. No client target, damage, or player hit list. */
-    public boolean mountedHit(Player rider, boolean charge, double speed) {
+    /** What the rider can bite or run over: any creature, peaceful or not. Only players and pets are spared. */
+    private boolean fairGame(LivingEntity target, Player rider) {
+        return target != mob && target != rider && !(target instanceof Player)
+                && !(target instanceof ArmorStand) && !(target instanceof OwnableEntity owned && owned.getOwnerUUID() != null)
+                && target.isAlive() && !target.isInvulnerable() && mob.canAttack(target)
+                && !mob.isAlliedTo(target) && !rider.isAlliedTo(target);
+    }
+
+    /** At the deepest bond the charge hits half again as hard and sets what it runs over on fire. */
+    private static final float BONDED_CHARGE = 1.5F;
+    private static final int BONDED_BURN = 5;
+
+    /** A charge does not stop for what it meets: everything ahead is hit and thrown aside. */
+    public void ram(Player rider, double speed) {
+        boolean bonded = bond.friendship() == CreatureBond.Friendship.BONDED;
         Vec3 direction = mob.getForward().multiply(1, 0, 1).normalize();
-        double reach = charge ? 2.35 : 2.65;
+        for (LivingEntity victim : mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(2.6),
+                target -> fairGame(target, rider) && inArc(target, direction, 2.6))) {
+            // The victim's own hurt cooldown keeps one pass from counting more than once.
+            float damage = (float)HydeAttack.damage(speed) * (bonded ? BONDED_CHARGE : 1);
+            // Alight before the blow: what dies of it has to be burning for its meat to drop cooked.
+            if (bonded) victim.igniteForSeconds(BONDED_BURN);
+            if (!victim.hurt(mob.damageSources().mobAttack(mob), damage)) continue;
+            victim.knockback(1.2, -direction.x, -direction.z);
+            victim.setDeltaMovement(victim.getDeltaMovement().add(0, .25, 0));
+            victim.hurtMarked = true;
+            if (!victim.isAlive()) share(CreatureBond.Experience.DEFEND);
+        }
+    }
+
+    /** No client target, damage, or player hit list. */
+    public boolean mountedHit(Player rider) {
+        Vec3 direction = mob.getForward().multiply(1, 0, 1).normalize();
+        double reach = 2.65;
         var victim = mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(reach),
-                target -> hostile(target, rider) && inArc(target, direction, reach)).stream()
+                target -> fairGame(target, rider) && inArc(target, direction, reach)).stream()
                 .min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
         if (victim == null) return false;
-        boolean hit = charge ? victim.hurt(mob.damageSources().mobAttack(mob), (float)HydeAttack.damage(speed))
-                : mob.doHurtTarget(victim);
-        if (hit && charge) victim.knockback(.65, -direction.x, -direction.z);
+        boolean hit = mob.doHurtTarget(victim);
         if (hit && !victim.isAlive()) share(CreatureBond.Experience.DEFEND);
+        sweep(victim, direction, reach, target -> fairGame(target, rider));
         return true;
     }
 
@@ -195,7 +265,7 @@ public final class HydeBehaviour {
             activity = "ridden";
             prey = null;
             warning = 0;
-            if (strike && mob.rider() != null && mob.mayRide(mob.rider())) mountedHit(mob.rider(), false, 0);
+            if (strike && mob.rider() != null && mob.mayRide(mob.rider())) mountedHit(mob.rider());
             if (mob.tickCount % 20 == 0 && mob.groundSpeed() > .1 && !effort.tired()) {
                 if (landmark == null) landmark = mob.blockPosition();
                 else if (!landmark.closerThan(mob.blockPosition(), 128)) {
@@ -225,10 +295,10 @@ public final class HydeBehaviour {
         if (owner != null && (!owner.isAlive() || owner.isSpectator())) owner = null;
         if (mob.tickCount % 10 == 0 && !attack.active()) {
             prey = mob.tickCount - mob.getLastHurtByMobTimestamp() < 100 ? mob.getLastHurtByMob() : null;
-            if (order == Order.GUARD && owner != null && mob.distanceToSqr(owner) < 144) {
+            if (followsOwner() && owner != null && mob.distanceToSqr(owner) < 144) {
                 if (owner.tickCount - owner.getLastHurtByMobTimestamp() < 100 && owner.getLastHurtByMob() != null)
                     prey = owner.getLastHurtByMob();
-                else if (bond.friendship().ordinal() >= CreatureBond.Friendship.LOYAL.ordinal()
+                else if (order == Order.GUARD && bond.friendship().ordinal() >= CreatureBond.Friendship.LOYAL.ordinal()
                         && owner.tickCount - owner.getLastHurtMobTimestamp() < 80) prey = owner.getLastHurtMob();
             }
         }
@@ -365,16 +435,33 @@ public final class HydeBehaviour {
             mob.getLookControl().setLookAt(player, 25, 25);
             return;
         }
+        // A wild one defends itself against whatever hunts it, not only against players.
+        LivingEntity attacker = mob.getLastHurtByMob();
+        if (!safe && !effort.tired() && attacker instanceof Mob
+                && mob.tickCount - mob.getLastHurtByMobTimestamp() < 100 && hostile(attacker, null)) {
+            fight(attacker, strike);
+            return;
+        }
+        // Bold and wary ones go for Templars on sight; calm ones only answer them.
+        if (!safe && !young() && !resolve.active() && !effort.tired() && temper() != HydeResolve.Temper.CALM
+                && hunt(strike, TemplarEntity.class, templar -> true)) return;
         if (player == null) {
             if (opponent != null) resetEncounter();
-            if (safe || mob.tickCount % 10 != 0) return;
-            player = mob.level().getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), temper().radius, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
+            if (safe) return;
+            // Players are looked for twice a second; a hunt already under way goes on every tick.
+            boolean look = mob.tickCount % 10 == 0;
+            player = look ? mob.level().getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), temper().radius,
+                    EntitySelector.NO_CREATIVE_OR_SPECTATOR) : null;
             if (player == null || player.isCreative() || player.isSpectator() || !mob.hasLineOfSight(player)
                     || !home.closerThan(player.blockPosition(), 19)) {
+                // With nobody to mind, it hunts meat the way a wild wolf does: tamed ones never do.
+                if (!effort.tired() && hunt(strike, Animal.class, HydeBehaviour::prey)) return;
+                if (!look) return;
                 activity = "patrol";
                 if (!home.closerThan(mob.blockPosition(), 12)) mob.getNavigation().moveTo(home.getX(), home.getY(), home.getZ(), 1);
                 return;
             }
+            quarry = null;
             opponent = player.getUUID();
             warning = temper().warning * 2;
             if (young()) tell(player, "young", temper());
@@ -393,9 +480,31 @@ public final class HydeBehaviour {
         } else fight(player, strike);
     }
 
+    private static boolean prey(Animal animal) {
+        return animal.getType().is(ModTags.EntityTypes.HYDE_PREY) && !animal.hasCustomName() && !animal.isLeashed()
+                && !(animal instanceof OwnableEntity owned && owned.getOwnerUUID() != null);
+    }
+
+    /** Keeps after the quarry it has, or looks for a new one of this kind twice a second. */
+    private <T extends LivingEntity> boolean hunt(boolean strike, Class<T> kind, Predicate<T> wanted) {
+        if (quarry != null && (!quarry.isAlive() || mob.distanceToSqr(quarry) > HUNT_RANGE * HUNT_RANGE * 2.25)) quarry = null;
+        if (quarry == null && mob.tickCount % 10 == 0) {
+            quarry = mob.level().getEntitiesOfClass(kind, mob.getBoundingBox().inflate(HUNT_RANGE, 8, HUNT_RANGE),
+                            found -> found.isAlive() && wanted.test(found) && mob.canAttack(found) && mob.hasLineOfSight(found))
+                    .stream().min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
+        }
+        if (!kind.isInstance(quarry)) return false;
+        fight(quarry, strike);
+        return true;
+    }
+
     private void fight(LivingEntity target, boolean strike) {
         activity = "fight";
         if (strike && biteDirection != null) {
+            // The taming challenge stays a duel: only a bite aimed at a mob sweeps.
+            // On its own it stays choosy: only foes are swept along.
+            Player owner = mob.owned() ? mob.level().getPlayerByUUID(bond.owner()) : null;
+            if (target instanceof Mob) sweep(target, biteDirection, 2.7, other -> hostile(other, owner));
             if (inArc(target, biteDirection, 2.7)) {
                 if (mob.doHurtTarget(target) && !target.isAlive() && mob.owned()) share(CreatureBond.Experience.DEFEND);
             } else if (target instanceof Player player && mob.hasLineOfSight(player)

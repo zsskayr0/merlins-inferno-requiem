@@ -618,6 +618,11 @@ public final class ModItems {
     public static final DeferredItem<Item> RARE_EARTH_ELEMENT = ITEMS.registerSimpleItem("rare_earth_element", new Item.Properties());
     public static final DeferredItem<BlockItem> MONAZITE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MONAZITE_BLOCK);
     public static final DeferredItem<BlockItem> MONAZITE_SAND_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MONAZITE_SAND);
+    public static final DeferredItem<BlockItem> CEMENT_POWDER_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CEMENT_POWDER);
+    public static final DeferredItem<BlockItem> CEMENT_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CEMENT);
+    public static final DeferredItem<BlockItem> TARMAC_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.TARMAC);
+    public static final java.util.List<DeferredItem<BlockItem>> COLORED_CEMENT_ITEMS =
+            ModBlocks.COLORED_CEMENT.values().stream().map(ITEMS::registerSimpleBlockItem).toList();
     public static final DeferredItem<BlockItem> GRAVE_SAND_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.GRAVE_SAND);
     public static final DeferredItem<BlockItem> GRAVE_SANDSTONE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.GRAVE_SANDSTONE);
     public static final DeferredItem<BlockItem> CRYPT_GLASS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CRYPT_GLASS);

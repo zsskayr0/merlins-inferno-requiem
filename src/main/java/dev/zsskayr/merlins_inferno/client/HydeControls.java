@@ -48,7 +48,7 @@ public final class HydeControls {
     public static final KeyMapping FREE_LOOK = new KeyMapping("key.merlins_inferno.hyde_free_look", Mounted.INSTANCE,
             InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_RIGHT, "key.categories.merlins_inferno.hyde");
     public static final KeyMapping GLIDE = key("glide", GLFW.GLFW_KEY_UNKNOWN);
-    public static final KeyMapping CHARGE = key("charge", GLFW.GLFW_KEY_UNKNOWN);
+    public static final KeyMapping CHARGE = key("ram", GLFW.GLFW_KEY_V);
     public static final KeyMapping CHASE = key("chase", GLFW.GLFW_KEY_F7);
     private static final KeyMapping[] KEYS = {DISMOUNT, DRIFT, SPRINT, WALK, BRAKE, BITE, FREE_LOOK, GLIDE, CHARGE, CHASE};
     private static final int HOLD_TICKS = 10;
@@ -149,10 +149,6 @@ public final class HydeControls {
                 int x = graphics.guiWidth() / 2 - 30, y = graphics.guiHeight() - 64;
                 graphics.fill(x, y, x + 60, y + 3, 0xAA241E1A);
                 graphics.fill(x, y, x + 60 * heldTicks / HOLD_TICKS, y + 3, 0xFFE4C18E);
-            } else if (hyde.jumpStage() > 0) {
-                int x = graphics.guiWidth() / 2 - 29, y = graphics.guiHeight() - 64;
-                for (int i = 0; i < 3; i++, x += 20)
-                    graphics.fill(x, y, x + 18, y + 3, i < hyde.jumpStage() ? 0xFFFFAA54 : 0xAA241E1A);
             }
         });
     }

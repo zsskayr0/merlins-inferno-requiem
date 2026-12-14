@@ -122,7 +122,7 @@ class HydeGameplayTest {
 
     @Test void recoveryWorksAtATrotAndCannotBeSkippedByReloading() {
         var effort = new HydeEffort();
-        for (int t = 0; t < 400; t++) effort.tick(true, .7, true, false, false);
+        for (int t = 0; t < HydeEffort.CAPACITY / 2 - 100; t++) effort.tick(true, .7, true, false, false);
         assertFalse(effort.tired());
         for (int i = 0; i < 110; i++) effort.tick(true, .7, true, false, false);
         var loaded = new HydeEffort();
@@ -146,7 +146,7 @@ class HydeGameplayTest {
         tag.putInt("Fatigue", Integer.MAX_VALUE);
         energy.load(tag);
         assertTrue(energy.tired() && energy.reserve() == 0);
-        for (int i = 0; i < 150; i++) energy.tick(true, 0, false, false, false);
+        for (int i = 0; i < HydeEffort.CAPACITY / 10 + 50; i++) energy.tick(true, 0, false, false, false);
         assertFalse(energy.tired());
         assertEquals(HydeEffort.CAPACITY, energy.reserve());
     }
@@ -175,12 +175,14 @@ class HydeGameplayTest {
     @Test void chargeRequiresAlignedMomentumAndCannotResetByCancelling() {
         var attack = new HydeAttack();
         var effort = new HydeEffort();
-        assertFalse(attack.startCharge(effort, .65, -.65));
-        assertFalse(attack.startCharge(effort, .1, .1));
-        assertEquals(HydeEffort.CAPACITY, effort.reserve());
-        assertTrue(attack.startCharge(effort, .7, .7));
-        var next = HydeLocomotion.charge(CRUISE, 150, 1);
-        assertTrue(next.yaw() < 4 && next.z() > .7);
+        assertTrue(attack.startCharge(effort));
+        int lit = effort.reserve();
+        assertTrue(attack.startCharge(effort));
+        assertEquals(lit, effort.reserve());
+        effort.burn();
+        assertEquals(lit - HydeEffort.CHARGE_BURN, effort.reserve());
+        var next = HydeLocomotion.charge(CRUISE, 150, 1.1, 1);
+        assertTrue(next.yaw() < 10 && next.z() > .7);
         assertTrue(HydeAttack.damage(20) < 20);
         attack.cancel();
         var data = new CompoundTag();

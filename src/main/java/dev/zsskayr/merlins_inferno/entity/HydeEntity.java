@@ -1,9 +1,14 @@
 package dev.zsskayr.merlins_inferno.entity;
 
+import dev.zsskayr.merlins_inferno.registry.ModTags;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.registry.ModFluids;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.common.NeoForgeMod;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -73,6 +78,8 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     private static final EntityDataAccessor<Boolean> BITING = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> JUMP_STAGE = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> FRIENDSHIP = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> ACTIVE_ORDER = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BYTE);
+    private static final HydeBehaviour.Order[] ORDERS = HydeBehaviour.Order.values();
     private static final CreatureBond.Friendship[] STAGES = CreatureBond.Friendship.values();
     private Jump arc = Jump.NONE;
     private static final String PHENOTYPE_TAG = "HydePhenotype";
@@ -89,6 +96,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     private Vec3 approachMotion = Vec3.ZERO;
     private int approachTick = -2;
     private double climbSpeed = HydeLocomotion.CLIMB_SPEED;
+    private boolean onRoad;
     private static final int TALL_WALL = 3;
     private static final AttributeModifier SOUL_SPEED = new AttributeModifier(
             ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_soul_speed"), .4,
@@ -99,6 +107,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     /** Leaning away from the wall to get round a block that juts out of it. */
     private boolean leaning;
     private int emptyTicks;
+    private static final DustParticleOptions CHARGE_DUST = new DustParticleOptions(new org.joml.Vector3f(1, .1F, .06F), 1.6F);
     /** A spent Hyde that is brought to a halt stays down this long before it answers the reins again. */
     private static final int CATCH_BREATH = 40;
     private int catchingBreath;
@@ -143,15 +152,18 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         };
     }
 
+    private static final double MAX_HEALTH = 130, BITE_DAMAGE = 18, ARMOR = 12, TOUGHNESS = 6;
+
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 60).add(Attributes.MOVEMENT_SPEED, .26)
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, MAX_HEALTH).add(Attributes.MOVEMENT_SPEED, .26)
                 .add(Attributes.FOLLOW_RANGE, 48)
-                .add(Attributes.ATTACK_DAMAGE, 8).add(Attributes.ARMOR, 4)
+                .add(Attributes.ATTACK_DAMAGE, BITE_DAMAGE).add(Attributes.ARMOR, ARMOR)
+                .add(Attributes.ARMOR_TOUGHNESS, TOUGHNESS)
                 .add(Attributes.KNOCKBACK_RESISTANCE, .6).add(Attributes.STEP_HEIGHT, 1);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(RESERVE, 100);
+        builder.define(RESERVE, HydeEffort.CAPACITY / 10);
         builder.define(WINDED, false);
         builder.define(BASE_SPRINT, (int)Math.round(HydeEffort.Build.BALANCED.sprintSpeed * 20));
         builder.define(BITING, false);
@@ -161,6 +173,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         builder.define(DRIFT, 0F);
         builder.define(PHENOTYPE, HydePhenotype.BASALT.id());
         builder.define(FRIENDSHIP, (byte) CreatureBond.Friendship.UNEASY.ordinal());
+        builder.define(ACTIVE_ORDER, (byte) HydeBehaviour.Order.STAY.ordinal());
     }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this) {
@@ -188,6 +201,13 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         entityData.set(BASE_SPRINT, (int)Math.round(effort.build().sprintSpeed * 20));
     }
     public int jumpStage() { return entityData.get(JUMP_STAGE); }
+    @Override public float mountJumpProgress() {
+        return jumpStage() == 0 ? -1 : jumpStage() / 3F;
+    }
+    @Override public float mountChargeProgress() {
+        if (movementState() != HydeMovementState.CHARGE) return -1;
+        return HydeAttack.impactProgress(groundSpeed());
+    }
     public float getPatagiumOpen(float partialTick) { return Mth.lerp(partialTick, previousMembrane, entityData.get(MEMBRANE)); }
     public float getDriftAmount(float partialTick) { return Mth.lerp(partialTick, previousDrift, entityData.get(DRIFT)); }
     @Override public CreatureBond.Friendship friendship() {
@@ -288,6 +308,32 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     @Override public boolean isBodyArmorItem(ItemStack stack) {
         return stack.is(Items.IRON_HORSE_ARMOR) || stack.is(Items.LEATHER_HORSE_ARMOR);
     }
+    /** Health a piece of meat gives back. Raw is what it wants, pork above all. */
+    private static float meal(ItemStack stack) {
+        if (stack.is(Items.PORKCHOP)) return 22;
+        if (stack.is(Items.BEEF)) return 15;
+        if (stack.is(Items.MUTTON) || stack.is(Items.COOKED_PORKCHOP)) return 13;
+        if (stack.is(Items.RABBIT) || stack.is(Items.COOKED_BEEF)) return 11;
+        if (stack.is(Items.ROTTEN_FLESH)) return 4;
+        return stack.is(ItemTags.MEAT) ? 9 : 0;
+    }
+
+    public boolean canReceiveOrder(Player player) {
+        return owned() && mayRide(player) && isAlive() && !isVehicle() && player.getMainHandItem().isEmpty()
+                && player.canInteractWithEntity(this, 0) && player.hasLineOfSight(this);
+    }
+
+    public HydeBehaviour.Order activeOrder() {
+        return level().isClientSide ? ORDERS[entityData.get(ACTIVE_ORDER)] : behaviour.order();
+    }
+
+    public void receiveOrder(Player player, int choice) {
+        if (level().isClientSide || !canReceiveOrder(player)) return;
+        var orders = HydeBehaviour.Order.values();
+        if (choice == -1) behaviour.command(player);
+        else if (choice >= 0 && choice < orders.length) behaviour.command(player, orders[choice]);
+    }
+
     @Override public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         boolean empty = stack.isEmpty() && hand == InteractionHand.MAIN_HAND;
@@ -301,8 +347,13 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
                 if (behaviour.young()) HydeBehaviour.tell(player, "mature");
                 else setBodyArmorItem(stack.split(1));
             }
-        } else if (stack.is(Items.COOKED_BEEF)) {
-            if (!level().isClientSide && behaviour.care()) stack.consume(1, player);
+        } else if (meal(stack) > 0 && getHealth() < getMaxHealth()) {
+            // At full health the meat in hand does not get in the way of mounting.
+            if (level() instanceof ServerLevel server && behaviour.care(meal(stack))) {
+                stack.consume(1, player);
+                playSound(SoundEvents.GENERIC_EAT, 1, .8F);
+                server.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight(), getZ(), 4, .5, .2, .5, 0);
+            }
         } else if (stack.is(Items.SHEARS) && isWearingBodyArmor()) {
             if (!level().isClientSide) {
                 var removed = getBodyArmorItem();
@@ -388,13 +439,14 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         previousMembrane = entityData.get(MEMBRANE); previousDrift = entityData.get(DRIFT);
         if (!level().isClientSide && isAlive()) {
             if (isVehicle() && (rider() == null || !mayRide(rider()))) ejectPassengers();
-            effort.ridden(rider() != null);
+            effort.pushable(rider() != null && friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal());
             boolean strike = attack.advance();
             if (!isNoAi() || isVehicle()) behaviour.tick(strike);
         }
         super.tick();
         if (!level().isClientSide) {
             updateSoulSpeed();
+            updateRoad();
             strain();
         }
         if (level().isClientSide) {
@@ -425,6 +477,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             setInSittingPose(pose == HydeMovementState.SIT || pose == HydeMovementState.LIE);
             entityData.set(RESERVE, effort.reserve() / 10);
             entityData.set(FRIENDSHIP, (byte) bond.friendship().ordinal());
+            entityData.set(ACTIVE_ORDER, (byte) behaviour.order().ordinal());
             entityData.set(WINDED, effort.tired());
             entityData.set(BITING, attack.biting());
             float target = movementState() == HydeMovementState.GLIDE ? 1 : 0;
@@ -578,7 +631,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             attack.cancel();
             setYRot(Mth.approachDegrees(getYRot(), input.yaw(), 10));
             boolean paddling = !input.brake() && (input.forward() != 0 || input.strafe() != 0);
-            boolean fast = input.sprint();
+            boolean fast = input.sprint() && !effort.winded();
             if (paddling || input.brake()) {
                 double pace = fast ? HydeLocomotion.FAST_SWIM_SPEED : HydeLocomotion.SWIM_SPEED;
                 Vec3 swim = paddling ? new Vec3(input.strafe(), 0, input.forward())
@@ -613,15 +666,16 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         }
         var before = new HydeLocomotion.Motion(velocity.x, velocity.y, velocity.z, getYRot(), movementState(), glideRequested, glideTicks);
         boolean preparingJump = jumpStage() > 0 || sample.launch() != Jump.NONE;
-        if (!grounded || !inputs.fresh(now)) {
-            attack.cancel();
-        } else if (input.brake() && attack.charging()) {
-            attack.cancel();
-        } else if (sample.charge() && !input.brake() && input.forward() > 0 && !preparingJump && !input.drift()) {
-            attack.startCharge(effort, velocity.horizontalDistance(), velocity.dot(getForward()));
-        } else if (sample.bite() && !preparingJump) attack.startBite(effort);
+        // Held, the charge carries on through hops and ledges; it only takes the ground to set off.
+        boolean wantsCharge = catchingBreath == 0 && !effort.winded() && (inputs.chargeHeld(now) || sample.charge())
+                && !input.brake() && !input.drift() && input.forward() > 0;
+        if (!inputs.fresh(now)) attack.cancel();
+        else if (!wantsCharge) attack.stopCharge();
+        else if (grounded && !preparingJump) attack.startCharge(effort);
+        if (sample.bite() && grounded && !preparingJump) attack.startBite(effort);
+        if (attack.charging()) effort.burn();
 
-        boolean jump = grounded && !attack.active() && sample.launch() != Jump.NONE
+        boolean jump = grounded && !attack.biting() && sample.launch() != Jump.NONE
                 && effort.spend(effort.build().jumpCost);
         if (jump) {
             arc = sample.launch();
@@ -629,11 +683,17 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
                     && friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal();
         }
         var controls = new HydeLocomotion.Intent(input.forward(), input.strafe(), input.yaw(),
-                input.sprint(), input.drift(), input.brake(), jump, input.toggleGlide(), input.run());
+                input.sprint() && !effort.winded(), input.drift(), input.brake(), jump, input.toggleGlide(),
+                input.run() && !effort.winded());
         double pace = getAttributeValue(Attributes.MOVEMENT_SPEED) / .26;
         if (getBodyArmorItem().is(Items.IRON_HORSE_ARMOR)) pace *= .94;
-        var after = attack.charging() ? HydeLocomotion.charge(before, input.yaw(), pace)
-                : HydeLocomotion.step(before, controls, grounded, traction, pace, arc, effort.build().sprintSpeed);
+        var after = HydeLocomotion.step(before, controls, grounded, traction, pace, arc, effort.build().sprintSpeed, onRoad);
+        if (attack.charging()) {
+            var boost = HydeLocomotion.charge(before, input.yaw(), effort.build().sprintSpeed, pace, onRoad);
+            // Leaps and falls stay what they were; only the run underneath is boosted.
+            after = new HydeLocomotion.Motion(boost.x(), grounded && !jump ? boost.y() : after.y(), boost.z(), boost.yaw(),
+                    HydeMovementState.CHARGE, false, 0);
+        }
         glideRequested = after.glideRequested();
         glideTicks = after.glideTicks();
         setYRot(after.yaw());
@@ -657,10 +717,11 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             attack.cancel();
             if (grounded) state = impact && velocity.horizontalDistance() > .2 ? HydeMovementState.IMPACT
                     : HydeLocomotion.gait(speed);
-        } else if (attack.charging() && behaviour.mountedHit(rider, true, speed)) {
-            attack.cancel();
-            setDeltaMovement(getDeltaMovement().multiply(.35, 1, .35));
-            state = HydeMovementState.IMPACT;
+        } else if (attack.charging()) {
+            behaviour.ram(rider, speed);
+            if (level() instanceof ServerLevel server) server.sendParticles(CHARGE_DUST,
+                    getX(), getY() + getBbHeight() * .55, getZ(), 6, getBbWidth() * .45, getBbHeight() * .3,
+                    getBbWidth() * .45, 0);
         } else if (grounded && landingTicks > 0 && !jump && !attack.active() && !input.drift()) {
             state = HydeMovementState.LANDING;
         }
@@ -888,6 +949,13 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         } else speed.removeModifier(SOUL_SPEED.id());
     }
 
+    /** Like Soul Speed, a hop keeps what the ground underneath gave. */
+    private void updateRoad() {
+        if (!onGround()) return;
+        onRoad = level().getBlockState(getBlockPosBelowThatAffectsMyMovement()).is(ModTags.Blocks.HYDE_ROAD);
+        effort.road(onRoad);
+    }
+
     @Override protected float getBlockSpeedFactor() {
         if (level().getBlockState(getBlockPosBelowThatAffectsMyMovement()).is(BlockTags.SOUL_SPEED_BLOCKS)) return 1;
         if (level().getBlockState(getBlockPosBelowThatAffectsMyMovement()).getBlock()
@@ -907,6 +975,17 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag); bond.load(tag.getCompound("CreatureBond"));
+        // A Hyde saved with the old base of 60 grows to the new one, keeping the share of health it had.
+        var health = getAttribute(Attributes.MAX_HEALTH);
+        if (health != null && health.getBaseValue() < MAX_HEALTH) {
+            float share = getHealth() / getMaxHealth();
+            health.setBaseValue(MAX_HEALTH);
+            setHealth(getMaxHealth() * share);
+        }
+        // Saved attributes would otherwise keep an older Hyde at the old bite and hide.
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(BITE_DAMAGE);
+        getAttribute(Attributes.ARMOR).setBaseValue(ARMOR);
+        getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(TOUGHNESS);
         String coat = tag.getString(PHENOTYPE_TAG);
         if (coat.isBlank()) coat = tag.getString("HydeVariant");
         entityData.set(PHENOTYPE, HydePhenotype.canonicalId(coat));

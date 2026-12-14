@@ -13,6 +13,12 @@ public final class ModNetwork {
     private static final String PROTOCOL = "1";
     private ModNetwork() {}
     @SubscribeEvent static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar(PROTOCOL).playToServer(HydeOrderPayload.TYPE, HydeOrderPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    var player = context.player();
+                    if (player.level().getEntity(payload.entityId()) instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity hyde)
+                        hyde.receiveOrder(player, payload.choice());
+                }));
         event.registrar(PROTOCOL).playToServer(HydeInputPayload.TYPE, HydeInputPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player().getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity hyde)

@@ -17,16 +17,22 @@ public final class HydeEffort {
             this.sprintSpeed = blocksPerSecond / 20.0;
         }
     }
-    public static final int CAPACITY = 1000, BITE = 65, CLIMB = 2, CLIMB_RUSH = 4;
+    public static final int CAPACITY = 1500, BITE = 65, CLIMB = 2, CLIMB_RUSH = 4, CHARGE_BURN = 6;
     private Build build = Build.BALANCED;
     private static final int WINDED = 70, RESUME = 300;
     private int stamina = CAPACITY;
     private int fatigue;
     private boolean recovering;
     private boolean pushed;
+    private boolean road;
 
-    /** Under a rider nothing is refused for lack of breath: it goes on at zero and pays in health. */
-    public void ridden(boolean ridden) { this.pushed = ridden; }
+    /** On a road a sprint and a charge take half the breath. */
+    public void road(boolean road) { this.road = road; }
+
+    /** A trusting enough Hyde refuses its rider nothing for lack of breath: it goes on at zero and pays in health. */
+    public void pushable(boolean pushable) { this.pushed = pushable; }
+    /** Spent, and not willing to be driven past it. */
+    public boolean winded() { return recovering && !pushed; }
 
     public int reserve() { return stamina; }
     public int fatigue() { return fatigue; }
@@ -38,6 +44,8 @@ public final class HydeEffort {
         else if ((tick & 1) == 0) drain(1);
         return true;
     }
+    /** One tick of a held charge: three times what a sprint costs. */
+    public void burn() { drain(road ? CHARGE_BURN / 2 : CHARGE_BURN); }
     /** The extra a climb sprint costs on top of the grip. */
     public void rush() { drain(CLIMB_RUSH); }
     public Build build() { return build; }
@@ -64,7 +72,7 @@ public final class HydeEffort {
         }
         if (attacking) return;
         if ((pushed || !recovering) && sprint && speed > .35) {
-            drain(2);
+            drain(road ? 1 : 2);
         } else if (speed < .35) {
             boolean resting = speed < .025;
             recover(resting ? 10 : 5, resting ? 2 : 1);

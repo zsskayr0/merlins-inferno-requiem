@@ -1,6 +1,17 @@
 package dev.zsskayr.merlins_inferno.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeMovementState;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.renderer.GeoRenderer;
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import com.mojang.math.Axis;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -12,7 +23,29 @@ public final class HydeRenderer extends GeoEntityRenderer<HydeEntity> {
     public HydeRenderer(EntityRendererProvider.Context context) {
         super(context, new HydeModel());
         addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        addRenderLayer(new ChargeAura(this));
         this.shadowRadius = .65F;
+    }
+
+    /** While charging, a red energy shell crawls over the body (the charged creeper's effect, tinted). */
+    private static final class ChargeAura extends GeoRenderLayer<HydeEntity> {
+        private static final ResourceLocation SWIRL =
+                ResourceLocation.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
+
+        private ChargeAura(GeoRenderer<HydeEntity> renderer) { super(renderer); }
+
+        @Override public void render(PoseStack pose, HydeEntity hyde, BakedGeoModel model, RenderType type,
+                                     MultiBufferSource buffers, VertexConsumer buffer, float partialTick,
+                                     int light, int overlay) {
+            if (hyde.movementState() != HydeMovementState.CHARGE) return;
+            float scroll = (hyde.tickCount + partialTick) * .03F % 1;
+            RenderType aura = RenderType.energySwirl(SWIRL, scroll, scroll);
+            pose.pushPose();
+            pose.scale(1.08F, 1.08F, 1.08F);
+            getRenderer().reRender(model, pose, buffers, hyde, aura, buffers.getBuffer(aura), partialTick,
+                    LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, FastColor.ARGB32.color(255, 197, 43, 30));
+            pose.popPose();
+        }
     }
 
     /** On a tall wall the whole body pitches up, paws against the blocks. */

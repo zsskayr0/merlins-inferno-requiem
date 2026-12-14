@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "merlins_inferno:cement"
+    },
+    {
+      "item": "merlins_inferno:cement"
+    },
+    {
+      "item": "merlins_inferno:cement"
+    },
+    {
+      "item": "merlins_inferno:cement"
+    },
+    {
+      "item": "merlins_inferno:cement"
+    },
+    {
+      "item": "minecraft:soul_sand"
+    },
+    {
+      "item": "merlins_inferno:grave_sand"
+    },
+    {
+      "item": "merlins_inferno:quicksilt"
+    },
+    {
+      "item": "merlins_inferno:mundane_essence"
+    }
+  ],
+  "result": {
+    "id": "merlins_inferno:tarmac",
+    "count": 16
+  }
+}

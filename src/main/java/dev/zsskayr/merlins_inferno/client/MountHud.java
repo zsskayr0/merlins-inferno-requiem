@@ -5,13 +5,14 @@ import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype;
-import java.util.EnumMap;
-import java.util.Locale;
-import java.util.function.Function;
 import dev.zsskayr.merlins_inferno.entity.creature.MountVitals;
+import dev.zsskayr.merlins_inferno.mixin.ChatLinesAccessor;
+import dev.zsskayr.merlins_inferno.registry.ModEntityTypes;
 import java.lang.ref.WeakReference;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.DeltaTracker;
@@ -24,6 +25,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.ChatVisiblity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -35,11 +37,13 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 /** Each mount supplies its portrait independently of its relationship with the rider. */
 @EventBusSubscriber(modid = Merlins_inferno.MODID, value = Dist.CLIENT)
 public final class MountHud {
-    private record Frame(ResourceLocation panel, ResourceLocation plate, ResourceLocation socket,
-                         ResourceLocation ornament, ResourceLocation ring) {
+    private record Frame(ResourceLocation panel, ResourceLocation socket,
+                         ResourceLocation ornament, ResourceLocation ring,
+                         ResourceLocation jump, ResourceLocation charge) {
         Frame(String folder) {
-            this(tex(folder + "/panel"), tex(folder + "/plate"), tex(folder + "/socket"),
-                    tex(folder + "/ornament"), tex(folder + "/ring"));
+            this(tex(folder + "/panel"), tex(folder + "/socket"),
+                    tex(folder + "/ornament"), tex(folder + "/ring"),
+                    tex(folder + "/jump_row"), tex(folder + "/charge_row"));
         }
     }
 
@@ -51,11 +55,14 @@ public final class MountHud {
 
     static {
         for (var coat : HydePhenotype.values()) HYDE.put(coat, tex("portrait/hyde/" + coat.id()));
-        for (var stage : Friendship.values()) FRAMES.put(stage, new Frame(stage.name().toLowerCase(Locale.ROOT)));
+        FRAMES.put(Friendship.UNEASY, new Frame("uneasy"));
     }
 
-    private static final int FILL_X = 81, FILL_W = 110, FILL_H = 10;
-    private static final int TEXT = 0xFFF1CF, MUTED = 0xB8A18B;
+    private static final ResourceLocation JUMP = tex("bars/jump_fill"), CHARGE = tex("bars/charge_fill");
+    private static final int FILL_X = 81, FILL_W = 84, FILL_H = 6;
+    private static final int TEXT = 0xF2E6D0;
+    private static final ResourceLocation ROMAN = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "fell_rm");
+    private static final ResourceLocation ITALIC = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "fell_it");
     private static final long TRAIL_HOLD_MS = 450, FADE_IN_MS = 150, FADE_OUT_MS = 200;
 
     private static WeakReference<LivingEntity> shown = new WeakReference<>(null);
@@ -78,7 +85,7 @@ public final class MountHud {
 
     @SubscribeEvent
     static void layers(RegisterGuiLayersEvent event) {
-        register(dev.zsskayr.merlins_inferno.registry.ModEntityTypes.HYDE.get(), HydeEntity.class,
+        register(ModEntityTypes.HYDE.get(), HydeEntity.class,
                 hyde -> HYDE.get(hyde.phenotype()));
         event.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "mount_hud"), MountHud::render);
     }
@@ -144,7 +151,7 @@ public final class MountHud {
 
     private static void draw(GuiGraphics g, Minecraft mc, LivingEntity mount, float alpha) {
         MountVitals vitals = (MountVitals) mount;
-        Frame frame = FRAMES.get(vitals.friendship());
+        Frame frame = FRAMES.getOrDefault(vitals.friendship(), FRAMES.get(Friendship.UNEASY));
         double guiScale = mc.getWindow().getGuiScale();
         int width = mc.getWindow().getWidth(), height = mc.getWindow().getHeight();
         int inset = mc.player.getMainArm() == HumanoidArm.RIGHT && !mc.player.getOffhandItem().isEmpty() ? 122 : 94;
@@ -155,37 +162,40 @@ public final class MountHud {
         int maxStamina = Math.max(1, vitals.mountMaxStamina());
 
         g.pose().pushPose();
-        g.pose().translate(layout.left() / guiScale, layout.top() / guiScale, 0);
+        g.pose().translate(layout.left() / guiScale, topClearOfChat(mc, layout, guiScale) / guiScale, 0);
         g.pose().scale(scale, scale, 1);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         try {
             RenderSystem.setShaderColor(1, 1, 1, alpha);
-            blit(g, frame.panel(), 48, 26, 212, 44);
-            blit(g, frame.plate(), 60, 6, 140, 23);
-            blit(g, frame.socket(), 79, 34, 114, 14);
-            blit(g, frame.socket(), 79, 50, 114, 14);
-            blit(g, HEALTH_EMPTY, FILL_X, 36, FILL_W, FILL_H);
-            blit(g, STAMINA_EMPTY, FILL_X, 52, FILL_W, FILL_H);
+            blit(g, frame.panel(), 38, 6, 204, 64);
+            blit(g, frame.socket(), 79, 36, 88, 10);
+            blit(g, frame.socket(), 79, 51, 88, 10);
+            blit(g, HEALTH_EMPTY, FILL_X, 38, FILL_W, FILL_H);
+            blit(g, STAMINA_EMPTY, FILL_X, 53, FILL_W, FILL_H);
             if (healthTrail > health) {
                 RenderSystem.setShaderColor(1, 1, 1, alpha * .38F);
-                fill(g, HEALTH, 36, healthTrail / maxHealth);
+                fill(g, HEALTH, 38, healthTrail / maxHealth);
                 RenderSystem.setShaderColor(1, 1, 1, alpha);
             }
-            fill(g, HEALTH, 36, health / maxHealth);
+            fill(g, HEALTH, 38, health / maxHealth);
             if (vitals.mountExhausted()) RenderSystem.setShaderColor(.7F, .62F, .58F, alpha);
-            fill(g, STAMINA, 52, stamina / maxStamina);
+            fill(g, STAMINA, 53, stamina / maxStamina);
             RenderSystem.setShaderColor(1, 1, 1, alpha);
-            blit(g, frame.ornament(), 50, 0, 210, 88);
+            blit(g, frame.ornament(), 78, 27, 96, 34);
             var portrait = PORTRAITS.get(mount.getType());
             if (portrait != null) blit(g, portrait.apply(mount), 6, 12, 64, 64);
             blit(g, frame.ring(), 0, 6, 76, 76);
+            float jump = vitals.mountJumpProgress(), charge = vitals.mountChargeProgress();
+            int chargeY = jump >= 0 ? 100 : 84;
+            if (jump >= 0) action(g, frame.jump(), JUMP, 84, jump);
+            if (charge >= 0) action(g, frame.charge(), CHARGE, chargeY, charge);
             RenderSystem.setShaderColor(1, 1, 1, 1);
             int opacity = Math.round(alpha * 255);
             if (opacity >= 8) {
-                drawName(g, mc.font, mount, opacity, layout.pixels());
-                value(g, mc.font, Mth.ceil(mount.getHealth()), Math.round(maxHealth), 37, opacity);
-                value(g, mc.font, vitals.mountStamina(), maxStamina, 53, opacity);
+                drawName(g, mc.font, mount, opacity);
+                value(g, mc.font, Mth.ceil(mount.getHealth()), Math.round(maxHealth), 44, opacity);
+                value(g, mc.font, vitals.mountStamina(), maxStamina, 59, opacity);
             }
         } finally {
             RenderSystem.setShaderColor(1, 1, 1, 1);
@@ -194,37 +204,72 @@ public final class MountHud {
         }
     }
 
-    private static void drawName(GuiGraphics g, Font font, LivingEntity mount, int opacity, int pixels) {
+    /** Leave vanilla chat untouched. Only move our panel when visible lines actually intersect it. */
+    private static int topClearOfChat(Minecraft mc, MountHudLayout layout, double guiScale) {
+        var chat = mc.gui.getChat();
+        if (mc.options.chatVisibility().get() == ChatVisiblity.HIDDEN
+                || layout.left() >= (chat.getWidth() + 8) * guiScale) return layout.top();
+        var lines = ((ChatLinesAccessor) chat).merlins_inferno$lines();
+        int count = Math.min(lines.size(), chat.getLinesPerPage());
+        if (!chat.isChatFocused()) {
+            int i = 0;
+            while (i < count && mc.gui.getGuiTicks() - lines.get(i).addedTime() < 200) i++;
+            count = i;
+        }
+        if (count == 0) return layout.top();
+        int lineHeight = (int) (9 * (mc.options.chatLineSpacing().get() + 1));
+        int bottom = mc.getWindow().getHeight() - (int) Math.ceil((42 + count * lineHeight * chat.getScale()) * guiScale);
+        return Math.max(0, Math.min(layout.top(), bottom - MountHudLayout.HEIGHT * layout.pixels()));
+    }
+
+    private static Component styled(String text, ResourceLocation face) {
+        return Component.literal(text).withStyle(style -> style.withFont(face));
+    }
+
+    private static Component fit(Font font, Component text, ResourceLocation face, int width) {
+        if (font.width(text) <= width) return text;
+        Component dots = styled("…", face);
+        return styled(font.substrByWidth(text, width - font.width(dots)).getString() + "…", face);
+    }
+
+    // Both font providers use a 16px em. Minecraft places the baseline at y + 7.
+    private static void label(GuiGraphics g, Font font, Component text, float x, int baseline, float size, int opacity) {
+        if (opacity < 4) return;
+        g.pose().pushPose();
+        g.pose().translate(x, baseline, 0);
+        g.pose().scale(size / 16, size / 16, 1);
+        g.drawString(font, text, 0, -7, argb(opacity, TEXT), false);
+        g.pose().popPose();
+    }
+
+    private static void drawName(GuiGraphics g, Font font, LivingEntity mount, int opacity) {
         Component custom = mount.getCustomName();
         String name = custom == null ? "" : ChatFormatting.stripFormatting(custom.getString()).strip();
         String species = mount.getType().getDescription().getString();
-        float zoom = (pixels + pixels / 2) / (float) pixels;
-        int limit = (int) (112 / zoom);
-        String suffix = name.isBlank() ? "" : ellipsize(font, " · " + species, limit / 2);
-        String title = ellipsize(font, name.isBlank() ? species : name, limit - font.width(suffix));
-        g.pose().pushPose();
-        g.pose().translate(78, Math.round((17 - 3.5F * zoom) * pixels) / (float) pixels, 0);
-        g.pose().scale(zoom, zoom, 1);
-        g.drawString(font, title, 0, 0, argb(opacity, TEXT), true);
-        g.drawString(font, suffix, font.width(title), 0, argb(opacity, MUTED), true);
-        g.pose().popPose();
+        Component suffix = name.isBlank() ? Component.empty() : fit(font, styled("· " + species, ITALIC), ITALIC, 63);
+        int available = (int) ((132 - font.width(suffix) * 12.75F / 16) * 16 / 17);
+        Component title = fit(font, styled(name.isBlank() ? species : name, ROMAN), ROMAN, available);
+        label(g, font, title, 78, 25, 17, opacity);
+        label(g, font, suffix, 83 + font.width(title) * 17F / 16, 25, 12.75F, Math.round(opacity * .65F));
     }
 
-    private static String ellipsize(Font font, String text, int width) {
-        if (font.width(text) <= width) return text;
-        return font.plainSubstrByWidth(text, Math.max(0, width - font.width("…"))).stripTrailing() + "…";
+    private static void value(GuiGraphics g, Font font, int current, int max, int baseline, int opacity) {
+        Component amount = styled(Integer.toString(current), ROMAN);
+        Component limit = styled(Integer.toString(max), ITALIC);
+        // Reserve the same column for every reading, even when crossing a power of ten.
+        float size = Math.min(12F, 12F * 3 / Integer.toString(max).length());
+        size = Math.min(size, 16F * 16 / Math.max(1, font.width(amount)));
+        float secondary = Math.min(10.6F, 16F * 18 / Math.max(1, font.width(limit)));
+        Component slash = styled("/", ROMAN);
+        label(g, font, amount, 190 - font.width(amount) * size / 16, baseline, size, opacity);
+        label(g, font, slash, 193 - font.width(slash) * secondary / 32, baseline, secondary, Math.round(opacity * .6F));
+        label(g, font, limit, 196, baseline, secondary, Math.round(opacity * .65F));
     }
 
-    private static void value(GuiGraphics g, Font font, int current, int max, int y, int opacity) {
-        String label = current + " / " + max;
-        if (font.width(label) > 52) label = current + "/" + max;
-        int w = font.width(label);
-        float zoom = Math.min(1, 52F / w);
-        g.pose().pushPose();
-        g.pose().translate(221 - Math.round(w * zoom / 2), y, 0);
-        g.pose().scale(zoom, zoom, 1);
-        g.drawString(font, label, 0, 0, argb(opacity, TEXT), true);
-        g.pose().popPose();
+    private static void action(GuiGraphics g, ResourceLocation row, ResourceLocation bar, int y, float progress) {
+        blit(g, row, 16, y, 145, 14);
+        int width = Mth.clamp(Math.round(progress * 108), 0, 108);
+        if (width > 0) g.blit(bar, 45, y + 4, 0, 0, width, 6, 108, 6);
     }
 
     private static void fill(GuiGraphics g, ResourceLocation texture, int y, float ratio) {
