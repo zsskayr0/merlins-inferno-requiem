@@ -86,6 +86,77 @@ class OblivionCoreTest {
         }
     }
 
+    /** No river stops in the middle of the land: each runs on to the ocean or into a lake, ranges in the way or not. */
+    @Test
+    void riversRunToTheOceanOrALake() {
+        int size = 1800, step = 2, margin = 3;
+        for (long seed : new long[] {6797933909460951086L, 42L, 7L, 1234L}) { // each had rivers cut off at the foot of a range
+            OblivionWorld world = new OblivionWorld(seed);
+            byte[] lava = new byte[size * size];
+            java.util.stream.IntStream.range(0, size).parallel().forEach(j -> {
+                OblivionColumn c = new OblivionColumn();
+                for (int i = 0; i < size; i++) {
+                    world.sample((i - size / 2) * step, (j - size / 2) * step, c);
+                    lava[j * size + i] = (byte) c.lava;
+                }
+            });
+            boolean[] seen = new boolean[lava.length];
+            int[] queue = new int[lava.length];
+            for (int start = 0; start < lava.length; start++) {
+                if (seen[start] || lava[start] != OblivionColumn.LAVA_RIVER) {
+                    continue;
+                }
+                int head = 0, tail = 0;
+                boolean arrives = false;
+                queue[tail++] = start;
+                seen[start] = true;
+                while (head < tail) {
+                    int k = queue[head++], x = k % size, z = k / size;
+                    if (x < margin || z < margin || x >= size - margin || z >= size - margin) {
+                        arrives = true; // it runs on out of the area
+                    }
+                    if (x < 2 || z < 2 || x >= size - 2 || z >= size - 2) {
+                        continue;
+                    }
+                    arrives |= lava[k] == OblivionColumn.LAVA_LAKE;
+                    for (int dz = -2; dz <= 2; dz++) {
+                        for (int dx = -2; dx <= 2; dx++) {
+                            int n = k + dz * size + dx;
+                            arrives |= lava[n] == OblivionColumn.LAVA_OCEAN;
+                            if (!seen[n] && (lava[n] == OblivionColumn.LAVA_RIVER || lava[n] == OblivionColumn.LAVA_LAKE)) {
+                                seen[n] = true;
+                                queue[tail++] = n;
+                            }
+                        }
+                    }
+                }
+                assertTrue(arrives, "seed " + seed + ": a river ends at " + (start % size - size / 2) * step + "," + (start / size - size / 2) * step);
+            }
+        }
+    }
+
+    /** Veins of basalt cross the open ocean now and then: some of it, never most of it, and the bed stays under the lava. */
+    @Test
+    void reefsCrossTheOpenOceanHereAndThere() {
+        for (long seed : SEEDS) {
+            OblivionWorld world = new OblivionWorld(seed);
+            OblivionColumn c = new OblivionColumn();
+            int open = 0, reefs = 0;
+            for (int z = -4500; z < 4500; z += 12) {
+                for (int x = -4500; x < 4500; x += 12) {
+                    world.sample(x, z, c);
+                    if (c.lava != OblivionColumn.LAVA_OCEAN || c.elevation > -0.13) {
+                        continue;
+                    }
+                    open++;
+                    assertTrue(c.top < c.fluidTop, "seed " + seed + ": the bed comes out of the ocean at " + x + "," + z);
+                    reefs += c.fluidTop - c.top <= 7 && c.biome == OblivionBiome.BASALT_DELTAS ? 1 : 0;
+                }
+            }
+            assertTrue(open < 5000 || reefs > 0 && reefs * 8 < open, "seed " + seed + ": " + reefs + " of " + open);
+        }
+    }
+
     /** The old terrain had steps over one block on 18 to 21 in 100 pairs of columns. Stay under 1, ranges included. */
     @Test
     void theLandCanBeRiddenWithoutJumping() {

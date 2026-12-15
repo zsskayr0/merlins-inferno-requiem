@@ -1,0 +1,23 @@
+allprojects { p ->
+    p.afterEvaluate {
+        if (!p.plugins.hasPlugin('net.neoforged.moddev')) return
+        def base = p.file('docs/hyde/model/06_full_body/preview_source')
+        def ss = p.sourceSets.create('hydeArtPreview') {
+            java.srcDir new File(base, 'src/main/java')
+            resources.srcDir new File(base, 'src/main/resources')
+            resources.srcDir p.file('build/hyde-art-preview/resources')
+            compileClasspath += p.sourceSets.main.output + p.sourceSets.main.compileClasspath
+            runtimeClasspath += p.sourceSets.main.output + p.sourceSets.main.runtimeClasspath
+        }
+        p.neoForge.mods.create('hyde_art_preview') { sourceSet ss }
+        p.neoForge.runs.create('hydeArtPreviewClient') {
+            client()
+            sourceSet = ss
+            gameDirectory = p.file('build/hyde-art-preview/run')
+            systemProperty 'hyde_art_preview.output', p.file('docs/hyde/model/06_full_body/study_03/minecraft').absolutePath
+            systemProperty 'java.awt.headless', 'true'
+            programArguments.addAll '--width', '1600', '--height', '1000', '--username', 'HydeScale'
+        }
+        p.tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+    }
+}

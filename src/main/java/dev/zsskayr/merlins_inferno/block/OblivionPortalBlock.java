@@ -87,6 +87,9 @@ public class OblivionPortalBlock extends Block implements Portal {
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (entity instanceof Player && entity.canUsePortal(false)) {
             entity.setAsInsidePortal(this, pos);
+            if (!level.isClientSide && level.dimension() != OblivionDimension.LEVEL && level.getServer().getLevel(OblivionDimension.LEVEL) != null) {
+                OblivionDimension.seek(entity.blockPosition());
+            }
         }
     }
 
@@ -113,6 +116,10 @@ public class OblivionPortalBlock extends Block implements Portal {
             if (!dev.zsskayr.merlins_inferno.attachment.ProgressionHelper.hasReached(player,
                     dev.zsskayr.merlins_inferno.attachment.ProgressionHelper.SECOND_CIRCLE)) {
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.merlins_inferno.oblivion_locked"), true);
+                return null;
+            }
+            if (dev.zsskayr.merlins_inferno.worldgen.oblivion.OblivionGeneration.outdated()) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.merlins_inferno.oblivion_outdated"), false);
                 return null;
             }
             player.setData(ModAttachments.OBLIVION_ORIGIN, GlobalPos.of(level.dimension(), player.blockPosition()));

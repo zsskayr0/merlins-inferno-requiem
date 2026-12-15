@@ -1,0 +1,69 @@
+{
+  "id": "hyde_b_primordial",
+  "title": "B — Primordial",
+  "cubes": 31,
+  "bones": 26,
+  "rest_bounds_units": [
+    [
+      -10.974001256290213,
+      0.0,
+      -31.695051573261335
+    ],
+    [
+      10.974001256290213,
+      20.591063689692334,
+      25.96389648022058
+    ]
+  ],
+  "glide_bounds_units": [
+    [
+      -21.79887748573333,
+      6.243428534609356,
+      -31.695051573261335
+    ],
+    [
+      21.79887748573333,
+      20.591063689692334,
+      25.96389648022058
+    ]
+  ],
+  "camera_pixels_per_unit": 10.2,
+  "panel_pixels": [
+    800,
+    700
+  ],
+  "player_height_units": 28.8,
+  "purpose_per_cube": {
+    "low_barrel": "Tórax alongado de perfil baixo; força distribuída ao longo da caixa torácica.",
+    "ascending_waist": "Cintura sobe para o quadril e recorta o ventre em vez de copiar um tanque barril.",
+    "launch_pelvis": "Pelve mais alta que a nuca; concentra a reserva de impulso traseiro.",
+    "cervical_wedge": "Pescoço baixo encaixado no tórax, sem friso ou colar ceratopsídeo.",
+    "cranial_bridge": "Testa baixa e larga; une as têmporas, sem uma placa sobreposta ornamental.",
+    "left_facial_buttress": "Viga facial oblíqua que estreita o crânio para a região anterior.",
+    "right_facial_buttress": "Metade oposta da cunha craniana; produz o delta visto de cima.",
+    "left_eye": "Órbita lateral recuada sob a cobertura craniana.",
+    "right_eye": "Órbita contralateral sem brilho ou volume decorativo.",
+    "deep_lower_beam": "Mandíbula baixa e comprida conectada atrás; a boca interrompe a cunha.",
+    "left_temporal_root": "Extensão lateral da têmpora que começa dentro da seção craniana.",
+    "left_forward_hook": "Mudança de eixo para o impacto frontal; seção afilada e contínua à raiz.",
+    "right_temporal_root": "Raiz temporal contralateral.",
+    "right_forward_hook": "Ponta frontal contralateral; sem gola ou terceira fileira de espinhos.",
+    "left_loaded_humerus": "Úmero oblíquo e cotovelo recolhido; corpo baixo sem patas em coluna.",
+    "left_radius": "Contraângulo do antebraço que põe o apoio de volta sob o pescoço.",
+    "left_traction_pad": "Almofada anterior ampla e ligeiramente aberta para frenagem e curvas.",
+    "right_loaded_humerus": "Úmero anterior contralateral.",
+    "right_radius": "Antebraço contralateral em contraângulo.",
+    "right_traction_pad": "Almofada de contato anterior contralateral.",
+    "left_power_thigh": "Coxa grande traz o joelho para a frente; reserva de aceleração.",
+    "left_return_hock": "Jarrete retorna o apoio para trás, distinguindo as cadeias anterior e posterior.",
+    "left_hind_pad": "Pé traseiro sob a pelve; contato de impulsão.",
+    "right_power_thigh": "Coxa propulsora contralateral.",
+    "right_return_hock": "Jarrete contralateral.",
+    "right_hind_pad": "Apoio posterior contralateral.",
+    "left_axillary_sheet": "Membrana de raiz extensa entre cotovelo e jarrete; integra o tronco baixo.",
+    "left_rear_fan": "Leque posterior mais longo; a dobra dupla recolhe sem asa independente.",
+    "right_axillary_sheet": "Raiz contralateral entre membros.",
+    "right_rear_fan": "Leque posterior contralateral.",
+    "low_counterbalance": "Contrapeso baixo acompanha a coluna horizontal; não vira cauda reptiliana longa."
+  }
+}

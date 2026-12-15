@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "measurements": {
+    "frontal_inset_depth_units": 1.3312475244832034,
+    "eye_recess_L_units": 0.6049050994673439,
+    "eye_recess_R_units": 0.6049050994673439,
+    "max_dental_and_pinna_edge_error_units": 4.351167857633658e-15
+  },
+  "format_reference": "Blockbench 5.2.4: three_custom.js setShape; cube.js updateUV",
+  "selected_eye_texels_preserved": true
+}

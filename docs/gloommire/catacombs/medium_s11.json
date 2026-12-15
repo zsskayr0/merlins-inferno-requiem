@@ -1,0 +1,276 @@
+{
+ "profile": "medium",
+ "seed": 11,
+ "anchor": [
+  6,
+  0,
+  9,
+  "south"
+ ],
+ "pieces": [
+  {
+   "id": 1,
+   "kind": "entrance",
+   "variant": "d9",
+   "rot": 0,
+   "box": [
+    4,
+    -10,
+    9,
+    8,
+    0,
+    21
+   ],
+   "role": "main",
+   "main_index": 0
+  },
+  {
+   "id": 2,
+   "kind": "antechamber",
+   "variant": "b",
+   "rot": 2,
+   "box": [
+    1,
+    -10,
+    22,
+    11,
+    -4,
+    30
+   ],
+   "role": "main",
+   "main_index": 1
+  },
+  {
+   "id": 3,
+   "kind": "corridor",
+   "variant": "tee",
+   "rot": 0,
+   "box": [
+    -4,
+    -10,
+    24,
+    0,
+    -5,
+    28
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 4,
+   "kind": "burial_chamber",
+   "variant": "b",
+   "rot": 2,
+   "box": [
+    -13,
+    -10,
+    23,
+    -5,
+    -6,
+    29
+   ],
+   "role": "main",
+   "main_index": 2
+  },
+  {
+   "id": 55,
+   "kind": "corridor",
+   "variant": "straight_5",
+   "rot": 1,
+   "box": [
+    -18,
+    -10,
+    24,
+    -14,
+    -5,
+    28
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 56,
+   "kind": "corridor",
+   "variant": "turn",
+   "rot": 0,
+   "box": [
+    -23,
+    -10,
+    24,
+    -19,
+    -5,
+    28
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 57,
+   "kind": "ossuary",
+   "variant": "b",
+   "rot": 2,
+   "box": [
+    -24,
+    -10,
+    9,
+    -18,
+    -5,
+    23
+   ],
+   "role": "main",
+   "main_index": 3
+  },
+  {
+   "id": 63,
+   "kind": "corridor",
+   "variant": "straight_5",
+   "rot": 0,
+   "box": [
+    -23,
+    -10,
+    4,
+    -19,
+    -5,
+    8
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 64,
+   "kind": "corridor",
+   "variant": "turn",
+   "rot": 1,
+   "box": [
+    -23,
+    -10,
+    -1,
+    -19,
+    -5,
+    3
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 65,
+   "kind": "burial_chamber",
+   "variant": "b",
+   "rot": 2,
+   "box": [
+    -18,
+    -10,
+    -2,
+    -10,
+    -6,
+    4
+   ],
+   "role": "main",
+   "main_index": 4
+  }
+ ],
+ "edges": [
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   4,
+   55
+  ],
+  [
+   55,
+   56
+  ],
+  [
+   56,
+   57
+  ],
+  [
+   57,
+   63
+  ],
+  [
+   63,
+   64
+  ],
+  [
+   64,
+   65
+  ]
+ ],
+ "encounters": [
+  {
+   "room": "burial_chamber",
+   "role": "final",
+   "pos": [
+    -14,
+    -8,
+    1
+   ],
+   "table": "rot"
+  },
+  {
+   "room": "antechamber",
+   "role": "main",
+   "pos": [
+    6,
+    -8,
+    26
+   ],
+   "table": "rot"
+  },
+  {
+   "room": "burial_chamber",
+   "role": "final",
+   "pos": [
+    -9,
+    -8,
+    26
+   ],
+   "table": "rot"
+  },
+  {
+   "room": "ossuary",
+   "role": "main",
+   "pos": [
+    -21,
+    -8,
+    16
+   ],
+   "table": "bones"
+  }
+ ],
+ "loot": [
+  {
+   "room": "burial_chamber",
+   "role": "final",
+   "pos": [
+    -15,
+    -8,
+    2
+   ],
+   "tier": "major",
+   "table": "merlins_inferno:chests/gloommire_crypt"
+  }
+ ],
+ "guardian": null,
+ "notes": [
+  [
+   "cave_in",
+   [
+    -10,
+    -8,
+    1
+   ]
+  ]
+ ]
+}

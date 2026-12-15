@@ -5,6 +5,24 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.146'
 }
 
+// Agent sessions build into build-agent/, so build/ belongs to the IDE alone: a second Gradle build rewriting build/
+// while the dev client loads or runs makes it fail ("is not a valid mod file", NoClassDefFoundError).
+// Claude Code sets CLAUDECODE by itself; any other agent passes -PagentBuild.
+// Agents building at the same time must not share that folder either: -PagentBuild=<name> builds into build-agent/sessions/<name>.
+// Build output and the game directory (run/) live on the fast disk: the source drive is a spinning HDD, where Gradle's
+// resource copy and the game's file opens crawled. -PdevRoot=<dir> overrides the location; without the drive it falls back
+// to the project folder.
+def devRootDir = file(providers.gradleProperty('devRoot').getOrElse('E:/Modding/Minecraft/merlins_inferno_dev'))
+def useDevRoot = devRootDir.parentFile.exists()
+def baseDir = useDevRoot ? devRootDir : projectDir
+def agentBuild = providers.gradleProperty('agentBuild').getOrElse('')
+if (providers.environmentVariable('CLAUDECODE').present || providers.gradleProperty('agentBuild').present) {
+    layout.buildDirectory = new File(baseDir, agentBuild.matches('[A-Za-z0-9_-]+') && agentBuild != 'true' ? "build-agent/sessions/$agentBuild" : 'build-agent')
+} else if (useDevRoot) {
+    layout.buildDirectory = new File(baseDir, 'build')
+}
+def gameRunDir = useDevRoot ? new File(devRootDir, 'run') : file('run')
+
 version = mod_version
 group = mod_group_id
 
@@ -49,6 +67,7 @@ neoForge {
     runs {
         client {
             client()
+            gameDirectory = gameRunDir
 
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
@@ -56,6 +75,7 @@ neoForge {
 
         server {
             server()
+            gameDirectory = gameRunDir
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
@@ -65,7 +85,7 @@ neoForge {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             // Keep headless tests separate from client-only mods in run/mods.
-            gameDirectory = project.file("build/run-gametest")
+            gameDirectory = layout.buildDirectory.dir('run-gametest').get().asFile
             type = "gameTestServer"
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
@@ -184,7 +204,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     inputs.properties replaceProperties
     expand replaceProperties
     from "src/main/templates"
-    into "build/generated/sources/modMetadata"
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
 }
 
 // Include the output of "generateModMetadata" as an input directory for the build
@@ -212,6 +232,7 @@ idea {
     module {
         downloadSources = true
         downloadJavadoc = true
+        excludeDirs += file('build-agent')
     }
 }
 
@@ -229,6 +250,7 @@ sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    maxHeapSize = '5g' // the Oblivion cave tests hold whole areas of columns at once
     testLogging { events "failed"; exceptionFormat "full" }
 }
 

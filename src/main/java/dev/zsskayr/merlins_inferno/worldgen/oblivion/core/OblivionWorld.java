@@ -15,7 +15,7 @@ import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Noise;
  * so the ground is continuous; anything three-dimensional belongs underground. Every biome shapes its own ground, through
  * weights that fade in and out, so no border is a step.
  *
- * <p>Not wired to the game yet: the underground is still to come. Thread-safe.
+ * <p>Everything under the surface is {@link OblivionCaves}. Thread-safe.
  */
 public final class OblivionWorld {
     /** The lava ocean's {@code sea_level}; its highest lava block is {@link #SEA_TOP}. */
@@ -63,6 +63,16 @@ public final class OblivionWorld {
             public double lowest(double x, double z) {
                 // relief only ever adds to the valley floor: what can take from it is the small unevenness
                 return floorY(OblivionWorld.this.elevation(x, z)) - 0.9;
+            }
+
+            @Override
+            public double uplift(double x, double z) {
+                double wx = warpX(x, z), wz = warpZ(x, z), belt = belt(wx, wz);
+                if (belt <= 0) {
+                    return 0;
+                }
+                double mainland = mainland(wx, wz), e = OblivionWorld.this.elevation(x, z, wx, wz, belt, mainland);
+                return e <= 0 ? 0 : coast(e, cliff(x, z)) * mountains(x, z, belt * Noise.smoothstep(-0.02, 0.16, mainland) * Noise.smoothstep(0.02, 0.3, e));
             }
 
             @Override
@@ -182,19 +192,23 @@ public final class OblivionWorld {
         c.lava = OblivionColumn.LAVA_NONE;
         c.fluidTop = OblivionColumn.NO_FLUID;
         c.riverWidth = 0;
-        c.cliff = Noise.smoothstep(0.3, 0.5, nEro.fbm(x / 1500.0 - 301.0, z / 1500.0 + 77.0, 2));
+        c.cliff = cliff(x, z);
         c.humidity = nClimate.fbm(x / 3100.0 + 733.0, z / 3100.0 + 119.0, 2) * 1.5;
         c.heat = nClimate.fbm(x / 4300.0 - 211.0, z / 4300.0 + 407.0, 2) * 1.5;
         double volcanism = nClimate.fbm(x / 3000.0 + 1301.0, z / 3000.0 - 877.0, 2) * 1.5;
         LavaRivers.RiverHit hit = HIT.get();
         rivers.river(x, z, hit);
-        double soul = 0, heap = 0;
+        double soul = 0, heap = 0, reef = 0;
         double h;
         if (e < 0) {
             h = Math.min(SEA_TOP - 0.4, floor + (0.5 + 2.0 * Noise.smoothstep(0.0, 0.08, -e)) * nDetail.fbm(x / 95.0, z / 95.0, 2));
             if (hit.edge < 0) {
                 // a mouth keeps its channel a little way out, with the river's own cross-section
                 h = Math.min(h, SEA_TOP - 1.0 - channel(hit));
+            }
+            reef = reef(x, z, e);
+            if (reef > 0) {
+                h = Math.max(h, Noise.lerp(h, SEA_TOP - 3.5 - 2.0 * nDetail.fbm(x / 23.0 + 57.0, z / 23.0 - 91.0, 2), reef));
             }
             h = Math.max(h, BED_MIN);
             c.lava = OblivionColumn.LAVA_OCEAN;
@@ -213,7 +227,26 @@ public final class OblivionWorld {
             c.lava = OblivionColumn.LAVA_NONE;
             c.riverWidth = 0;
         }
-        c.biome = biome(x, z, c, volcanism, soul, heap, hit);
+        c.biome = reef > 0.3 ? OblivionBiome.BASALT_DELTAS : biome(x, z, c, volcanism, soul, heap, hit);
+    }
+
+    /**
+     * 0..1: the reefs, veins of basalt that cross the open ocean here and there. The bed rises along them to a few blocks
+     * under the lava, shallow enough for the columns of the Basalt Deltas to stand out of it; it never comes out itself.
+     */
+    private double reef(int x, int z, double e) {
+        double off = Noise.smoothstep(0.05, 0.12, -e);
+        if (off <= 0) {
+            return 0;
+        }
+        double where = Noise.smoothstep(0.12, 0.3, nGround.fbm(x / 1900.0 + 907.0, z / 1900.0 - 613.0, 2));
+        if (where <= 0) {
+            return 0;
+        }
+        double vein = 1.0 - Math.abs(nGround.fbm(x / 640.0 - 271.0, z / 640.0 + 149.0, 3));
+        // broken along its length into shoals with lava to sail through between them
+        double broken = 0.5 + 0.5 * nGround.fbm(x / 130.0 + 33.0, z / 130.0 + 407.0, 2);
+        return off * where * Noise.smoothstep(0.9, 0.98, vein + 0.1 * (broken - 0.5)) * Noise.smoothstep(0.25, 0.5, broken);
     }
 
     /** Depth of a channel below its lip: a rounded bed, deeper the wider the river. */
@@ -222,10 +255,33 @@ public final class OblivionWorld {
         return Math.min(9.0, 0.8 + hit.width * 0.08) * in * (2.0 - in);
     }
 
+    private double cliff(double x, double z) {
+        return Noise.smoothstep(0.3, 0.5, nEro.fbm(x / 1500.0 - 301.0, z / 1500.0 + 77.0, 2));
+    }
+
+    /** 0..1: how far the relief has grown in behind the shore. */
+    private static double coast(double e, double cliff) {
+        return Noise.smoothstep(0.0, Noise.lerp(0.12, 0.025, cliff), e);
+    }
+
+    /** Blocks of range over the valley floor, for a belt of this strength. */
+    private double mountains(double x, double z, double belt) {
+        if (belt <= 0) {
+            return 0;
+        }
+        double rx = x + 120.0 * nRidge.fbm(x / 700.0 + 31.0, z / 700.0, 2), rz = z + 120.0 * nRidge.fbm(x / 700.0, z / 700.0 + 47.0, 2);
+        // crests along the zero lines of the noise, with real valleys and passes between them
+        double ridge = Math.max(0.0, 1.0 - 1.7 * Math.abs(nRidge.fbm(rx / 1250.0, rz / 1250.0, 4)));
+        double tall = Math.max(0.35, 0.72 + 0.75 * nRidge.fbm(x / 1700.0 - 88.0, z / 1700.0 + 140.0, 2));
+        // spurs and gullies, stronger the higher the flank
+        double spur = 26.0 * ridge * nRidge.fbm(x / 210.0 + 613.0, z / 210.0 - 359.0, 3);
+        return belt * Math.max(0.0, 14.0 + 138.0 * ridge * ridge * tall + spur);
+    }
+
     private double land(int x, int z, double e, double floor, double belt, double volcanism, double soul, double heap,
             LavaRivers.RiverHit hit, OblivionColumn c) {
         // relief grows in over a wide strip behind the shore; only the rarer cliff coasts keep it close
-        double coast = Noise.smoothstep(0.0, Noise.lerp(0.12, 0.025, c.cliff), e);
+        double coast = coast(e, c.cliff);
         double flat = Noise.smoothstep(-0.15, 0.3, nEro.fbm(x / 2300.0, z / 2300.0, 2));
         c.flat = flat;
         double roll = nHill.fbm(x / 460.0, z / 460.0, 3) * 0.5 + 0.5;
@@ -235,16 +291,7 @@ public final class OblivionWorld {
         // ranges rise well back from the ocean: a shore is never the foot of a mountain wall
         belt *= Noise.smoothstep(0.02, 0.3, e);
         c.belt = belt;
-        double mountains = 0;
-        if (belt > 0) {
-            double rx = x + 120.0 * nRidge.fbm(x / 700.0 + 31.0, z / 700.0, 2), rz = z + 120.0 * nRidge.fbm(x / 700.0, z / 700.0 + 47.0, 2);
-            // crests along the zero lines of the noise, with real valleys and passes between them
-            double ridge = Math.max(0.0, 1.0 - 1.7 * Math.abs(nRidge.fbm(rx / 1250.0, rz / 1250.0, 4)));
-            double tall = Math.max(0.35, 0.72 + 0.75 * nRidge.fbm(x / 1700.0 - 88.0, z / 1700.0 + 140.0, 2));
-            // spurs and gullies, stronger the higher the flank
-            double spur = 26.0 * ridge * nRidge.fbm(x / 210.0 + 613.0, z / 210.0 - 359.0, 3);
-            mountains = belt * Math.max(0.0, 14.0 + 138.0 * ridge * ridge * tall + spur);
-        }
+        double mountains = mountains(x, z, belt);
 
         // plateaus: broad tablelands a ride up from the plain, with long flanks and a level top; never among the ranges
         double table = nPlateau.fbm(x / 1500.0, z / 1500.0, 2);
@@ -256,12 +303,7 @@ public final class OblivionWorld {
         hills *= (1.0 - 0.6 * plateau) * (1.0 - 0.7 * soul);
         hills += biomeRelief(x, z, e, belt, volcanism, soul, heap, c);
 
-        // only a giant river cuts through the mountains; a lesser one ends against the foot of the slope and runs on
-        // beyond it, so no thread of lava saws a range in two
-        double open = Noise.lerp(hit.open, hit.openGiant,
-                Noise.smoothstep(LavaRivers.MOUNTAIN_FOOT * 0.4, LavaRivers.MOUNTAIN_FOOT * 2.5, mountains * coast));
-        boolean dry = hit.width < LavaRivers.GIANT_RIVER && mountains * coast > LavaRivers.MOUNTAIN_FOOT * 0.4;
-        double h = floor + coast * (hills * (0.3 + 0.7 * open) + mountains * open + lift);
+        double h = floor + coast * (hills * (0.3 + 0.7 * hit.open) + mountains * hit.open + lift);
         // a little unevenness, a block or so, so long gentle slopes do not read as perfect stairs
         h += 1.1 * nDetail.fbm(x / 19.0 + 301.0, z / 19.0 - 77.0, 2) * Noise.smoothstep(0.004, 0.03, e);
         h = Math.max(h, SEA_TOP + 0.05);
@@ -269,8 +311,8 @@ public final class OblivionWorld {
             h = PEAK_KNEE + (PEAK_LIMIT - PEAK_KNEE) * (1.0 - Math.exp(-(h - PEAK_KNEE) / (PEAK_LIMIT - PEAK_KNEE)));
         }
 
-        if (hit.edge >= 0 || dry) {
-            h = rivers.valleyGround(x, z, h, e, mountains * coast, hit);
+        if (hit.edge >= 0) {
+            h = rivers.valleyGround(x, z, h, e, hit);
         } else {
             // toward the coast a river comes down to the ocean in single steps
             int level = Math.min(hit.level, SEA_TOP + (int) (e * 400.0));

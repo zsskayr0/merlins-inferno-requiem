@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "counts": {
+    "elements": 28,
+    "solid_cubes": 14,
+    "alpha_planes": 14,
+    "bones": 4,
+    "meshes": 0,
+    "integration": false
+  },
+  "runtime_recorded_files_unchanged": [
+    "build.gradle",
+    "gradle.properties",
+    "src/main/java/dev/zsskayr/merlins_inferno/entity/HydeEntity.java",
+    "src/main/java/dev/zsskayr/merlins_inferno/client/HydeModel.java",
+    "src/main/java/dev/zsskayr/merlins_inferno/client/HydeRenderer.java",
+    "src/main/resources/assets/merlins_inferno/geo/hyde.geo.json",
+    "src/main/resources/assets/merlins_inferno/animations/hyde.animation.json",
+    "src/main/resources/assets/merlins_inferno/textures/entity/hyde/hyde.png"
+  ],
+  "checks": [
+    "head-only hierarchy",
+    "native cube/plane schema",
+    "UV and coordinate roundtrip",
+    "8 zero-thickness dental blocks",
+    "skull invariant across jaw poses",
+    "embedded texture parity",
+    "twelve offline views",
+    "direct Blockbench capture inventory"
+  ],
+  "texture_size": [
+    64,
+    64
+  ],
+  "blockbench_screenshots": [],
+  "minecraft_started": false,
+  "artistic_approval": false
+}

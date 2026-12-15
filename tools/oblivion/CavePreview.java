@@ -250,7 +250,7 @@ public final class CavePreview {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         List<CaveSystem.Mouth> mouths = new ArrayList<>();
         int[] kinds = new int[KIND.length], found = new int[3], cells = new int[3];
-        int lakes = 0, souls = 0;
+        int lakes = 0;
         for (int s = 0; s < CaveSystem.SCALES; s++) {
             int half = WIDE / 2 / CaveSystem.CELL[s] + 2;
             for (int j = -half; j < half; j++) {
@@ -272,7 +272,6 @@ public final class CavePreview {
                     if (here) {
                         found[s]++;
                         lakes += sys.lakes.size();
-                        souls += (int) sys.lakes.stream().filter(CaveSystem.Lake::soul).count();
                     }
                 }
             }
@@ -282,7 +281,7 @@ public final class CavePreview {
         for (int i = 0; i < kinds.length; i++) {
             mix.append(i == 0 ? "" : ", ").append(CaveSystem.Entrance.values()[i].name().toLowerCase(Locale.ROOT)).append(' ').append(kinds[i]);
         }
-        line(text, "networks: %d mega, %d large, %d small; %d lava lakes and %d of soul lava", found[0], found[1], found[2], lakes - souls, souls);
+        line(text, "networks: %d mega, %d large, %d small; %d lava lakes", found[0], found[1], found[2], lakes);
         double[] near = new double[mouths.size()];
         for (int i = 0; i < near.length; i++) {
             near[i] = Double.MAX_VALUE;
@@ -707,7 +706,7 @@ public final class CavePreview {
                 if (m >= r.first[k]) {
                     int right = r.at(k + 2, r.lo[m] + 3), down = r.at(k + 2 * r.n, r.lo[m] + 3);
                     double slope = (right >= 0 ? r.lo[right] - r.lo[m] : 3) + (down >= 0 ? r.lo[down] - r.lo[m] : 3);
-                    colour = r.fluid[m] == CaveColumn.SOUL_LAVA ? 0x35e0e8 : r.fluid[m] != 0 ? 0xff7a1c
+                    colour = r.fluid[m] != 0 ? 0xff7a1c
                             : floorColour(r.lo[m], Math.max(0.5, Math.min(1.5, 1 + slope * 0.11)));
                     if (r.open[k]) {
                         colour = mix(colour, 0xffffff, 0.75);
@@ -733,7 +732,7 @@ public final class CavePreview {
                     int k = (j * r.n / v) * r.n + i * r.n / v, m = r.at(k, y);
                     int colour;
                     if (m >= 0) {
-                        colour = r.fluid[m] != 0 && y <= r.level[m] ? r.fluid[m] == CaveColumn.SOUL_LAVA ? 0x35e0e8 : 0xff7a1c
+                        colour = r.fluid[m] != 0 && y <= r.level[m] ? 0xff7a1c
                                 : mix(0xd9d2c4, 0x6b7f9c, Math.min(1, (y - r.lo[m]) / 60.0));
                     } else {
                         colour = y > r.bed[k] ? y <= r.top[k] ? 0x8a2408 : 0x86898f : 0x232126;
@@ -772,7 +771,7 @@ public final class CavePreview {
                     int m = r.at(k, y);
                     int colour = y > r.top[k] ? 0xc9c6c8 : y > r.bed[k] ? 0xd8480f : r.bed[k] - y < 3 ? 0x8f8a90 : y < BOTTOM + 5 ? 0x17161a : 0x4a464d;
                     if (m >= 0) {
-                        colour = r.fluid[m] != 0 && y <= r.level[m] ? r.fluid[m] == CaveColumn.SOUL_LAVA ? 0x35e0e8 : 0xff7a1c : 0x14131a;
+                        colour = r.fluid[m] != 0 && y <= r.level[m] ? 0xff7a1c : 0x14131a;
                         if (r.open[k] && m == r.first[k + 1] - 1) {
                             colour = 0xa5a3ad;
                         }
@@ -888,7 +887,7 @@ public final class CavePreview {
                 int fluid = lava(x, y, z);
                 boolean top = face == 1 && sy < 0;
                 if (fluid != 0) {
-                    return fog(fluid == CaveColumn.SOUL_LAVA ? 0x46e6ee : top ? 0xff8a26 : 0xe0601a, t, far, cut);
+                    return fog(top ? 0xff8a26 : 0xe0601a, t, far, cut);
                 }
                 if (solid(x, y, z)) {
                     int k = z * r.n + x;

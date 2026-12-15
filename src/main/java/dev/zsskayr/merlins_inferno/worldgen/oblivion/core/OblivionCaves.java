@@ -3,6 +3,8 @@ package dev.zsskayr.merlins_inferno.worldgen.oblivion.core;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import dev.zsskayr.merlins_inferno.worldgen.GridCaches;
 import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Noise;
@@ -14,11 +16,13 @@ import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Noise;
  *
  * <p>The plan is warped before any shape is drawn on it, all shapes together, so nothing keeps the outline it was made
  * with while whatever was connected stays connected. Hollows are dry unless a {@link CaveSystem.Lake} stands in them, and
- * keep their distance from the surface except at a network's own ways in. Not wired to the game. Thread-safe.
+ * keep their distance from the surface except at a network's own ways in. Thread-safe.
  */
 public final class OblivionCaves {
     /** A sheet of rock thinner than this between two hollows is gone, and they are one. */
     private static final double SHEET = 5.0;
+    /** Networks of each scale kept in memory, and how far ahead of generation they are built. */
+    private static final int[] KEPT = {64, 256, 4096}, AHEAD = {1100, 700, 260};
     private static final int PILLARS = 72, ROOF_TILE = 64, ROOF_STEP = 8, ROOF_N = ROOF_TILE / ROOF_STEP + 1, MOST = 64;
 
     /** No floor is dug below this. */
@@ -27,7 +31,7 @@ public final class OblivionCaves {
     final Noise walls;
     private final long seed;
     private final Noise nWarp, nFloor, nRegion;
-    private final List<ConcurrentHashMap<Long, CaveSystem>> systems = new ArrayList<>();
+    private final List<ConcurrentHashMap<Long, Cell>> systems = new ArrayList<>();
     private final ConcurrentHashMap<Long, float[]> roofs = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, double[]> pillars = new ConcurrentHashMap<>();
 
@@ -51,14 +55,61 @@ public final class OblivionCaves {
 
     /** The network of one cell of a scale; it may be empty, see {@link CaveSystem#exists()}. */
     public CaveSystem system(int scale, int cx, int cz) {
-        ConcurrentHashMap<Long, CaveSystem> cache = systems.get(scale);
-        long k = GridCaches.key(cx, cz);
-        CaveSystem s = cache.get(k);
-        if (s == null) {
-            GridCaches.trim(cache, scale == CaveSystem.SMALL ? 4096 : 512, k);
-            s = cache.computeIfAbsent(k, kk -> new CaveSystem(this, scale, cx, cz, Noise.hash(seed, cx, cz, 900 + scale)));
+        Cell cell = cell(scale, cx, cz);
+        CaveSystem system = cell.system;
+        return system != null ? system : cell.build(this, scale, cx, cz);
+    }
+
+    /**
+     * The place of one network in the cache. Whoever needs it first builds it, and only those who need that same one wait.
+     * A network only ever asks for those of greater scales, so no two can wait for each other.
+     */
+    private static final class Cell {
+        volatile CaveSystem system;
+        private final AtomicBoolean asked = new AtomicBoolean();
+
+        synchronized CaveSystem build(OblivionCaves caves, int scale, int cx, int cz) {
+            if (system == null) {
+                system = new CaveSystem(caves, scale, cx, cz, Noise.hash(caves.seed, cx, cz, 900 + scale));
+            }
+            return system;
         }
-        return s;
+    }
+
+    private Cell cell(int scale, int cx, int cz) {
+        ConcurrentHashMap<Long, Cell> cache = systems.get(scale);
+        long k = GridCaches.key(cx, cz);
+        Cell cell = cache.get(k);
+        if (cell == null) {
+            GridCaches.trim(cache, KEPT[scale], k);
+            cell = cache.computeIfAbsent(k, kk -> new Cell());
+        }
+        return cell;
+    }
+
+    /** Has {@code executor} build the networks that lie within reach of a place, unless that was asked for before. */
+    public void prepare(int x, int z, Executor executor) {
+        double[] p = new double[2];
+        warp(x, z, p);
+        for (int scale = 0; scale < CaveSystem.SCALES; scale++) {
+            int at = scale, size = CaveSystem.CELL[scale];
+            int x0 = (int) Math.floor((p[0] - AHEAD[scale]) / size), x1 = (int) Math.floor((p[0] + AHEAD[scale]) / size);
+            int z0 = (int) Math.floor((p[1] - AHEAD[scale]) / size), z1 = (int) Math.floor((p[1] + AHEAD[scale]) / size);
+            for (int cz = z0; cz <= z1; cz++) {
+                for (int cx = x0; cx <= x1; cx++) {
+                    Cell cell = cell(scale, cx, cz);
+                    if (cell.system == null && cell.asked.compareAndSet(false, true)) {
+                        int i = cx, j = cz;
+                        executor.execute(() -> system(at, i, j));
+                    }
+                }
+            }
+        }
+    }
+
+    /** How many networks of each scale are kept, for measuring. */
+    public int[] held() {
+        return systems.stream().mapToInt(m -> (int) m.values().stream().filter(c -> c.system != null).count()).toArray();
     }
 
     private CaveSystem around(int scale, double px, double pz) {
@@ -303,7 +354,7 @@ public final class OblivionCaves {
                 if (shore < 0) {
                     f = Math.min(f, bed) + Math.max(0.0, f - l.level() - 2.0);
                     s.level[host] = l.level();
-                    s.fluid[host] = l.soul() ? CaveColumn.SOUL_LAVA : CaveColumn.LAVA;
+                    s.fluid[host] = CaveColumn.LAVA;
                 } else {
                     f = Math.max(f, l.level() + 0.3 - Math.max(0.0, shore - 5.0) * 0.6);
                 }

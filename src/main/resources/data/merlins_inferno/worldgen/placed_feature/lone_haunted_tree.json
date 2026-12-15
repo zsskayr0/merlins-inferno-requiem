@@ -1,0 +1,11 @@
+{
+  "feature": "merlins_inferno:haunted_tree",
+  "placement": [
+    {
+      "type": "merlins_inferno:haunted_tree_sites"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

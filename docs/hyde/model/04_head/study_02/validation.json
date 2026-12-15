@@ -1,0 +1,143 @@
+{
+  "status": "passed",
+  "counts": {
+    "elements": 47,
+    "solid_cubes": 27,
+    "alpha_planes": 20,
+    "bones": 4,
+    "meshes": 0,
+    "integration": false
+  },
+  "runtime_recorded_files_unchanged": [
+    "build.gradle",
+    "gradle.properties",
+    "src/main/java/dev/zsskayr/merlins_inferno/entity/HydeEntity.java",
+    "src/main/java/dev/zsskayr/merlins_inferno/client/HydeModel.java",
+    "src/main/java/dev/zsskayr/merlins_inferno/client/HydeRenderer.java",
+    "src/main/resources/assets/merlins_inferno/geo/hyde.geo.json",
+    "src/main/resources/assets/merlins_inferno/animations/hyde.animation.json",
+    "src/main/resources/assets/merlins_inferno/textures/entity/hyde/hyde.png"
+  ],
+  "checks": [
+    "head-only hierarchy",
+    "native cube/plane schema",
+    "UV and coordinate roundtrip",
+    "ten zero-thickness dental blocks",
+    "skull invariant across jaw poses",
+    "embedded texture parity",
+    "twelve offline views",
+    "twelve direct Blockbench screenshots"
+  ],
+  "blockbench_screenshots": [
+    {
+      "path": "blockbench\\closed_textured_frontal.png",
+      "sha256": "d4c8e4563140e62e64ce49e488c53560923398a3fed65e1977c8ca4c7008c40e",
+      "size": [
+        1244,
+        731
+      ],
+      "format": "JPEG"
+    },
+    {
+      "path": "blockbench\\closed_textured_lateral.png",
+      "sha256": "c5775d84879bd1e1eb52d13e7966a4c51aa044259e2f0f69811f1d6609ce4a38",
+      "size": [
+        1244,
+        731
+      ],
+      "format": "JPEG"
+    },
+    {
+      "path": "blockbench\\closed_textured_3q.png",
+      "sha256": "9f5fc4c1cdf3db0291d9ceed3b3812e73a8e1c20a8a2d1e8cc5a75911012f06f",
+      "size": [
+        1244,
+        731
+      ],
+      "format": "JPEG"
+    },
+    {
+      "path": "blockbench\\closed_solid_frontal.png",
+      "sha256": "7793c25e7cd6605995674818a19f4624296de089bfcdfc009f563be079b5fae4",
+      "size": [
+        1244,
+        731
+      ],
+      "format": "JPEG"
+    },
+    {
+      "path": "blockbench\\closed_solid_lateral.png",
+      "sha256": "d334a6294a8fae3b4b02eb64a9759482a029207fe81f672400a5bf0016e638d7",
+      "size": [
+        1244,
+        731
+      ],
+      "format": "JPEG"
+    },
+    {
+      "path": "blockbench\\closed_solid_3q.png",
+      "sha256": "37cc977b85e6ee5566df54768a699b9e912612c82c5217ac28290d7b3fc2f32b",
+      "size": [
+        1244,
+        731
+      ],
+      "format": "JPEG"
+    },
+    {
+      "path": "blockbench\\open_textured_frontal.png",
+      "sha256": "5815fa744a2c8111ef596411fc2799241dd6decc2a4f35de817d7bbbb63049b6",
+      "size": [
+        1244,
+        731
+      ],
+      "format": "JPEG"
+    },
+    {
+      "path": "blockbench\\open_textured_lateral.png",
+      "sha256": "844d5210844208faa773e9b15c88da288d23221861a6bb94bad65c4d691c7e1b",
+      "size": [
+        1244,
+        731
+      ],
+      "format": "JPEG"
+    },
+    {
+      "path": "blockbench\\open_textured_3q.png",
+      "sha256": "520542bf007496cbb95438790eb2f179eb57b96b495aeadfcfb4bf86a8bbff92",
+      "size": [
+        1244,
+        731
+      ],
+      "format": "JPEG"
+    },
+    {
+      "path": "blockbench\\open_solid_frontal.png",
+      "sha256": "b6bc375293a0f17348b0cf85c94e0dc48a7608b5f29ba6c373881ba516833abe",
+      "size": [
+        1244,
+        731
+      ],
+      "format": "JPEG"
+    },
+    {
+      "path": "blockbench\\open_solid_lateral.png",
+      "sha256": "4b4a8e7c1d225e95ee630752b99dfbc0f5a3ade6bb63d6925c4a3be03a5d9d6a",
+      "size": [
+        1244,
+        731
+      ],
+      "format": "JPEG"
+    },
+    {
+      "path": "blockbench\\open_solid_3q.png",
+      "sha256": "a222ab130b19ecf4874160349267ede3e81f76ec2223441d809c567dc55d4fe6",
+      "size": [
+        1244,
+        731
+      ],
+      "format": "JPEG"
+    }
+  ],
+  "minecraft_started": false,
+  "artistic_approval": false
+}

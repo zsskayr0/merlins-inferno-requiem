@@ -1,0 +1,71 @@
+{
+  "id": "hyde_c_abissal",
+  "title": "C — Abissal",
+  "cubes": 33,
+  "bones": 28,
+  "rest_bounds_units": [
+    [
+      -10.075770112514709,
+      0.0,
+      -27.530830067716565
+    ],
+    [
+      10.07577011251471,
+      26.838214039294755,
+      20.353044850870866
+    ]
+  ],
+  "glide_bounds_units": [
+    [
+      -29.676346457222294,
+      7.779797334560728,
+      -27.530830067716565
+    ],
+    [
+      29.676346457222294,
+      26.838214039294755,
+      20.353044850870866
+    ]
+  ],
+  "camera_pixels_per_unit": 10.2,
+  "panel_pixels": [
+    800,
+    700
+  ],
+  "player_height_units": 28.8,
+  "purpose_per_cube": {
+    "arched_chest": "Caixa profunda e curta arqueia a cernelha; evita copiar o corpo alongado de A/B.",
+    "short_tucked_flank": "Cintura curta e alta cria espaço negativo sob o animal sem reduzir a força dos membros.",
+    "compact_spring": "Quadril recurvado e concentrado, próprio para saltar e recolher o corpo.",
+    "rising_nape": "Pescoço emerge alto do arco torácico e leva a um rosto vertical, sem gola.",
+    "narrow_cranial_keel": "Núcleo alto e estreito distingue a face do crânio baixo de A e do delta de B.",
+    "left_oblique_face": "Plano facial longo desce para o maxilar, criando expressão sem nariz aplicado.",
+    "right_oblique_face": "Plano oposto fecha a face em uma quilha, sem simular cada osso.",
+    "left_eye": "Órbita recuada alta, capaz de comunicar atenção sem brilho demoníaco.",
+    "right_eye": "Órbita contralateral.",
+    "deep_mandible": "Ramo mandibular profundo cria queixo bestial e uma boca articulável reconhecível.",
+    "left_swept_temple": "Lâmina temporal larga nasce no occipital e acompanha o eixo do rosto.",
+    "left_downturned_tip": "Ponta descendente prolonga a face; curva distinta dos cornos altos e laterais de A/B.",
+    "right_swept_temple": "Raiz temporal contralateral integrada ao crânio.",
+    "right_downturned_tip": "Ponta contralateral descendente, sem chifre decorativo adicional.",
+    "left_folded_humerus": "Úmero recuado forma a primeira metade do braço dobrável; ombro com carga real.",
+    "left_long_radius": "Antebraço longo volta para a frente; é suporte e borda tensora da membrana.",
+    "left_long_carpus": "Punho longo de apoio mamífero, não nadadeira; dá alavanca à planagem.",
+    "right_folded_humerus": "Úmero dobrável contralateral.",
+    "right_long_radius": "Antebraço tensor contralateral.",
+    "right_long_carpus": "Punho anterior contralateral.",
+    "left_retracted_thigh": "Coxa recolhida e grossa conserva capacidade de impulsão apesar da cintura estreita.",
+    "left_sprung_hock": "Jarrete longo e dobrado prepara aterrissagem e extensão lateral.",
+    "left_rear_carpus": "Pé traseiro compacto com área de contato distinta do punho anterior.",
+    "right_retracted_thigh": "Coxa propulsora contralateral.",
+    "right_sprung_hock": "Jarrete contralateral.",
+    "right_rear_carpus": "Apoio posterior contralateral.",
+    "left_body_sail": "Grande raiz axilar ao longo do corpo curto, integrada antes dos detalhes.",
+    "left_long_tension_field": "Campo intermediário alarga a borda de ataque em direção ao punho.",
+    "left_kite_tip": "Ponta de superfície afunilada para uma silhueta de pipa; não é asa adicional.",
+    "right_body_sail": "Raiz axilar contralateral.",
+    "right_long_tension_field": "Campo tensor contralateral.",
+    "right_kite_tip": "Ponta contralateral do patágio.",
+    "short_steering_tail": "Cauda curta recurvada, reserva de direção sem transformar a espécie em réptil."
+  }
+}

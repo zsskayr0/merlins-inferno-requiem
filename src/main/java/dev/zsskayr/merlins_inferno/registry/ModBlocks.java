@@ -937,7 +937,7 @@ public final class ModBlocks {
             dev.zsskayr.merlins_inferno.block.ShelfShroomBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE)
                     .noCollission().instabreak().sound(SoundType.FUNGUS).noOcclusion().pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> HAUNTED_LEAVES = BLOCKS.registerBlock("haunted_leaves",
-            net.minecraft.world.level.block.LeavesBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(0.2F).randomTicks()
+            net.minecraft.world.level.block.LeavesBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(0.2F).randomTicks().lightLevel(state -> 14)
                     .sound(SoundType.GRASS).noOcclusion().isValidSpawn((state, level, pos, type) -> false)
                     .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)
                     .isRedstoneConductor((state, level, pos) -> false).pushReaction(PushReaction.DESTROY));

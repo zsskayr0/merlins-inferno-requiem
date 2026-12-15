@@ -1,0 +1,10 @@
+{
+  "cubes": 95,
+  "bones": 27,
+  "poses": [
+    "rest",
+    "glide"
+  ],
+  "runtime_files_changed": false,
+  "final_texture": false
+}

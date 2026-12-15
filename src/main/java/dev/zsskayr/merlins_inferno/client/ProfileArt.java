@@ -183,12 +183,12 @@ final class ProfileArt {
         }
     }
 
-    void frame(int left,int width,int height) {
-        bevel(left,0,width,height,0xff151418);
-        rule(left+12,1,width-24,0xffb0987e);
+    void frame(int left,int width,int top,int height) {
+        bevel(left,top,width,height-top,0xff151418);
+        rule(left+12,top+1,width-24,0xffb0987e);
         rule(left+12,height-2,width-24,0xff766354);
         for(int sx:new int[]{-1,1}) for(int sy:new int[]{-1,1}) {
-            int x=sx==1?left:left+width-1, y=sy==1?0:height-1;
+            int x=sx==1?left:left+width-1, y=sy==1?top:height-1;
             for(int i=0;i<13;i++) {
                 int u=x+sx*(3+i), v=y+sy*(15-i);
                 int c=tint(i<3||i>9?0xff564944:0xff977e68);

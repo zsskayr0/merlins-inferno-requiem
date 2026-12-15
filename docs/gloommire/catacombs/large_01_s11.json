@@ -1,0 +1,877 @@
+{
+ "profile": "large_01",
+ "seed": 11,
+ "anchor": [
+  32,
+  0,
+  7,
+  "south"
+ ],
+ "pieces": [
+  {
+   "id": 1278,
+   "kind": "entrance",
+   "variant": "d14",
+   "rot": 0,
+   "box": [
+    30,
+    -15,
+    7,
+    34,
+    0,
+    24
+   ],
+   "role": "main",
+   "main_index": 0
+  },
+  {
+   "id": 1279,
+   "kind": "antechamber",
+   "variant": "a",
+   "rot": 3,
+   "box": [
+    28,
+    -15,
+    25,
+    36,
+    -9,
+    33
+   ],
+   "role": "main",
+   "main_index": 1
+  },
+  {
+   "id": 1280,
+   "kind": "corridor",
+   "variant": "straight_7",
+   "rot": 2,
+   "box": [
+    30,
+    -15,
+    34,
+    34,
+    -10,
+    40
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1281,
+   "kind": "sarcophagus_hall",
+   "variant": "a",
+   "rot": 2,
+   "box": [
+    25,
+    -15,
+    41,
+    39,
+    -8,
+    51
+   ],
+   "role": "main",
+   "main_index": 2
+  },
+  {
+   "id": 1293,
+   "kind": "corridor",
+   "variant": "straight_5",
+   "rot": 1,
+   "box": [
+    40,
+    -15,
+    44,
+    44,
+    -10,
+    48
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1294,
+   "kind": "ossuary",
+   "variant": "b",
+   "rot": 1,
+   "box": [
+    45,
+    -15,
+    43,
+    59,
+    -10,
+    49
+   ],
+   "role": "main",
+   "main_index": 3
+  },
+  {
+   "id": 1295,
+   "kind": "corridor",
+   "variant": "straight_7",
+   "rot": 1,
+   "box": [
+    60,
+    -15,
+    44,
+    66,
+    -10,
+    48
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1296,
+   "kind": "corridor",
+   "variant": "turn",
+   "rot": 3,
+   "box": [
+    67,
+    -15,
+    44,
+    71,
+    -10,
+    48
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1297,
+   "kind": "corridor",
+   "variant": "stairs",
+   "rot": 2,
+   "box": [
+    67,
+    -19,
+    36,
+    71,
+    -10,
+    43
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1298,
+   "kind": "catacombs",
+   "variant": "a",
+   "rot": 2,
+   "box": [
+    66,
+    -19,
+    19,
+    72,
+    -14,
+    35
+   ],
+   "role": "main",
+   "main_index": 4
+  },
+  {
+   "id": 1299,
+   "kind": "corridor",
+   "variant": "straight_9",
+   "rot": 0,
+   "box": [
+    67,
+    -19,
+    10,
+    71,
+    -14,
+    18
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1300,
+   "kind": "sarcophagus_hall",
+   "variant": "a",
+   "rot": 1,
+   "box": [
+    64,
+    -19,
+    -5,
+    74,
+    -12,
+    9
+   ],
+   "role": "main",
+   "main_index": 5
+  },
+  {
+   "id": 1339,
+   "kind": "corridor",
+   "variant": "straight_7",
+   "rot": 0,
+   "box": [
+    67,
+    -19,
+    -12,
+    71,
+    -14,
+    -6
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1340,
+   "kind": "corridor",
+   "variant": "gate",
+   "rot": 2,
+   "box": [
+    67,
+    -19,
+    -17,
+    71,
+    -14,
+    -13
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1341,
+   "kind": "corridor",
+   "variant": "straight_7",
+   "rot": 2,
+   "box": [
+    67,
+    -19,
+    -24,
+    71,
+    -14,
+    -18
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1342,
+   "kind": "mortuary_chapel",
+   "variant": "a",
+   "rot": 0,
+   "box": [
+    64,
+    -19,
+    -39,
+    74,
+    -12,
+    -25
+   ],
+   "role": "main",
+   "main_index": 6
+  },
+  {
+   "id": 1563,
+   "kind": "corridor",
+   "variant": "gate",
+   "rot": 1,
+   "box": [
+    59,
+    -19,
+    0,
+    63,
+    -14,
+    4
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1564,
+   "kind": "corridor",
+   "variant": "straight_9",
+   "rot": 1,
+   "box": [
+    50,
+    -19,
+    0,
+    58,
+    -14,
+    4
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1565,
+   "kind": "corridor",
+   "variant": "turn",
+   "rot": 0,
+   "box": [
+    45,
+    -19,
+    0,
+    49,
+    -14,
+    4
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1566,
+   "kind": "sarcophagus_hall",
+   "variant": "a",
+   "rot": 0,
+   "box": [
+    40,
+    -19,
+    -11,
+    54,
+    -12,
+    -1
+   ],
+   "role": "main",
+   "main_index": 7
+  },
+  {
+   "id": 1898,
+   "kind": "corridor",
+   "variant": "stairs",
+   "rot": 0,
+   "box": [
+    45,
+    -19,
+    -19,
+    49,
+    -10,
+    -12
+   ],
+   "role": "main",
+   "main_index": null
+  },
+  {
+   "id": 1899,
+   "kind": "founders_chamber",
+   "variant": "a",
+   "rot": 0,
+   "box": [
+    38,
+    -15,
+    -38,
+    56,
+    -5,
+    -20
+   ],
+   "role": "main",
+   "main_index": 8
+  },
+  {
+   "id": 1945,
+   "kind": "corridor",
+   "variant": "turn",
+   "rot": 3,
+   "box": [
+    75,
+    -19,
+    0,
+    79,
+    -14,
+    4
+   ],
+   "role": "branch",
+   "main_index": null
+  },
+  {
+   "id": 1946,
+   "kind": "corridor",
+   "variant": "cross",
+   "rot": 3,
+   "box": [
+    75,
+    -19,
+    -5,
+    79,
+    -14,
+    -1
+   ],
+   "role": "branch",
+   "main_index": null
+  },
+  {
+   "id": 1947,
+   "kind": "burial_chamber",
+   "variant": "b",
+   "rot": 3,
+   "box": [
+    74,
+    -19,
+    -14,
+    80,
+    -15,
+    -6
+   ],
+   "role": "branch",
+   "main_index": null
+  },
+  {
+   "id": 2136,
+   "kind": "corridor",
+   "variant": "cross",
+   "rot": 3,
+   "box": [
+    37,
+    -15,
+    27,
+    41,
+    -10,
+    31
+   ],
+   "role": "branch",
+   "main_index": null
+  },
+  {
+   "id": 2137,
+   "kind": "burial_chamber",
+   "variant": "b",
+   "rot": 2,
+   "box": [
+    42,
+    -15,
+    26,
+    50,
+    -11,
+    32
+   ],
+   "role": "branch",
+   "main_index": null
+  },
+  {
+   "id": 2138,
+   "kind": "corridor",
+   "variant": "turn",
+   "rot": 3,
+   "box": [
+    30,
+    -15,
+    52,
+    34,
+    -10,
+    56
+   ],
+   "role": "branch",
+   "main_index": null
+  },
+  {
+   "id": 2139,
+   "kind": "corridor",
+   "variant": "straight_5",
+   "rot": 3,
+   "box": [
+    25,
+    -15,
+    52,
+    29,
+    -10,
+    56
+   ],
+   "role": "branch",
+   "main_index": null
+  },
+  {
+   "id": 2140,
+   "kind": "burial_chamber",
+   "variant": "b",
+   "rot": 2,
+   "box": [
+    16,
+    -15,
+    51,
+    24,
+    -11,
+    57
+   ],
+   "role": "branch",
+   "main_index": null
+  },
+  {
+   "id": 2141,
+   "kind": "corridor",
+   "variant": "straight_9",
+   "rot": 1,
+   "box": [
+    7,
+    -15,
+    52,
+    15,
+    -10,
+    56
+   ],
+   "role": "branch",
+   "main_index": null
+  },
+  {
+   "id": 2146,
+   "kind": "ossuary",
+   "variant": "a",
+   "rot": 3,
+   "box": [
+    -4,
+    -15,
+    49,
+    6,
+    -9,
+    59
+   ],
+   "role": "branch",
+   "main_index": null
+  },
+  {
+   "id": 6622,
+   "kind": "corridor",
+   "variant": "turn",
+   "rot": 2,
+   "box": [
+    75,
+    -19,
+    -34,
+    79,
+    -14,
+    -30
+   ],
+   "role": "loop",
+   "main_index": null
+  },
+  {
+   "id": 6623,
+   "kind": "corridor",
+   "variant": "straight_15",
+   "rot": 0,
+   "box": [
+    75,
+    -19,
+    -29,
+    79,
+    -14,
+    -15
+   ],
+   "role": "loop",
+   "main_index": null
+  }
+ ],
+ "edges": [
+  [
+   1278,
+   1279
+  ],
+  [
+   1279,
+   1280
+  ],
+  [
+   1280,
+   1281
+  ],
+  [
+   1281,
+   1293
+  ],
+  [
+   1293,
+   1294
+  ],
+  [
+   1294,
+   1295
+  ],
+  [
+   1295,
+   1296
+  ],
+  [
+   1296,
+   1297
+  ],
+  [
+   1297,
+   1298
+  ],
+  [
+   1298,
+   1299
+  ],
+  [
+   1299,
+   1300
+  ],
+  [
+   1300,
+   1339
+  ],
+  [
+   1339,
+   1340
+  ],
+  [
+   1340,
+   1341
+  ],
+  [
+   1341,
+   1342
+  ],
+  [
+   1300,
+   1563
+  ],
+  [
+   1563,
+   1564
+  ],
+  [
+   1564,
+   1565
+  ],
+  [
+   1565,
+   1566
+  ],
+  [
+   1566,
+   1898
+  ],
+  [
+   1898,
+   1899
+  ],
+  [
+   1300,
+   1945
+  ],
+  [
+   1945,
+   1946
+  ],
+  [
+   1946,
+   1947
+  ],
+  [
+   1279,
+   2136
+  ],
+  [
+   2136,
+   2137
+  ],
+  [
+   1281,
+   2138
+  ],
+  [
+   2138,
+   2139
+  ],
+  [
+   2139,
+   2140
+  ],
+  [
+   2140,
+   2141
+  ],
+  [
+   2141,
+   2146
+  ],
+  [
+   1342,
+   6622
+  ],
+  [
+   6622,
+   6623
+  ]
+ ],
+ "encounters": [
+  {
+   "room": "founders_chamber",
+   "role": "final",
+   "pos": [
+    53,
+    -13,
+    -31
+   ],
+   "table": "bones"
+  },
+  {
+   "room": "founders_chamber",
+   "role": "final",
+   "pos": [
+    47,
+    -13,
+    -23
+   ],
+   "table": "crypt"
+  },
+  {
+   "room": "sarcophagus_hall",
+   "role": "main",
+   "pos": [
+    33,
+    -13,
+    49
+   ],
+   "table": "bones"
+  },
+  {
+   "room": "corridor",
+   "role": "main",
+   "pos": [
+    69,
+    -17,
+    14
+   ],
+   "table": "rot"
+  },
+  {
+   "room": "sarcophagus_hall",
+   "role": "main",
+   "pos": [
+    66,
+    -17,
+    3
+   ],
+   "table": "bones"
+  },
+  {
+   "room": "catacombs",
+   "role": "main",
+   "pos": [
+    69,
+    -17,
+    27
+   ],
+   "table": "rot"
+  },
+  {
+   "room": "sarcophagus_hall",
+   "role": "main",
+   "pos": [
+    72,
+    -17,
+    1
+   ],
+   "table": "bones"
+  },
+  {
+   "room": "sarcophagus_hall",
+   "role": "main",
+   "pos": [
+    46,
+    -17,
+    -9
+   ],
+   "table": "bones"
+  },
+  {
+   "room": "ossuary",
+   "role": "main",
+   "pos": [
+    52,
+    -13,
+    46
+   ],
+   "table": "bones"
+  },
+  {
+   "room": "mortuary_chapel",
+   "role": "main",
+   "pos": [
+    69,
+    -17,
+    -36
+   ],
+   "table": "hex"
+  }
+ ],
+ "loot": [
+  {
+   "room": "sarcophagus_hall",
+   "role": "main",
+   "pos": [
+    26,
+    -13,
+    49
+   ],
+   "tier": "minor",
+   "table": "merlins_inferno:chests/sacred_church_pot"
+  },
+  {
+   "room": "ossuary",
+   "role": "main",
+   "pos": [
+    47,
+    -13,
+    45
+   ],
+   "tier": "minor",
+   "table": "merlins_inferno:chests/sacred_church_pot"
+  },
+  {
+   "room": "sarcophagus_hall",
+   "role": "main",
+   "pos": [
+    53,
+    -17,
+    -9
+   ],
+   "tier": "minor",
+   "table": "merlins_inferno:chests/sacred_church_pot"
+  },
+  {
+   "room": "founders_chamber",
+   "role": "final",
+   "pos": [
+    47,
+    -11,
+    -31
+   ],
+   "tier": "founder",
+   "table": "merlins_inferno:chests/gloommire_crypt"
+  }
+ ],
+ "guardian": [
+  47,
+  -13,
+  -26
+ ],
+ "notes": [
+  [
+   "cave_in",
+   [
+    40,
+    -17,
+    -6
+   ]
+  ],
+  [
+   "cave_in",
+   [
+    79,
+    -17,
+    -3
+   ]
+  ],
+  [
+   "cave_in",
+   [
+    39,
+    -13,
+    27
+   ]
+  ],
+  [
+   "cave_in",
+   [
+    50,
+    -13,
+    29
+   ]
+  ]
+ ]
+}

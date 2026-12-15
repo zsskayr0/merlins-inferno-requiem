@@ -1,5 +1,9 @@
 package dev.zsskayr.merlins_inferno.registry;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
@@ -7,6 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -15,6 +20,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.portal.OblivionDimension;
 import dev.zsskayr.merlins_inferno.attachment.ProgressionHelper;
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.OblivionTerrain;
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.HauntedTrees;
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionColumn;
 
 /**
  * Placement modifiers of this mod. {@code merlins_inferno:in_oblivion} lets a feature generate only in the Oblivion
@@ -30,6 +38,9 @@ public final class ModPlacementModifiers {
             PLACEMENT_MODIFIERS.register("circle_at_least", () -> () -> CircleAtLeast.CODEC);
     public static final DeferredHolder<PlacementModifierType<?>, PlacementModifierType<CircleBelow>> CIRCLE_BELOW =
             PLACEMENT_MODIFIERS.register("circle_below", () -> () -> CircleBelow.CODEC);
+
+    public static final DeferredHolder<PlacementModifierType<?>, PlacementModifierType<HauntedTreeSites>> HAUNTED_TREE_SITES =
+            PLACEMENT_MODIFIERS.register("haunted_tree_sites", () -> () -> HauntedTreeSites.CODEC);
 
     private ModPlacementModifiers() {
     }
@@ -49,6 +60,31 @@ public final class ModPlacementModifiers {
         @Override
         public PlacementModifierType<?> type() {
             return IN_OBLIVION.get();
+        }
+    }
+
+    /** The places the core keeps for a Haunted Tree in this chunk: what an arrival counts on for its first wood. Oblivion only. */
+    public static final class HauntedTreeSites extends PlacementModifier {
+        public static final MapCodec<HauntedTreeSites> CODEC = MapCodec.unit(new HauntedTreeSites());
+
+        @Override
+        public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos) {
+            if (context.getLevel().getLevel().dimension() != OblivionDimension.LEVEL) return Stream.empty();
+            int x0 = pos.getX() & ~15, z0 = pos.getZ() & ~15;
+            OblivionColumn scratch = new OblivionColumn();
+            List<BlockPos> sites = new ArrayList<>();
+            for (int cx = Math.floorDiv(x0, HauntedTrees.CELL); cx <= Math.floorDiv(x0 + 15, HauntedTrees.CELL); cx++) {
+                for (int cz = Math.floorDiv(z0, HauntedTrees.CELL); cz <= Math.floorDiv(z0 + 15, HauntedTrees.CELL); cz++) {
+                    int[] tree = OblivionTerrain.core().trees().tree(cx, cz, scratch);
+                    if (tree != null && (tree[0] & ~15) == x0 && (tree[2] & ~15) == z0) sites.add(new BlockPos(tree[0], tree[1] + 1, tree[2]));
+                }
+            }
+            return sites.stream();
+        }
+
+        @Override
+        public PlacementModifierType<?> type() {
+            return HAUNTED_TREE_SITES.get();
         }
     }
 

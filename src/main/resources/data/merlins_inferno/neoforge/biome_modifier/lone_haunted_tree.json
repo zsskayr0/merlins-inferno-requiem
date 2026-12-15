@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_nether",
+  "features": "merlins_inferno:lone_haunted_tree",
+  "step": "vegetal_decoration"
+}

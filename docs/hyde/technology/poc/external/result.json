@@ -1,0 +1,11 @@
+{
+  "status": "failed_during_client_model_loading",
+  "minecraft": "1.21.1",
+  "neoforge": "21.1.249",
+  "geckolib": "4.8.4",
+  "geckomesh": "1.1 NeoForge jar from official repository release-jars",
+  "source_commit": "a4e7bb85fed67603358b5918c52521ee58ce010c",
+  "jar_sha256": "3b85e505b47861ac1682161e98c939339f83782e8b8ecf42c4ea849c25a110ca",
+  "error": "MixinJsonUtil redirect could not find <clinit> in GeckoLib JsonUtil",
+  "permanent_dependency_added": false
+}

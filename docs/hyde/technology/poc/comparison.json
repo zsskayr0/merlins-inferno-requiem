@@ -1,0 +1,12 @@
+{
+  "checks": "passed",
+  "platform": "Minecraft 1.21.1 / NeoForge 21.1.249 / GeckoLib 4.8.4",
+  "baseline_hybrid_baked_containers": 4,
+  "scoped_hybrid_baked_containers": 6,
+  "native_control_containers": 4,
+  "root_anchor_stays_fixed": true,
+  "tip_follows_animated_bone": true,
+  "armor_region_pixels_equal_fraction": 0.9626984126984127,
+  "armor_region_max_channel_difference": 255,
+  "performance_note": "Small CPU submission samples only; not an FPS, GPU or full-model benchmark."
+}

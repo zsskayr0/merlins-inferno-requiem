@@ -1,0 +1,73 @@
+{
+  "id": "hyde_a_ursina",
+  "title": "A — Ursina",
+  "cubes": 35,
+  "bones": 30,
+  "rest_bounds_units": [
+    [
+      -10.181545997021349,
+      0.0,
+      -29.31113338448562
+    ],
+    [
+      10.181545997021349,
+      24.05775030357766,
+      23.29272412246727
+    ]
+  ],
+  "glide_bounds_units": [
+    [
+      -26.070443638927863,
+      6.6368821963670195,
+      -29.31113338448562
+    ],
+    [
+      26.070443638927863,
+      24.05775030357766,
+      23.29272412246727
+    ]
+  ],
+  "camera_pixels_per_unit": 10.2,
+  "panel_pixels": [
+    800,
+    700
+  ],
+  "player_height_units": 28.8,
+  "purpose_per_cube": {
+    "deep_ribcage": "Massa anterior dominante; a inclinação eleva a cernelha e afunda o esterno.",
+    "drawn_flank": "Estreitamento de cintura e recorte ventral entre peito e quadril.",
+    "spring_haunch": "Pelve compacta e inclinada para conter a origem dos membros propulsores.",
+    "nuchal_bridge": "Transição contínua do peito ao occipital, sem colar ou placa de ombro.",
+    "low_vault": "Abóbada larga e baixa; o plano inclinado leva ao focinho descendente.",
+    "left_maxilla": "Metade facial convergente; altera a seção do crânio até a boca.",
+    "right_maxilla": "Metade facial convergente em oposição à esquerda, sem nariz em botão.",
+    "left_eye_recess": "Marca neutra do olho sob o plano craniano; dá direção ao olhar.",
+    "right_eye_recess": "Olho contralateral, sem emissivo ou saliência facial decorativa.",
+    "mandibular_ram": "Mandíbula única ligada atrás do crânio; sustenta a boca e permite expressão.",
+    "temporal_horn_left": "Prolongamento da têmpora, com raiz parcialmente embutida na abóbada.",
+    "horn_tip_left": "Redução de seção que termina o corno curvado para a investida.",
+    "temporal_horn_right": "Raiz contralateral contínua à têmpora.",
+    "horn_tip_right": "Ponta de impacto contralateral; não adiciona uma nova protuberância.",
+    "ear_left": "Orelha curta recuada; reserva de expressão sem copiar a cabeça de um urso vanilla.",
+    "ear_right": "Orelha contralateral articulável.",
+    "left_humerus": "Braço de suporte forte que se inclina ao cotovelo, sem ombreira aplicada.",
+    "left_forearm": "Afina o membro e traz o punho sob o peito para absorver impacto.",
+    "left_front_paw": "Contato largo e projetado para tração; dedos serão avaliados após escolha anatômica.",
+    "right_humerus": "Braço anterior contralateral, com a mesma cadeia de carga.",
+    "right_forearm": "Antebraço contralateral afilado.",
+    "right_front_paw": "Superfície de apoio anterior contralateral.",
+    "left_thigh": "Coxa dobrada para a frente cria a reserva de impulsão.",
+    "left_hock": "Contraângulo do jarrete, distinguindo a cadeia traseira da dianteira.",
+    "left_hind_paw": "Pata traseira menor, sob a pelve, para a saída do salto.",
+    "right_thigh": "Coxa propulsora contralateral.",
+    "right_hock": "Jarrete contralateral em contraângulo.",
+    "right_hind_paw": "Apoio posterior contralateral.",
+    "left_inner_fold": "Raiz longa entre antebraço e pelve; primeiro leque de tecido recolhível.",
+    "left_middle_fold": "Segunda dobra articula a reserva lateral sem escalar a membrana.",
+    "left_tension_edge": "Borda livre afunila a superfície até a linha de punho e tornozelo.",
+    "right_inner_fold": "Raiz lateral contralateral de planagem.",
+    "right_middle_fold": "Segunda dobra contralateral.",
+    "right_tension_edge": "Borda de tensão contralateral.",
+    "counterweight": "Cauda curta baixa que prolonga o eixo do quadril e comunica equilíbrio."
+  }
+}

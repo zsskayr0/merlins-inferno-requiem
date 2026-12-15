@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.SplittableRandom;
 
+import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Noise;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.CaveShape.Passage;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.CaveShape.Room;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.CaveShape.Shaft;
@@ -40,8 +41,8 @@ public final class CaveSystem {
     public record Mouth(Entrance kind, int x, int z, int ground, int depth) {
     }
 
-    /** Lava, or soul lava, standing in a chamber up to {@code level}. */
-    public record Lake(double x, double z, double radius, int level, double depth, boolean soul, double salt) {
+    /** Lava standing in a chamber up to {@code level}. */
+    public record Lake(double x, double z, double radius, int level, double depth, double salt) {
         static final double SHORE = 18.0;
 
         /** The farthest this lake and its raised shore reach from its centre. */
@@ -60,6 +61,7 @@ public final class CaveSystem {
     private final OblivionCaves caves;
     private final SplittableRandom random;
     private final double x0, z0, size;
+    private final boolean red, shut;
     private final OblivionColumn column = new OblivionColumn();
     private final double[] p = new double[2];
     private CaveShape[][] bins;
@@ -86,11 +88,23 @@ public final class CaveSystem {
                 flood();
             }
         }
+        shut = mouths.stream().noneMatch(m -> m.kind.walkable());
+        red = !shut && Noise.unit(Noise.hash(hash, scale, 0, 961)) < (scale == MEGA ? 0.65 : scale == LARGE ? 0.3 : 0.0);
         index();
     }
 
     public boolean exists() {
         return !rooms.isEmpty();
+    }
+
+    /** True for a network cut in Carmite from end to end, however high it climbs: most of the great ones, some of the rest. */
+    public boolean red() {
+        return red;
+    }
+
+    /** True for a network no one walks out of, only climbs: it is kept out of the Carmite. */
+    public boolean shut() {
+        return shut;
     }
 
     CaveShape[] shapes(double x, double z) {
@@ -355,13 +369,19 @@ public final class CaveSystem {
     /** No lava of the surface, and no shore, within a distance. */
     private boolean dry(double x, double z, double r) {
         int n = (int) Math.ceil(r / 4.0); // close enough together that no stream slips through
-        for (int j = -n; j <= n; j++) {
-            for (int i = -n; i <= n; i++) {
-                double dx = i * r / n, dz = j * r / n;
-                if (dx * dx + dz * dz <= r * r) {
-                    surface(x + dx, z + dz);
-                    if (column.lava != OblivionColumn.LAVA_NONE || column.elevation < 0.002) {
-                        return false;
+        // far apart first and closer on each pass: where there is lava, it is mostly found at once
+        for (int step = 8; step >= 1; step /= 2) {
+            for (int j = -n; j <= n; j++) {
+                for (int i = -n; i <= n; i++) {
+                    if ((i + n) % step != 0 || (j + n) % step != 0 || step < 8 && (i + n) % (2 * step) == 0 && (j + n) % (2 * step) == 0) {
+                        continue;
+                    }
+                    double dx = i * r / n, dz = j * r / n;
+                    if (dx * dx + dz * dz <= r * r) {
+                        surface(x + dx, z + dz);
+                        if (column.lava != OblivionColumn.LAVA_NONE || column.elevation < 0.002) {
+                            return false;
+                        }
                     }
                 }
             }
@@ -431,7 +451,6 @@ public final class CaveSystem {
         int n = Math.max(8, Math.min(40, (int) (length / 11)));
         double[] x = new double[n], z = new double[n], f = new double[n], h = new double[n], w = new double[n];
         double bend = between(-0.22, 0.22) * out, phase = between(0, 2 * Math.PI), beat = 2 * Math.PI / between(40, 70);
-        int covered = -1;
         for (int i = 0; i < n; i++) {
             double t = i / (n - 1.0), d = t * length, off = bend * Math.sin(Math.PI * t) * Math.sin(Math.PI * t);
             x[i] = mx - dx * d - dz * off;
@@ -443,17 +462,27 @@ public final class CaveSystem {
             if (!inside(x[i], z[i], w[i])) {
                 return;
             }
+        }
+        // the dearest question, whether the ground around the mouth is dry, is asked last and only of ways that would do
+        int covered = -1;
+        for (int i = 0; i < n; i++) {
             if (lowest(x[i], z[i], w[i] * 1.2) - f[i] - h[i] >= ROOF) {
                 covered = covered < 0 ? i : covered;
-            } else if (covered >= 0 || d > 100 || !dry(x[i], z[i], w[i] * 1.35 + 18)) {
+            } else if (covered >= 0 || i / (n - 1.0) * length > 100) {
                 return;
             }
         }
         if (covered < 0) {
             return;
         }
+        boolean fits = fits(new Passage(caves.walls, 0, x, z, f, h, w, covered), to, null);
+        for (int i = 0; i < covered; i++) {
+            if (!dry(x[i], z[i], w[i] * 1.35 + 18)) {
+                return;
+            }
+        }
         Passage way = new Passage(caves.walls, between(0, 512), x, z, f, h, w, covered);
-        if (fits(way, to, null)) {
+        if (fits) {
             passages.add(way);
             mouths.add(new Mouth(kind, px, pz, ground, ground - (int) to.floor));
         }
@@ -469,9 +498,6 @@ public final class CaveSystem {
             }
             double r = pit ? between(3.5, 7) : between(0.2, 0.42) * over.b, angle = between(0, 2 * Math.PI), off = between(0, 0.35) * over.b;
             double x = over.x + Math.cos(angle) * off, z = over.z + Math.sin(angle) * off;
-            if (!dry(x, z, r * 1.4 + 22)) {
-                continue;
-            }
             surface(x, z);
             int ground = column.top, px = (int) Math.floor(p[0]), pz = (int) Math.floor(p[1]);
             if (column.volcano > 0 || column.belt > 0.5 || ground - over.floor > (pit ? 70 : 150)) {
@@ -482,7 +508,7 @@ public final class CaveSystem {
                 double t = i * Math.PI / 4, d = i == 0 ? 0 : r * 1.4;
                 blocked = caves.occupied(scale, x + Math.cos(t) * d, z + Math.sin(t) * d, over.floor, ground);
             }
-            if (blocked) {
+            if (blocked || !dry(x, z, r * 1.4 + 22)) {
                 continue;
             }
             shafts.add(new Shaft(caves.walls, between(0, 512), x, z, r, over.floor - over.sink, pit ? 1.5 : Math.min(14, 0.35 * r)));
@@ -550,9 +576,7 @@ public final class CaveSystem {
                 }
             }
         }
-        caves.unwarp(x, z, p);
-        boolean soul = r < 38 && caves.biome((int) p[0], low, (int) p[1]) == OblivionBiome.SOUL_SAND_VALLEY && random.nextDouble() < 0.6;
-        lakes.add(new Lake(x, z, r, low, depth, soul, between(0, 512)));
+        lakes.add(new Lake(x, z, r, low, depth, between(0, 512)));
     }
 
     // ---------------------------------------------------------------------------------------------------------- index

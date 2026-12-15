@@ -1,0 +1,140 @@
+{
+  "geckolib": "4.8.4",
+  "captures": [
+    {
+      "mouse_grabbed": false,
+      "file": "jogador_ao_lado.png",
+      "window_visible": false,
+      "player_position": [
+        -2.35,
+        -60.0,
+        1.85
+      ],
+      "riding": false,
+      "window_focused": false,
+      "real_player": true,
+      "state": "IDLE",
+      "patagium": 0.0,
+      "baked_cube_or_plane_elements": 127
+    },
+    {
+      "mouse_grabbed": false,
+      "file": "jogador_montado.png",
+      "window_visible": false,
+      "player_position": [
+        0.04209994897246361,
+        -59.15,
+        -0.11769300699234009
+      ],
+      "riding": true,
+      "window_focused": false,
+      "real_player": true,
+      "state": "IDLE",
+      "patagium": 0.0,
+      "baked_cube_or_plane_elements": 127
+    },
+    {
+      "mouse_grabbed": false,
+      "file": "basalt.png",
+      "window_visible": false,
+      "player_position": [
+        5.0,
+        -60.0,
+        -6.0
+      ],
+      "riding": false,
+      "window_focused": false,
+      "real_player": true,
+      "state": "IDLE",
+      "patagium": 0.0,
+      "baked_cube_or_plane_elements": 127
+    },
+    {
+      "mouse_grabbed": false,
+      "file": "face.png",
+      "window_visible": false,
+      "player_position": [
+        5.0,
+        -60.0,
+        -6.0
+      ],
+      "riding": false,
+      "window_focused": false,
+      "real_player": true,
+      "state": "IDLE",
+      "patagium": 0.0,
+      "baked_cube_or_plane_elements": 127
+    },
+    {
+      "mouse_grabbed": false,
+      "file": "patagio_aberto.png",
+      "window_visible": false,
+      "player_position": [
+        0.04209994897246361,
+        -52.07623957648653,
+        -0.11769300699234009
+      ],
+      "riding": true,
+      "window_focused": false,
+      "real_player": true,
+      "state": "GLIDE",
+      "patagium": 1.0,
+      "baked_cube_or_plane_elements": 127
+    },
+    {
+      "mouse_grabbed": false,
+      "file": "patagio_superior.png",
+      "window_visible": false,
+      "player_position": [
+        0.04209994897246361,
+        -52.84102812395352,
+        -0.11769300699234009
+      ],
+      "riding": true,
+      "window_focused": false,
+      "real_player": true,
+      "state": "GLIDE",
+      "patagium": 1.0,
+      "baked_cube_or_plane_elements": 127
+    },
+    {
+      "mouse_grabbed": false,
+      "file": "patagio_inferior.png",
+      "window_visible": false,
+      "player_position": [
+        0.04209994897246361,
+        -53.91485658600877,
+        -0.11769300699234009
+      ],
+      "riding": true,
+      "window_focused": false,
+      "real_player": true,
+      "state": "GLIDE",
+      "patagium": 1.0,
+      "baked_cube_or_plane_elements": 127
+    },
+    {
+      "mouse_grabbed": false,
+      "file": "apos_pouso.png",
+      "window_visible": false,
+      "player_position": [
+        0.04209994897246361,
+        -59.15,
+        -0.11769300699234009
+      ],
+      "riding": true,
+      "window_focused": false,
+      "real_player": true,
+      "state": "IDLE",
+      "patagium": 0.0,
+      "baked_cube_or_plane_elements": 127
+    }
+  ],
+  "status": "completed",
+  "minecraft": "1.21.1",
+  "normal_hyde_renderer_replaced": false,
+  "model_scale": 1.0,
+  "seat_note": "merlins_inferno:hyde, development mount, staged start in air",
+  "fixture_namespace": "hyde_art_preview",
+  "neoforge": "21.1.249"
+}

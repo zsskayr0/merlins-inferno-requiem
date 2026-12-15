@@ -1,5 +1,10 @@
 package dev.zsskayr.merlins_inferno.portal;
 
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -14,11 +19,14 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.registry.ModBlocks;
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.OblivionTerrain;
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionArrival;
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionWorld;
 
 /**
  * Oblivion: a Nether with no ceiling (Nether Wastes, Soul Sand Valley, Crimson, Warped, Basalt Deltas and the
  * Black Forest). Travel works like any dimension's: same coordinates (scale 1), the nearest existing arrival portal is
- * reused, and when there is none one is raised at the spot. That portal is Andras' giant sword, the way it hangs
+ * reused, and when there is none one is raised on the nearest land that will do. That portal is Andras' giant sword, the way it hangs
  * ({@code structure/oblivion_sword.nbt}, built by {@code tools/build_oblivion_sword.py}): the portal is the blade, its
  * tip on the ground, with the guard, grip and pommel towering above. Arrivals simply stand on the ground in front.
  */
@@ -29,8 +37,10 @@ public final class OblivionDimension {
 
     /** An existing portal this close (horizontally) to the target is reused instead of building a new sword. */
     private static final int REUSE_RADIUS = 128;
-    private static final int MIN_GROUND_Y = 36;
-    private static final int MAX_GROUND_Y = 205;
+    private static final int MIN_GROUND_Y = OblivionWorld.SEA_LEVEL + 1;
+    private static final int MAX_GROUND_Y = 285;
+    /** How far from the place asked for an arrival may be moved to find Haunted Wood within a walk, and then just dry land. */
+    private static final int WOOD_REACH = 1500, LAND_REACH = 6000;
     /** Template-local layout, from the tool's printout: ground level is layer 1, portal's lower-left interior at (4, 1, 1), arrival at (6, 1, 3). */
     private static final BlockPos GROUND_TO_ORIGIN = new BlockPos(-4, -1, -1);
     private static final BlockPos ARRIVAL_FROM_PORTAL = new BlockPos(2, 0, 2);
@@ -41,9 +51,58 @@ public final class OblivionDimension {
     /** The block a player arrives on, beside the (found or freshly built) portal nearest to {@code target}. */
     public static BlockPos ensureArrival(ServerLevel level, BlockPos target) {
         OblivionPortals data = OblivionPortals.get(level);
+        BlockPos best = nearest(level, target, data);
+        if (best == null) {
+            // the same place always sends to the same shore, so the sword raised for it last time is found there again
+            BlockPos shore = shore(target);
+            best = nearest(level, shore, data);
+            if (best == null) {
+                best = buildSword(level, shore, data);
+            }
+        }
+        return best.offset(ARRIVAL_FROM_PORTAL);
+    }
+
+    /** Where a traveller to {@code target} comes out: settled land, with wood for a first boat near enough to walk to when there is any. */
+    private static BlockPos shore(BlockPos target) {
+        int[] shore = seek(target).join();
+        return new BlockPos(shore[0], target.getY(), shore[1]);
+    }
+
+    /**
+     * Starts looking for where a traveller to {@code target} comes out, away from the server's thread: called while they still
+     * stand in the portal, so that the answer, and the caves under it, are there when they leave.
+     */
+    public static CompletableFuture<int[]> seek(BlockPos target) {
+        OblivionTerrain.Core core = OblivionTerrain.core();
+        int x = (target.getX() & ~15) + 8, z = (target.getZ() & ~15) + 8;
+        if (SHORES.size() > 256) {
+            SHORES.clear();
+        }
+        return SHORES.computeIfAbsent(new Way(core.seed(), x, z), k -> CompletableFuture.supplyAsync(() -> {
+            OblivionArrival.Place place = core.arrival().find(x, z, WOOD_REACH, true);
+            if (place == null) {
+                place = core.arrival().find(x, z, LAND_REACH, false);
+            }
+            int[] shore = place == null ? new int[] {x, z} : new int[] {place.x(), place.z()};
+            OblivionTerrain.prepare(shore[0], shore[1]);
+            return shore;
+        }, Util.backgroundExecutor()));
+    }
+
+    private record Way(long seed, int x, int z) {
+    }
+
+    private static final Map<Way, CompletableFuture<int[]>> SHORES = new ConcurrentHashMap<>();
+
+    /** The standing portal nearest to a place and close enough to be used for it, or null. */
+    private static BlockPos nearest(ServerLevel level, BlockPos target, OblivionPortals data) {
         BlockPos best = null;
         double bestDist = (double) REUSE_RADIUS * REUSE_RADIUS;
         for (BlockPos portal : new java.util.ArrayList<>(data.all())) {
+            if (Math.abs(portal.getX() - target.getX()) > REUSE_RADIUS || Math.abs(portal.getZ() - target.getZ()) > REUSE_RADIUS) {
+                continue;
+            }
             level.getChunk(portal);
             if (!level.getBlockState(portal).is(ModBlocks.OBLIVION_PORTAL.get())) {
                 data.remove(portal);
@@ -55,10 +114,7 @@ public final class OblivionDimension {
                 best = portal;
             }
         }
-        if (best == null) {
-            best = buildSword(level, target, data);
-        }
-        return best.offset(ARRIVAL_FROM_PORTAL);
+        return best;
     }
 
     private static BlockPos buildSword(ServerLevel level, BlockPos target, OblivionPortals data) {

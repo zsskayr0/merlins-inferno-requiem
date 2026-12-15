@@ -1,0 +1,19 @@
+{
+  "elements": 69,
+  "solid_cubes": 36,
+  "planes": 33,
+  "head_elements_preserved": 35,
+  "body_elements": 34,
+  "bones": 27,
+  "meshes": 0,
+  "texture_size": [
+    128,
+    64
+  ],
+  "head_translation": [
+    0.0,
+    18.5,
+    -20.0
+  ],
+  "runtime_integration": false
+}

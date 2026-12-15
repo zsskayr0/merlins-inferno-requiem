@@ -1,0 +1,73 @@
+{
+  "captures": [
+    {
+      "real_player": true,
+      "window_visible": false,
+      "riding": false,
+      "player_position": [
+        -2.35,
+        -60.0,
+        1.85
+      ],
+      "window_focused": false,
+      "mouse_grabbed": false,
+      "file": "jogador_ao_lado.png",
+      "render_calls": 306,
+      "baked_cube_or_plane_elements": 73
+    },
+    {
+      "real_player": true,
+      "window_visible": false,
+      "riding": true,
+      "player_position": [
+        0.1178798571228981,
+        -58.95,
+        -0.32954041957855223
+      ],
+      "window_focused": false,
+      "mouse_grabbed": false,
+      "file": "jogador_montado.png",
+      "render_calls": 624,
+      "baked_cube_or_plane_elements": 73
+    },
+    {
+      "real_player": true,
+      "window_visible": false,
+      "riding": false,
+      "player_position": [
+        -2.35,
+        -60.0,
+        1.85
+      ],
+      "window_focused": false,
+      "mouse_grabbed": false,
+      "file": "patagio_aberto.png",
+      "render_calls": 941,
+      "baked_cube_or_plane_elements": 73
+    },
+    {
+      "real_player": true,
+      "window_visible": false,
+      "riding": false,
+      "player_position": [
+        -2.35,
+        -60.0,
+        1.85
+      ],
+      "window_focused": false,
+      "mouse_grabbed": false,
+      "file": "patagio_superior.png",
+      "render_calls": 1257,
+      "baked_cube_or_plane_elements": 73
+    }
+  ],
+  "actual_render_calls": 1257,
+  "neoforge": "21.1.249",
+  "normal_hyde_renderer_replaced": false,
+  "seat_note": "Diagnostic fixture seat only; normal Hyde riding code unchanged.",
+  "status": "completed",
+  "fixture_namespace": "hyde_art_preview",
+  "geckolib": "4.8.4",
+  "minecraft": "1.21.1",
+  "model_scale": 1.0
+}

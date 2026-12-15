@@ -460,7 +460,7 @@ public final class MeteorSite {
 
     private static void put(ServerLevel level, BlockPos pos, BlockState state) {
         BlockState original = level.getBlockState(pos);
-        if (!original.is(Blocks.BEDROCK) && original != state) {
+        if (!original.is(Blocks.BEDROCK) && original != state && !dev.zsskayr.merlins_inferno.event.CircleLockedBlocks.isLocked(original, level)) {
             level.setBlock(pos, state, 2);
         }
     }

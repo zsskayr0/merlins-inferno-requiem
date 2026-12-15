@@ -3,7 +3,7 @@ package dev.zsskayr.merlins_inferno.worldgen.oblivion.core;
 /** The hollows of one block column, from the lowest up; reused by the caller. */
 public final class CaveColumn {
     public static final int MAX = 24;
-    public static final int DRY = 0, LAVA = 1, SOUL_LAVA = 2;
+    public static final int DRY = 0, LAVA = 1;
 
     /** How many separate hollows there are, one above the other. */
     public int count;

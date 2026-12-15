@@ -116,11 +116,14 @@ public final class ModTags {
         public static final TagKey<Block> SIGHT_REVEALED = TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "sight_revealed"));
 
-        /** Blocks no player can break before the world reaches Circle 3 (the Carmite family, dungeon walls). See {@code event.CircleLockedBlocks}. */
+        /** Blocks no player can break before the world reaches Circle 3, nor after it without a tool of that Circle (the Carmite family, dungeon walls). See {@code event.CircleLockedBlocks}. */
         public static final TagKey<Block> CIRCLE_3_LOCKED = TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "circle_3_locked"));
 
-        /** Where Haunted Trees grow, in worldgen and from a sapling: netherrack and the nyliums. */
+        /** Ground a Haunted Tree of the land itself may stand on: its soil, and the bare rock and sand of the open country. */
+        public static final TagKey<Block> HAUNTED_TREE_GROUND = TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "haunted_tree_ground"));
+        /** Where a Haunted Sapling grows: netherrack and the nyliums. */
         /** Ground a Hyde runs faster and cheaper on. */
         public static final TagKey<Block> HYDE_ROAD = TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_road"));
@@ -152,6 +155,9 @@ public final class ModTags {
         /** Common wrench tag: ours is in it (other mods read it), and any wrench in it works on the Hell Forge. */
         public static final TagKey<Item> WRENCHES = TagKey.create(Registries.ITEM,
                 ResourceLocation.fromNamespaceAndPath("c", "tools/wrench"));
+        /** The only tools that break {@link Blocks#CIRCLE_3_LOCKED} blocks, once the world is in Circle 3. */
+        public static final TagKey<Item> CIRCLE_3_TOOLS = TagKey.create(Registries.ITEM,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "circle_3_tools"));
         /**
          * The armour each wings route is at home with: wings of that route are slowed by any other armour stronger than iron
          * (see WingsItem). Mundane is the Druidic road, Seraph the Angelical one, Fallen the Infernal one.

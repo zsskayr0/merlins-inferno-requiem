@@ -33,7 +33,7 @@ public final class SoulCalderaStructure extends Structure {
         int x = context.chunkPos().getMiddleBlockX(), z = context.chunkPos().getMiddleBlockZ();
         var shape = new SoulReservoirShape(32 + random.nextInt(15), 30 + random.nextInt(15),
                 7 + random.nextInt(5), 26 + random.nextInt(10), random.nextLong());
-        int lakeY = 208 + random.nextInt(28);
+        int lakeY = 244 + random.nextInt(28);
         // Sampling the whole footprint before accepting the start avoids per-chunk acceptance seams.
         // A generous air gap also leaves room for normal surface decoration beneath the island.
         for (int dx = -shape.extentX(); dx <= shape.extentX(); dx += 4) {

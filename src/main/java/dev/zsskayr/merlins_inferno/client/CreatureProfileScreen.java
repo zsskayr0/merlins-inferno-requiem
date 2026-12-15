@@ -1,6 +1,7 @@
 package dev.zsskayr.merlins_inferno.client;
 
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureStat;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.Trait;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeAttack;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeEffort;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion.Jump;
@@ -22,6 +23,8 @@ import net.minecraft.world.entity.player.Inventory;
 
 public final class CreatureProfileScreen extends AbstractContainerScreen<CreatureProfileMenu> {
     private static final int W = 448, H = 280;
+    /** The profile page has no title bar, so its panel starts lower. */
+    private static final int PROFILE_TOP = 20;
     private final MountMotion motion = new MountMotion();
     private final long opened = Util.getMillis();
     private long changed, closing;
@@ -30,6 +33,8 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     /** Degrees; zero is level with the creature, negative looks down on it. */
     private float pitch, targetPitch;
     private String tip;
+    /** A trait's bonuses and penalties; wins over {@link #tip}. */
+    private java.util.List<Component> tipLines;
     /** Where the clickable name sits: the identity block on the profile page, the top left on the others. */
     private int editLeft, editTop, editRight;
     private long lastFrame;
@@ -85,7 +90,8 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         g.pose().translate((width-W*scale)/2,(height-H*scale)/2,0);
         g.pose().scale(scale,scale,1);
         tip=null;
-        a.frame(15,W-15,H);
+        tipLines=null;
+        a.frame(15,W-15,page==0?PROFILE_TOP:0,H);
         header(a,h);
         float enter=1-weight*(1-MountMotion.unit((now-changed)/150f));
         var body=new ProfileArt(g,font,a.mx,a.my,alpha*enter);
@@ -115,18 +121,24 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         if(page==0)super.render(g,(int)Math.floor(a.mx),(int)Math.floor(a.my),dt);
         g.pose().popPose();
         if(page==0 && hoveredSlot!=null && hoveredSlot.hasItem())renderTooltip(g,x,y);
+        else if(tipLines!=null && menu.getCarried().isEmpty())
+            g.renderComponentTooltip(font,tipLines,x,y);
         else if(tip!=null && menu.getCarried().isEmpty())
             g.renderTooltip(font,Component.literal(tip),x,y);
     }
 
     private void header(ProfileArt a,HydeEntity h) {
         if(page!=0)name(a,h,47,11,21,257);
-        a.panel(391,7,17,17,0xff685951,0xff171519);
-        a.icon(Mark.INVENTORY,400,16,13,a.over(391,7,17,17)?GOLD:MUTED);
-        if(a.over(391,7,17,17))tip="Inventory";
-        a.panel(411,7,17,17,0xff685951,0xff171519);
-        a.icon(Mark.CLOSE,420,16,13,a.over(411,7,17,17)?GOLD:MUTED);
+        int y=buttonsTop();
+        a.panel(391,y,17,17,0xff685951,0xff171519);
+        a.icon(Mark.INVENTORY,400,y+9,13,a.over(391,y,17,17)?GOLD:MUTED);
+        if(a.over(391,y,17,17))tip="Inventory";
+        a.panel(411,y,17,17,0xff685951,0xff171519);
+        a.icon(Mark.CLOSE,420,y+9,13,a.over(411,y,17,17)?GOLD:MUTED);
     }
+
+    /** Beside the identity block on the profile page, in the title bar on the others. */
+    private int buttonsTop() { return page==0?1:7; }
 
     /** Sex mark, name and pencil; returns where the pencil ends. */
     private int name(ProfileArt a,HydeEntity h,int x,int y,int size,int room) {
@@ -193,47 +205,75 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         }
         a.icon(Mark.HEAD,261,52,26,MUTED);
         a.g.fill(285,36,286,68,a.tint(0xff69574d));
-        int end=name(a,h,302,39,15,h.hasCustomName()?70:100);
-        // Only a named Hyde needs the species beside it.
-        if(h.hasCustomName() && editing==null)a.text(h.getType().getDescription().getString(),end+4,42,11,MUTED,false,430-end);
-        a.text(title(h.phenotype())+" Phenotype · "+net.minecraft.network.chat.Component.translatable(h.ageStage().translationKey())
-                .getString(),298,56,10,MUTED,true,111);
+        name(a,h,302,39,15,70);
+        a.text(title(h.phenotype())+" "+h.getType().getDescription().getString()+" · "+net.minecraft.network.chat.Component.translatable(h.ageStage().translationKey())
+                .getString(),298,56,10,MUTED,true,136);
         if(a.over(298,55,130,11)){
             int days=(int)Math.floor(h.ageDays()), grown=(int)Math.floor(h.growthProgress()*100);
             tip=days+(days==1?" day old":" days old")+" · "+(grown>=100?"fully grown":grown+"% grown");
         }
-        resource(a,"Health",motion.health,(int)Math.ceil(h.getHealth()),(int)h.getMaxHealth(),85);
-        resource(a,"Stamina",motion.stamina,h.mountStamina(),h.mountMaxStamina(),110);
-        hunger(a,h.hungerShown(),135);
-        a.rule(245,171,85,0xff856e5c);
-        a.rule(344,171,85,0xff856e5c);
+        resource(a,"Health",motion.health,(int)Math.ceil(h.getHealth()),(int)h.getMaxHealth(),83);
+        resource(a,"Stamina",motion.stamina,h.mountStamina(),h.mountMaxStamina(),111);
+        hunger(a,h.hungerShown(),139);
+        a.rule(245,174,85,0xff856e5c);
+        a.rule(344,174,85,0xff856e5c);
         for(int d=-3;d<=3;d++){
             int w=3-Math.abs(d);
-            a.g.fill(337-w,171+d,338-w,172+d,a.tint(MUTED));
-            a.g.fill(337+w,171+d,338+w,172+d,a.tint(MUTED));
+            a.g.fill(337-w,174+d,338-w,175+d,a.tint(MUTED));
+            a.g.fill(337+w,174+d,338+w,175+d,a.tint(MUTED));
         }
-        a.icon(Mark.MASK,258,202,17,MUTED);
-        a.text("Personality",273,197,11,INK,false,55);
-        a.g.fill(332,191,333,214,a.tint(0xff584d48));
-        a.text(Component.translatable(h.personality().translationKey()).getString(),343,197,13,GOLD,true,84);
-        a.rule(244,222,186,0xff665752);
+        a.icon(Mark.MASK,254,198,19,MUTED);
+        a.text(Component.translatable(h.personality().translationKey()).getString(),270,194,14,GOLD,true,58);
+        a.g.fill(332,187,333,212,a.tint(0xff584d48));
         bond(a,h);
+        a.rule(244,220,186,0xff665752);
+        traits(a,h);
     }
 
     private void bond(ProfileArt a,HydeEntity h){
-        a.icon(Mark.BUILD,258,244,17,MUTED);
-        a.text(title(h.friendship()),273,242,11,GOLD,true,55);
-        a.g.fill(332,233,333,256,a.tint(0xff584d48));
         for(int i=0;i<5;i++){
             boolean lit=i<=h.friendship().ordinal();
-            int x=348+16*i;
+            int x=355+14*i;
             for(int d=-4;d<=4;d++){
                 int w=4-Math.abs(d);
-                a.g.fill(x-w,244+d,x+w+1,245+d,a.tint(lit?GOLD:0xff8c7a6d));
-                if(w>0)a.g.fill(x-w+1,244+d,x+w,245+d,a.tint(lit?(d<0||motion.bond*MountHudConfig.MOTION.get()>.5?0xffffdf96:0xffd19b52):0xff181519));
+                a.g.fill(x-w,193+d,x+w+1,194+d,a.tint(lit?GOLD:0xff8c7a6d));
+                if(w>0)a.g.fill(x-w+1,193+d,x+w,194+d,a.tint(lit?(d<0||motion.bond*MountHudConfig.MOTION.get()>.5?0xffffdf96:0xffd19b52):0xff181519));
             }
         }
-        if(a.over(240,232,194,26))tip=h.friendship().ordinal()==4?"Bonded":menu.bondProgress();
+        centered(a,title(h.friendship()),383,202,11,GOLD,ITALIC,90);
+        if(a.over(338,186,96,28))tip=h.friendship().ordinal()==4?"Bonded":menu.bondProgress();
+    }
+
+    /** Each trait's name above its mark, side by side; hovering one lists what it changes. */
+    private void traits(ProfileArt a,HydeEntity h){
+        var list=h.individuality().traits();
+        if(list.isEmpty())return;
+        int slot=186/list.size();
+        for(int i=0;i<list.size();i++){
+            Trait t=list.get(i);
+            int center=244+slot*i+slot/2;
+            boolean hover=a.over(244+slot*i,226,slot,40);
+            int color=hover?INK:t.negative()?0xffd98a7a:GOLD;
+            centered(a,Component.translatable(t.translationKey()).getString(),center,229,11,color,ROMAN,slot-4);
+            a.trait(t.id(),center,253,19,color);
+            if(hover)tipLines=traitStats(t);
+        }
+    }
+
+    private void centered(ProfileArt a,String text,int center,int y,int size,int color,
+                          net.minecraft.resources.ResourceLocation face,int room){
+        int wide=Math.min(room,font.width(Component.literal(text).withStyle(st->st.withFont(face)))*size/16);
+        a.text(text,center-wide/2,y,size,color,face==ITALIC,wide+1);
+    }
+
+    private static java.util.List<Component> traitStats(Trait t){
+        var lines=new java.util.ArrayList<Component>();
+        t.effects().forEach((stat,amount)->{
+            String value=stat.flat?signed(amount):signed(amount*100)+"%";
+            lines.add(Component.literal(value+" ").append(Component.translatable("stat.merlins_inferno."+stat.id()))
+                    .withStyle(st->st.withColor(stat.favourable(amount)?0x9fcf8a:0xd98a7a)));
+        });
+        return lines;
     }
 
     private static String signed(double n){ return (n>0?"+":n<0?"\u2212":"")+number(Math.abs(n)); }
@@ -396,8 +436,8 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         double u=local(x,width,W),v=local(y,height,H);
         if (closing!=0) return true;
         if(page==0 && !menu.getCarried().isEmpty())return super.mouseClicked(u,v,button);
-        if(u>=411&&u<=428&&v>=7&&v<=24){onClose();return true;}
-        if(button==0&&u>=391&&u<=408&&v>=7&&v<=24){openInventory();return true;}
+        if(u>=411&&u<=428&&v>=buttonsTop()&&v<=buttonsTop()+17){onClose();return true;}
+        if(button==0&&u>=391&&u<=408&&v>=buttonsTop()&&v<=buttonsTop()+17){openInventory();return true;}
         if(button==0&&u>=editLeft&&u<=editRight&&v>=editTop&&v<editTop+(page==0?16:22)){
             editing=menu.creature.hasCustomName()?menu.creature.getCustomName().getString():"";
             return true;

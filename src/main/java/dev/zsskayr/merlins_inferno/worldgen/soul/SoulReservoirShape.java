@@ -13,7 +13,8 @@ public final class SoulReservoirShape {
     private final Noise noise;
     public enum Material { OUTSIDE, ROCK, MAGMA, LAVA, AIR }
 
-    public record Column(int bottom, int floor, int top, boolean pool, double radius, double angle) {}
+    /** {@code bed}: blocks of soul magma under the lake here. */
+    public record Column(int bottom, int floor, int top, boolean pool, double radius, double angle, int bed) {}
 
     public SoulReservoirShape(int radiusX, int radiusZ, int depth, int thickness, long seed) {
         if (radiusX < 5 || radiusZ < 5 || depth < 2 || thickness < depth + 4) {
@@ -62,13 +63,17 @@ public final class SoulReservoirShape {
         bottom = Math.min(bottom, floor - 3);
         // The complete ring is above the fluid surface; no source is placed on an exposed ledge.
         int top = pool ? 0 : 1 + (int) Math.round(4 * Math.sin(Math.PI * (r - 0.66) / 0.34));
-        return new Column(bottom, floor, top, pool, r, angle);
+        // the lake lies on glowing magma, in broad sheets that leave only islands of bare rock
+        double glow = noise.noise(x / 7.0 + 211.0, z / 7.0 - 57.0) + 0.35 * noise.noise(x / 2.7 - 19.0, z / 2.7 + 83.0);
+        int bed = !pool || glow < -0.22 ? 0 : glow < 0.05 ? 1 : glow < 0.35 ? 2 : 3;
+        return new Column(bottom, floor, top, pool, r, angle, bed);
     }
 
     public Material material(Column c, int y) {
         if (c == null || y < c.bottom() || y > maxY()) return Material.OUTSIDE;
         if (c.pool() && y > c.floor() && y <= 0) return Material.LAVA;
         if (y > (c.pool() ? c.floor() : c.top())) return Material.AIR;
+        if (c.pool() && y > c.floor() - c.bed()) return Material.MAGMA;
         double phase = (seed & 65535L) * (Math.PI * 2.0 / 65536.0);
         // Narrow luminous seams reveal the reservoir from below without opening fluid outlets.
         boolean seam = Math.abs(Math.sin(c.angle() * 7 + phase + y * 0.12)) < 0.10;

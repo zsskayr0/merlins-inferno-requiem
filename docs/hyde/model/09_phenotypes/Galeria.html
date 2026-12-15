@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyde · Fenótipos clássicos</title>
+<style>
+*{box-sizing:border-box}body{max-width:1550px;margin:0 auto;padding:3vw;background:#eee8df;color:#33282b;font:16px/1.5 "Segoe UI",sans-serif}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #b9aaa0;padding-bottom:20px}h1,em,h2,figcaption{font:normal 44px Georgia,serif;margin:0}em{font-size:26px;font-style:italic;color:#884043}small{margin-left:auto;font-size:12px;letter-spacing:2px;text-transform:uppercase}nav{margin:18px 0;gap:5px}button{color:#493238;cursor:pointer;border:1px solid #cabbb4;font:600 15px "Segoe UI";background:transparent;padding:8px 13px;border-radius:4px}button[aria-pressed=true]{background:#6a3138;color:white}button:hover{border-color:#6a3138}img,video{display:block;width:100%;max-height:76vh;object-fit:contain}a{color:#85383d}#display{display:grid;grid-template-columns:1fr;gap:12px}#display.three{grid-template-columns:repeat(3,1fr)}figure{margin:0}figcaption{font-size:25px;text-align:center;margin:15px}#caption{color:#694f50}footer{border-top:1px solid #c8b9b2;margin-top:32px;padding:20px 0;display:flex;gap:18px;flex-wrap:wrap}footer span{font-weight:600} @media(max-width:900px){#display.three{grid-template-columns:1fr}small{display:none}button{font-size:13px;padding:6px 10px}em{font-size:18px}}
+</style>
+<header><h1>HYDE</h1><em>Fenótipos clássicos</em><small>Merlin’s Inferno · Requiem</small></header>
+<nav id="sections" aria-label="Estudos"></nav>
+<nav id="light" aria-label="Cenário"></nav>
+<main id="display"><a href="Prancha.png"><img src="Prancha.png" alt="Prancha dos três fenótipos"></a></main>
+<p id="caption" aria-live="polite"></p>
+<footer><span>Texturas e máscaras</span>
+<a href="texturas/hyde.png">Basalt</a><a href="texturas/hyde_glowmask.png">Olhos</a>
+<a href="texturas/quartz.png">Quartz</a><a href="texturas/quartz_glowmask.png">Olhos</a>
+<a href="texturas/carmite.png">Carmite</a><a href="texturas/carmite_glowmask.png">Olhos</a>
+<a href="README.md">Notas de produção</a></footer>
+<script>
+const menu=document.querySelector('#sections'), light=document.querySelector('#light'), stage=document.querySelector('#display'), notes=document.querySelector('#caption');
+const sheets=[
+ ['Prancha','Prancha.png','Basalt, Quartz e Carmite. Clique na imagem para abrir a resolução original.'],
+ ['Anatomia','Vistas.png','A mesma pose e luz em cada linha. Observe o dorso, a órbita e a transição nos punhos.'],
+ ['Patágio','Patagio.png','A membrana liga os membros anteriores aos flancos.'],
+ ['Estudos','Estudos.png','A mostra a primeira exploração. B mostra a escolha final para cada pelagem.'],
+ ['Movimento','Hyde.mp4','Prévia 3D sincronizada a 60 quadros por segundo, com as animações de Motion 02.'],
+ ['Minecraft','mc','Capturas no cliente sem shaders externos. A floresta e a câmara infernal são cenários construídos em um mundo plano.'],
+ ['Indivíduos','three','Capturas individuais em jogo. As fases da animação podem variar ligeiramente.']
+];
+function buttons(where,options,run){where.replaceChildren();options.forEach(([title],i)=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>{for(const c of where.children)c.setAttribute('aria-pressed',c===b?'true':'false');run(options[i])};where.append(b)});where.firstChild.click()}
+function photo(src,label){const a=document.createElement('a'),pic=new Image();a.href=pic.src=src;pic.alt=label;a.append(pic);return a}
+buttons(menu,sheets,([name,src,caption])=>{
+ stage.replaceChildren();light.replaceChildren();stage.className=src==='three'?'three':'';notes.textContent=caption;
+ if(src==='mc')buttons(light,[['Dia','day'],['Noite','night'],['Escuridão','cave'],['Floresta','forest'],['Câmara infernal','infernal']],([t,n])=>stage.replaceChildren(photo('minecraft/'+n+'.png',t)));
+ else if(src==='three')buttons(light,[['Repouso','day'],['Montaria','mounted'],['Disparada','sprint'],['Planagem','glide']],([t,n])=>{stage.replaceChildren();for(const coat of ['Basalt','Quartz','Carmite']){const f=document.createElement('figure'),h=document.createElement('figcaption');h.textContent=coat;f.append(h,photo('minecraft/'+coat.toLowerCase()+'_'+n+'.png',coat+' · '+t));stage.append(f)}});
+ else if(src.endsWith('mp4')){const v=document.createElement('video');v.src=src;v.controls=true;v.loop=true;stage.append(v)}
+ else stage.append(photo(src,name));
+});
+</script></html>

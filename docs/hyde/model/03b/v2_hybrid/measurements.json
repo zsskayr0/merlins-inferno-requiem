@@ -1,0 +1,9 @@
+{
+  "meshes": 37,
+  "cubes": 1,
+  "bones": 27,
+  "mesh_vertices": 1068,
+  "mesh_faces": 1162,
+  "membrane_anchors": "front limb + thorax only; no hind bones",
+  "runtime_integration": false
+}

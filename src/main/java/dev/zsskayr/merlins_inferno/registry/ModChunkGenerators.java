@@ -15,8 +15,10 @@ import dev.zsskayr.merlins_inferno.worldgen.elysium.ElysiumChunkGenerator;
 import dev.zsskayr.merlins_inferno.worldgen.evergarden.EvergardenBiomeSource;
 import dev.zsskayr.merlins_inferno.worldgen.evergarden.EvergardenChunkGenerator;
 import dev.zsskayr.merlins_inferno.worldgen.evergarden.EvergardenDensity;
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.OblivionBiomeSource;
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.OblivionChunkGenerator;
 
-/** Chunk generator, biome source and density function types of this mod ({@code merlins_inferno:elysium}, {@code merlins_inferno:evergarden}). */
+/** Chunk generator, biome source and density function types of this mod ({@code merlins_inferno:elysium}, {@code :evergarden}, {@code :oblivion}). */
 public final class ModChunkGenerators {
     public static final DeferredRegister<MapCodec<? extends ChunkGenerator>> CHUNK_GENERATORS =
             DeferredRegister.create(Registries.CHUNK_GENERATOR, Merlins_inferno.MODID);
@@ -37,6 +39,11 @@ public final class ModChunkGenerators {
             BIOME_SOURCES.register("evergarden", () -> EvergardenBiomeSource.CODEC);
     public static final DeferredHolder<MapCodec<? extends net.minecraft.world.level.levelgen.DensityFunction>, MapCodec<EvergardenDensity>> EVERGARDEN_DENSITY =
             DENSITY_FUNCTIONS.register("evergarden", () -> EvergardenDensity.DATA_CODEC);
+
+    public static final DeferredHolder<MapCodec<? extends ChunkGenerator>, MapCodec<OblivionChunkGenerator>> OBLIVION_GENERATOR =
+            CHUNK_GENERATORS.register("oblivion", () -> OblivionChunkGenerator.CODEC);
+    public static final DeferredHolder<MapCodec<? extends BiomeSource>, MapCodec<OblivionBiomeSource>> OBLIVION_BIOME_SOURCE =
+            BIOME_SOURCES.register("oblivion", () -> OblivionBiomeSource.CODEC);
 
     private ModChunkGenerators() {
     }

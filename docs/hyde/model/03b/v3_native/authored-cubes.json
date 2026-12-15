@@ -1,0 +1,2913 @@
+{
+  "concept": "v11",
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "cubes": []
+    },
+    {
+      "name": "thorax",
+      "pivot": [
+        0,
+        17,
+        -5
+      ],
+      "cubes": [
+        {
+          "name": "thoracic_core",
+          "origin": [
+            -7.5,
+            9.200000000000001,
+            -15.5
+          ],
+          "size": [
+            15,
+            13.2,
+            22
+          ],
+          "pivot": [
+            0,
+            15.8,
+            -4.5
+          ],
+          "rotation": [
+            4,
+            0,
+            0
+          ],
+          "material": "fur",
+          "why": "Primary deep, broad anterior ribcage; one major mass instead of individual muscle blocks."
+        },
+        {
+          "name": "withers_slope",
+          "origin": [
+            -6.6,
+            18.599999999999998,
+            -14.5
+          ],
+          "size": [
+            13.2,
+            6.2,
+            14
+          ],
+          "pivot": [
+            0,
+            21.7,
+            -7.5
+          ],
+          "rotation": [
+            10,
+            0,
+            0
+          ],
+          "material": "fur",
+          "why": "Higher shoulder/back arc overlaps the ribcage, defining v11 anterior power."
+        },
+        {
+          "name": "brisket",
+          "origin": [
+            -5.45,
+            7.8999999999999995,
+            -16.5
+          ],
+          "size": [
+            10.9,
+            8.4,
+            8.6
+          ],
+          "pivot": [
+            0,
+            12.1,
+            -12.2
+          ],
+          "rotation": [
+            -12,
+            0,
+            0
+          ],
+          "material": "fur",
+          "why": "Chest depth and pectoral transition into forelimb support."
+        }
+      ],
+      "parent": "root"
+    },
+    {
+      "name": "waist",
+      "pivot": [
+        0,
+        15.3,
+        5.5
+      ],
+      "cubes": [
+        {
+          "name": "waist_section",
+          "origin": [
+            -5.2,
+            10.7,
+            0.75
+          ],
+          "size": [
+            10.4,
+            9.4,
+            13.7
+          ],
+          "pivot": [
+            0,
+            15.4,
+            7.6
+          ],
+          "rotation": [
+            -4,
+            0,
+            0
+          ],
+          "material": "fur",
+          "why": "Reduced abdominal section makes waist readable between larger chest and hip."
+        }
+      ],
+      "parent": "thorax"
+    },
+    {
+      "name": "pelvis",
+      "pivot": [
+        0,
+        16.2,
+        14
+      ],
+      "cubes": [
+        {
+          "name": "pelvic_section",
+          "origin": [
+            -6.1,
+            10.750000000000002,
+            10.6
+          ],
+          "size": [
+            12.2,
+            10.7,
+            10.8
+          ],
+          "pivot": [
+            0,
+            16.1,
+            16
+          ],
+          "rotation": [
+            -9,
+            0,
+            0
+          ],
+          "material": "fur",
+          "why": "Compact propulsive hip, rising slightly behind the tucked waist."
+        }
+      ],
+      "parent": "waist"
+    },
+    {
+      "name": "neck",
+      "pivot": [
+        0,
+        21,
+        -12.5
+      ],
+      "cubes": [
+        {
+          "name": "cervical_mass",
+          "origin": [
+            -5.3,
+            15.85,
+            -22.35
+          ],
+          "size": [
+            10.6,
+            9.3,
+            12.1
+          ],
+          "pivot": [
+            0,
+            20.5,
+            -16.3
+          ],
+          "rotation": [
+            -17,
+            0,
+            0
+          ],
+          "material": "fur",
+          "why": "Inclined cervical volume bridges shoulders and skull without a detached mane collar."
+        },
+        {
+          "name": "neck_fringe_L",
+          "origin": [
+            4.7909999999999995,
+            16.35,
+            -20.4
+          ],
+          "size": [
+            0.018,
+            7.3,
+            9.8
+          ],
+          "pivot": [
+            4.8,
+            20,
+            -15.5
+          ],
+          "rotation": [
+            -13,
+            0,
+            10
+          ],
+          "material": "fringe",
+          "why": "One broad short fur contour blends the cervical mass, without an enlarged mane.",
+          "plane": "x"
+        },
+        {
+          "name": "neck_fringe_R",
+          "origin": [
+            -4.809,
+            16.35,
+            -20.4
+          ],
+          "size": [
+            0.018,
+            7.3,
+            9.8
+          ],
+          "pivot": [
+            -4.8,
+            20,
+            -15.5
+          ],
+          "rotation": [
+            -13,
+            0,
+            -10
+          ],
+          "material": "fringe",
+          "why": "One broad short fur contour blends the cervical mass, without an enlarged mane.",
+          "plane": "x"
+        }
+      ],
+      "parent": "thorax"
+    },
+    {
+      "name": "head",
+      "pivot": [
+        0,
+        21.5,
+        -21.4
+      ],
+      "cubes": [
+        {
+          "name": "cranial_vault",
+          "origin": [
+            -4.2,
+            18.2,
+            -29.6
+          ],
+          "size": [
+            8.4,
+            7.6,
+            11.2
+          ],
+          "pivot": [
+            0,
+            22.0,
+            -24.0
+          ],
+          "rotation": [
+            8,
+            0,
+            0
+          ],
+          "material": "fur",
+          "why": "Single main cranial block. Muzzle, nasal bridge and nose are painted on its UV, not separate protruding cubes.",
+          "face_materials": {
+            "north": "face_front",
+            "east": "face_side",
+            "west": "face_side"
+          }
+        },
+        {
+          "name": "oral_cavity",
+          "origin": [
+            -3.65,
+            17.6,
+            -29.4
+          ],
+          "size": [
+            7.3,
+            1.8,
+            8.8
+          ],
+          "pivot": [
+            0,
+            18.5,
+            -25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "material": "fur_under",
+          "why": "Recessed mouth space behind upper/lower zero-thickness dental planes."
+        },
+        {
+          "name": "temporal_cheek_L",
+          "origin": [
+            1.8,
+            18.25,
+            -24.7
+          ],
+          "size": [
+            2.6,
+            4.4,
+            5.6
+          ],
+          "pivot": [
+            3.1,
+            20.45,
+            -21.9
+          ],
+          "rotation": [
+            6,
+            9,
+            17
+          ],
+          "material": "fur",
+          "why": "Rotated posterior temporal/mandibular plane, leaving the painted muzzle/eye faces unobstructed."
+        },
+        {
+          "name": "temporal_cheek_R",
+          "origin": [
+            -4.4,
+            18.25,
+            -24.7
+          ],
+          "size": [
+            2.6,
+            4.4,
+            5.6
+          ],
+          "pivot": [
+            -3.1,
+            20.45,
+            -21.9
+          ],
+          "rotation": [
+            6,
+            -9,
+            -17
+          ],
+          "material": "fur",
+          "why": "Rotated posterior temporal/mandibular plane, leaving the painted muzzle/eye faces unobstructed."
+        },
+        {
+          "name": "upper_arcade_L",
+          "origin": [
+            4.24,
+            17.87,
+            -29.615000000000002
+          ],
+          "size": [
+            0,
+            2.4,
+            9.8
+          ],
+          "pivot": [
+            4.24,
+            19.07,
+            -24.715
+          ],
+          "rotation": [
+            8,
+            0,
+            0
+          ],
+          "material": "upper_teeth",
+          "why": "Separate zero-thickness upper dental block, offset 0.04 from the cranial face, with dedicated UV inspired by Scourge Beast.",
+          "plane": "x"
+        },
+        {
+          "name": "upper_arcade_R",
+          "origin": [
+            -4.24,
+            17.87,
+            -29.615000000000002
+          ],
+          "size": [
+            0,
+            2.4,
+            9.8
+          ],
+          "pivot": [
+            -4.24,
+            19.07,
+            -24.715
+          ],
+          "rotation": [
+            8,
+            0,
+            0
+          ],
+          "material": "upper_teeth",
+          "why": "Separate zero-thickness upper dental block, offset 0.04 from the cranial face, with dedicated UV inspired by Scourge Beast.",
+          "plane": "x"
+        },
+        {
+          "name": "front_upper_teeth",
+          "origin": [
+            -3.75,
+            18.099,
+            -30.113
+          ],
+          "size": [
+            7.5,
+            2.15,
+            0
+          ],
+          "pivot": [
+            0,
+            19.174,
+            -30.113
+          ],
+          "rotation": [
+            8,
+            0,
+            0
+          ],
+          "material": "front_upper",
+          "why": "Front section of the upper textured arcade, a separate zero-thickness block just outside the head surface.",
+          "plane": "z"
+        }
+      ],
+      "parent": "neck"
+    },
+    {
+      "name": "ear_L",
+      "pivot": [
+        3.4,
+        25.0,
+        -19.2
+      ],
+      "cubes": [
+        {
+          "name": "soft_ear_root_L",
+          "origin": [
+            2.1500000000000004,
+            23.95,
+            -20.6
+          ],
+          "size": [
+            2.4,
+            2.1,
+            3.2
+          ],
+          "pivot": [
+            3.35,
+            25.0,
+            -19.0
+          ],
+          "rotation": [
+            -20,
+            7,
+            -12
+          ],
+          "material": "fur",
+          "why": "Soft pinna root within the cranium/fur, no bony protrusion."
+        },
+        {
+          "name": "swept_pinna_L",
+          "origin": [
+            2.25,
+            23.15,
+            -15.709
+          ],
+          "size": [
+            4.4,
+            8.3,
+            0.018
+          ],
+          "pivot": [
+            4.45,
+            27.3,
+            -15.7
+          ],
+          "rotation": [
+            47,
+            30,
+            -14
+          ],
+          "material": "ear",
+          "why": "One tapered transparent plane gives the long backwards ear silhouette, rather than stacked solid horns.",
+          "plane": "z"
+        }
+      ],
+      "parent": "head"
+    },
+    {
+      "name": "ear_R",
+      "pivot": [
+        -3.4,
+        25.0,
+        -19.2
+      ],
+      "cubes": [
+        {
+          "name": "soft_ear_root_R",
+          "origin": [
+            -4.55,
+            23.95,
+            -20.6
+          ],
+          "size": [
+            2.4,
+            2.1,
+            3.2
+          ],
+          "pivot": [
+            -3.35,
+            25.0,
+            -19.0
+          ],
+          "rotation": [
+            -20,
+            -7,
+            12
+          ],
+          "material": "fur",
+          "why": "Soft pinna root within the cranium/fur, no bony protrusion."
+        },
+        {
+          "name": "swept_pinna_R",
+          "origin": [
+            -6.65,
+            23.15,
+            -15.709
+          ],
+          "size": [
+            4.4,
+            8.3,
+            0.018
+          ],
+          "pivot": [
+            -4.45,
+            27.3,
+            -15.7
+          ],
+          "rotation": [
+            47,
+            -30,
+            14
+          ],
+          "material": "ear",
+          "why": "One tapered transparent plane gives the long backwards ear silhouette, rather than stacked solid horns.",
+          "plane": "z"
+        }
+      ],
+      "parent": "head"
+    },
+    {
+      "name": "jaw",
+      "pivot": [
+        0,
+        18.4,
+        -22
+      ],
+      "cubes": [
+        {
+          "name": "mandibular_body",
+          "origin": [
+            -4.1,
+            16.5,
+            -29.8
+          ],
+          "size": [
+            8.2,
+            2.0,
+            9.4
+          ],
+          "pivot": [
+            0,
+            17.5,
+            -25.1
+          ],
+          "rotation": [
+            3,
+            0,
+            0
+          ],
+          "material": "fur",
+          "why": "Strong separately articulated mandible. Teeth remain textured on distinct zero-thickness blocks.",
+          "face_materials": {
+            "north": "jaw_front",
+            "east": "jaw_side",
+            "west": "jaw_side"
+          }
+        },
+        {
+          "name": "mandibular_angle_L",
+          "origin": [
+            1.7000000000000002,
+            15.95,
+            -25.5
+          ],
+          "size": [
+            2.3,
+            3.9,
+            4.6
+          ],
+          "pivot": [
+            2.85,
+            17.9,
+            -23.2
+          ],
+          "rotation": [
+            9,
+            6,
+            -14
+          ],
+          "material": "fur",
+          "why": "Ursine jaw hinge/ramus, preserving bite strength and articulation."
+        },
+        {
+          "name": "lower_arcade_L",
+          "origin": [
+            4.14,
+            17.825,
+            -29.700000000000003
+          ],
+          "size": [
+            0,
+            1.85,
+            9.2
+          ],
+          "pivot": [
+            4.14,
+            18.75,
+            -25.1
+          ],
+          "rotation": [
+            3,
+            0,
+            0
+          ],
+          "material": "lower_teeth",
+          "why": "Separate zero-thickness lower dental block, offset 0.04 from the mandible, textured and articulated with the jaw.",
+          "plane": "x"
+        },
+        {
+          "name": "mandibular_angle_R",
+          "origin": [
+            -4.0,
+            15.95,
+            -25.5
+          ],
+          "size": [
+            2.3,
+            3.9,
+            4.6
+          ],
+          "pivot": [
+            -2.85,
+            17.9,
+            -23.2
+          ],
+          "rotation": [
+            9,
+            -6,
+            14
+          ],
+          "material": "fur",
+          "why": "Ursine jaw hinge/ramus, preserving bite strength and articulation."
+        },
+        {
+          "name": "lower_arcade_R",
+          "origin": [
+            -4.14,
+            17.825,
+            -29.700000000000003
+          ],
+          "size": [
+            0,
+            1.85,
+            9.2
+          ],
+          "pivot": [
+            -4.14,
+            18.75,
+            -25.1
+          ],
+          "rotation": [
+            3,
+            0,
+            0
+          ],
+          "material": "lower_teeth",
+          "why": "Separate zero-thickness lower dental block, offset 0.04 from the mandible, textured and articulated with the jaw.",
+          "plane": "x"
+        },
+        {
+          "name": "front_lower_teeth",
+          "origin": [
+            -3.65,
+            17.8,
+            -29.844
+          ],
+          "size": [
+            7.3,
+            1.8,
+            0
+          ],
+          "pivot": [
+            0,
+            18.7,
+            -29.844
+          ],
+          "rotation": [
+            3,
+            0,
+            0
+          ],
+          "material": "front_lower",
+          "why": "Front lower textured dental block follows the mandible, slightly offset to prevent overlap.",
+          "plane": "z"
+        }
+      ],
+      "parent": "head"
+    },
+    {
+      "name": "fore_upper_L",
+      "pivot": [
+        6.3,
+        20.5,
+        -8.6
+      ],
+      "cubes": [
+        {
+          "name": "humeral_mass_L",
+          "origin": [
+            4.1,
+            8.100000000000001,
+            -13.399999999999999
+          ],
+          "size": [
+            6.0,
+            13.4,
+            8.4
+          ],
+          "pivot": [
+            7.1,
+            14.8,
+            -9.2
+          ],
+          "rotation": [
+            -10,
+            0,
+            8
+          ],
+          "material": "fur",
+          "why": "Powerful upper forelimb nested into chest, not a separate shoulder armor piece."
+        },
+        {
+          "name": "arm_fringe_L",
+          "origin": [
+            6.3999999999999995,
+            10.25,
+            -5.509
+          ],
+          "size": [
+            4.4,
+            7.5,
+            0.018
+          ],
+          "pivot": [
+            8.6,
+            14,
+            -5.5
+          ],
+          "rotation": [
+            -9,
+            8,
+            5
+          ],
+          "material": "fringe",
+          "why": "Short restrained rear upper-arm fur edge, not individual muscle or hair cubes.",
+          "plane": "z"
+        }
+      ],
+      "parent": "thorax"
+    },
+    {
+      "name": "fore_lower_L",
+      "pivot": [
+        7.8,
+        10.4,
+        -10.4
+      ],
+      "cubes": [
+        {
+          "name": "counterangled_forearm_L",
+          "origin": [
+            5.45,
+            2.5,
+            -16.2
+          ],
+          "size": [
+            4.9,
+            9.4,
+            6.0
+          ],
+          "pivot": [
+            7.9,
+            7.2,
+            -13.2
+          ],
+          "rotation": [
+            18,
+            0,
+            -4
+          ],
+          "material": "forearm",
+          "why": "Counter-angle supports a forward wrist; fur-to-skin transition is painted on this same volume, avoiding glove geometry."
+        }
+      ],
+      "parent": "fore_upper_L"
+    },
+    {
+      "name": "fore_paw_L",
+      "pivot": [
+        7.9,
+        2.6,
+        -16.6
+      ],
+      "cubes": [
+        {
+          "name": "fore_palm_L",
+          "origin": [
+            4.95,
+            0.25,
+            -20.55
+          ],
+          "size": [
+            5.9,
+            3.2,
+            6.7
+          ],
+          "pivot": [
+            7.9,
+            1.85,
+            -17.2
+          ],
+          "rotation": [
+            4,
+            0,
+            0
+          ],
+          "material": "skin",
+          "why": "Broad plantigrade palm receives the forearm and separates into individual load-bearing toes."
+        },
+        {
+          "name": "fore_digit_outer_L",
+          "origin": [
+            5.175,
+            0.22499999999999998,
+            -20.599999999999998
+          ],
+          "size": [
+            1.15,
+            1.55,
+            2.8
+          ],
+          "pivot": [
+            5.75,
+            1.0,
+            -19.2
+          ],
+          "rotation": [
+            0,
+            -8,
+            0
+          ],
+          "material": "skin",
+          "why": "Distinct mammalian toe, not a fused/cloven hoof."
+        },
+        {
+          "name": "fore_claw_profile_outer_L",
+          "origin": [
+            5.741,
+            0.1050000000000001,
+            -23.499999999999996
+          ],
+          "size": [
+            0.018,
+            1.65,
+            3.8
+          ],
+          "pivot": [
+            5.75,
+            0.93,
+            -21.599999999999998
+          ],
+          "rotation": [
+            0,
+            -8,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Straight pointed claw silhouette from the side; one of two intersecting thin native planes.",
+          "plane": "x"
+        },
+        {
+          "name": "fore_claw_top_outer_L",
+          "origin": [
+            5.21,
+            0.711,
+            -23.499999999999996
+          ],
+          "size": [
+            1.08,
+            0.018,
+            3.8
+          ],
+          "pivot": [
+            5.75,
+            0.72,
+            -21.599999999999998
+          ],
+          "rotation": [
+            0,
+            -8,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Same claw tip visible from above and front, preserving angular keratin shape.",
+          "plane": "y"
+        },
+        {
+          "name": "fore_digit_mid1_L",
+          "origin": [
+            6.605,
+            0.22499999999999998,
+            -21.299999999999997
+          ],
+          "size": [
+            1.15,
+            1.55,
+            2.8
+          ],
+          "pivot": [
+            7.180000000000001,
+            1.0,
+            -19.9
+          ],
+          "rotation": [
+            0,
+            -3,
+            0
+          ],
+          "material": "skin",
+          "why": "Distinct mammalian toe, not a fused/cloven hoof."
+        },
+        {
+          "name": "fore_claw_profile_mid1_L",
+          "origin": [
+            7.171,
+            0.1050000000000001,
+            -24.199999999999996
+          ],
+          "size": [
+            0.018,
+            1.65,
+            3.8
+          ],
+          "pivot": [
+            7.180000000000001,
+            0.93,
+            -22.299999999999997
+          ],
+          "rotation": [
+            0,
+            -3,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Straight pointed claw silhouette from the side; one of two intersecting thin native planes.",
+          "plane": "x"
+        },
+        {
+          "name": "fore_claw_top_mid1_L",
+          "origin": [
+            6.640000000000001,
+            0.711,
+            -24.199999999999996
+          ],
+          "size": [
+            1.08,
+            0.018,
+            3.8
+          ],
+          "pivot": [
+            7.180000000000001,
+            0.72,
+            -22.299999999999997
+          ],
+          "rotation": [
+            0,
+            -3,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Same claw tip visible from above and front, preserving angular keratin shape.",
+          "plane": "y"
+        },
+        {
+          "name": "fore_digit_mid2_L",
+          "origin": [
+            8.045000000000002,
+            0.22499999999999998,
+            -21.299999999999997
+          ],
+          "size": [
+            1.15,
+            1.55,
+            2.8
+          ],
+          "pivot": [
+            8.620000000000001,
+            1.0,
+            -19.9
+          ],
+          "rotation": [
+            0,
+            3,
+            0
+          ],
+          "material": "skin",
+          "why": "Distinct mammalian toe, not a fused/cloven hoof."
+        },
+        {
+          "name": "fore_claw_profile_mid2_L",
+          "origin": [
+            8.611,
+            0.1050000000000001,
+            -24.199999999999996
+          ],
+          "size": [
+            0.018,
+            1.65,
+            3.8
+          ],
+          "pivot": [
+            8.620000000000001,
+            0.93,
+            -22.299999999999997
+          ],
+          "rotation": [
+            0,
+            3,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Straight pointed claw silhouette from the side; one of two intersecting thin native planes.",
+          "plane": "x"
+        },
+        {
+          "name": "fore_claw_top_mid2_L",
+          "origin": [
+            8.080000000000002,
+            0.711,
+            -24.199999999999996
+          ],
+          "size": [
+            1.08,
+            0.018,
+            3.8
+          ],
+          "pivot": [
+            8.620000000000001,
+            0.72,
+            -22.299999999999997
+          ],
+          "rotation": [
+            0,
+            3,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Same claw tip visible from above and front, preserving angular keratin shape.",
+          "plane": "y"
+        },
+        {
+          "name": "fore_digit_inner_L",
+          "origin": [
+            9.475000000000001,
+            0.22499999999999998,
+            -20.599999999999998
+          ],
+          "size": [
+            1.15,
+            1.55,
+            2.8
+          ],
+          "pivot": [
+            10.05,
+            1.0,
+            -19.2
+          ],
+          "rotation": [
+            0,
+            8,
+            0
+          ],
+          "material": "skin",
+          "why": "Distinct mammalian toe, not a fused/cloven hoof."
+        },
+        {
+          "name": "fore_claw_profile_inner_L",
+          "origin": [
+            10.041,
+            0.1050000000000001,
+            -23.499999999999996
+          ],
+          "size": [
+            0.018,
+            1.65,
+            3.8
+          ],
+          "pivot": [
+            10.05,
+            0.93,
+            -21.599999999999998
+          ],
+          "rotation": [
+            0,
+            8,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Straight pointed claw silhouette from the side; one of two intersecting thin native planes.",
+          "plane": "x"
+        },
+        {
+          "name": "fore_claw_top_inner_L",
+          "origin": [
+            9.510000000000002,
+            0.711,
+            -23.499999999999996
+          ],
+          "size": [
+            1.08,
+            0.018,
+            3.8
+          ],
+          "pivot": [
+            10.05,
+            0.72,
+            -21.599999999999998
+          ],
+          "rotation": [
+            0,
+            8,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Same claw tip visible from above and front, preserving angular keratin shape.",
+          "plane": "y"
+        }
+      ],
+      "parent": "fore_lower_L"
+    },
+    {
+      "name": "hind_upper_L",
+      "pivot": [
+        5.3,
+        18.3,
+        14.7
+      ],
+      "cubes": [
+        {
+          "name": "thigh_L",
+          "origin": [
+            2.95,
+            7.95,
+            8.950000000000001
+          ],
+          "size": [
+            5.9,
+            11.9,
+            9.7
+          ],
+          "pivot": [
+            5.9,
+            13.9,
+            13.8
+          ],
+          "rotation": [
+            23,
+            0,
+            -7
+          ],
+          "material": "fur",
+          "why": "Forward-folded thigh/haunch gives compact explosive propulsion."
+        }
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "hind_lower_L",
+      "pivot": [
+        6.5,
+        8.8,
+        11.6
+      ],
+      "cubes": [
+        {
+          "name": "shin_hock_L",
+          "origin": [
+            4.699999999999999,
+            1.9,
+            11.55
+          ],
+          "size": [
+            3.8,
+            7.2,
+            4.9
+          ],
+          "pivot": [
+            6.6,
+            5.5,
+            14.0
+          ],
+          "rotation": [
+            -27,
+            0,
+            3
+          ],
+          "material": "forearm",
+          "why": "Rearward hock counter-angle with gradually exposed distal skin on the same part."
+        }
+      ],
+      "parent": "hind_upper_L"
+    },
+    {
+      "name": "hind_paw_L",
+      "pivot": [
+        6.6,
+        2.0,
+        15.5
+      ],
+      "cubes": [
+        {
+          "name": "hind_palm_L",
+          "origin": [
+            4.05,
+            0.19999999999999996,
+            12.3
+          ],
+          "size": [
+            5.1,
+            2.7,
+            6.4
+          ],
+          "pivot": [
+            6.6,
+            1.55,
+            15.5
+          ],
+          "rotation": [
+            3,
+            0,
+            0
+          ],
+          "material": "skin",
+          "why": "Low broad hind contact underneath the folded propulsion chain."
+        },
+        {
+          "name": "hind_digit_outer_L",
+          "origin": [
+            4.3,
+            0.17500000000000004,
+            12.600000000000001
+          ],
+          "size": [
+            1.0,
+            1.45,
+            2.4
+          ],
+          "pivot": [
+            4.8,
+            0.9,
+            13.8
+          ],
+          "rotation": [
+            0,
+            -7,
+            0
+          ],
+          "material": "skin",
+          "why": "Separate hind digit with clear gaps and support."
+        },
+        {
+          "name": "hind_claw_profile_outer_L",
+          "origin": [
+            4.7909999999999995,
+            0.11499999999999999,
+            10.15
+          ],
+          "size": [
+            0.018,
+            1.35,
+            3.2
+          ],
+          "pivot": [
+            4.8,
+            0.79,
+            11.75
+          ],
+          "rotation": [
+            0,
+            -7,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Sharpened hind claw, straight side contour.",
+          "plane": "x"
+        },
+        {
+          "name": "hind_claw_top_outer_L",
+          "origin": [
+            4.33,
+            0.641,
+            10.15
+          ],
+          "size": [
+            0.94,
+            0.018,
+            3.2
+          ],
+          "pivot": [
+            4.8,
+            0.65,
+            11.75
+          ],
+          "rotation": [
+            0,
+            -7,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Top/front contour of the same existing claw.",
+          "plane": "y"
+        },
+        {
+          "name": "hind_digit_mid1_L",
+          "origin": [
+            5.5,
+            0.17500000000000004,
+            12.100000000000001
+          ],
+          "size": [
+            1.0,
+            1.45,
+            2.4
+          ],
+          "pivot": [
+            6.0,
+            0.9,
+            13.3
+          ],
+          "rotation": [
+            0,
+            -2,
+            0
+          ],
+          "material": "skin",
+          "why": "Separate hind digit with clear gaps and support."
+        },
+        {
+          "name": "hind_claw_profile_mid1_L",
+          "origin": [
+            5.991,
+            0.11499999999999999,
+            9.65
+          ],
+          "size": [
+            0.018,
+            1.35,
+            3.2
+          ],
+          "pivot": [
+            6.0,
+            0.79,
+            11.25
+          ],
+          "rotation": [
+            0,
+            -2,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Sharpened hind claw, straight side contour.",
+          "plane": "x"
+        },
+        {
+          "name": "hind_claw_top_mid1_L",
+          "origin": [
+            5.53,
+            0.641,
+            9.65
+          ],
+          "size": [
+            0.94,
+            0.018,
+            3.2
+          ],
+          "pivot": [
+            6.0,
+            0.65,
+            11.25
+          ],
+          "rotation": [
+            0,
+            -2,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Top/front contour of the same existing claw.",
+          "plane": "y"
+        },
+        {
+          "name": "hind_digit_mid2_L",
+          "origin": [
+            6.699999999999999,
+            0.17500000000000004,
+            12.100000000000001
+          ],
+          "size": [
+            1.0,
+            1.45,
+            2.4
+          ],
+          "pivot": [
+            7.199999999999999,
+            0.9,
+            13.3
+          ],
+          "rotation": [
+            0,
+            2,
+            0
+          ],
+          "material": "skin",
+          "why": "Separate hind digit with clear gaps and support."
+        },
+        {
+          "name": "hind_claw_profile_mid2_L",
+          "origin": [
+            7.190999999999999,
+            0.11499999999999999,
+            9.65
+          ],
+          "size": [
+            0.018,
+            1.35,
+            3.2
+          ],
+          "pivot": [
+            7.199999999999999,
+            0.79,
+            11.25
+          ],
+          "rotation": [
+            0,
+            2,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Sharpened hind claw, straight side contour.",
+          "plane": "x"
+        },
+        {
+          "name": "hind_claw_top_mid2_L",
+          "origin": [
+            6.7299999999999995,
+            0.641,
+            9.65
+          ],
+          "size": [
+            0.94,
+            0.018,
+            3.2
+          ],
+          "pivot": [
+            7.199999999999999,
+            0.65,
+            11.25
+          ],
+          "rotation": [
+            0,
+            2,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Top/front contour of the same existing claw.",
+          "plane": "y"
+        },
+        {
+          "name": "hind_digit_inner_L",
+          "origin": [
+            7.9,
+            0.17500000000000004,
+            12.600000000000001
+          ],
+          "size": [
+            1.0,
+            1.45,
+            2.4
+          ],
+          "pivot": [
+            8.4,
+            0.9,
+            13.8
+          ],
+          "rotation": [
+            0,
+            7,
+            0
+          ],
+          "material": "skin",
+          "why": "Separate hind digit with clear gaps and support."
+        },
+        {
+          "name": "hind_claw_profile_inner_L",
+          "origin": [
+            8.391,
+            0.11499999999999999,
+            10.15
+          ],
+          "size": [
+            0.018,
+            1.35,
+            3.2
+          ],
+          "pivot": [
+            8.4,
+            0.79,
+            11.75
+          ],
+          "rotation": [
+            0,
+            7,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Sharpened hind claw, straight side contour.",
+          "plane": "x"
+        },
+        {
+          "name": "hind_claw_top_inner_L",
+          "origin": [
+            7.930000000000001,
+            0.641,
+            10.15
+          ],
+          "size": [
+            0.94,
+            0.018,
+            3.2
+          ],
+          "pivot": [
+            8.4,
+            0.65,
+            11.75
+          ],
+          "rotation": [
+            0,
+            7,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Top/front contour of the same existing claw.",
+          "plane": "y"
+        }
+      ],
+      "parent": "hind_lower_L"
+    },
+    {
+      "name": "patagium_L",
+      "pivot": [
+        6.4,
+        15.2,
+        -6
+      ],
+      "cubes": [
+        {
+          "name": "folded_membrane_L",
+          "origin": [
+            6.090999999999999,
+            11.049999999999999,
+            -10.649999999999999
+          ],
+          "size": [
+            0.018,
+            5.3,
+            13.1
+          ],
+          "pivot": [
+            6.1,
+            13.7,
+            -4.1
+          ],
+          "rotation": [
+            0,
+            0,
+            7
+          ],
+          "material": "membrane",
+          "why": "Folded reserve within lateral ribcage/fur, never bound to the pelvis or hindlegs.",
+          "plane": "x"
+        }
+      ],
+      "parent": "thorax"
+    },
+    {
+      "name": "fore_upper_R",
+      "pivot": [
+        -6.3,
+        20.5,
+        -8.6
+      ],
+      "cubes": [
+        {
+          "name": "humeral_mass_R",
+          "origin": [
+            -10.1,
+            8.100000000000001,
+            -13.399999999999999
+          ],
+          "size": [
+            6.0,
+            13.4,
+            8.4
+          ],
+          "pivot": [
+            -7.1,
+            14.8,
+            -9.2
+          ],
+          "rotation": [
+            -10,
+            0,
+            -8
+          ],
+          "material": "fur",
+          "why": "Powerful upper forelimb nested into chest, not a separate shoulder armor piece."
+        },
+        {
+          "name": "arm_fringe_R",
+          "origin": [
+            -10.8,
+            10.25,
+            -5.509
+          ],
+          "size": [
+            4.4,
+            7.5,
+            0.018
+          ],
+          "pivot": [
+            -8.6,
+            14,
+            -5.5
+          ],
+          "rotation": [
+            -9,
+            -8,
+            -5
+          ],
+          "material": "fringe",
+          "why": "Short restrained rear upper-arm fur edge, not individual muscle or hair cubes.",
+          "plane": "z"
+        }
+      ],
+      "parent": "thorax"
+    },
+    {
+      "name": "fore_lower_R",
+      "pivot": [
+        -7.8,
+        10.4,
+        -10.4
+      ],
+      "cubes": [
+        {
+          "name": "counterangled_forearm_R",
+          "origin": [
+            -10.350000000000001,
+            2.5,
+            -16.2
+          ],
+          "size": [
+            4.9,
+            9.4,
+            6.0
+          ],
+          "pivot": [
+            -7.9,
+            7.2,
+            -13.2
+          ],
+          "rotation": [
+            18,
+            0,
+            4
+          ],
+          "material": "forearm",
+          "why": "Counter-angle supports a forward wrist; fur-to-skin transition is painted on this same volume, avoiding glove geometry."
+        }
+      ],
+      "parent": "fore_upper_R"
+    },
+    {
+      "name": "fore_paw_R",
+      "pivot": [
+        -7.9,
+        2.6,
+        -16.6
+      ],
+      "cubes": [
+        {
+          "name": "fore_palm_R",
+          "origin": [
+            -10.850000000000001,
+            0.25,
+            -20.55
+          ],
+          "size": [
+            5.9,
+            3.2,
+            6.7
+          ],
+          "pivot": [
+            -7.9,
+            1.85,
+            -17.2
+          ],
+          "rotation": [
+            4,
+            0,
+            0
+          ],
+          "material": "skin",
+          "why": "Broad plantigrade palm receives the forearm and separates into individual load-bearing toes."
+        },
+        {
+          "name": "fore_digit_outer_R",
+          "origin": [
+            -6.325,
+            0.22499999999999998,
+            -20.599999999999998
+          ],
+          "size": [
+            1.15,
+            1.55,
+            2.8
+          ],
+          "pivot": [
+            -5.75,
+            1.0,
+            -19.2
+          ],
+          "rotation": [
+            0,
+            8,
+            0
+          ],
+          "material": "skin",
+          "why": "Distinct mammalian toe, not a fused/cloven hoof."
+        },
+        {
+          "name": "fore_claw_profile_outer_R",
+          "origin": [
+            -5.759,
+            0.1050000000000001,
+            -23.499999999999996
+          ],
+          "size": [
+            0.018,
+            1.65,
+            3.8
+          ],
+          "pivot": [
+            -5.75,
+            0.93,
+            -21.599999999999998
+          ],
+          "rotation": [
+            0,
+            8,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Straight pointed claw silhouette from the side; one of two intersecting thin native planes.",
+          "plane": "x"
+        },
+        {
+          "name": "fore_claw_top_outer_R",
+          "origin": [
+            -6.29,
+            0.711,
+            -23.499999999999996
+          ],
+          "size": [
+            1.08,
+            0.018,
+            3.8
+          ],
+          "pivot": [
+            -5.75,
+            0.72,
+            -21.599999999999998
+          ],
+          "rotation": [
+            0,
+            8,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Same claw tip visible from above and front, preserving angular keratin shape.",
+          "plane": "y"
+        },
+        {
+          "name": "fore_digit_mid1_R",
+          "origin": [
+            -7.755000000000001,
+            0.22499999999999998,
+            -21.299999999999997
+          ],
+          "size": [
+            1.15,
+            1.55,
+            2.8
+          ],
+          "pivot": [
+            -7.180000000000001,
+            1.0,
+            -19.9
+          ],
+          "rotation": [
+            0,
+            3,
+            0
+          ],
+          "material": "skin",
+          "why": "Distinct mammalian toe, not a fused/cloven hoof."
+        },
+        {
+          "name": "fore_claw_profile_mid1_R",
+          "origin": [
+            -7.189000000000001,
+            0.1050000000000001,
+            -24.199999999999996
+          ],
+          "size": [
+            0.018,
+            1.65,
+            3.8
+          ],
+          "pivot": [
+            -7.180000000000001,
+            0.93,
+            -22.299999999999997
+          ],
+          "rotation": [
+            0,
+            3,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Straight pointed claw silhouette from the side; one of two intersecting thin native planes.",
+          "plane": "x"
+        },
+        {
+          "name": "fore_claw_top_mid1_R",
+          "origin": [
+            -7.720000000000001,
+            0.711,
+            -24.199999999999996
+          ],
+          "size": [
+            1.08,
+            0.018,
+            3.8
+          ],
+          "pivot": [
+            -7.180000000000001,
+            0.72,
+            -22.299999999999997
+          ],
+          "rotation": [
+            0,
+            3,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Same claw tip visible from above and front, preserving angular keratin shape.",
+          "plane": "y"
+        },
+        {
+          "name": "fore_digit_mid2_R",
+          "origin": [
+            -9.195,
+            0.22499999999999998,
+            -21.299999999999997
+          ],
+          "size": [
+            1.15,
+            1.55,
+            2.8
+          ],
+          "pivot": [
+            -8.620000000000001,
+            1.0,
+            -19.9
+          ],
+          "rotation": [
+            0,
+            -3,
+            0
+          ],
+          "material": "skin",
+          "why": "Distinct mammalian toe, not a fused/cloven hoof."
+        },
+        {
+          "name": "fore_claw_profile_mid2_R",
+          "origin": [
+            -8.629000000000001,
+            0.1050000000000001,
+            -24.199999999999996
+          ],
+          "size": [
+            0.018,
+            1.65,
+            3.8
+          ],
+          "pivot": [
+            -8.620000000000001,
+            0.93,
+            -22.299999999999997
+          ],
+          "rotation": [
+            0,
+            -3,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Straight pointed claw silhouette from the side; one of two intersecting thin native planes.",
+          "plane": "x"
+        },
+        {
+          "name": "fore_claw_top_mid2_R",
+          "origin": [
+            -9.16,
+            0.711,
+            -24.199999999999996
+          ],
+          "size": [
+            1.08,
+            0.018,
+            3.8
+          ],
+          "pivot": [
+            -8.620000000000001,
+            0.72,
+            -22.299999999999997
+          ],
+          "rotation": [
+            0,
+            -3,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Same claw tip visible from above and front, preserving angular keratin shape.",
+          "plane": "y"
+        },
+        {
+          "name": "fore_digit_inner_R",
+          "origin": [
+            -10.625,
+            0.22499999999999998,
+            -20.599999999999998
+          ],
+          "size": [
+            1.15,
+            1.55,
+            2.8
+          ],
+          "pivot": [
+            -10.05,
+            1.0,
+            -19.2
+          ],
+          "rotation": [
+            0,
+            -8,
+            0
+          ],
+          "material": "skin",
+          "why": "Distinct mammalian toe, not a fused/cloven hoof."
+        },
+        {
+          "name": "fore_claw_profile_inner_R",
+          "origin": [
+            -10.059000000000001,
+            0.1050000000000001,
+            -23.499999999999996
+          ],
+          "size": [
+            0.018,
+            1.65,
+            3.8
+          ],
+          "pivot": [
+            -10.05,
+            0.93,
+            -21.599999999999998
+          ],
+          "rotation": [
+            0,
+            -8,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Straight pointed claw silhouette from the side; one of two intersecting thin native planes.",
+          "plane": "x"
+        },
+        {
+          "name": "fore_claw_top_inner_R",
+          "origin": [
+            -10.59,
+            0.711,
+            -23.499999999999996
+          ],
+          "size": [
+            1.08,
+            0.018,
+            3.8
+          ],
+          "pivot": [
+            -10.05,
+            0.72,
+            -21.599999999999998
+          ],
+          "rotation": [
+            0,
+            -8,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Same claw tip visible from above and front, preserving angular keratin shape.",
+          "plane": "y"
+        }
+      ],
+      "parent": "fore_lower_R"
+    },
+    {
+      "name": "hind_upper_R",
+      "pivot": [
+        -5.3,
+        18.3,
+        14.7
+      ],
+      "cubes": [
+        {
+          "name": "thigh_R",
+          "origin": [
+            -8.850000000000001,
+            7.95,
+            8.950000000000001
+          ],
+          "size": [
+            5.9,
+            11.9,
+            9.7
+          ],
+          "pivot": [
+            -5.9,
+            13.9,
+            13.8
+          ],
+          "rotation": [
+            23,
+            0,
+            7
+          ],
+          "material": "fur",
+          "why": "Forward-folded thigh/haunch gives compact explosive propulsion."
+        }
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "hind_lower_R",
+      "pivot": [
+        -6.5,
+        8.8,
+        11.6
+      ],
+      "cubes": [
+        {
+          "name": "shin_hock_R",
+          "origin": [
+            -8.5,
+            1.9,
+            11.55
+          ],
+          "size": [
+            3.8,
+            7.2,
+            4.9
+          ],
+          "pivot": [
+            -6.6,
+            5.5,
+            14.0
+          ],
+          "rotation": [
+            -27,
+            0,
+            -3
+          ],
+          "material": "forearm",
+          "why": "Rearward hock counter-angle with gradually exposed distal skin on the same part."
+        }
+      ],
+      "parent": "hind_upper_R"
+    },
+    {
+      "name": "hind_paw_R",
+      "pivot": [
+        -6.6,
+        2.0,
+        15.5
+      ],
+      "cubes": [
+        {
+          "name": "hind_palm_R",
+          "origin": [
+            -9.149999999999999,
+            0.19999999999999996,
+            12.3
+          ],
+          "size": [
+            5.1,
+            2.7,
+            6.4
+          ],
+          "pivot": [
+            -6.6,
+            1.55,
+            15.5
+          ],
+          "rotation": [
+            3,
+            0,
+            0
+          ],
+          "material": "skin",
+          "why": "Low broad hind contact underneath the folded propulsion chain."
+        },
+        {
+          "name": "hind_digit_outer_R",
+          "origin": [
+            -5.3,
+            0.17500000000000004,
+            12.600000000000001
+          ],
+          "size": [
+            1.0,
+            1.45,
+            2.4
+          ],
+          "pivot": [
+            -4.8,
+            0.9,
+            13.8
+          ],
+          "rotation": [
+            0,
+            7,
+            0
+          ],
+          "material": "skin",
+          "why": "Separate hind digit with clear gaps and support."
+        },
+        {
+          "name": "hind_claw_profile_outer_R",
+          "origin": [
+            -4.809,
+            0.11499999999999999,
+            10.15
+          ],
+          "size": [
+            0.018,
+            1.35,
+            3.2
+          ],
+          "pivot": [
+            -4.8,
+            0.79,
+            11.75
+          ],
+          "rotation": [
+            0,
+            7,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Sharpened hind claw, straight side contour.",
+          "plane": "x"
+        },
+        {
+          "name": "hind_claw_top_outer_R",
+          "origin": [
+            -5.27,
+            0.641,
+            10.15
+          ],
+          "size": [
+            0.94,
+            0.018,
+            3.2
+          ],
+          "pivot": [
+            -4.8,
+            0.65,
+            11.75
+          ],
+          "rotation": [
+            0,
+            7,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Top/front contour of the same existing claw.",
+          "plane": "y"
+        },
+        {
+          "name": "hind_digit_mid1_R",
+          "origin": [
+            -6.5,
+            0.17500000000000004,
+            12.100000000000001
+          ],
+          "size": [
+            1.0,
+            1.45,
+            2.4
+          ],
+          "pivot": [
+            -6.0,
+            0.9,
+            13.3
+          ],
+          "rotation": [
+            0,
+            2,
+            0
+          ],
+          "material": "skin",
+          "why": "Separate hind digit with clear gaps and support."
+        },
+        {
+          "name": "hind_claw_profile_mid1_R",
+          "origin": [
+            -6.009,
+            0.11499999999999999,
+            9.65
+          ],
+          "size": [
+            0.018,
+            1.35,
+            3.2
+          ],
+          "pivot": [
+            -6.0,
+            0.79,
+            11.25
+          ],
+          "rotation": [
+            0,
+            2,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Sharpened hind claw, straight side contour.",
+          "plane": "x"
+        },
+        {
+          "name": "hind_claw_top_mid1_R",
+          "origin": [
+            -6.47,
+            0.641,
+            9.65
+          ],
+          "size": [
+            0.94,
+            0.018,
+            3.2
+          ],
+          "pivot": [
+            -6.0,
+            0.65,
+            11.25
+          ],
+          "rotation": [
+            0,
+            2,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Top/front contour of the same existing claw.",
+          "plane": "y"
+        },
+        {
+          "name": "hind_digit_mid2_R",
+          "origin": [
+            -7.699999999999999,
+            0.17500000000000004,
+            12.100000000000001
+          ],
+          "size": [
+            1.0,
+            1.45,
+            2.4
+          ],
+          "pivot": [
+            -7.199999999999999,
+            0.9,
+            13.3
+          ],
+          "rotation": [
+            0,
+            -2,
+            0
+          ],
+          "material": "skin",
+          "why": "Separate hind digit with clear gaps and support."
+        },
+        {
+          "name": "hind_claw_profile_mid2_R",
+          "origin": [
+            -7.209,
+            0.11499999999999999,
+            9.65
+          ],
+          "size": [
+            0.018,
+            1.35,
+            3.2
+          ],
+          "pivot": [
+            -7.199999999999999,
+            0.79,
+            11.25
+          ],
+          "rotation": [
+            0,
+            -2,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Sharpened hind claw, straight side contour.",
+          "plane": "x"
+        },
+        {
+          "name": "hind_claw_top_mid2_R",
+          "origin": [
+            -7.669999999999999,
+            0.641,
+            9.65
+          ],
+          "size": [
+            0.94,
+            0.018,
+            3.2
+          ],
+          "pivot": [
+            -7.199999999999999,
+            0.65,
+            11.25
+          ],
+          "rotation": [
+            0,
+            -2,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Top/front contour of the same existing claw.",
+          "plane": "y"
+        },
+        {
+          "name": "hind_digit_inner_R",
+          "origin": [
+            -8.9,
+            0.17500000000000004,
+            12.600000000000001
+          ],
+          "size": [
+            1.0,
+            1.45,
+            2.4
+          ],
+          "pivot": [
+            -8.4,
+            0.9,
+            13.8
+          ],
+          "rotation": [
+            0,
+            -7,
+            0
+          ],
+          "material": "skin",
+          "why": "Separate hind digit with clear gaps and support."
+        },
+        {
+          "name": "hind_claw_profile_inner_R",
+          "origin": [
+            -8.409,
+            0.11499999999999999,
+            10.15
+          ],
+          "size": [
+            0.018,
+            1.35,
+            3.2
+          ],
+          "pivot": [
+            -8.4,
+            0.79,
+            11.75
+          ],
+          "rotation": [
+            0,
+            -7,
+            0
+          ],
+          "material": "claw_side",
+          "why": "Sharpened hind claw, straight side contour.",
+          "plane": "x"
+        },
+        {
+          "name": "hind_claw_top_inner_R",
+          "origin": [
+            -8.870000000000001,
+            0.641,
+            10.15
+          ],
+          "size": [
+            0.94,
+            0.018,
+            3.2
+          ],
+          "pivot": [
+            -8.4,
+            0.65,
+            11.75
+          ],
+          "rotation": [
+            0,
+            -7,
+            0
+          ],
+          "material": "claw_top",
+          "why": "Top/front contour of the same existing claw.",
+          "plane": "y"
+        }
+      ],
+      "parent": "hind_lower_R"
+    },
+    {
+      "name": "patagium_R",
+      "pivot": [
+        -6.4,
+        15.2,
+        -6
+      ],
+      "cubes": [
+        {
+          "name": "folded_membrane_R",
+          "origin": [
+            -6.109,
+            11.049999999999999,
+            -10.649999999999999
+          ],
+          "size": [
+            0.018,
+            5.3,
+            13.1
+          ],
+          "pivot": [
+            -6.1,
+            13.7,
+            -4.1
+          ],
+          "rotation": [
+            0,
+            0,
+            -7
+          ],
+          "material": "membrane",
+          "why": "Folded reserve within lateral ribcage/fur, never bound to the pelvis or hindlegs.",
+          "plane": "x"
+        }
+      ],
+      "parent": "thorax"
+    },
+    {
+      "name": "tail_base",
+      "pivot": [
+        0,
+        16,
+        18.5
+      ],
+      "cubes": [
+        {
+          "name": "tail_base",
+          "origin": [
+            -2.4,
+            11.850000000000001,
+            17.55
+          ],
+          "size": [
+            4.8,
+            4.9,
+            9.5
+          ],
+          "pivot": [
+            0,
+            14.3,
+            22.3
+          ],
+          "rotation": [
+            21,
+            0,
+            0
+          ],
+          "material": "fur",
+          "why": "Successive tail section narrows and changes axis for the long mammalian sweep; functional future articulation."
+        }
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "tail_middle",
+      "pivot": [
+        0,
+        12.7,
+        26
+      ],
+      "cubes": [
+        {
+          "name": "tail_middle",
+          "origin": [
+            -2.05,
+            8.45,
+            24.9
+          ],
+          "size": [
+            4.1,
+            4.3,
+            10
+          ],
+          "pivot": [
+            0,
+            10.6,
+            29.9
+          ],
+          "rotation": [
+            4,
+            0,
+            0
+          ],
+          "material": "fur",
+          "why": "Successive tail section narrows and changes axis for the long mammalian sweep; functional future articulation."
+        }
+      ],
+      "parent": "tail_base"
+    },
+    {
+      "name": "tail_sweep",
+      "pivot": [
+        0,
+        10.4,
+        34
+      ],
+      "cubes": [
+        {
+          "name": "tail_sweep",
+          "origin": [
+            -1.3,
+            8.45,
+            33.4
+          ],
+          "size": [
+            3.1,
+            3.5,
+            9.2
+          ],
+          "pivot": [
+            0.25,
+            10.2,
+            38.0
+          ],
+          "rotation": [
+            -13,
+            0,
+            0
+          ],
+          "material": "fur",
+          "why": "Successive tail section narrows and changes axis for the long mammalian sweep; functional future articulation."
+        }
+      ],
+      "parent": "tail_middle"
+    },
+    {
+      "name": "tail_tip",
+      "pivot": [
+        0.3,
+        10.8,
+        41
+      ],
+      "cubes": [
+        {
+          "name": "tail_tip",
+          "origin": [
+            -0.4,
+            11.475000000000001,
+            41.199999999999996
+          ],
+          "size": [
+            2.0,
+            2.65,
+            7.2
+          ],
+          "pivot": [
+            0.6,
+            12.8,
+            44.8
+          ],
+          "rotation": [
+            -30,
+            0,
+            0
+          ],
+          "material": "fur",
+          "why": "Successive tail section narrows and changes axis for the long mammalian sweep; functional future articulation."
+        }
+      ],
+      "parent": "tail_sweep"
+    }
+  ],
+  "poses": {
+    "rest": {},
+    "glide": {
+      "fore_upper_L": [
+        0,
+        0,
+        82
+      ],
+      "fore_upper_R": [
+        0,
+        0,
+        -82
+      ],
+      "fore_lower_L": [
+        -7,
+        0,
+        4
+      ],
+      "fore_lower_R": [
+        -7,
+        0,
+        -4
+      ],
+      "hind_upper_L": [
+        -46,
+        0,
+        -5
+      ],
+      "hind_upper_R": [
+        -46,
+        0,
+        5
+      ],
+      "hind_lower_L": [
+        15,
+        0,
+        0
+      ],
+      "hind_lower_R": [
+        15,
+        0,
+        0
+      ],
+      "neck": [
+        -4,
+        0,
+        0
+      ],
+      "head": [
+        4,
+        0,
+        0
+      ]
+    },
+    "jaw_open": {
+      "jaw": [
+        -22,
+        0,
+        0
+      ]
+    },
+    "run": {
+      "fore_upper_L": [
+        -28,
+        0,
+        0
+      ],
+      "fore_upper_R": [
+        27,
+        0,
+        0
+      ],
+      "fore_lower_L": [
+        22,
+        0,
+        0
+      ],
+      "fore_lower_R": [
+        -18,
+        0,
+        0
+      ],
+      "hind_upper_L": [
+        26,
+        0,
+        0
+      ],
+      "hind_upper_R": [
+        -24,
+        0,
+        0
+      ],
+      "hind_lower_L": [
+        -18,
+        0,
+        0
+      ],
+      "hind_lower_R": [
+        22,
+        0,
+        0
+      ],
+      "head": [
+        5,
+        0,
+        0
+      ]
+    }
+  },
+  "regions": {
+    "fur": [
+      0,
+      0,
+      64,
+      64
+    ],
+    "fur_top": [
+      64,
+      0,
+      128,
+      64
+    ],
+    "fur_under": [
+      128,
+      0,
+      192,
+      64
+    ],
+    "skin": [
+      192,
+      0,
+      224,
+      32
+    ],
+    "eye": [
+      224,
+      0,
+      232,
+      8
+    ],
+    "nose": [
+      232,
+      0,
+      248,
+      16
+    ],
+    "forearm": [
+      0,
+      192,
+      32,
+      256
+    ],
+    "membrane": [
+      0,
+      96,
+      96,
+      192
+    ],
+    "ear": [
+      96,
+      96,
+      128,
+      160
+    ],
+    "upper_teeth": [
+      128,
+      64,
+      224,
+      96
+    ],
+    "lower_teeth": [
+      128,
+      96,
+      224,
+      128
+    ],
+    "front_upper": [
+      128,
+      128,
+      160,
+      160
+    ],
+    "front_lower": [
+      160,
+      128,
+      192,
+      160
+    ],
+    "claw_side": [
+      224,
+      64,
+      256,
+      96
+    ],
+    "claw_top": [
+      224,
+      96,
+      256,
+      128
+    ],
+    "fringe": [
+      192,
+      128,
+      256,
+      192
+    ],
+    "face_side": [
+      96,
+      192,
+      160,
+      256
+    ],
+    "face_front": [
+      160,
+      192,
+      224,
+      256
+    ],
+    "jaw_side": [
+      96,
+      160,
+      160,
+      192
+    ],
+    "jaw_front": [
+      32,
+      192,
+      96,
+      224
+    ]
+  },
+  "note": "Manually chosen native volumes and pixel clusters; no mesh conversion or rejected anatomy input."
+}

@@ -1,6 +1,7 @@
 # Gradle
 .gradle/
 build/
+build-agent/
 !src/**/build/
 
 # Gradle wrapper jar is intentionally tracked; keep everything else in gradle/wrapper ignored
@@ -55,3 +56,14 @@ __pycache__/
 hs_err_pid*.log
 replay_pid*.log
 *.whl
+
+# Heavy review media in docs stays local
+docs/**/*.mp4
+docs/**/*.zip
+docs/**/*.log
+docs/**/*.png
+docs/**/*.bbmodel
+docs/**/*.jpg
+docs/**/*.jpeg
+docs/**/*.gif
+docs/**/*.webp

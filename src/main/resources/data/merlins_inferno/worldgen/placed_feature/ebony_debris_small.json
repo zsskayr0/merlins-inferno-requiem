@@ -6,7 +6,7 @@
     },
     {
       "type": "minecraft:rarity_filter",
-      "chance": 5
+      "chance": 2
     },
     {
       "type": "minecraft:in_square"
@@ -16,10 +16,10 @@
       "height": {
         "type": "minecraft:uniform",
         "min_inclusive": {
-          "absolute": 8
+          "absolute": -56
         },
         "max_inclusive": {
-          "absolute": 120
+          "absolute": 180
         }
       }
     },

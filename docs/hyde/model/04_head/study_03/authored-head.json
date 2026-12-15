@@ -1,0 +1,838 @@
+{
+  "concept": "v11",
+  "scope": "head only; body suspended",
+  "bones": [
+    {
+      "name": "head",
+      "pivot": [
+        0,
+        6,
+        1
+      ],
+      "cubes": [
+        {
+          "name": "cranial_inner_core",
+          "origin": [
+            -3.2,
+            3.65,
+            -2.6
+          ],
+          "size": [
+            6.4,
+            7.3,
+            8.0
+          ],
+          "pivot": [
+            0,
+            7.3,
+            1.4
+          ],
+          "rotation": [
+            -10,
+            0,
+            0
+          ],
+          "material": "coat",
+          "why": "Buried central braincase closes the gap between paired cranial halves; does not add a visible forehead cap."
+        },
+        {
+          "name": "oral_roof",
+          "origin": [
+            -2.4,
+            4.0,
+            -9.95
+          ],
+          "size": [
+            4.8,
+            0.6,
+            8.5
+          ],
+          "pivot": [
+            0,
+            4.3,
+            -5.7
+          ],
+          "rotation": [
+            -9,
+            0,
+            0
+          ],
+          "material": "gum",
+          "why": "Recessed oral roof establishes cavity depth in the open pose."
+        },
+        {
+          "name": "facial_transition",
+          "origin": [
+            -2.625,
+            6.2,
+            -7.3
+          ],
+          "size": [
+            5.25,
+            2.5,
+            6.8
+          ],
+          "pivot": [
+            0,
+            7.45,
+            -3.9
+          ],
+          "rotation": [
+            -25,
+            0,
+            0
+          ],
+          "material": "coat",
+          "why": "One broad sloping bridge closes the anatomical transition from the forehead into the muzzle, buried at both ends instead of layered as a decorative brow cap."
+        },
+        {
+          "name": "cranial_half_L",
+          "origin": [
+            -0.19999999999999973,
+            3.3,
+            -4.0
+          ],
+          "size": [
+            5.6,
+            7.6,
+            9.8
+          ],
+          "pivot": [
+            2.6,
+            7.1,
+            0.9
+          ],
+          "rotation": [
+            -10,
+            15,
+            -10
+          ],
+          "material": "coat",
+          "why": "One continuous temporal/cheek mass per side. Its orientation establishes forehead, orbit and cheek without separate overlaid blocks.",
+          "face_materials": {
+            "east": "orbital"
+          }
+        },
+        {
+          "name": "upper_muzzle_L",
+          "origin": [
+            0.09999999999999987,
+            4.2,
+            -10.7
+          ],
+          "size": [
+            3.6,
+            3.6,
+            8.4
+          ],
+          "pivot": [
+            1.9,
+            6.0,
+            -6.5
+          ],
+          "rotation": [
+            -11,
+            14,
+            0
+          ],
+          "material": "muzzle_side",
+          "why": "Single converging upper muzzle per side, incorporating bridge and tip. A change of section from the skull creates the developed snout without separate rostral steps.",
+          "face_uv": {
+            "north": [
+              224,
+              0,
+              256,
+              64
+            ]
+          }
+        },
+        {
+          "name": "cheek_fur_outline_L",
+          "origin": [
+            6.0,
+            1.15,
+            -1.2999999999999998
+          ],
+          "size": [
+            0,
+            7.3,
+            8.6
+          ],
+          "pivot": [
+            6.0,
+            4.8,
+            3.0
+          ],
+          "rotation": [
+            -13,
+            16,
+            10
+          ],
+          "material": "fringe",
+          "why": "One grouped coat edge per cheek completes the silhouette and softens the mandibular hinge, replacing three overlapping fringe planes.",
+          "plane": "x"
+        },
+        {
+          "name": "cranial_half_R",
+          "origin": [
+            -5.4,
+            3.3,
+            -4.0
+          ],
+          "size": [
+            5.6,
+            7.6,
+            9.8
+          ],
+          "pivot": [
+            -2.6,
+            7.1,
+            0.9
+          ],
+          "rotation": [
+            -10,
+            -15,
+            10
+          ],
+          "material": "coat",
+          "why": "One continuous temporal/cheek mass per side. Its orientation establishes forehead, orbit and cheek without separate overlaid blocks.",
+          "face_materials": {
+            "west": "orbital"
+          }
+        },
+        {
+          "name": "upper_muzzle_R",
+          "origin": [
+            -3.7,
+            4.2,
+            -10.7
+          ],
+          "size": [
+            3.6,
+            3.6,
+            8.4
+          ],
+          "pivot": [
+            -1.9,
+            6.0,
+            -6.5
+          ],
+          "rotation": [
+            -11,
+            -14,
+            0
+          ],
+          "material": "muzzle_side",
+          "why": "Single converging upper muzzle per side, incorporating bridge and tip. A change of section from the skull creates the developed snout without separate rostral steps.",
+          "face_uv": {
+            "north": [
+              192,
+              0,
+              224,
+              64
+            ]
+          }
+        },
+        {
+          "name": "cheek_fur_outline_R",
+          "origin": [
+            -6.0,
+            1.15,
+            -1.2999999999999998
+          ],
+          "size": [
+            0,
+            7.3,
+            8.6
+          ],
+          "pivot": [
+            -6.0,
+            4.8,
+            3.0
+          ],
+          "rotation": [
+            -13,
+            -16,
+            -10
+          ],
+          "material": "fringe",
+          "why": "One grouped coat edge per cheek completes the silhouette and softens the mandibular hinge, replacing three overlapping fringe planes.",
+          "plane": "x"
+        },
+        {
+          "name": "upper_dental_L",
+          "origin": [
+            3.8028189734427023,
+            2.29868796386369,
+            -10.593302623640863
+          ],
+          "size": [
+            0,
+            2.2,
+            8.280000000000001
+          ],
+          "pivot": [
+            3.8028189734427023,
+            3.39868796386369,
+            -6.453302623640863
+          ],
+          "rotation": [
+            -11,
+            14,
+            0
+          ],
+          "material": "teeth_upper",
+          "why": "One zero-thickness lateral arcade sits 0.035 units outside the existing muzzle face, with irregular teeth defined by alpha.",
+          "plane": "x"
+        },
+        {
+          "name": "upper_dental_R",
+          "origin": [
+            -3.8028189734427023,
+            2.29868796386369,
+            -10.593302623640863
+          ],
+          "size": [
+            0,
+            2.2,
+            8.280000000000001
+          ],
+          "pivot": [
+            -3.8028189734427023,
+            3.39868796386369,
+            -6.453302623640863
+          ],
+          "rotation": [
+            -11,
+            -14,
+            0
+          ],
+          "material": "teeth_upper",
+          "why": "One zero-thickness lateral arcade sits 0.035 units outside the existing muzzle face, with irregular teeth defined by alpha.",
+          "plane": "x"
+        },
+        {
+          "name": "upper_front_arcade",
+          "origin": [
+            -2.45,
+            3.4499999999999997,
+            -10.93
+          ],
+          "size": [
+            4.9,
+            2.2,
+            0
+          ],
+          "pivot": [
+            0,
+            4.55,
+            -10.93
+          ],
+          "rotation": [
+            -11,
+            0,
+            0
+          ],
+          "material": "teeth_front_upper",
+          "why": "Separate textured front upper arcade continues the lateral rows; no individual tooth cubes.",
+          "plane": "z"
+        }
+      ]
+    },
+    {
+      "name": "ear_L",
+      "pivot": [
+        4.4,
+        10.1,
+        2.7
+      ],
+      "cubes": [
+        {
+          "name": "auricular_body_L",
+          "origin": [
+            3.2,
+            7.8999999999999995,
+            2.85
+          ],
+          "size": [
+            3.4,
+            5.6,
+            2.7
+          ],
+          "pivot": [
+            4.9,
+            10.7,
+            4.2
+          ],
+          "rotation": [
+            65,
+            20,
+            -18
+          ],
+          "material": "pinna",
+          "why": "One thick swept ear body includes root and fold; broad soft-tissue attachment stays embedded in the skull."
+        },
+        {
+          "name": "pinna_sidewall_L",
+          "origin": [
+            6.1,
+            6.550000000000001,
+            5.6
+          ],
+          "size": [
+            0,
+            10.7,
+            2.8
+          ],
+          "pivot": [
+            6.1,
+            11.9,
+            7.0
+          ],
+          "rotation": [
+            68,
+            20,
+            -18
+          ],
+          "material": "ear_tip",
+          "why": "Tapered sidewall makes the distal auricle readable in profile and gives depth to its thin cartilaginous point.",
+          "plane": "x"
+        },
+        {
+          "name": "pinna_point_L",
+          "origin": [
+            3.3,
+            6.550000000000001,
+            7.0
+          ],
+          "size": [
+            5.6,
+            10.7,
+            0
+          ],
+          "pivot": [
+            6.1,
+            11.9,
+            7.0
+          ],
+          "rotation": [
+            68,
+            20,
+            -18
+          ],
+          "material": "ear_tip",
+          "why": "Transparent taper completes the existing ear blade, preserving a pointed soft-tissue silhouette rather than a horn.",
+          "plane": "z"
+        }
+      ],
+      "parent": "head"
+    },
+    {
+      "name": "ear_R",
+      "pivot": [
+        -4.4,
+        10.1,
+        2.7
+      ],
+      "cubes": [
+        {
+          "name": "auricular_body_R",
+          "origin": [
+            -6.6000000000000005,
+            7.8999999999999995,
+            2.85
+          ],
+          "size": [
+            3.4,
+            5.6,
+            2.7
+          ],
+          "pivot": [
+            -4.9,
+            10.7,
+            4.2
+          ],
+          "rotation": [
+            65,
+            -20,
+            18
+          ],
+          "material": "pinna",
+          "why": "One thick swept ear body includes root and fold; broad soft-tissue attachment stays embedded in the skull."
+        },
+        {
+          "name": "pinna_sidewall_R",
+          "origin": [
+            -6.1,
+            6.550000000000001,
+            5.6
+          ],
+          "size": [
+            0,
+            10.7,
+            2.8
+          ],
+          "pivot": [
+            -6.1,
+            11.9,
+            7.0
+          ],
+          "rotation": [
+            68,
+            -20,
+            18
+          ],
+          "material": "ear_tip",
+          "why": "Tapered sidewall makes the distal auricle readable in profile and gives depth to its thin cartilaginous point.",
+          "plane": "x"
+        },
+        {
+          "name": "pinna_point_R",
+          "origin": [
+            -8.899999999999999,
+            6.550000000000001,
+            7.0
+          ],
+          "size": [
+            5.6,
+            10.7,
+            0
+          ],
+          "pivot": [
+            -6.1,
+            11.9,
+            7.0
+          ],
+          "rotation": [
+            68,
+            -20,
+            18
+          ],
+          "material": "ear_tip",
+          "why": "Transparent taper completes the existing ear blade, preserving a pointed soft-tissue silhouette rather than a horn.",
+          "plane": "z"
+        }
+      ],
+      "parent": "head"
+    },
+    {
+      "name": "jaw",
+      "pivot": [
+        0,
+        4.3,
+        0.8
+      ],
+      "cubes": [
+        {
+          "name": "mandibular_sweep_L",
+          "origin": [
+            1.0999999999999999,
+            0.8500000000000001,
+            -10.25
+          ],
+          "size": [
+            2.6,
+            3.3,
+            11.3
+          ],
+          "pivot": [
+            2.4,
+            2.5,
+            -4.6
+          ],
+          "rotation": [
+            -8,
+            12,
+            -4
+          ],
+          "material": "coat",
+          "why": "A continuous sloping mandibular body per side joins hinge to chin; rear width and counter-angle carry bite strength without separately stacked muscle blocks."
+        },
+        {
+          "name": "mandibular_sweep_R",
+          "origin": [
+            -3.7,
+            0.8500000000000001,
+            -10.25
+          ],
+          "size": [
+            2.6,
+            3.3,
+            11.3
+          ],
+          "pivot": [
+            -2.4,
+            2.5,
+            -4.6
+          ],
+          "rotation": [
+            -8,
+            -12,
+            4
+          ],
+          "material": "coat",
+          "why": "A continuous sloping mandibular body per side joins hinge to chin; rear width and counter-angle carry bite strength without separately stacked muscle blocks."
+        },
+        {
+          "name": "chin_union",
+          "origin": [
+            -2.15,
+            0.7249999999999999,
+            -11.15
+          ],
+          "size": [
+            4.3,
+            2.65,
+            3.1
+          ],
+          "pivot": [
+            0,
+            2.05,
+            -9.6
+          ],
+          "rotation": [
+            -6,
+            0,
+            0
+          ],
+          "material": "muzzle_side",
+          "why": "Compact anterior union joins the two converging mandibular bodies, maintaining a robust chin."
+        },
+        {
+          "name": "oral_floor",
+          "origin": [
+            -1.85,
+            2.875,
+            -9.75
+          ],
+          "size": [
+            3.7,
+            0.65,
+            8.5
+          ],
+          "pivot": [
+            0,
+            3.2,
+            -5.5
+          ],
+          "rotation": [
+            -3,
+            0,
+            0
+          ],
+          "material": "gum",
+          "why": "Recessed interior floor fills the U-shaped lower jaw without changing its external contour."
+        },
+        {
+          "name": "tongue",
+          "origin": [
+            -1.2,
+            3.375,
+            -7.45
+          ],
+          "size": [
+            2.4,
+            0.45,
+            6.5
+          ],
+          "pivot": [
+            0,
+            3.6,
+            -4.2
+          ],
+          "rotation": [
+            -2,
+            0,
+            0
+          ],
+          "material": "tongue",
+          "why": "One subdued tongue volume indicates oral depth in the open pose."
+        },
+        {
+          "name": "lower_dental_L",
+          "origin": [
+            3.7951345913411307,
+            3.785620951403898,
+            -10.780665327260484
+          ],
+          "size": [
+            0,
+            1.8,
+            11.180000000000001
+          ],
+          "pivot": [
+            3.7951345913411307,
+            4.685620951403898,
+            -5.190665327260484
+          ],
+          "rotation": [
+            -8,
+            12,
+            -4
+          ],
+          "material": "teeth_lower",
+          "why": "One zero-thickness lower arcade follows the existing mandibular face with an exact small offset and dedicated UV.",
+          "plane": "x"
+        },
+        {
+          "name": "lower_dental_R",
+          "origin": [
+            -3.7951345913411307,
+            3.785620951403898,
+            -10.780665327260484
+          ],
+          "size": [
+            0,
+            1.8,
+            11.180000000000001
+          ],
+          "pivot": [
+            -3.7951345913411307,
+            4.685620951403898,
+            -5.190665327260484
+          ],
+          "rotation": [
+            -8,
+            -12,
+            4
+          ],
+          "material": "teeth_lower",
+          "why": "One zero-thickness lower arcade follows the existing mandibular face with an exact small offset and dedicated UV.",
+          "plane": "x"
+        },
+        {
+          "name": "lower_front_arcade",
+          "origin": [
+            -2.05,
+            2.6,
+            -11.22
+          ],
+          "size": [
+            4.1,
+            1.7,
+            0
+          ],
+          "pivot": [
+            0,
+            3.45,
+            -11.22
+          ],
+          "rotation": [
+            -6,
+            0,
+            0
+          ],
+          "material": "teeth_front_lower",
+          "why": "Separate front lower dental plane joins both sides and articulates with the chin.",
+          "plane": "z"
+        }
+      ],
+      "parent": "head"
+    }
+  ],
+  "regions": {
+    "coat": [
+      0,
+      0,
+      64,
+      64
+    ],
+    "coat_top": [
+      64,
+      0,
+      128,
+      64
+    ],
+    "coat_under": [
+      128,
+      0,
+      160,
+      64
+    ],
+    "jaw_fringe": [
+      160,
+      0,
+      192,
+      64
+    ],
+    "muzzle_front": [
+      192,
+      0,
+      256,
+      64
+    ],
+    "muzzle_side": [
+      0,
+      64,
+      64,
+      128
+    ],
+    "orbital": [
+      64,
+      64,
+      128,
+      128
+    ],
+    "pinna": [
+      128,
+      64,
+      192,
+      128
+    ],
+    "gum": [
+      192,
+      64,
+      224,
+      96
+    ],
+    "tongue": [
+      224,
+      64,
+      256,
+      96
+    ],
+    "malar_fringe": [
+      192,
+      96,
+      256,
+      128
+    ],
+    "teeth_upper": [
+      0,
+      128,
+      128,
+      192
+    ],
+    "teeth_lower": [
+      0,
+      192,
+      128,
+      256
+    ],
+    "teeth_front_upper": [
+      128,
+      128,
+      192,
+      192
+    ],
+    "teeth_front_lower": [
+      128,
+      192,
+      192,
+      256
+    ],
+    "fringe": [
+      192,
+      128,
+      256,
+      192
+    ],
+    "ear_tip": [
+      192,
+      192,
+      256,
+      256
+    ]
+  },
+  "jaw_open_degrees": 31
+}

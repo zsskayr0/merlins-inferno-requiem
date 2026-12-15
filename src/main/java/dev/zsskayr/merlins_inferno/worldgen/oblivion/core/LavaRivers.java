@@ -15,6 +15,9 @@ import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Noise;
  * lava always lies under the lowest the ground can be beside it and only ever falls downstream, in single steps or, where the
  * land drops away, in a lavafall. The relief yields to the rivers, which is what opens their valleys.
  *
+ * <p>A river is whole: it rises at the foot of a range, not inside it, and from its spring on it is never left out again, so
+ * one that meets another range further down cuts its valley through.
+ *
  * <p>Thread-safe; node regions and per-cell river lists are computed lazily and cached.
  */
 public final class LavaRivers {
@@ -23,6 +26,9 @@ public final class LavaRivers {
         double elevation(double x, double z);
 
         double lowest(double x, double z);
+
+        /** Blocks of mountain standing over a point, were there no rivers. */
+        double uplift(double x, double z);
 
         /** Whether the land around a point is low and level enough for a lake standing at {@code level}. */
         boolean holdsLake(double x, double z, double radius, int level);
@@ -48,10 +54,8 @@ public final class LavaRivers {
     private static final int SEG = 8;
     private static final int SUBDIV = 8;
     static final double MAX_VALLEY = 320.0;
-    /** Full width from which a river is strong enough to cut its valley through a mountain belt. */
-    static final double GIANT_RIVER = 46.0;
-    /** Mountain uplift, in blocks, above which lesser rivers are left out. */
-    static final double MOUNTAIN_FOOT = 10.0;
+    /** Mountain uplift, in blocks, above which no river rises. */
+    private static final double MOUNTAIN_FOOT = 6.0;
 
     private final long seed;
     private final Ground ground;
@@ -89,6 +93,8 @@ public final class LavaRivers {
         final int[] pass = new int[SIDE * SIDE];
         /** Part of a river too slight to reach the ocean as one. */
         final boolean[] slight = new boolean[SIDE * SIDE];
+        /** Outside the ranges, or downstream of a node that is: where a river may run. */
+        final boolean[] risen = new boolean[SIDE * SIDE];
 
         Region(int rx, int rz) {
             originX = rx * REGION - HALO;
@@ -223,6 +229,26 @@ public final class LavaRivers {
                 ring = next;
                 next = t;
             }
+            boolean[] wave = new boolean[SIDE * SIDE];
+            for (int k = 0; k < wave.length; k++) {
+                risen[k] = wave[k] = e[k] < 0 || ground.uplift(x[k], z[k]) <= MOUNTAIN_FOOT;
+            }
+            for (int hop = 0; hop < HOPS; hop++) {
+                boolean[] on = new boolean[SIDE * SIDE];
+                boolean any = false;
+                for (int k = 0; k < wave.length; k++) {
+                    if (wave[k] && e[k] >= 0 && down[k] >= 0) {
+                        int to = k + DZ[down[k]] * SIDE + DX[down[k]];
+                        if (!risen[to]) {
+                            risen[to] = on[to] = any = true;
+                        }
+                    }
+                }
+                if (!any) {
+                    break;
+                }
+                wave = on;
+            }
             // flow only grows downstream, so such a river is never longer than its flow at the mouth
             for (int k = 0; k < slight.length; k++) {
                 int at = k;
@@ -263,7 +289,7 @@ public final class LavaRivers {
         public int level;
         int pass;
         public boolean sea, basin;
-        boolean slight;
+        boolean slight, risen;
 
         public int stepX() {
             return DX[down];
@@ -274,7 +300,7 @@ public final class LavaRivers {
         }
 
         public boolean stream() {
-            return !sea && flow >= MIN_FLOW && !slight;
+            return !sea && flow >= MIN_FLOW && !slight && risen;
         }
     }
 
@@ -291,11 +317,7 @@ public final class LavaRivers {
         out.pass = r.pass[k];
         out.basin = r.basin[k];
         out.slight = r.slight[k];
-    }
-
-    /** 0..1: how much of a range-cutting river one of this width is. */
-    private static double giant(double width) {
-        return Noise.smoothstep(GIANT_RIVER - 14.0, GIANT_RIVER, width);
+        out.risen = r.risen[k];
     }
 
     /** Full channel width for a flow. */
@@ -413,10 +435,10 @@ public final class LavaRivers {
         public double width;
         public int level;
         /**
-         * 0..1: how far out of every river's valley the point is, and the same counting only the rivers that cut through
-         * ranges. Taken over all of them, not the nearest, so the land never jumps where one river's reach meets another's.
+         * 0..1: how far out of every river's valley the point is. Taken over all of them, not the nearest, so the land never
+         * jumps where one river's reach meets another's.
          */
-        public double open, openGiant;
+        public double open;
         /** The height the ground must keep here so the banks beside it hold their lava in; set by the valley. */
         public double hold;
     }
@@ -428,10 +450,8 @@ public final class LavaRivers {
      * ground continuous where two reaches at different levels pass close, instead of standing a wall between them.
      *
      * @param hit takes the height the banks must keep, in {@link RiverHit#hold}
-     * @param uplift mountain uplift here: lesser rivers' valleys fade out as it grows (they do not cut the ranges)
      */
-    double valleyGround(double x, double z, double natural, double e, double uplift, RiverHit hit) {
-        double fade = Noise.smoothstep(MOUNTAIN_FOOT * 0.4, MOUNTAIN_FOOT * 2.5, uplift);
+    double valleyGround(double x, double z, double natural, double e, RiverHit hit) {
         double mx = meanderX(x, z), mz = meanderZ(x, z);
         float[] s = segments(Math.floorDiv((int) Math.floor(x), CELL), Math.floorDiv((int) Math.floor(z), CELL));
         int coastCap = SEA_TOP + (int) (e * 400.0);
@@ -443,10 +463,6 @@ public final class LavaRivers {
             t = t < 0 ? 0 : t > 1 ? 1 : t;
             double ox = mx - (ax + dx * t), oz = mz - (az + dz * t);
             double half = s[i + 4] + (s[i + 5] - s[i + 4]) * t;
-            double lesser = fade * (1.0 - giant(half * 2));
-            if (lesser >= 1.0) {
-                continue;
-            }
             double edge = Math.max(0, Math.sqrt(ox * ox + oz * oz) - half);
             double len = Math.sqrt(len2);
             // the bank answers for the lava a few blocks upstream of it too, where a step in the level lies beside it
@@ -456,8 +472,7 @@ public final class LavaRivers {
             double drop = natural - (level + 1.2);
             double side = Math.max(12.0 + 0.24 * half, Math.min(MAX_VALLEY, 6.0 + drop * 5.0));
             if (edge < side) {
-                double pulled = Noise.lerp(Math.min(natural, level + 0.6), natural, Noise.smoothstep(0.0, 1.0, edge / side));
-                low = Math.min(low, Noise.lerp(pulled, natural, lesser));
+                low = Math.min(low, Noise.lerp(Math.min(natural, level + 0.6), natural, Noise.smoothstep(0.0, 1.0, edge / side)));
             }
             // the bank holds its lava in, flush with it (no step up from the lava), and falls away gently behind
             // (the lava's own cap toward the coast comes from its own column, which may lie a block higher)
@@ -492,7 +507,7 @@ public final class LavaRivers {
     public void river(double x, double z, RiverHit hit) {
         double mx = meanderX(x, z), mz = meanderZ(x, z);
         float[] s = segments(Math.floorDiv((int) Math.floor(x), CELL), Math.floorDiv((int) Math.floor(z), CELL));
-        double best = Double.MAX_VALUE, bestW = 0, bestL = 0, open = 1.0, openGiant = 1.0;
+        double best = Double.MAX_VALUE, bestW = 0, bestL = 0, open = 1.0;
         for (int i = 0; i < s.length; i += SEG) {
             double ax = s[i], az = s[i + 1], dx = s[i + 2] - ax, dz = s[i + 3] - az;
             double len2 = dx * dx + dz * dz;
@@ -502,10 +517,7 @@ public final class LavaRivers {
             double half = s[i + 4] + (s[i + 5] - s[i + 4]) * t;
             double edge = Math.sqrt(ox * ox + oz * oz) - half;
             double out = Math.max(0.0, edge) / Math.min(MAX_VALLEY, 30.0 + 5.0 * half);
-            if (out < 1.0) {
-                open = Math.min(open, out);
-                openGiant = Math.min(openGiant, Noise.lerp(1.0, out, giant(half * 2)));
-            }
+            open = Math.min(open, out);
             double len = Math.sqrt(len2);
             if (edge < best) {
                 best = edge;
@@ -514,7 +526,6 @@ public final class LavaRivers {
             }
         }
         hit.open = Noise.smoothstep(0.0, 1.0, open);
-        hit.openGiant = Noise.smoothstep(0.0, 1.0, openGiant);
         hit.edge = best;
         hit.width = bestW;
         hit.level = (int) Math.floor(bestL + 1e-4);

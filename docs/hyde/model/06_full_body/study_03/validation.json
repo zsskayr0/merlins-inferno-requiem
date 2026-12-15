@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "format": "native Bedrock cubes and zero-thickness planes",
+  "poses": {
+    "rest": {
+      "elements": 73,
+      "bones": 27
+    },
+    "run": {
+      "elements": 73,
+      "bones": 27
+    },
+    "glide": {
+      "elements": 73,
+      "bones": 27
+    }
+  },
+  "approved_head_elements_exact_in_local_space": 35,
+  "head_uv_faces_and_original_64x64_pixels_preserved": true,
+  "body_main_sections_and_tail_solids_unchanged": true,
+  "membrane_surface_units_squared": 1103.5400390625,
+  "previous_membrane_surface_units_squared": 748.8796875,
+  "membrane_surface_increase_percent": 47.4,
+  "folded_membrane_inside_torso": true,
+  "runtime_files_unchanged": {
+    "build.gradle": true,
+    "gradle.properties": true,
+    "src/main/java/dev/zsskayr/merlins_inferno/entity/HydeEntity.java": true,
+    "src/main/java/dev/zsskayr/merlins_inferno/client/HydeModel.java": true,
+    "src/main/java/dev/zsskayr/merlins_inferno/client/HydeRenderer.java": true,
+    "src/main/resources/assets/merlins_inferno/geo/hyde.geo.json": true,
+    "src/main/resources/assets/merlins_inferno/animations/hyde.animation.json": true,
+    "src/main/resources/assets/merlins_inferno/textures/entity/hyde/hyde.png": true
+  },
+  "mesh_count": 0,
+  "shoulder_top": 31.56361505122839,
+  "hip_top": 20.43591642476301,
+  "checks": "Hierarchy/UV/embedded texture; native geo round trip; source head preservation; descending dorsal silhouette; ground contact; front-only membranes and free hind feet.",
+  "limitations": "Artifact checks are offline; real Minecraft fixture results are recorded separately in minecraft/result.json. No Blockbench launched. Static poses do not validate final skinning, gait, saddle or collisions."
+}
