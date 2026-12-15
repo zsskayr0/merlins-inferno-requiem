@@ -1,17 +1,21 @@
 package dev.zsskayr.merlins_inferno.worldgen.oblivion.core;
 
+import java.util.concurrent.ConcurrentHashMap;
+
+import dev.zsskayr.merlins_inferno.worldgen.GridCaches;
 import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Noise;
 
 /**
  * The Oblivion's geography, as a pure function of the world seed and a block column: continents parted by oceans of lava,
- * mountain belts, plateaus, hills and plains. Derived from the Evergarden's core, but a world of its own: nothing here
+ * mountain belts, plateaus, hills and plains, rivers of lava ({@link LavaRivers}), volcanoes and the biome on top. Derived from the Evergarden's core, but a world of its own: nothing here
  * feeds back into that dimension, and only its {@link Noise} is shared. No Minecraft types, so the same code can shape
  * chunks and draws the audit maps offline ({@code tools/oblivion/Preview.java}).
  *
  * <p>The surface is one height per column. Relief is only ever added on top of a valley floor that rises smoothly inland,
- * so the ground is continuous; anything three-dimensional belongs underground.
+ * so the ground is continuous; anything three-dimensional belongs underground. Every biome shapes its own ground, through
+ * weights that fade in and out, so no border is a step.
  *
- * <p>Not wired to the game yet: rivers, lakes, volcanoes, biomes and caves are still to come. Immutable and thread-safe.
+ * <p>Not wired to the game yet: the underground is still to come. Thread-safe.
  */
 public final class OblivionWorld {
     /** The lava ocean's {@code sea_level}; its highest lava block is {@link #SEA_TOP}. */
@@ -26,8 +30,14 @@ public final class OblivionWorld {
     /** Width of a continent's noise, and how much of the field is land. The bias is what parts the continents. */
     public static final double CONTINENT_SCALE = 4200.0, LAND_BIAS = -0.08;
 
+    public static final int VOLCANO_CELL = 2400;
+    private static final int HEAP_CELL = 2700;
+
     private final long seed;
-    private final Noise nCont, nWarp, nBelt, nRidge, nHill, nEro, nIsle, nPlateau, nDetail;
+    private final Noise nCont, nWarp, nBelt, nRidge, nHill, nEro, nIsle, nPlateau, nDetail, nClimate, nGround;
+    private final LavaRivers rivers;
+    private final ConcurrentHashMap<Long, Volcano> volcanoes = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, double[]> heaps = new ConcurrentHashMap<>();
 
     public OblivionWorld(long seed) {
         this.seed = seed;
@@ -41,10 +51,40 @@ public final class OblivionWorld {
         nIsle = new Noise(seed ^ 0x4F424C49534C45L);
         nPlateau = new Noise(seed ^ 0x4F424C504C4154L);
         nDetail = new Noise(seed ^ 0x4F424C44455441L);
+        nClimate = new Noise(seed ^ 0x4F424C434C494DL);
+        nGround = new Noise(seed ^ 0x4F424C47524E44L);
+        rivers = new LavaRivers(seed, new LavaRivers.Ground() {
+            @Override
+            public double elevation(double x, double z) {
+                return OblivionWorld.this.elevation(x, z);
+            }
+
+            @Override
+            public double lowest(double x, double z) {
+                // relief only ever adds to the valley floor: what can take from it is the small unevenness
+                return floorY(OblivionWorld.this.elevation(x, z)) - 0.9;
+            }
+
+            @Override
+            public boolean holdsLake(double x, double z, double radius, int level) {
+                for (int i = 0; i < 24; i++) {
+                    double r = radius * (i < 8 ? 0.5 : i < 16 ? 1.0 : 1.45), a = i * Math.PI / 4;
+                    double px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, e = OblivionWorld.this.elevation(px, pz), floor = floorY(e);
+                    if (e < 0.03 || floor < level - 3 || floor > level + 12 || belt(warpX(px, pz), warpZ(px, pz)) > 0.1) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+        });
     }
 
     public long seed() {
         return seed;
+    }
+
+    public LavaRivers rivers() {
+        return rivers;
     }
 
     private double warpX(double x, double z) {
@@ -73,11 +113,15 @@ public final class OblivionWorld {
         return nCont.fbm(wx / CONTINENT_SCALE, wz / CONTINENT_SCALE, 4) * 1.35 + LAND_BIAS;
     }
 
+    /** Up to 1 along the middle of a trunk valley. */
+    private double trunk(double wx, double wz) {
+        return 1.0 - Math.abs(nBelt.fbm(wx / 3100.0 - 517.0, wz / 3100.0 + 263.0, 2));
+    }
+
     private double elevation(double x, double z, double wx, double wz, double belt, double c) {
         double e = c + 0.30 * belt * Noise.smoothstep(-0.02, 0.2, c);
         // trunk valleys: long shallow troughs, where the rivers of a region will gather
-        double trunk = 1.0 - Math.abs(nBelt.fbm(wx / 3100.0 - 517.0, wz / 3100.0 + 263.0, 2));
-        e -= 0.10 * Noise.smoothstep(0.78, 1.0, trunk) * Noise.smoothstep(0.04, 0.22, c);
+        e -= 0.10 * Noise.smoothstep(0.78, 1.0, trunk(wx, wz)) * Noise.smoothstep(0.04, 0.22, c);
         // archipelagos: clusters of islands on the shelf of some oceans
         double shelf = Noise.smoothstep(-0.62, -0.3, c) * (1.0 - Noise.smoothstep(-0.1, -0.02, c));
         if (shelf > 0) {
@@ -118,6 +162,10 @@ public final class OblivionWorld {
         return SEA_TOP + 3.28 + 13.0 * Noise.smoothstep(0.012, 0.30, e) + 28.0 * Noise.smoothstep(0.25, 0.95, e);
     }
 
+    // --------------------------------------------------------------------------------------------------------- sample
+
+    private static final ThreadLocal<LavaRivers.RiverHit> HIT = ThreadLocal.withInitial(LavaRivers.RiverHit::new);
+
     /** Fills {@code c} for one block column. */
     public void sample(int x, int z, OblivionColumn c) {
         double wx = warpX(x, z), wz = warpZ(x, z);
@@ -129,20 +177,53 @@ public final class OblivionWorld {
         c.belt = 0;
         c.plateau = 0;
         c.flat = 0;
+        c.volcano = 0;
+        c.activeVolcano = false;
+        c.lava = OblivionColumn.LAVA_NONE;
+        c.fluidTop = OblivionColumn.NO_FLUID;
+        c.riverWidth = 0;
         c.cliff = Noise.smoothstep(0.3, 0.5, nEro.fbm(x / 1500.0 - 301.0, z / 1500.0 + 77.0, 2));
+        c.humidity = nClimate.fbm(x / 3100.0 + 733.0, z / 3100.0 + 119.0, 2) * 1.5;
+        c.heat = nClimate.fbm(x / 4300.0 - 211.0, z / 4300.0 + 407.0, 2) * 1.5;
+        double volcanism = nClimate.fbm(x / 3000.0 + 1301.0, z / 3000.0 - 877.0, 2) * 1.5;
+        LavaRivers.RiverHit hit = HIT.get();
+        rivers.river(x, z, hit);
+        double soul = 0, heap = 0;
         double h;
         if (e < 0) {
             h = Math.min(SEA_TOP - 0.4, floor + (0.5 + 2.0 * Noise.smoothstep(0.0, 0.08, -e)) * nDetail.fbm(x / 95.0, z / 95.0, 2));
+            if (hit.edge < 0) {
+                // a mouth keeps its channel a little way out, with the river's own cross-section
+                h = Math.min(h, SEA_TOP - 1.0 - channel(hit));
+            }
             h = Math.max(h, BED_MIN);
+            c.lava = OblivionColumn.LAVA_OCEAN;
+            c.fluidTop = SEA_TOP;
         } else {
-            h = land(x, z, e, floor, belt * Noise.smoothstep(-0.02, 0.16, mainland), c);
+            soul = Noise.smoothstep(0.83, 0.92, trunk(wx, wz)) * (1.0 - Noise.smoothstep(-0.05, 0.25, c.humidity))
+                    * Noise.smoothstep(0.02, 0.07, e) * (1.0 - Noise.smoothstep(0.05, 0.3, belt));
+            heap = e > 0.05 ? heap(x, z) : 0;
+            h = land(x, z, e, floor, belt * Noise.smoothstep(-0.02, 0.16, mainland), volcanism, soul, heap, hit, c);
         }
-        c.sea = e < 0;
+        h = volcano(x, z, h, c);
         c.height = h;
         c.top = (int) Math.floor(h);
+        if (c.fluidTop <= c.top) {
+            c.fluidTop = OblivionColumn.NO_FLUID;
+            c.lava = OblivionColumn.LAVA_NONE;
+            c.riverWidth = 0;
+        }
+        c.biome = biome(x, z, c, volcanism, soul, heap, hit);
     }
 
-    private double land(int x, int z, double e, double floor, double belt, OblivionColumn c) {
+    /** Depth of a channel below its lip: a rounded bed, deeper the wider the river. */
+    private static double channel(LavaRivers.RiverHit hit) {
+        double in = Math.min(1.0, -hit.edge / (hit.width * 0.5));
+        return Math.min(9.0, 0.8 + hit.width * 0.08) * in * (2.0 - in);
+    }
+
+    private double land(int x, int z, double e, double floor, double belt, double volcanism, double soul, double heap,
+            LavaRivers.RiverHit hit, OblivionColumn c) {
         // relief grows in over a wide strip behind the shore; only the rarer cliff coasts keep it close
         double coast = Noise.smoothstep(0.0, Noise.lerp(0.12, 0.025, c.cliff), e);
         double flat = Noise.smoothstep(-0.15, 0.3, nEro.fbm(x / 2300.0, z / 2300.0, 2));
@@ -167,22 +248,253 @@ public final class OblivionWorld {
 
         // plateaus: broad tablelands a ride up from the plain, with long flanks and a level top; never among the ranges
         double table = nPlateau.fbm(x / 1500.0, z / 1500.0, 2);
-        double plateau = Noise.smoothstep(0.10, 0.30, table) * Noise.smoothstep(0.05, 0.16, e) * (1.0 - Noise.smoothstep(0.0, 0.25, belt));
+        double plateau = Noise.smoothstep(0.10, 0.30, table) * Noise.smoothstep(0.05, 0.16, e) * (1.0 - Noise.smoothstep(0.0, 0.25, belt))
+                * (1.0 - soul);
         c.plateau = plateau;
         double lift = plateau * (24.0 + 10.0 * nPlateau.fbm(x / 4100.0 + 71.0, z / 4100.0 - 13.0, 1));
-        hills *= 1.0 - 0.6 * plateau;
+        // a soul valley lies sunk between the hills around it
+        hills *= (1.0 - 0.6 * plateau) * (1.0 - 0.7 * soul);
+        hills += biomeRelief(x, z, e, belt, volcanism, soul, heap, c);
 
-        double h = floor + coast * (hills + mountains + lift);
+        // only a giant river cuts through the mountains; a lesser one ends against the foot of the slope and runs on
+        // beyond it, so no thread of lava saws a range in two
+        double open = Noise.lerp(hit.open, hit.openGiant,
+                Noise.smoothstep(LavaRivers.MOUNTAIN_FOOT * 0.4, LavaRivers.MOUNTAIN_FOOT * 2.5, mountains * coast));
+        boolean dry = hit.width < LavaRivers.GIANT_RIVER && mountains * coast > LavaRivers.MOUNTAIN_FOOT * 0.4;
+        double h = floor + coast * (hills * (0.3 + 0.7 * open) + mountains * open + lift);
         // a little unevenness, a block or so, so long gentle slopes do not read as perfect stairs
         h += 1.1 * nDetail.fbm(x / 19.0 + 301.0, z / 19.0 - 77.0, 2) * Noise.smoothstep(0.004, 0.03, e);
         h = Math.max(h, SEA_TOP + 0.05);
-        return h <= PEAK_KNEE ? h : PEAK_KNEE + (PEAK_LIMIT - PEAK_KNEE) * (1.0 - Math.exp(-(h - PEAK_KNEE) / (PEAK_LIMIT - PEAK_KNEE)));
+        if (h > PEAK_KNEE) {
+            h = PEAK_KNEE + (PEAK_LIMIT - PEAK_KNEE) * (1.0 - Math.exp(-(h - PEAK_KNEE) / (PEAK_LIMIT - PEAK_KNEE)));
+        }
+
+        if (hit.edge >= 0 || dry) {
+            h = rivers.valleyGround(x, z, h, e, mountains * coast, hit);
+        } else {
+            // toward the coast a river comes down to the ocean in single steps
+            int level = Math.min(hit.level, SEA_TOP + (int) (e * 400.0));
+            h = level - 0.6 - channel(hit);
+            c.lava = OblivionColumn.LAVA_RIVER;
+            c.riverWidth = hit.width;
+            c.fluidTop = level;
+        }
+        return rivers.lake(x, z, e, floor, h, hit.hold, c);
     }
+
+    /** What each biome's country adds to the hills, in blocks and never below 0. The weights fade, so the borders do not show. */
+    private double biomeRelief(int x, int z, double e, double belt, double volcanism, double soul, double heap, OblivionColumn c) {
+        double low = 1.0 - Noise.smoothstep(0.05, 0.4, belt);
+        double wet = Noise.smoothstep(0.04, 0.32, c.humidity) * low * (1.0 - soul);
+        double hot = Noise.smoothstep(0.03, 0.29, c.heat);
+        double basalt = basalt(e, volcanism);
+        double dry = low * (1.0 - wet) * (1.0 - soul) * (1.0 - basalt);
+        double relief = 0;
+        if (dry > 0) {
+            // Ashen Fields: long, low drifts of ash, all lying the same way across the plain
+            double drift = 1.0 - Math.abs(nGround.fbm((x + 0.35 * z) / 85.0, (z - 0.35 * x) / 270.0, 2));
+            relief += dry * 3.2 * drift * drift;
+            // Nether Wastes: dry knolls
+            relief += dry * hot * 7.0 * Math.max(0.0, nGround.fbm(x / 150.0 + 91.0, z / 150.0 - 33.0, 3) + 0.15);
+        }
+        if (wet > 0) {
+            // Haunted Forest: knolls and hollows under the trees
+            relief += wet * (1.0 - hot) * 9.0 * Math.max(0.0, 0.5 + 0.5 * nGround.fbm(x / 120.0 - 57.0, z / 120.0 + 203.0, 3));
+            // Crimson Forest: low tables with broad flanks
+            relief += wet * hot * 17.0 * Noise.smoothstep(-0.05, 0.22, nGround.fbm(x / 520.0 + 17.0, z / 520.0 + 61.0, 3));
+        }
+        if (soul > 0) {
+            // Soul Sand Valley: dunes on the valley floor
+            double dune = 1.0 - Math.abs(nGround.fbm((x - 0.5 * z) / 60.0 + 401.0, (z + 0.5 * x) / 150.0, 2));
+            relief += soul * 4.0 * dune * dune;
+        }
+        if (basalt > 0) {
+            // Basalt Deltas: broken shelves, three blocks to the step
+            double rock = 11.0 * Math.max(0.0, nGround.fbm(x / 75.0 + 511.0, z / 75.0 - 129.0, 3) + 0.2) / 3.0;
+            double step = Math.floor(rock);
+            relief += basalt * 3.0 * (step + Noise.smoothstep(0.55, 1.0, rock - step));
+        }
+        if (belt > 0) {
+            // Withered Hills: worn ribs of rock across the slopes
+            double rib = 1.0 - Math.abs(nGround.fbm(x / 95.0 - 301.0, z / 95.0 + 77.0, 3));
+            relief += Noise.smoothstep(0.05, 0.4, belt) * 11.0 * rib * rib * rib;
+        }
+        if (heap > 0) {
+            // Carnal Heap: swollen, rounded mounds
+            double lump = Noise.smoothstep(-0.35, 0.45, nGround.fbm(x / 48.0 + 777.0, z / 48.0 - 222.0, 1));
+            relief += Noise.smoothstep(0.0, 0.35, heap) * 10.0 * lump;
+        }
+        return relief;
+    }
+
+    /** 0..1: the volcanic coast, where Basalt Deltas lie. */
+    private static double basalt(double e, double volcanism) {
+        return Noise.smoothstep(0.0, 0.22, volcanism) * (1.0 - Noise.smoothstep(0.05, 0.12, e)) * Noise.smoothstep(0.0, 0.01, e);
+    }
+
+    // --------------------------------------------------------------------------------------------------------- biomes
+
+    private OblivionBiome biome(int x, int z, OblivionColumn c, double volcanism, double soul, double heap, LavaRivers.RiverHit hit) {
+        // the borders are ragged: the same fields that shape the ground, shaken a little
+        double ragged = nDetail.fbm(x / 47.0 - 377.0, z / 47.0 + 812.0, 3);
+        double humidity = c.humidity + 0.07 * ragged, heat = c.heat + 0.07 * ragged;
+        if (heap > 0.02) {
+            return OblivionBiome.CARNAL_HEAP;
+        }
+        if (c.volcano > 0.12 + 0.1 * ragged) {
+            return OblivionBiome.BASALT_DELTAS;
+        }
+        if (c.belt + 0.08 * ragged > 0.34) {
+            return OblivionBiome.WITHERED_HILLS;
+        }
+        // the volcanic coasts, out over the ocean beside them, and the mouths of the great rivers
+        double e = c.elevation;
+        if (volcanism + 0.1 * ragged > 0.11 && e < 0.085 + 0.02 * ragged
+                || hit.width > 22.0 && hit.edge < 150.0 + 60.0 * ragged && Math.abs(e) < 0.05 && volcanism > -0.3) {
+            return OblivionBiome.BASALT_DELTAS;
+        }
+        if (soul + 0.2 * ragged > 0.5) {
+            return OblivionBiome.SOUL_SAND_VALLEY;
+        }
+        if (humidity > 0.16) {
+            return heat > 0.15 ? OblivionBiome.CRIMSON_FOREST : OblivionBiome.HAUNTED_FOREST;
+        }
+        return heat > 0.2 && humidity < -0.02 ? OblivionBiome.NETHER_WASTES : OblivionBiome.ASHEN_FIELDS;
+    }
+
+    private static final double[] NO_HEAP = new double[0];
+
+    /** 0..1: how deep inside a Carnal Heap this column is. Heaps are rare pockets, one to a cell at most, well inland. */
+    private double heap(int x, int z) {
+        int hx = Math.floorDiv(x, HEAP_CELL), hz = Math.floorDiv(z, HEAP_CELL);
+        double best = 0;
+        for (int j = hz - 1; j <= hz + 1; j++) {
+            for (int i = hx - 1; i <= hx + 1; i++) {
+                double[] p = heapCell(i, j);
+                if (p.length == 0 || Math.abs(x - p[0]) > p[2] * 1.4 || Math.abs(z - p[1]) > p[2] * 1.4) {
+                    continue;
+                }
+                double ragged = 1.0 + 0.28 * nDetail.fbm(x / 130.0 - 37.0, z / 130.0 + 81.0, 2);
+                best = Math.max(best, 1.0 - Math.hypot(x - p[0], z - p[1]) * ragged / p[2]);
+            }
+        }
+        return best;
+    }
+
+    private double[] heapCell(int hx, int hz) {
+        long k = GridCaches.key(hx, hz);
+        double[] p = heaps.get(k);
+        if (p == null) {
+            GridCaches.trim(heaps, 4096, k);
+            p = heaps.computeIfAbsent(k, kk -> {
+                if (Noise.unit(Noise.hash(seed, hx, hz, 31)) > 0.6) {
+                    return NO_HEAP;
+                }
+                double x = (hx + 0.2 + 0.6 * Noise.unit(Noise.hash(seed, hx, hz, 32))) * HEAP_CELL;
+                double z = (hz + 0.2 + 0.6 * Noise.unit(Noise.hash(seed, hx, hz, 33))) * HEAP_CELL;
+                if (elevation(x, z) < 0.14 || belt(warpX(x, z), warpZ(x, z)) > 0.1) {
+                    return NO_HEAP;
+                }
+                return new double[] {x, z, 230.0 + 190.0 * Noise.unit(Noise.hash(seed, hx, hz, 34))};
+            });
+        }
+        return p;
+    }
+
+    // ------------------------------------------------------------------------------------------------------ volcanoes
+
+    /** A cone: its centre, reach, foot and rim heights, crater radius, and whether lava stands in the crater. */
+    public record Volcano(double x, double z, double radius, double base, double peak, double crater, boolean active) {
+    }
+
+    private static final Volcano NO_VOLCANO = new Volcano(0, 0, 0, 0, 0, 0, false);
+
+    /** The volcano of a {@link #VOLCANO_CELL}-block cell, or null. */
+    public Volcano volcanoOf(int vx, int vz) {
+        long k = GridCaches.key(vx, vz);
+        Volcano v = volcanoes.get(k);
+        if (v == null) {
+            GridCaches.trim(volcanoes, 4096, k);
+            v = volcanoes.computeIfAbsent(k, kk -> buildVolcano(vx, vz));
+        }
+        return v == NO_VOLCANO ? null : v;
+    }
+
+    private Volcano buildVolcano(int vx, int vz) {
+        if (Noise.unit(Noise.hash(seed, vx, vz, 2)) > 0.55) {
+            return NO_VOLCANO;
+        }
+        double radius = 230.0 + 200.0 * Noise.unit(Noise.hash(seed, vx, vz, 5));
+        LavaRivers.RiverHit hit = new LavaRivers.RiverHit();
+        // land first; only when a cell offers none, and then rarely, an island on the ocean's shelf
+        boolean island = Noise.unit(Noise.hash(seed, vx, vz, 9)) < 0.3;
+        for (int attempt = 0; attempt < 20; attempt++) {
+            double x = (vx + 0.2 + 0.6 * Noise.unit(Noise.hash(seed, vx * 20L + attempt, vz, 3))) * VOLCANO_CELL;
+            double z = (vz + 0.2 + 0.6 * Noise.unit(Noise.hash(seed, vx, vz * 20L + attempt, 4))) * VOLCANO_CELL;
+            double e = elevation(x, z);
+            // lone cones that can be told from afar, never lost among the ranges
+            boolean ocean = attempt >= 14;
+            if (ocean ? !island || e < -0.4 || e > -0.05 : e < 0.03 || e > 0.45 || belt(warpX(x, z), warpZ(x, z)) > 0.2) {
+                continue;
+            }
+            rivers.river(x, z, hit);
+            if (hit.edge < radius + 25.0) {
+                continue; // rivers keep their valleys
+            }
+            double base = e < 0 ? floorY(e) : floorY(e) + 2.0;
+            double peak = Math.min(PEAK_LIMIT - 2.0, Math.max(base, SEA_TOP + 1.0) + 75.0 + 70.0 * Noise.unit(Noise.hash(seed, vx, vz, 6)));
+            double crater = radius * (0.11 + 0.06 * Noise.unit(Noise.hash(seed, vx, vz, 7)));
+            return new Volcano(x, z, radius, base, peak, crater, Noise.unit(Noise.hash(seed, vx, vz, 8)) < 0.5);
+        }
+        return NO_VOLCANO;
+    }
+
+    private double volcano(int x, int z, double h, OblivionColumn c) {
+        int vx = Math.floorDiv(x, VOLCANO_CELL), vz = Math.floorDiv(z, VOLCANO_CELL);
+        for (int j = vz - 1; j <= vz + 1; j++) {
+            for (int i = vx - 1; i <= vx + 1; i++) {
+                Volcano v = volcanoOf(i, j);
+                if (v == null || Math.abs(x - v.x) > v.radius * 1.2 || Math.abs(z - v.z) > v.radius * 1.2) {
+                    continue;
+                }
+                double d = Math.hypot(x - v.x, z - v.z) * (1.0 + 0.16 * nDetail.fbm(x / 130.0 + 71.0, z / 130.0 - 19.0, 2));
+                if (d >= v.radius) {
+                    continue;
+                }
+                double rim = 1.0 - v.crater / v.radius, t = 1.0 - d / v.radius, up = Math.min(t, rim) / rim;
+                double cone = v.base + (v.peak - v.base) * Math.pow(up, 1.75);
+                // gullies down the flanks, none at the rim or the foot
+                cone -= 20.0 * up * (1.0 - up) * Math.max(0.0, nDetail.fbm(x / 60.0 + 19.0, z / 60.0 - 43.0, 2));
+                boolean crater = d < v.crater;
+                if (crater) {
+                    double in = 1.0 - d / v.crater;
+                    cone -= Math.min(34.0, v.crater * 0.7) * in * (2.0 - in);
+                }
+                if (cone <= h && !crater) {
+                    continue;
+                }
+                h = Math.max(h, cone);
+                c.volcano = Math.max(c.volcano, Math.min(1.0, t * 1.6));
+                c.activeVolcano |= v.active;
+                if (crater && v.active) {
+                    int level = (int) Math.floor(v.peak) - 9;
+                    if (Math.floor(h) < level) {
+                        c.fluidTop = level;
+                        c.lava = OblivionColumn.LAVA_CRATER;
+                        c.riverWidth = 0;
+                    }
+                }
+            }
+        }
+        return h;
+    }
+
+    // ------------------------------------------------------------------------------------------------------- arrivals
 
     /** True where an arrival can be raised: dry, inland, out of the high ranges, with land well beyond it on every side. */
     public boolean habitable(int x, int z, OblivionColumn scratch) {
         sample(x, z, scratch);
-        return !scratch.sea && scratch.elevation >= 0.06 && scratch.belt < 0.3
+        return scratch.lava == OblivionColumn.LAVA_NONE && scratch.elevation >= 0.06 && scratch.belt < 0.3 && scratch.volcano == 0
                 && landAround(x, z, 200) && landAround(x, z, 400);
     }
 
