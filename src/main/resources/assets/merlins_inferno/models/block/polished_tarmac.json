@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "merlins_inferno:block/cement/polished_tarmac",
+    "side": "merlins_inferno:block/cement/tarmac",
+    "bottom": "merlins_inferno:block/cement/tarmac"
+  }
+}

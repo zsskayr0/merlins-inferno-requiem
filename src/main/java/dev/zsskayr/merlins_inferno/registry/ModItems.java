@@ -623,6 +623,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> TARMAC_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.TARMAC);
     public static final DeferredItem<BlockItem> TARMAC_SLAB_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.TARMAC_SLAB);
     public static final DeferredItem<BlockItem> TARMAC_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.TARMAC_STAIRS);
+    public static final DeferredItem<BlockItem> POLISHED_TARMAC_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.POLISHED_TARMAC);
     public static final java.util.List<DeferredItem<BlockItem>> COLORED_CEMENT_ITEMS =
             ModBlocks.COLORED_CEMENT.values().stream().map(ITEMS::registerSimpleBlockItem).toList();
     public static final DeferredItem<BlockItem> GRAVE_SAND_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.GRAVE_SAND);

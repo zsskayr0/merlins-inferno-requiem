@@ -29,6 +29,13 @@ public final class ConnectedTextures {
 
     @SubscribeEvent
     public static void onBake(ModelEvent.ModifyBakingResult event) {
+        var roadLines = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "block/cement/polished_tarmac_connected")));
+        for (BlockState state : ModBlocks.POLISHED_TARMAC.get().getStateDefinition().getPossibleStates()) {
+            var key = BlockModelShaper.stateToModelLocation(state);
+            var model = event.getModels().get(key);
+            if (model != null) event.getModels().put(key, new PolishedTarmacModel(model, roadLines));
+        }
         var monaziteBlend = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "block/monazite_sand_blend")));
         for (BlockState state : ModBlocks.MONAZITE_SAND.get().getStateDefinition().getPossibleStates()) {

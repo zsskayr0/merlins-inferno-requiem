@@ -351,6 +351,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.TARMAC_ITEM.get());
                         output.accept(ModItems.TARMAC_SLAB_ITEM.get());
                         output.accept(ModItems.TARMAC_STAIRS_ITEM.get());
+                        output.accept(ModItems.POLISHED_TARMAC_ITEM.get());
                         output.accept(ModItems.GRAVE_SAND_ITEM.get());
                         output.accept(ModItems.GRAVE_SANDSTONE_ITEM.get());
                         output.accept(ModItems.CRYPT_GLASS_ITEM.get());
