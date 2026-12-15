@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["LLL", "INI"],
+  "key": {
+    "L": {"item": "minecraft:leather"},
+    "I": {"item": "minecraft:iron_nugget"},
+    "N": {"item": "minecraft:string"}
+  },
+  "result": {"id": "merlins_inferno:hyde_saddle", "count": 1}
+}

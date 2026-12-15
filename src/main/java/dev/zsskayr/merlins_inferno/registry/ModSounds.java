@@ -43,6 +43,10 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> COFFIN_CLOSE = register("block.coffin.close");
     public static final DeferredHolder<SoundEvent, SoundEvent> SARCOPHAGUS_AWAKEN = register("block.sarcophagus.awaken");
 
+    // The Soul Vessel drawing a creature in and calling it back (mapped to vanilla sounds in sounds.json).
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUL_VESSEL_CAPTURE = register("item.soul_vessel.capture");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUL_VESSEL_RELEASE = register("item.soul_vessel.release");
+
     private ModSounds() {
     }
 

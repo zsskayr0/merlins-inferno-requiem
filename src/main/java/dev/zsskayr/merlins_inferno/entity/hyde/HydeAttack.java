@@ -39,10 +39,6 @@ public final class HydeAttack {
         return Math.clamp(BASE_DAMAGE + 12 * speed, BASE_DAMAGE, MAX_DAMAGE);
     }
 
-    public static float impactProgress(double speed) {
-        return (float)((damage(speed) - BASE_DAMAGE) / (MAX_DAMAGE - BASE_DAMAGE));
-    }
-
     public void cancel() { stopCharge(); bite = 0; }
     public boolean advance() {
         if (recovery > 0) recovery--;

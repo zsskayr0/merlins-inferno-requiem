@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "merlins_inferno:demonblood_bar"
+    },
+    "C": {
+      "item": "merlins_inferno:monster_leather"
+    }
+  },
+  "pattern": [
+    "B  ",
+    "BCB",
+    "B B"
+  ],
+  "result": {
+    "count": 1,
+    "id": "merlins_inferno:demonblood_hyde_armor"
+  }
+}

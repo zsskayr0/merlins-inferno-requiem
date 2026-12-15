@@ -54,7 +54,7 @@ class HydeLocomotionTest {
         var launch = HydeLocomotion.step(at(0, 0, .7, 0),
                 new HydeLocomotion.Intent(1, 0, 0, true, false, false, true, false), true, 1, 1);
         assertTrue(speed(launch) > .7 && speed(launch) < .8);
-        assertEquals(HydeLocomotion.Jump.SHORT.launch, launch.y(), 1e-9);
+        assertEquals(HydeLocomotion.Jump.SHORT.launch(), launch.y(), 1e-9);
         assertEquals(HydeMovementState.JUMP, launch.state());
     }
     @Test void airborneJumpRequestsCannotAddAltitudeOrResetBudget() {
@@ -63,15 +63,13 @@ class HydeLocomotionTest {
         assertTrue(next.y() < m.y());
         assertEquals(50, next.glideTicks());
     }
-    @Test void tallerArcsRiseMoreSlowlyWithoutLosingHorizontalSpeed() {
-        double previousPeak = 0, previousLaunch = Double.POSITIVE_INFINITY;
+    @Test void aLongerHoldRisesHigherAndLongerWithoutLosingHorizontalSpeed() {
+        double previousPeak = 0;
         int previousDuration = 0;
-        for (var arc : HydeLocomotion.Jump.values()) {
-            if (arc == HydeLocomotion.Jump.NONE) continue;
+        for (float charge : new float[]{0, .25F, .5F, .75F, 1}) {
+            var arc = HydeLocomotion.Jump.of(charge);
             var launch = new HydeLocomotion.Intent(0, 0, 60, false, false, false, true, false);
             var m = HydeLocomotion.step(at(.48, 0, .64, 0), launch, true, 1, 1, arc, .85);
-            assertTrue(m.y() < previousLaunch);
-            previousLaunch = m.y();
             double peak = 0, height = 0;
             int ticks = 0;
             do {
@@ -81,15 +79,9 @@ class HydeLocomotionTest {
                 peak = Math.max(height, peak);
                 m = HydeLocomotion.step(m, new HydeLocomotion.Intent(0, 0, 120, false, false, false, false, false),
                         false, 1, 1, arc, .85);
-                assertTrue(++ticks < 50);
+                assertTrue(++ticks < 60);
             } while (height > 0);
-            double expected = switch (arc) {
-                case SHORT -> 2.54;
-                case MEDIUM -> 4.72;
-                case LONG -> 7.41;
-                default -> throw new AssertionError();
-            };
-            assertEquals(expected, peak, .01);
+            assertEquals(2 + 6 * charge, peak, .1);
             assertTrue(peak > previousPeak + 1 && ticks > previousDuration);
             previousPeak = peak;
             previousDuration = ticks;

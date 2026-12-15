@@ -65,7 +65,7 @@ public final class HydeGameTests {
         var owner = h.makeMockPlayer(GameType.SURVIVAL);
         mount.configureDevelopmentMount(owner);
         mount.setPhenotype(HydePhenotype.QUARTZ);
-        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_HORSE_ARMOR));
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(dev.zsskayr.merlins_inferno.registry.ModItems.DEMONBLOOD_HYDE_ARMOR.get()));
         owner.interactOn(mount, InteractionHand.MAIN_HAND);
         h.assertTrue(owner.getMainHandItem().isEmpty() && mount.isWearingBodyArmor(), "armor transfer");
         var data = mount.saveWithoutId(new CompoundTag());
@@ -74,9 +74,9 @@ public final class HydeGameTests {
         restored.load(data);
         h.assertTrue(restored.mayRide(owner) && restored.isPersistenceRequired(), "missing persistent owner");
         h.assertTrue(restored.glideTicks() == 79 && restored.phenotype() == HydePhenotype.QUARTZ, "reset after reload");
-        h.assertTrue(restored.getItemBySlot(EquipmentSlot.BODY).is(Items.IRON_HORSE_ARMOR), "armor missing");
+        h.assertTrue(restored.getItemBySlot(EquipmentSlot.BODY).is(dev.zsskayr.merlins_inferno.registry.ModItems.DEMONBLOOD_HYDE_ARMOR.get()), "armor missing");
         restored.tick();
-        h.assertTrue(restored.getAttributeValue(Attributes.ARMOR) > 4, "body armor must confer protection");
+        h.assertTrue(restored.getAttributeValue(Attributes.ARMOR) == 20, "body armor must confer protection");
         h.succeed();
     }
 

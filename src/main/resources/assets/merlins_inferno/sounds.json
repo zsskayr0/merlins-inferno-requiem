@@ -258,5 +258,17 @@
         "volume": 0.7
       }
     ]
+  },
+  "item.soul_vessel.capture": {
+    "subtitle": "subtitles.merlins_inferno.item.soul_vessel.capture",
+    "sounds": [
+      { "name": "minecraft:block.beacon.deactivate", "type": "event", "pitch": 0.55, "volume": 0.8 }
+    ]
+  },
+  "item.soul_vessel.release": {
+    "subtitle": "subtitles.merlins_inferno.item.soul_vessel.release",
+    "sounds": [
+      { "name": "minecraft:entity.evoker.prepare_summon", "type": "event", "pitch": 0.6, "volume": 0.7 }
+    ]
   }
 }

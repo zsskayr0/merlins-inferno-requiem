@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "GCG",
+    " G "
+  ],
+  "key": {
+    "L": {
+      "item": "merlins_inferno:monster_leather"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "merlins_inferno:soul_lava_crystal"
+    }
+  },
+  "result": {
+    "id": "merlins_inferno:soul_vessel",
+    "count": 1
+  }
+}

@@ -3,14 +3,14 @@ package dev.zsskayr.merlins_inferno.entity.hyde.ecology;
 import java.util.function.IntBinaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Rotation;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Den site selection over synthetic height fields: no world, no registries. */
+/** Fitting den templates over synthetic height fields: no world, no registries. */
 class HydeDenSitesTest {
     static final int CX = 8, CZ = 8, SEA = 32, MIN = 36, MAX = 210;
 
-    /** Solid below the height field; lava wherever {@code lava} says so. */
     record Field(IntBinaryOperator h, Lava lava) implements HydeDenSites.Terrain {
         interface Lava { boolean at(int x, int y, int z); }
         Field(IntBinaryOperator h) { this(h, (x, y, z) -> false); }
@@ -19,106 +19,103 @@ class HydeDenSitesTest {
         public boolean fluid(int x, int y, int z) { return lava.at(x, y, z); }
     }
 
-    static HydeDenSites.Site site(HydeDenKind kind, HydeDenSites.Terrain t) {
-        return HydeDenSites.site(kind, t, CX, CZ, SEA, MIN, MAX);
-    }
+    /** 20 x 12 x 16, mouth on the north side, bed six blocks in. */
+    static final HydeDenTemplate T = new HydeDenTemplate("merlins_inferno:hyde_den/test", HydeDenCategory.ROCK_SHELTER, HydeDenKind.SMALL, 1,
+            new BlockPos(20, 12, 16), 2, -1, new BlockPos(10, 3, 8), new BlockPos(10, 3, 1), Direction.NORTH, 6, 0);
+    /** Ledge nine blocks up a face, cave behind it. */
+    static final HydeDenTemplate CLIFF = new HydeDenTemplate("merlins_inferno:hyde_den/cliff", HydeDenCategory.CLIFFSIDE, HydeDenKind.SMALL, 1,
+            new BlockPos(20, 24, 20), 11, 2, new BlockPos(10, 12, 14), new BlockPos(10, 12, 4), Direction.NORTH, 6, 9);
+    /** Mouth on the surface, chamber twelve blocks down and well behind it. */
+    static final HydeDenTemplate CAVE = new HydeDenTemplate("merlins_inferno:hyde_den/cave", HydeDenCategory.CAVERN, HydeDenKind.MEDIUM, 1,
+            new BlockPos(26, 23, 46), 2, 14, new BlockPos(4, 3, 39), new BlockPos(12, 15, 1), Direction.NORTH, 9, 0);
 
-    static final Field FLAT = new Field((x, z) -> 80);
-    /** Rises one block every three towards +x. */
-    static final Field GENTLE = new Field((x, z) -> 80 + Math.floorDiv(x - CX, 3));
-    /** Rises one block per block towards +x. */
-    static final Field STEEP = new Field((x, z) -> 80 + (x - CX));
-    /** Flat floor west of x=4, then a hill climbing three per block. */
-    static final Field HILLSIDE = new Field((x, z) -> Math.min(140, 80 + Math.max(0, (x - (CX - 4)) * 3)));
-    /** A thirty-block face: low ground west of the centre, high ground from it east. */
-    static final Field CLIFF = new Field((x, z) -> x < CX ? 60 : 90);
+    static HydeDenSites.Site fit(HydeDenSites.Terrain t) { return HydeDenSites.fit(T, t, CX, CZ, SEA, MIN, MAX, 0); }
 
     @Test
-    void openGroundTakesOnlyExposedOrShelterDens() {
-        var exposed = site(HydeDenKind.EXPOSED, FLAT);
-        assertNotNull(exposed);
-        assertEquals(new BlockPos(CX, 80, CZ), exposed.origin());
-        assertNotNull(site(HydeDenKind.ROCK_SHELTER, FLAT));
-        assertNull(site(HydeDenKind.CAVERN, FLAT), "no hill to dig into");
-        assertNull(site(HydeDenKind.CLIFFSIDE, FLAT), "no face to cut a ledge in");
-    }
-
-    @Test
-    void theMouthFacesDownhill() {
-        assertEquals(Direction.WEST, site(HydeDenKind.EXPOSED, GENTLE).facing());
-        assertEquals(Direction.WEST, site(HydeDenKind.ROCK_SHELTER, GENTLE).facing());
+    void rotationsTurnTheMouth() {
+        assertEquals(Rotation.NONE, HydeDenSites.rotation(Direction.NORTH, Direction.NORTH));
+        assertEquals(Rotation.CLOCKWISE_90, HydeDenSites.rotation(Direction.NORTH, Direction.EAST));
+        assertEquals(Rotation.CLOCKWISE_180, HydeDenSites.rotation(Direction.NORTH, Direction.SOUTH));
+        assertEquals(Rotation.COUNTERCLOCKWISE_90, HydeDenSites.rotation(Direction.NORTH, Direction.WEST));
+        for (Direction from : new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST})
+            for (Direction to : new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST})
+                assertEquals(to, HydeDenSites.rotation(from, to).rotate(from));
     }
 
     @Test
-    void slopeLimitsDifferByKind() {
-        assertNull(site(HydeDenKind.EXPOSED, STEEP), "an exposed bed needs near-level ground");
-        var shelter = site(HydeDenKind.ROCK_SHELTER, STEEP);
-        assertNotNull(shelter, "a rock shelter leans on a slope");
-        assertEquals(Direction.WEST, shelter.facing());
-    }
-
-    @Test
-    void altitudeAndSeaLevelAreRespected() {
-        assertNull(site(HydeDenKind.EXPOSED, new Field((x, z) -> 34)), "too close to the lava sea");
-        assertNull(site(HydeDenKind.EXPOSED, new Field((x, z) -> 230)), "above max_y");
-        assertNotNull(HydeDenSites.site(HydeDenKind.EXPOSED, new Field((x, z) -> 230), CX, CZ, SEA, MIN, 250));
-    }
-
-    @Test
-    void lavaUnderfootOrNearbyRejects() {
-        assertNull(site(HydeDenKind.EXPOSED, new Field((x, z) -> 80, (x, y, z) -> x == CX && z == CZ && y == 79)));
-        assertNull(site(HydeDenKind.ROCK_SHELTER, new Field((x, z) -> 80, (x, y, z) -> x == CX + 3 && y == 79)),
-                "lava three blocks away is too close to sleep beside");
-    }
-
-    @Test
-    void cavernsAreDugIntoAHillWithOpenGroundInFront() {
-        var cavern = site(HydeDenKind.CAVERN, HILLSIDE);
-        assertNotNull(cavern);
-        assertEquals(new BlockPos(CX - 4, 80, CZ), cavern.origin());
-        assertEquals(Direction.WEST, cavern.facing(), "the tunnel runs east, into the hill");
-        var molten = new Field(HILLSIDE.h(), (x, y, z) -> x == CX && y <= 80);
-        assertNull(site(HydeDenKind.CAVERN, molten), "never tunnel into a lava pocket");
-        var hollow = new HydeDenSites.Terrain() {
-            public int height(int x, int z) { return HILLSIDE.height(x, z); }
-            public boolean solid(int x, int y, int z) { return HILLSIDE.solid(x, y, z) && !(x == CX + 1 && y == 82); }
-            public boolean fluid(int x, int y, int z) { return false; }
-        };
-        assertNull(site(HydeDenKind.CAVERN, hollow), "a void at head height would open the tunnel into a cave");
-    }
-
-    @Test
-    void cliffDensSitHalfwayUpAFace() {
-        var cliff = site(HydeDenKind.CLIFFSIDE, CLIFF);
-        assertNotNull(cliff);
-        assertEquals(Direction.WEST, cliff.facing(), "the ledge looks out over the drop");
-        assertEquals(CX, cliff.origin().getX());
-        int y = cliff.origin().getY();
-        assertTrue(y >= 64 && y <= 86, "at least four above the foot and four under the top, got " + y);
-        assertNull(site(HydeDenKind.CLIFFSIDE, new Field((x, z) -> x < CX ? 80 : 86)), "a six-block step is no cliff");
-    }
-
-    @Test
-    void everySiteStaysInsideItsChunk() {
-        Field[] fields = {FLAT, GENTLE, STEEP, HILLSIDE, CLIFF};
-        for (HydeDenKind kind : HydeDenKind.values()) {
-            for (Field f : fields) {
-                var s = site(kind, f);
-                if (s == null) continue;
-                assertTrue(Math.abs(s.origin().getX() - CX) <= 6 && Math.abs(s.origin().getZ() - CZ) <= 6, kind + " " + s);
-            }
+    void theMouthEndsUpOnTheFacingSideOfTheBed() {
+        for (Direction d : new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+            var site = HydeDenSites.place(T, 100, 200, 70, d);
+            BlockPos out = site.mouth().subtract(site.rest());
+            assertEquals(7, out.getX() * d.getStepX() + out.getZ() * d.getStepZ(), "mouth is ahead of the bed facing " + d);
+            assertEquals(71, site.rest().getY(), "bed one above the ground layer");
+            // The pivot column stays over the requested centre.
+            assertEquals(new BlockPos(100, 68, 200), site.corner().offset(HydeDenSites.transform(T.pivot(), site.rotation(), T.pivot())));
         }
     }
 
     @Test
-    void denKindWeightsMatchTheDesignSplit() {
-        int total = 0;
-        for (HydeDenKind k : HydeDenKind.values()) total += k.defaultWeight;
-        assertEquals(100, total);
-        assertEquals(45, HydeDenKind.ROCK_SHELTER.defaultWeight);
-        assertEquals(30, HydeDenKind.CLIFFSIDE.defaultWeight);
-        assertEquals(20, HydeDenKind.CAVERN.defaultWeight);
-        assertEquals(5, HydeDenKind.EXPOSED.defaultWeight);
-        for (HydeDenKind k : HydeDenKind.values()) assertEquals(k, HydeDenKind.of(k.id()));
+    void flatGroundTakesTheDenAndSeatsItsFloor() {
+        var site = fit(new Field((x, z) -> 80));
+        assertNotNull(site);
+        assertEquals(79 - T.floor(), site.corner().getY(), "floor layer replaces the top block");
+        assertEquals(80, site.rest().getY());
+    }
+
+    @Test
+    void theMouthOpensDownhill() {
+        assertEquals(Direction.WEST, fit(new Field((x, z) -> 80 + Math.floorDiv(x - CX, 8))).facing());
+        assertEquals(Direction.SOUTH, fit(new Field((x, z) -> 80 - Math.floorDiv(z - CZ, 8))).facing());
+    }
+
+    @Test
+    void steepOrMoltenGroundIsRefused() {
+        assertNull(fit(new Field((x, z) -> 80 + (x - CX))), "a slope of one per block is too much relief");
+        assertNull(fit(new Field((x, z) -> 34)), "too close to the lava sea");
+        assertNull(fit(new Field((x, z) -> 230)), "above max_y");
+        assertNull(fit(new Field((x, z) -> 80, (x, y, z) -> x == CX && z == CZ && y == 79)), "standing in lava");
+    }
+
+    @Test
+    void aBuriedMouthLiftsTheDen() {
+        // Ground rises sharply right in front of the mouth only.
+        var site = HydeDenSites.fit(T, new Field((x, z) -> z <= CZ - 7 && z >= CZ - 8 ? 84 : 80), CX, CZ, SEA, MIN, MAX, 0);
+        if (site != null && site.facing() == Direction.NORTH) assertTrue(site.rest().getY() >= 82);
+    }
+
+    /** Flat to the north of the centre, a steep rise to the south. */
+    static Field hillside(double rise, int cap) {
+        return new Field((x, z) -> 70 + (int) Math.min(cap, Math.max(0, (z - (CZ - 4)) * rise)));
+    }
+
+    @Test
+    void aCliffDenStandsAtTheFootOfARiseAsHighAsItsLedge() {
+        var site = HydeDenSites.fit(CLIFF, hillside(2, 25), CX, CZ, SEA, MIN, MAX, 0);
+        assertNotNull(site);
+        assertEquals(Direction.NORTH, site.facing(), "the ledge looks down the slope");
+        assertEquals(69 - 2, site.corner().getY(), "the template foot sits on the ground in front");
+        assertEquals(79, site.rest().getY(), "the bed is up on the ledge");
+        assertEquals(70, site.foot().getY(), "the way in starts on the ground below");
+        assertTrue(site.foot().getZ() < site.mouth().getZ(), "and in front of the ledge");
+        assertNull(HydeDenSites.fit(CLIFF, new Field((x, z) -> 80), CX, CZ, SEA, MIN, MAX, 0), "no cliff on flat ground");
+        assertNull(HydeDenSites.fit(CLIFF, hillside(2, 5), CX, CZ, SEA, MIN, MAX, 0), "nor where the rise is lower than the ledge");
+        var slot = new Field((x, z) -> z < CZ - 14 ? 110 : 70 + (int) Math.min(25, Math.max(0, (z - (CZ - 4)) * 2)));
+        var walled = HydeDenSites.fit(CLIFF, slot, CX, CZ, SEA, MIN, MAX, 0);
+        assertTrue(walled == null || walled.facing() != Direction.NORTH, "nor at the back of a slot walled in front");
+    }
+
+    @Test
+    void aCavernOpensOnTheSurfaceAndDigsItsChamberUnderTheRise() {
+        var site = HydeDenSites.fit(CAVE, hillside(0.6, 30), CX, CZ, SEA, MIN, MAX, 0);
+        assertNotNull(site);
+        assertEquals(Direction.NORTH, site.facing());
+        assertEquals(70, site.mouth().getY(), "the mouth is on the ground");
+        assertEquals(site.mouth().getY() - 12, site.rest().getY(), "the chamber is twelve blocks down");
+        assertTrue(site.rest().getZ() > site.mouth().getZ(), "and inside the hill");
+        assertEquals(site.mouth(), site.foot());
+        assertNull(HydeDenSites.fit(CAVE, new Field((x, z) -> 46, (x, y, z) -> false), CX, CZ, SEA, MIN, MAX, 0),
+                "a chamber may not reach down to the lava sea");
+        var lava = new Field((x, z) -> 70 + (int) Math.min(30, Math.max(0, (z - (CZ - 4)) * 0.6)), (x, y, z) -> y < 66 && z > CZ);
+        assertNull(HydeDenSites.fit(CAVE, lava, CX, CZ, SEA, MIN, MAX, 0), "nor open into a lava pocket");
     }
 }

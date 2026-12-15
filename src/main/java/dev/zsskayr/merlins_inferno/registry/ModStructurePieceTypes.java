@@ -55,6 +55,8 @@ public final class ModStructurePieceTypes {
 
     public static final DeferredHolder<StructurePieceType, StructurePieceType> SOUL_CALDERA = STRUCTURE_PIECE_TYPES.register("soul_caldera",
             () -> (StructurePieceType) (context, tag) -> new dev.zsskayr.merlins_inferno.worldgen.structure.SoulCalderaPiece(tag));
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> HYDE_DEN = STRUCTURE_PIECE_TYPES.register("hyde_den",
+            () -> (StructurePieceType.StructureTemplateType) dev.zsskayr.merlins_inferno.worldgen.structure.HydeDenPiece::new);
 
     public static final DeferredHolder<StructurePieceType, StructurePieceType> DUNGEON_ROOM = STRUCTURE_PIECE_TYPES.register("dungeon_room",
             () -> (StructurePieceType.StructureTemplateType) dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonRoomPiece::new);

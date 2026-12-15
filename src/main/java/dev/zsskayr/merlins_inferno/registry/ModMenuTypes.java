@@ -25,6 +25,11 @@ public final class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<PandoraBoxMenu>> PANDORA_BOX = MENU_TYPES.register("pandora_box",
             () -> new MenuType<>(PandoraBoxMenu::new, FeatureFlags.VANILLA_SET));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<dev.zsskayr.merlins_inferno.menu.CreatureProfileMenu>>
+            PROFILE = MENU_TYPES.register("creature_profile", () ->
+            net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(
+                    dev.zsskayr.merlins_inferno.menu.CreatureProfileMenu::new));
+
     private ModMenuTypes() {
     }
 

@@ -57,16 +57,19 @@ class HydeGameplayTest {
         assertFalse(b.poll(6, 0, true, false).intent().jump());
     }
 
-    @Test void releaseChoosesAStableStageAndNeverAutoRepeats() {
-        for (int ticks : new int[]{1, 2, 3, 6, 7, 100}) {
+    @Test void releaseGivesAHeightForHowLongItWasHeldAndNeverAutoRepeats() {
+        float previous = -1;
+        for (int ticks : new int[]{1, 4, 8, 12, 16, 20}) {
             var b = new HydeInputBuffer();
             for (int t = 0; t < ticks; t++) {
                 b.offer(PRESS, 24, t);
                 assertEquals(Jump.NONE, b.poll(t, 0, true, false).launch());
             }
             b.offer(Intent.idle(0), 0, ticks);
-            assertEquals(ticks < 3 ? Jump.SHORT : ticks < 7 ? Jump.MEDIUM : Jump.LONG,
-                    b.poll(ticks, 0, true, false).launch());
+            var launch = b.poll(ticks, 0, true, false).launch();
+            assertEquals(Jump.forTicks(ticks), launch);
+            assertTrue(launch.charge() > previous);
+            previous = launch.charge();
             assertEquals(Jump.NONE, b.poll(ticks + 1, 0, true, false).launch());
         }
     }
@@ -76,9 +79,9 @@ class HydeGameplayTest {
             var b = new HydeInputBuffer();
             b.offer(PRESS, 24, 0);
             b.poll(0, 0, true, false);
-            if (mode == 0) b.poll(1, 0, false, false);
+            if (mode == 0) b.poll(HydeInputBuffer.COYOTE_TICKS + 1, 0, false, false); // past the grace a ledge gives
             if (mode == 1) b.offer(Intent.idle(0), HydeInputBuffer.CANCEL, 1);
-            int time = mode == 2 ? 13 : 2;
+            int time = mode == 2 ? 13 : mode == 0 ? HydeInputBuffer.COYOTE_TICKS + 2 : 2;
             b.offer(Intent.idle(0), 0, time);
             assertEquals(Jump.NONE, b.poll(time, 0, true, false).launch());
         }

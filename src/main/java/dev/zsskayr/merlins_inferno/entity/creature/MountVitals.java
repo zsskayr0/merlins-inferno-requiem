@@ -9,7 +9,6 @@ public interface MountVitals {
     int mountMaxStamina();
     /** Negative hides the action. Otherwise return its normalized progress. */
     default float mountJumpProgress() { return -1; }
-    default float mountChargeProgress() { return -1; }
     default CreatureBond.Friendship friendship() { return CreatureBond.Friendship.UNEASY; }
     /** Drained to zero and still recovering: the creature refuses effort until it catches its breath. */
     default boolean mountExhausted() { return false; }

@@ -2,18 +2,15 @@ package dev.zsskayr.merlins_inferno.entity.hyde.ecology;
 
 import java.util.Locale;
 
-/** The four shelters a wild Hyde uses. Weights are design starting points, overridable in the structure JSON. */
+/** How big a den is. Each template belongs to one size; the structure JSON weighs the templates themselves. */
 public enum HydeDenKind {
-    ROCK_SHELTER(45), CLIFFSIDE(30), CAVERN(20), EXPOSED(5);
-
-    public final int defaultWeight;
-
-    HydeDenKind(int weight) { this.defaultWeight = weight; }
+    SMALL, MEDIUM, LARGE;
 
     public String id() { return name().toLowerCase(Locale.ROOT); }
 
+    /** Unknown ids, including the procedural kinds of older worlds, read as small. */
     public static HydeDenKind of(String id) {
         for (HydeDenKind k : values()) if (k.id().equals(id) || k.name().equals(id)) return k;
-        return ROCK_SHELTER;
+        return SMALL;
     }
 }

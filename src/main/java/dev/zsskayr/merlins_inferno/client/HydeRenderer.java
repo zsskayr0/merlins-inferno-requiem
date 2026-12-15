@@ -22,7 +22,10 @@ import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 public final class HydeRenderer extends GeoEntityRenderer<HydeEntity> {
     public HydeRenderer(EntityRendererProvider.Context context) {
         super(context, new HydeModel());
+        // Order matters: coat, its glow, then worn gear. A saddle layer belongs before the armor.
         addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        addRenderLayer(new HydeSaddleLayer(this));
+        addRenderLayer(new CreatureArmorLayer<>(this));
         addRenderLayer(new ChargeAura(this));
         this.shadowRadius = .65F;
     }

@@ -40,7 +40,7 @@ class MountHudTest {
         for (var coat : HydePhenotype.values()) {
             var face = texture("portrait/hyde/" + coat.id(), 64, 64);
             assertEquals(255, face.getRGB(32, 32) >>> 24);
-            String folder = "uneasy/";
+            String folder = "compass/";
             var ring = texture(folder + "ring", 76, 76);
             assertEquals(0, ring.getRGB(38, 38) >>> 24);
             for (int y = 0; y < 64; y++) {
@@ -50,16 +50,24 @@ class MountHudTest {
                     }
                 }
             }
-            texture(folder + "panel", 204, 64);
-            texture(folder + "ornament", 96, 34);
-            texture(folder + "socket", 88, 10);
-            for (String action : new String[]{"jump", "charge"}) {
-                texture(folder + action + "_row", 145, 14);
-                texture("bars/" + action + "_fill", 108, 6);
+        }
+        texture("compass/panel", 208, 62);
+        texture("compass/socket", 86, 8);
+        for (String action : new String[]{"jump", "dismount"}) {
+            var row = texture("compass/" + action + "_row", 142, 28);
+            var fill = texture("compass/" + action + "_fill", action.equals("jump") ? 104 : 102, 4);
+            if (action.equals("jump")) {
+                for (int x = 0; x < fill.getWidth(); x++)
+                    assertEquals(x % 18 < 14 ? 255 : 0, fill.getRGB(x, 2) >>> 24);
+            }
+            texture("compass/" + action + "_arc", 28, 840);
+            for (int y = 0; y < 14; y++) {
+                for (int x = 0; x < row.getWidth(); x++)
+                    assertEquals(row.getRGB(x, y) >>> 24, row.getRGB(x, 27-y) >>> 24);
             }
         }
-        for (String bar : new String[]{"health", "stamina", "health_empty", "stamina_empty"}) {
-            texture("bars/" + bar, 84, 6);
+        for (String bar : new String[]{"health", "stamina"}) {
+            texture("compass/" + bar, 80, 4);
         }
     }
 

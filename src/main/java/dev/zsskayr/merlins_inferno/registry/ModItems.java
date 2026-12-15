@@ -761,6 +761,17 @@ public final class ModItems {
             props -> new DeferredSpawnEggItem(ModEntityTypes.OSTARA, 0x5FA85F, 0xF2B8D0, props));
     public static final DeferredItem<DeferredSpawnEggItem> DRUID_SPAWN_EGG = ITEMS.registerItem("druid_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.DRUID, 0x4A6B3D, 0xC9A66B, props));
+    public static final DeferredItem<Item> HYDE_SADDLE =
+            ITEMS.registerSimpleItem("hyde_saddle", new Item.Properties().stacksTo(1));
+
+    // Hyde armor: one item covers the whole creature. The numbers live in item.CreatureArmor.
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.CreatureArmorItem> DEMONBLOOD_HYDE_ARMOR =
+            ITEMS.registerItem("demonblood_hyde_armor", props -> new dev.zsskayr.merlins_inferno.item.CreatureArmorItem(
+                    dev.zsskayr.merlins_inferno.item.CreatureArmor.DEMONBLOOD_HYDE, props));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.CreatureArmorItem> EBONY_HYDE_ARMOR =
+            ITEMS.registerItem("ebony_hyde_armor", props -> new dev.zsskayr.merlins_inferno.item.CreatureArmorItem(
+                    dev.zsskayr.merlins_inferno.item.CreatureArmor.EBONY_HYDE, props));
+
     public static final DeferredItem<DeferredSpawnEggItem> HYDE_SPAWN_EGG = ITEMS.registerItem("hyde_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.HYDE, 0x302C38, 0xD65942, props));
 
@@ -773,6 +784,9 @@ public final class ModItems {
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
     public static final DeferredItem<Item> SOUL_OF_SORROW = ITEMS.registerSimpleItem("soul_of_sorrow",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.SoulVesselItem> SOUL_VESSEL = ITEMS.registerItem("soul_vessel",
+            props -> new dev.zsskayr.merlins_inferno.item.SoulVesselItem(props.stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()));
+
     public static final DeferredItem<SoulOfServingItem> SOUL_OF_SERVING = ITEMS.registerItem("soul_of_serving",
             SoulOfServingItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
     public static final DeferredItem<Item> GRACE_OF_REVELATION = ITEMS.registerSimpleItem("grace_of_revelation",

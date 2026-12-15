@@ -40,6 +40,13 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> HALO_CHARGE = DATA_COMPONENTS.register("halo_charge",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+    /** What a filled Soul Vessel opens and shows (see vessel.SoulContents). Absent on an empty one. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<dev.zsskayr.merlins_inferno.vessel.SoulContents>> SOUL_CONTENTS =
+            DATA_COMPONENTS.register("soul_contents", () -> DataComponentType.<dev.zsskayr.merlins_inferno.vessel.SoulContents>builder()
+                    .persistent(dev.zsskayr.merlins_inferno.vessel.SoulContents.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(dev.zsskayr.merlins_inferno.vessel.SoulContents.CODEC))
+                    .build());
+
     private ModDataComponents() {
     }
 

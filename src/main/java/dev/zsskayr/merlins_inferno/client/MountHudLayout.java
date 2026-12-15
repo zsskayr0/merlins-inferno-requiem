@@ -2,7 +2,7 @@ package dev.zsskayr.merlins_inferno.client;
 
 /** Window pixels, so both texture edges and font glyphs stay on the physical pixel grid. */
 record MountHudLayout(int left, int top, int pixels) {
-    static final int WIDTH = 242, HEIGHT = 118;
+    static final int WIDTH = 242, HEIGHT = 142;
 
     /** Clockwise from the top. The portrait at the center cancels selection. */
     static int orderSector(double dx, double dy, float scale) {

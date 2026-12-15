@@ -11,6 +11,9 @@ public final class CreatureBond {
     private UUID owner;
     private Friendship friendship = Friendship.UNEASY;
     public UUID owner() { return owner; }
+    public int sharedCount() { return Integer.bitCount(experiences); }
+    public int requiredCount() { return friendship.ordinal() < 2 ? 2 : 3; }
+
     public Friendship friendship() { return friendship; }
     public boolean belongsTo(UUID player) { return player != null && player.equals(owner); }
     public void clear() {
@@ -27,8 +30,7 @@ public final class CreatureBond {
     public boolean share(Experience experience) {
         if (owner == null || friendship == Friendship.BONDED) return false;
         experiences |= 1 << experience.ordinal();
-        int required = friendship.ordinal() < 2 ? 2 : 3;
-        return Integer.bitCount(experiences) >= required && advance();
+        return sharedCount() >= requiredCount() && advance();
     }
 
     /** Complete exactly one stage. Experiences count only toward the current stage. */

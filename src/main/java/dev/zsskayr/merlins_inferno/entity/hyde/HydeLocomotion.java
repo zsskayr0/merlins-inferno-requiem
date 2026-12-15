@@ -21,20 +21,34 @@ public final class HydeLocomotion {
     public static double climbCruise(double previous) {
         return Math.max(CLIMB_SPEED, previous - .035);
     }
-    // A short bound starts faster but decelerates much sooner. Only the vertical arc varies.
-    public enum Jump {
-        NONE(0, 0), SHORT(1.22, .39), MEDIUM(1.15, .16), LONG(1.08, .085);
-        public final double launch, gravity;
-        Jump(double launch, double gravity) {
-            this.launch = launch;
-            this.gravity = gravity;
+    /**
+     * One bound, as high as the key was held: from {@value Jump#MIN_HEIGHT} blocks on a tap to {@value Jump#MAX_HEIGHT} after a
+     * second. A small one is snappy, a tall one floats. Only the vertical arc varies.
+     */
+    public record Jump(double launch, double gravity, float charge) {
+        public static final double MIN_HEIGHT = 2, MAX_HEIGHT = 8;
+        private static final int TAP_TICKS = 2, FULL_TICKS = 20;
+        private static final double SNAPPY = .30, FLOATY = .085;
+        public static final Jump NONE = new Jump(0, 0, -1);
+        public static final Jump SHORT = of(0), LONG = of(1);
+
+        public static Jump of(float charge) {
+            float held = Math.max(0, Math.min(1, charge));
+            double height = MIN_HEIGHT + (MAX_HEIGHT - MIN_HEIGHT) * held;
+            double gravity = SNAPPY + (FLOATY - SNAPPY) * held;
+            // The launch that peaks at that height when gravity is taken off once a tick.
+            return new Jump(gravity * (Math.sqrt(.25 + 2 * height / gravity) - .5), gravity, held);
         }
-        public static Jump forTicks(long ticks) {
-            return ticks >= 7 ? LONG : ticks >= 3 ? MEDIUM : SHORT;
+
+        public static float chargeFor(long ticks) {
+            return Math.max(0, Math.min(1, (ticks - TAP_TICKS) / (float)(FULL_TICKS - TAP_TICKS)));
         }
+
+        public static Jump forTicks(long ticks) { return of(chargeFor(ticks)); }
+        public boolean full() { return charge >= 1; }
     }
     private static final double DRIFT_MIN = .35; // above the trot, so Shift at a trot only slows to a walk
-    private static final double CHARGE_BOOST = 1.4;
+    public static final double CHARGE_BOOST = 1.4;
     /** What a road gives: a faster sprint, a smaller gain on the charge, and more grip to get there and to steer. */
     public static final double ROAD_SPRINT = 1.8, ROAD_CHARGE = 1.4;
     private static final double ROAD_GRIP = 1.25;

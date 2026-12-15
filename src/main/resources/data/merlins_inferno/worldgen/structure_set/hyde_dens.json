@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 482917365,
+    "spacing": 11,
+    "separation": 6
+  },
+  "structures": [
+    {
+      "structure": "merlins_inferno:hyde_den",
+      "weight": 1
+    }
+  ]
+}

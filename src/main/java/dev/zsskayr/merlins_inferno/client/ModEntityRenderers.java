@@ -36,8 +36,9 @@ import dev.zsskayr.merlins_inferno.registry.ModWoodTypes;
 @EventBusSubscriber(modid = Merlins_inferno.MODID, value = Dist.CLIENT)
 public final class ModEntityRenderers {
     @SubscribeEvent
-    static void onCinderReload(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) {
+    static void onMeshReload(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> CinderMeshes.invalidate());
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) HydeSaddleLeather::reload);
     }
     private ModEntityRenderers() {
     }
@@ -127,6 +128,7 @@ public final class ModEntityRenderers {
 
     @SubscribeEvent
     static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenuTypes.PROFILE.get(), CreatureProfileScreen::new);
         event.register(ModMenuTypes.HELL_FORGE.get(), HellForgeScreen::new);
         event.register(ModMenuTypes.PANDORA_BOX.get(), PandoraBoxScreen::new);
     }

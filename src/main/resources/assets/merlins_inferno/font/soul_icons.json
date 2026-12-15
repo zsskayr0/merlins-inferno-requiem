@@ -1,0 +1,6 @@
+{
+  "providers": [
+    { "type": "bitmap", "file": "merlins_inferno:gui/mount_hud/icon_heart.png", "height": 7, "ascent": 7, "chars": ["\uE000"] },
+    { "type": "bitmap", "file": "merlins_inferno:gui/mount_hud/icon_bolt.png", "height": 9, "ascent": 8, "chars": ["\uE001"] }
+  ]
+}

@@ -29,6 +29,27 @@ public final class HydeModel extends GeoModel<HydeEntity> {
     }
     @Override public ResourceLocation getAnimationResource(HydeEntity entity) { return ANIMATION; }
 
+    /** Gathering for a bound: the deepest frame of the landing animation, as far as the jump is charged. */
+    private void crouch(float held) {
+        float depth = 1.25F * held;
+        getBone("body").ifPresent(body -> body.setPosY(body.getPosY() - 2.05F * depth));
+        pitch("body", 4.8F * depth);
+        for (String side : new String[]{"_L", "_R"}) {
+            pitch("front" + side, .9F * depth);
+            pitch("forearm" + side, -28.8F * depth);
+            pitch("hand" + side, 23.1F * depth);
+            pitch("hind" + side, 5.1F * depth);
+            pitch("shin" + side, 17F * depth);
+            pitch("hock" + side, 5.1F * depth);
+            pitch("foot" + side, -29.6F * depth);
+        }
+    }
+
+    /** Degrees as written in the animation file, whose X turns the other way from the bone's. */
+    private void pitch(String name, float degrees) {
+        getBone(name).ifPresent(bone -> bone.setRotX(bone.getRotX() - degrees * Mth.DEG_TO_RAD));
+    }
+
     @Override public void setCustomAnimations(HydeEntity entity, long id, AnimationState<HydeEntity> state) {
         float partial = state.getPartialTick();
         float turn = entity.motion().turn(partial);
@@ -36,6 +57,8 @@ public final class HydeModel extends GeoModel<HydeEntity> {
         float open = entity.getPatagiumOpen(partial);
         float bank = turn * (2 + 10 * open) * Mth.DEG_TO_RAD;
         // All affected channels have explicit keys, including at rest.
+        float held = entity.jumpCharge();
+        if (held > 0) crouch(held);
         getBone("body").ifPresent(body -> {
             body.setRotZ(body.getRotZ() + bank);
             body.setRotX(body.getRotX() + load * .031F - entity.motion().pitch(partial));

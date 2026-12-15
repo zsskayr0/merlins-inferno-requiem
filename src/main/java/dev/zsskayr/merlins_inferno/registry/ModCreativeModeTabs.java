@@ -177,6 +177,9 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.DEMONBLOOD_BOOTS.get());
                         output.accept(ModItems.DRUID_SPAWN_EGG.get());
                         output.accept(ModItems.HYDE_SPAWN_EGG.get());
+                        output.accept(ModItems.HYDE_SADDLE.get());
+                        output.accept(ModItems.DEMONBLOOD_HYDE_ARMOR.get());
+                        output.accept(ModItems.EBONY_HYDE_ARMOR.get());
                         output.accept(ModItems.IMP_SPAWN_EGG.get());
                         output.accept(ModItems.STARVED_SPAWN_EGG.get());
                         output.accept(ModItems.GRYMN_SPAWN_EGG.get());
@@ -222,6 +225,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.SOUL_OF_VIGIL.get());
                         output.accept(ModItems.SOUL_OF_SORROW.get());
                         output.accept(ModItems.SOUL_OF_SERVING.get());
+                        output.accept(ModItems.SOUL_VESSEL.get());
                         output.accept(ModItems.GRACE_OF_REVELATION.get());
                         output.accept(ModItems.GRACE_OF_DEVOTION.get());
                         output.accept(ModItems.GRACE_OF_RUIN.get());

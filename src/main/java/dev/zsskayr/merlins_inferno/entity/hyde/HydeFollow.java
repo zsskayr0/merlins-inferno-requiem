@@ -28,6 +28,8 @@ public final class HydeFollow {
     private boolean regroup;
     private int retry;
 
+    static List<HydeEntity> loaded() { return List.copyOf(LOADED.keySet()); }
+
     public static void teleported(ServerPlayer owner) {
         TELEPORTS.put(owner, owner.position());
     }
@@ -47,7 +49,10 @@ public final class HydeFollow {
             var tracker = LOADED.get(mob);
             if (tracker == null || !mob.isAlive() || mob.getServer() != event.getServer()) continue;
             var owner = mob.owned() ? event.getServer().getPlayerList().getPlayer(mob.getOwnerUUID()) : null;
-            if (owner == null || !owner.isAlive() || owner.isSpectator() || !mob.followsOwner()) {
+            // A pack member whose leader is keeping its own place is not dragged away from it to the owner.
+            var leader = mob.packLeader();
+            if (owner == null || !owner.isAlive() || owner.isSpectator() || !mob.followsOwner()
+                    || leader != null && !leader.followsOwner() && owner.getVehicle() != leader) {
                 tracker.lastOwnerPosition = null;
                 tracker.regroup = false;
                 tracker.retry = 0;

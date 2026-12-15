@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "merlins_inferno:item/soul_vessel"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "merlins_inferno:occupied": 1
+      },
+      "model": "merlins_inferno:item/soul_vessel_occupied"
+    }
+  ]
+}

@@ -33,6 +33,11 @@ public abstract class CameraMixin {
     @Inject(method = "setup", at = @At("RETURN"))
     private void merlins_inferno$wingCamera(BlockGetter level, Entity entity, boolean detached,
                                           boolean reverse, float partialTick, CallbackInfo ci) {
+        if (!detached && entity instanceof LocalPlayer rider
+                && rider.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity climber) {
+            Vec3 lean = dev.zsskayr.merlins_inferno.client.HydeChaseCamera.wallEyes(climber, partialTick);
+            if (lean.lengthSqr() > 0) merlins_inferno$offset(level, rider, lean);
+        }
         if (!detached || reverse || !(entity instanceof LocalPlayer player)) {
             merlins_inferno$cameraDrift = 0;
             merlins_inferno$cameraLift = 0;
@@ -63,8 +68,13 @@ public abstract class CameraMixin {
         merlins_inferno$cameraLift = Mth.lerp(ease, merlins_inferno$cameraLift, liftTarget);
         if (Math.abs(merlins_inferno$cameraDrift) < 0.001 && Math.abs(merlins_inferno$cameraLift) < 0.001) return;
 
-        Vec3 origin = camera.getPosition();
-        Vec3 offset = left.scale(merlins_inferno$cameraDrift).add(new Vec3(camera.getUpVector()).scale(merlins_inferno$cameraLift));
+        merlins_inferno$offset(level, player, left.scale(merlins_inferno$cameraDrift)
+                .add(new Vec3(camera.getUpVector()).scale(merlins_inferno$cameraLift)));
+    }
+
+    /** Moves the camera, stopping short of any block in the way. */
+    @Unique private void merlins_inferno$offset(BlockGetter level, LocalPlayer player, Vec3 offset) {
+        Vec3 origin = ((Camera)(Object)this).getPosition();
         Vec3 probe = origin.add(offset).add(offset.normalize().scale(0.12));
         var hit = level.clip(new ClipContext(origin, probe, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
         if (hit.getType() != HitResult.Type.MISS) {

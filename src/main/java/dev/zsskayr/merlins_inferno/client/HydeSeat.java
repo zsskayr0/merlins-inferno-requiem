@@ -21,6 +21,13 @@ import software.bernie.geckolib.cache.object.GeoBone;
 public final class HydeSeat {
     private record Sample(int tick, Vec3 shift) {}
     private static final Map<HydeEntity, Sample> SEATS = new WeakHashMap<>();
+    private static net.minecraft.world.entity.player.Player turned;
+    private static float headYaw, headYawO;
+    /** Where each rider's head is drawn, relative to the Hyde, and when it was last moved. */
+    private static final class Glance { float degrees; long at = net.minecraft.Util.getMillis(); }
+    private static final Map<net.minecraft.world.entity.player.Player, Glance> GLANCES = new WeakHashMap<>();
+    /** The head covers most of the way to where it is headed in about three of these. */
+    private static final float GLANCE_MS = 110;
     private HydeSeat() {}
 
     static void track(HydeEntity hyde, GeoBone body) {
@@ -34,8 +41,40 @@ public final class HydeSeat {
         SEATS.put(hyde, new Sample(hyde.tickCount, offset));
     }
 
+    /**
+     * The rider sits facing the way the Hyde does: a glance turns the head only, and past the 50 degrees where vanilla would
+     * start dragging the body along, the head goes back to straight ahead. Held back for the drawing alone and put back right
+     * after, so view and aim are untouched.
+     */
+    private static void face(net.minecraft.world.entity.player.Player player, HydeEntity hyde) {
+        turned = player;
+        headYaw = player.yHeadRot;
+        headYawO = player.yHeadRotO;
+        float degrees = glance(player, Mth.wrapDegrees(headYaw - hyde.yBodyRot));
+        player.yHeadRot = hyde.yBodyRot + degrees;
+        player.yHeadRotO = hyde.yBodyRotO + degrees;
+    }
+
+    /** Eases towards the look, or back to straight ahead once the look is past 50 degrees, at any frame rate. */
+    private static float glance(net.minecraft.world.entity.player.Player player, float look) {
+        Glance glance = GLANCES.computeIfAbsent(player, key -> new Glance());
+        long now = net.minecraft.Util.getMillis();
+        float target = Math.abs(look) > 50 ? 0 : look;
+        glance.degrees += (target - glance.degrees) * (1 - (float)Math.exp(-(now - glance.at) / GLANCE_MS));
+        glance.at = now;
+        return glance.degrees;
+    }
+
+    @SubscribeEvent public static void faced(RenderPlayerEvent.Post event) {
+        if (event.getEntity() != turned) return;
+        turned.yHeadRot = headYaw;
+        turned.yHeadRotO = headYawO;
+        turned = null;
+    }
+
     @SubscribeEvent public static void ride(RenderPlayerEvent.Pre event) {
         if (!(event.getEntity().getVehicle() instanceof HydeEntity hyde)) return;
+        face(event.getEntity(), hyde);
         Sample seat = SEATS.get(hyde);
         Vec3 shift = seat == null || hyde.tickCount - seat.tick > 1 ? Vec3.ZERO : seat.shift;
         var pose = event.getPoseStack();

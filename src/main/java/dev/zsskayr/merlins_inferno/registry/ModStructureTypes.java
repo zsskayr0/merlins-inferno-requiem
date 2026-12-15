@@ -49,6 +49,10 @@ public final class ModStructureTypes {
     public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.SoulCalderaStructure>> SOUL_CALDERA =
             STRUCTURE_TYPES.register("soul_caldera", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.SoulCalderaStructure.CODEC);
 
+    /** A wild Hyde's den, pasted from a small, medium or large template (see HydeDenStructure). */
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.HydeDenStructure>> HYDE_DEN =
+            STRUCTURE_TYPES.register("hyde_den", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.HydeDenStructure.CODEC);
+
     /** The Evergarden's monumental trees; the family comes from the structure's JSON. */
     public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.GiantTreeStructure>> GIANT_TREE =
             STRUCTURE_TYPES.register("giant_tree", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.GiantTreeStructure.CODEC);

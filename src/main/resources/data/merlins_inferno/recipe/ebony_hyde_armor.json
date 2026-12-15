@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "tag": "merlins_inferno:withered_bones"
+  },
+  "base": {
+    "item": "merlins_inferno:demonblood_hyde_armor"
+  },
+  "addition": {
+    "item": "merlins_inferno:ebony_block"
+  },
+  "result": {
+    "count": 1,
+    "id": "merlins_inferno:ebony_hyde_armor"
+  }
+}

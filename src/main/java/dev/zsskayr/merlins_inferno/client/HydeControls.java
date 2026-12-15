@@ -7,16 +7,13 @@ import dev.zsskayr.merlins_inferno.entity.hyde.HydeInputBuffer;
 import dev.zsskayr.merlins_inferno.network.HydeInputPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.settings.IKeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -38,6 +35,19 @@ public final class HydeControls {
         }
     }
 
+    /** The chase view also serves wing and halo flight, outside the saddle. */
+    public enum Chasing implements IKeyConflictContext {
+        INSTANCE;
+        @Override public boolean isActive() {
+            Minecraft mc = Minecraft.getInstance();
+            return Mounted.INSTANCE.isActive() || mc.player != null && mc.screen == null && mc.isWindowActive()
+                    && HydeChaseCamera.flying(mc.player);
+        }
+        @Override public boolean conflicts(IKeyConflictContext other) {
+            return other == this || other == KeyConflictContext.IN_GAME;
+        }
+    }
+
     public static final KeyMapping DISMOUNT = key("dismount", GLFW.GLFW_KEY_R);
     public static final KeyMapping DRIFT = key("drift", GLFW.GLFW_KEY_LEFT_SHIFT);
     public static final KeyMapping SPRINT = key("sprint", GLFW.GLFW_KEY_LEFT_CONTROL);
@@ -49,7 +59,8 @@ public final class HydeControls {
             InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_RIGHT, "key.categories.merlins_inferno.hyde");
     public static final KeyMapping GLIDE = key("glide", GLFW.GLFW_KEY_UNKNOWN);
     public static final KeyMapping CHARGE = key("ram", GLFW.GLFW_KEY_V);
-    public static final KeyMapping CHASE = key("chase", GLFW.GLFW_KEY_F7);
+    public static final KeyMapping CHASE = new KeyMapping("key.merlins_inferno.hyde_chase", Chasing.INSTANCE,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, "key.categories.merlins_inferno.hyde");
     private static final KeyMapping[] KEYS = {DISMOUNT, DRIFT, SPRINT, WALK, BRAKE, BITE, FREE_LOOK, GLIDE, CHARGE, CHASE};
     private static final int HOLD_TICKS = 10;
     private static int heldTicks;
@@ -98,7 +109,7 @@ public final class HydeControls {
     @SubscribeEvent static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         boolean active = Mounted.INSTANCE.isActive();
-        HydeChaseCamera.tick(mc, active && drainClicks(CHASE));
+        HydeChaseCamera.tick(mc, drainClicks(CHASE) && Chasing.INSTANCE.isActive());
         if (!active && mount != null) {
             mount = null;
             heldTicks = 0;
@@ -134,22 +145,17 @@ public final class HydeControls {
     }
     @SubscribeEvent static void camera(ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || event.getCamera().getEntity() != mc.player
-                || !(mc.player.getVehicle() instanceof HydeEntity hyde)) return;
+        if (mc.player == null || event.getCamera().getEntity() != mc.player) return;
+        if (!(mc.player.getVehicle() instanceof HydeEntity hyde)) {
+            HydeChaseCamera.updateZoom(event, mc.player);
+            return;
+        }
         HydeChaseCamera.updateZoom(event, hyde);
         float roll = HydeChaseCamera.roll(hyde, (float)event.getPartialTick(), event.getCamera().isDetached());
         event.setRoll(event.getRoll() + WingsBank.CAMERA_SIGN * roll);
     }
 
-    @SubscribeEvent static void hud(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_debug"), (graphics, delta) -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null || mc.options.hideGui || !(mc.player.getVehicle() instanceof HydeEntity hyde)) return;
-            if (heldTicks > 0 && mount == hyde) {
-                int x = graphics.guiWidth() / 2 - 30, y = graphics.guiHeight() - 64;
-                graphics.fill(x, y, x + 60, y + 3, 0xAA241E1A);
-                graphics.fill(x, y, x + 60 * heldTicks / HOLD_TICKS, y + 3, 0xFFE4C18E);
-            }
-        });
+    static float dismountProgress(HydeEntity hyde) {
+        return mount == hyde && heldTicks > 0 ? heldTicks / (float) HOLD_TICKS : -1;
     }
 }
