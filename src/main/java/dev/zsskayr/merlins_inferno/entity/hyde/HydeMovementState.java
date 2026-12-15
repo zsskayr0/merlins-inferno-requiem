@@ -5,7 +5,7 @@ public enum HydeMovementState {
     IDLE, WALK, TROT, RUN, SPRINT, BRAKE, DRIFT_LEFT, DRIFT_RIGHT, JUMP, GLIDE, LANDING,
     CHARGE, IMPACT, EXHAUSTED, THREAT, SUBMITTED,
     SWIM, SWIM_IDLE, CLIMB, CLIMB_IDLE, CLIMB_DOWN, CLIMB_LEFT, CLIMB_RIGHT, EXHAUSTED_EXTREME,
-    SIT, LIE, CLIMB_SLIDE;
+    SIT, LIE, CLIMB_SLIDE, EAT;
 
     public boolean swimming() { return this == SWIM || this == SWIM_IDLE; }
     public boolean climbing() {

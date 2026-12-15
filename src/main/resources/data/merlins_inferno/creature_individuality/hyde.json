@@ -1,0 +1,30 @@
+{
+  "_comment": "How wild and newly made Hydes are drawn. Every Hyde gets one personality and one or two traits, rolled once and kept for life. The first trait is always a strength; the second, rolled with second_trait_chance, is a flaw with flaw_chance. Contradictory pairs are never drawn together (see CreatureTraits). Weights are relative; 0 removes an option. Coat has no say here.",
+  "personality_weights": {
+    "bold": 10,
+    "calm": 10,
+    "aggressive": 10,
+    "cautious": 10,
+    "curious": 10
+  },
+  "trait_weights": {
+    "athletic": 10,
+    "robust": 10,
+    "tireless": 10,
+    "powerful": 10,
+    "explosive": 10,
+    "nimble": 10,
+    "relentless": 10,
+    "resilient": 10,
+    "surefooted": 10,
+    "second_wind": 10,
+    "fragile": 10,
+    "sluggish": 10,
+    "easily_winded": 10,
+    "frail": 10,
+    "clumsy": 10,
+    "restless": 10
+  },
+  "second_trait_chance": 0.4,
+  "flaw_chance": 0.35
+}

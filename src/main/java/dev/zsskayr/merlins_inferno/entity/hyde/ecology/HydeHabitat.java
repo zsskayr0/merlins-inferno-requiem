@@ -60,14 +60,14 @@ public record HydeHabitat(
 
     public static final HydeHabitat DEFAULT = new HydeHabitat(
             ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "oblivion"), Set.of(OBLIVION), HABITAT_TAG, Set.of(),
-            SURFACE_TAG, 36, 210, 7, 2,
-            .35F, .25F, 64, 48,
-            new int[] {50, 22, 20, 8}, .35F, .2F,
+            SURFACE_TAG, 132, 290, 7, 2,
+            .45F, .25F, 64, 48,
+            new int[] {0, 0, 25, 20, 40, 15}, .35F, .1F,
             new int[] {1, 1, 1}, .9F,
             20, 40,
             3L * DAY, .35F, 40, 112,
             6, 7L * DAY,
-            4 * DAY, DAY, 4L * DAY, 3, .25F,
+            4 * DAY, DAY, 4L * DAY, 4, .25F,
             3600, 9600, 240);
 
     public boolean inDimension(ResourceKey<Level> dimension) { return dimensions.contains(dimension.location()); }
@@ -150,7 +150,8 @@ public record HydeHabitat(
         JsonObject hunt = GsonHelper.getAsJsonObject(json, "hunting", new JsonObject());
         int[] social = d.socialWeights.clone();
         JsonObject socialJson = GsonHelper.getAsJsonObject(groups, "social_weights", new JsonObject());
-        for (HydeSocial s : List.of(HydeSocial.SOLITARY_ADULT, HydeSocial.SOLITARY_JUVENILE, HydeSocial.MOTHER_AND_OFFSPRING, HydeSocial.BREEDING_PAIR)) {
+        if (social.length < HydeSocial.values().length) social = java.util.Arrays.copyOf(social, HydeSocial.values().length);
+        for (HydeSocial s : HydeSocial.values()) {
             social[s.ordinal()] = GsonHelper.getAsInt(socialJson, s.id(), social[s.ordinal()]);
         }
         int[] coats = d.phenotypeWeights.clone();

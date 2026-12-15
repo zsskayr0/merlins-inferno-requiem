@@ -763,6 +763,9 @@ public final class ModItems {
             props -> new DeferredSpawnEggItem(ModEntityTypes.DRUID, 0x4A6B3D, 0xC9A66B, props));
     public static final DeferredItem<Item> HYDE_SADDLE =
             ITEMS.registerSimpleItem("hyde_saddle", new Item.Properties().stacksTo(1));
+    /** A day of growth for a tamed Hyde, fed by hand (see HydeEntity#mobInteract). */
+    public static final DeferredItem<Item> HYDE_KIBBLE =
+            ITEMS.registerSimpleItem("hyde_kibble", new Item.Properties().stacksTo(16));
 
     // Hyde armor: one item covers the whole creature. The numbers live in item.CreatureArmor.
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.CreatureArmorItem> DEMONBLOOD_HYDE_ARMOR =

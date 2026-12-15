@@ -28,8 +28,8 @@ public final class HydeDenStructure extends Structure {
     public static final MapCodec<HydeDenStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             settingsCodec(i),
             HydeDenTemplate.CODEC.listOf().fieldOf("templates").forGetter(s -> s.templates),
-            Codec.INT.optionalFieldOf("min_y", 36).forGetter(s -> s.minY),
-            Codec.INT.optionalFieldOf("max_y", 210).forGetter(s -> s.maxY)
+            Codec.INT.optionalFieldOf("min_y", 132).forGetter(s -> s.minY),
+            Codec.INT.optionalFieldOf("max_y", 290).forGetter(s -> s.maxY)
     ).apply(i, HydeDenStructure::new));
 
     private final List<HydeDenTemplate> templates;

@@ -177,6 +177,7 @@ public final class HydeGameTests {
         var mount = spawn(h);
         var rider = h.makeMockPlayer(GameType.SURVIVAL);
         mount.configureDevelopmentMount(rider);
+        mount.befriend(dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship.FRIENDS); // the charge under a rider comes with Friends
         rider.interactOn(mount, InteractionHand.MAIN_HAND);
         h.assertTrue(mount.isVehicle(), "clear seat must be usable");
         mount.setPos(mount.position().add(0, 0, -.25));
@@ -196,6 +197,7 @@ public final class HydeGameTests {
         var mount = spawn(h);
         var rider = h.makeMockPlayer(GameType.SURVIVAL);
         mount.configureDevelopmentMount(rider);
+        mount.befriend(dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship.FRIENDS); // the charge under a rider comes with Friends
         rider.startRiding(mount);
         var first = h.spawn(EntityType.ZOMBIE, 4, 2, 5);
         var second = h.spawn(EntityType.ZOMBIE, 4, 2, 6);
@@ -207,6 +209,26 @@ public final class HydeGameTests {
         h.assertTrue(first.getHealth() < first.getMaxHealth() && first.isAlive(), "missing bounded impact");
         h.assertTrue(mount.movementState() == HydeMovementState.IMPACT, "missing impact");
         h.assertTrue(second.getHealth() == second.getMaxHealth() && pet.getHealth() == pet.getMaxHealth(), "collateral damage");
+        rider.stopRiding();
+        h.succeed();
+    }
+
+    @GameTest(template = "bench_empty")
+    public static void aRiderChargesOnlyFromFriends(GameTestHelper h) {
+        var mount = spawn(h);
+        var rider = h.makeMockPlayer(GameType.SURVIVAL);
+        mount.configureDevelopmentMount(rider);
+        h.assertTrue(rider.startRiding(mount, true), "rider");
+        var run = new HydeLocomotion.Intent(1, 0, 0, true, false, false, false, false);
+        mount.befriend(dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship.TOLERANT);
+        mount.setDeltaMovement(0, 0, .7);
+        mount.acceptInput(rider, run, HydeInputBuffer.CHARGE);
+        mount.travel(Vec3.ZERO);
+        h.assertTrue(mount.movementState() != HydeMovementState.CHARGE, "a Tolerant Hyde charged under its rider");
+        mount.befriend(dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship.FRIENDS);
+        mount.acceptInput(rider, run, HydeInputBuffer.CHARGE);
+        mount.travel(Vec3.ZERO);
+        h.assertTrue(mount.movementState() == HydeMovementState.CHARGE, "a Friend did not charge");
         rider.stopRiding();
         h.succeed();
     }

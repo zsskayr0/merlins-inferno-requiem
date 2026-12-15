@@ -65,6 +65,8 @@ public final class HydeEcology {
     private static final Map<ResourceKey<Level>, LongOpenHashSet> SCANNED = new HashMap<>();
     private static final Map<UUID, Long> LAST_CHECK = new HashMap<>();
     private static final Map<UUID, Long> LAST_ROLL = new HashMap<>();
+    /** Since when each den has had a single resident waiting for a mate (in memory: a restart only delays the arrival). */
+    private static final Map<UUID, Long> LONELY = new HashMap<>();
     private static final Set<UUID> DEBUG = new HashSet<>();
 
     private HydeEcology() {}
@@ -72,10 +74,10 @@ public final class HydeEcology {
     /** Plain counters for /hyde ecology metrics; time is measured, not estimated. */
     public static final class Metrics {
         public static long observeNanos, observes, worstNanos, scannedChunks, audits, territoriesFound, settled, recolonised,
-                births, dispersals, tamed, deaths, missing, abandoned, claimed;
+                births, dispersals, tamed, deaths, missing, abandoned, claimed, paired;
         public static void reset() {
             observeNanos = observes = worstNanos = scannedChunks = audits = territoriesFound = settled = recolonised = 0;
-            births = dispersals = tamed = deaths = missing = abandoned = claimed = 0;
+            births = dispersals = tamed = deaths = missing = abandoned = claimed = paired = 0;
         }
     }
 
@@ -94,38 +96,38 @@ public final class HydeEcology {
                 piece.facing(), social, habitat, random, MobSpawnType.STRUCTURE);
     }
 
+    /** How many animals a den keeps: a small one has room for three, the rest for the habitat's limit. */
+    public static int capacity(String site, HydeHabitat habitat) {
+        return site != null && site.endsWith("_" + HydeDenKind.SMALL.id()) ? Math.min(3, habitat.maxResidents()) : habitat.maxResidents();
+    }
+
     /**
-     * A whole group at once, so relations are real: mother and cubs, or mates, know each other's ids before any of them
-     * is in the world. Members that do not fit are skipped rather than pushed into rock.
+     * A whole group at once, so relations are real: parents and cubs, or mates, know each other's ids before any of them
+     * is in the world. A group larger than the den holds loses its last members (cubs first); members that do not fit
+     * the ground are skipped rather than pushed into rock.
      */
     public static List<HydeEntity> spawnGroup(ServerLevelAccessor level, UUID territory, BlockPos anchor, int radius, String site,
                                               Direction facing, HydeSocial social, HydeHabitat habitat, RandomSource random,
                                               MobSpawnType reason) {
         List<HydeEntity> group = new ArrayList<>();
         var members = social.members(random, habitat.twinChance());
+        int room = Math.max(1, capacity(site, habitat));
+        if (members.size() > room) members = members.subList(0, room);
         HydePhenotype motherCoat = habitat.rollPhenotype(random), fatherCoat = habitat.rollPhenotype(random);
-        Direction side = facing.getClockWise();
-        double[][] offsets = {{.5, .5}, {-1.2, .4}, {1.9, .6}, {.5, 1.9}, {-.8, -1.2}};
         for (int i = 0; i < members.size(); i++) {
             var member = members.get(i);
             HydeEntity hyde = ModEntityTypes.HYDE.get().create(level.getLevel());
-            if (hyde == null) continue;
-            boolean placed = false;
-            for (int k = i; k < offsets.length + i && !placed; k++) {
-                double[] o = offsets[k % offsets.length];
-                double x = anchor.getX() + .5 + side.getStepX() * o[0] + facing.getStepX() * o[1];
-                double z = anchor.getZ() + .5 + side.getStepZ() * o[0] + facing.getStepZ() * o[1];
-                hyde.moveTo(x, anchor.getY(), z, facing.toYRot() + random.nextInt(60) - 30, 0);
-                placed = level.noCollision(hyde) && !level.getBlockState(BlockPos.containing(x, anchor.getY() - 1, z)).isAir();
-            }
-            if (!placed) continue;
+            if (hyde == null || !place(level, hyde, anchor, facing, i, random)) continue;
             hyde.finalizeSpawn(level, level.getCurrentDifficultyAt(anchor), reason, null);
-            hyde.setYoungWild(member.young());
+            // Its age follows its place: cubs are babies or children, parents adults or old ones (HydeAge#wild).
+            hyde.setWildAge(member.role());
             var kin = hyde.kin();
             kin.sex(member.sex());
             kin.settle(territory, member.role(), anchor, radius, site, social.id());
+            boolean sired = social == HydeSocial.FAMILY || social == HydeSocial.PACK;
             hyde.setPhenotype(switch (member.role()) {
-                case CUB -> habitat.cubPhenotype(motherCoat, null, random);
+                case CUB, ADULT -> sired ? habitat.cubPhenotype(motherCoat, fatherCoat, random)
+                        : member.role() == Role.CUB ? habitat.cubPhenotype(motherCoat, null, random) : motherCoat;
                 case MATE -> member.sex() == Sex.FEMALE ? motherCoat : fatherCoat;
                 default -> motherCoat;
             });
@@ -136,12 +138,133 @@ public final class HydeEcology {
             if (h.kin().role() == Role.MOTHER) mother = h.getUUID();
             if (h.kin().role() == Role.MATE) { if (h.kin().sex(h.getUUID()) == Sex.FEMALE) female = h.getUUID(); else male = h.getUUID(); }
         }
+        if (mother == null) mother = female;
         for (HydeEntity h : group) {
-            if (h.kin().role() == Role.CUB) h.kin().parents(mother, null);
+            boolean offspring = h.kin().role() == Role.CUB || h.kin().role() == Role.ADULT && social == HydeSocial.PACK;
+            if (offspring) h.kin().parents(mother, mother != null && mother.equals(female) ? male : null);
             if (h.kin().role() == Role.MATE) h.kin().mate(h.getUUID().equals(female) ? male : female);
             level.addFreshEntityWithPassengers(h);
         }
         return group;
+    }
+
+    /** Puts the {@code slot}th animal of a group on its spot beside the bed, or the next free one; false if none fits. */
+    private static boolean place(ServerLevelAccessor level, HydeEntity hyde, BlockPos anchor, Direction facing, int slot,
+                                 RandomSource random) {
+        Direction side = facing.getClockWise();
+        double[][] offsets = {{.5, .5}, {-1.2, .4}, {1.9, .6}, {.5, 1.9}, {-.8, -1.2}};
+        for (int k = slot; k < offsets.length + slot; k++) {
+            double[] o = offsets[k % offsets.length];
+            double x = anchor.getX() + .5 + side.getStepX() * o[0] + facing.getStepX() * o[1];
+            double z = anchor.getZ() + .5 + side.getStepZ() * o[0] + facing.getStepZ() * o[1];
+            hyde.moveTo(x, anchor.getY(), z, facing.toYRot() + random.nextInt(60) - 30, 0);
+            if (level.noCollision(hyde) && !level.getBlockState(BlockPos.containing(x, anchor.getY() - 1, z)).isAir()) return true;
+        }
+        return false;
+    }
+
+    // ---- pairs
+
+    /**
+     * The grown residents of a den, as entities, or {@code null} while any of them is out of reach (its sex is then
+     * unknown, so the den is not judged).
+     */
+    static List<HydeEntity> grownResidents(ServerLevel level, Territory t) {
+        List<HydeEntity> adults = new ArrayList<>();
+        for (var r : t.residents()) {
+            if (!(level.getEntity(r.id) instanceof HydeEntity h) || !h.isAlive()) return null;
+            if (!h.young() && !h.owned()) adults.add(h);
+        }
+        return adults;
+    }
+
+    static HydeSocial.Opening opening(List<HydeEntity> adults) {
+        if (adults == null || adults.isEmpty()) return null;
+        List<HydeSocial.Adult> view = new ArrayList<>();
+        for (HydeEntity h : adults) view.add(new HydeSocial.Adult(h.getUUID(), h.kin().sex(h.getUUID()), h.kin().mate(),
+                h.kin().role() != Role.ADULT));
+        return HydeSocial.opening(view);
+    }
+
+    /** A den that could take one more animal and is fit to live in. */
+    private static boolean roomFor(Territory t, HydeHabitat habitat) {
+        return t.hasDen() && t.state() == Territory.State.OCCUPIED && t.population() < capacity(t.site(), habitat)
+                && t.obstructed() == 0 && t.disturbance() < habitat.disturbanceLimit();
+    }
+
+    /**
+     * A wanderer meets a den whose resident is single and of the other sex, and moves in as its mate. Pairs come before
+     * empty dens: a lone animal in a den is the place most in need of company.
+     */
+    public static boolean claimMate(HydeEntity hyde) {
+        if (!(hyde.level() instanceof ServerLevel level) || hyde.owned() || hyde.young() || hyde.kin().resident()) return false;
+        var habitat = HydeHabitat.of(level.dimension());
+        var registry = TerritoryRegistry.get(level);
+        Sex own = hyde.kin().sex(hyde.getUUID());
+        Territory best = null;
+        HydeSocial.Opening bestOpening = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (Territory t : registry.near(hyde.blockPosition(), 64, t -> t.species().equals(SPECIES) && roomFor(t, habitat))) {
+            var opening = opening(grownResidents(level, t));
+            if (opening == null || opening.wanted() != own) continue;
+            double d = t.anchor().distSqr(hyde.blockPosition());
+            if (d < bestDistance) { bestDistance = d; best = t; bestOpening = opening; }
+        }
+        return best != null && pair(level, registry, best, hyde, bestOpening.partner());
+    }
+
+    /** Settles {@code newcomer} in {@code t} as the mate of {@code partner}, a resident; both remember each other. */
+    static boolean pair(ServerLevel level, TerritoryRegistry registry, Territory t, HydeEntity newcomer, UUID partner) {
+        if (!(level.getEntity(partner) instanceof HydeEntity other)) return false;
+        long now = level.getGameTime();
+        boolean young = false;
+        for (var r : t.residents()) if (level.getEntity(r.id) instanceof HydeEntity h && h.young()) young = true;
+        HydeSocial social = young || other.kin().role() == Role.MOTHER ? HydeSocial.FAMILY : HydeSocial.BREEDING_PAIR;
+        var kin = newcomer.kin();
+        kin.settle(t.id(), Role.MATE, t.anchor(), t.radius(), t.site(), social.id());
+        if (!registry.join(t, newcomer.getUUID(), Role.MATE.id(), newcomer.blockPosition(), now)) { kin.unsettle(); return false; }
+        kin.registered(true);
+        kin.mate(partner);
+        other.kin().mate(newcomer.getUUID());
+        // A mother keeps her role while she has young; a lone adult becomes one of a pair.
+        if (other.kin().role() == Role.ADULT) {
+            other.kin().role(Role.MATE);
+            registry.join(t, partner, Role.MATE.id(), other.blockPosition(), now);
+        }
+        t.social(social.id());
+        LONELY.remove(t.id());
+        registry.changed();
+        Metrics.paired++;
+        return true;
+    }
+
+    /**
+     * The den's own answer to a lasting loneliness: when its single resident has waited half the recolonisation cooldown
+     * without a wanderer coming by, a mate arrives under the same rules as settlers of an empty den (out of sight, within a
+     * player's loaded area, never beside a tamed Hyde, one roll a minute). {@code force} skips the clock and the roll.
+     */
+    public static String bringMate(ServerLevel level, TerritoryRegistry registry, Territory t, HydeHabitat habitat, boolean force) {
+        long now = level.getGameTime();
+        if (!t.hasDen()) return "no_den";
+        if (t.state() != Territory.State.OCCUPIED) return "not_occupied";
+        if (!level.isPositionEntityTicking(t.anchor())) return "unloaded";
+        var opening = opening(grownResidents(level, t));
+        if (opening == null) { LONELY.remove(t.id()); return "no_opening"; }
+        if (t.population() >= capacity(t.site(), habitat)) return "full";
+        long since = LONELY.computeIfAbsent(t.id(), k -> now);
+        if (!force && now - since < habitat.recolonizeCooldown() / 2) return "lonely";
+        String blocked = settlerBlocked(level, t, habitat, force);
+        if (blocked != null) return blocked;
+        HydeEntity mate = ModEntityTypes.HYDE.get().create(level);
+        if (mate == null) return "no_room";
+        Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(level.random);
+        if (!place(level, mate, t.anchor(), facing, t.population(), level.random)) return "no_room";
+        mate.finalizeSpawn(level, level.getCurrentDifficultyAt(t.anchor()), MobSpawnType.NATURAL, null);
+        mate.setWildAge(Role.MATE);
+        mate.kin().sex(opening.wanted());
+        if (!pair(level, registry, t, mate, opening.partner())) return "no_room";
+        level.addFreshEntity(mate);
+        return "paired";
     }
 
     // ---- life events, called by the animals themselves
@@ -151,7 +274,7 @@ public final class HydeEcology {
         var habitat = HydeHabitat.of(world.getLevel().dimension());
         var random = hyde.getRandom();
         boolean young = type == MobSpawnType.NATURAL ? random.nextFloat() < habitat.juvenileChance() : random.nextInt(3) == 0;
-        hyde.setYoungWild(young);
+        hyde.setWildAge(young ? Role.JUVENILE : Role.WANDERER);
         hyde.setPhenotype(habitat.rollPhenotype(random));
         hyde.kin().sex(Sex.of(random));
         hyde.kin().role(young ? Role.JUVENILE : Role.WANDERER);
@@ -230,7 +353,7 @@ public final class HydeEcology {
         Territory t = registry.find(kin.territory());
         var habitat = HydeHabitat.of(level.dimension());
         long now = level.getGameTime();
-        if (t == null || t.population() >= habitat.maxResidents() || now < t.nextBirth()) return;
+        if (t == null || t.population() >= capacity(t.site(), habitat) || now < t.nextBirth()) return;
         if (!(level.getEntity(kin.mate()) instanceof HydeEntity mate) || !mate.isAlive() || mate.owned() || mate.young()
                 || mate.distanceToSqr(female) > 24 * 24 || t.resident(mate.getUUID()) == null) return;
         if (female.getRandom().nextFloat() >= habitat.conceiveChance()) return;
@@ -245,13 +368,13 @@ public final class HydeEcology {
         Territory t = registry.find(kin.territory());
         var habitat = HydeHabitat.of(level.dimension());
         long now = level.getGameTime();
-        if (t == null || t.population() >= habitat.maxResidents()) return;
+        if (t == null || t.population() >= capacity(t.site(), habitat)) return;
         HydeEntity cub = ModEntityTypes.HYDE.get().create(level);
         if (cub == null) return;
         cub.moveTo(mother.getX(), mother.getY(), mother.getZ(), mother.getYRot(), 0);
         if (!level.noCollision(cub)) return;
         cub.finalizeSpawn(level, level.getCurrentDifficultyAt(mother.blockPosition()), MobSpawnType.BREEDING, null);
-        cub.setYoungWild(true);
+        cub.setAge(0); // born today
         HydePhenotype father = kin.mate() != null && level.getEntity(kin.mate()) instanceof HydeEntity mate ? mate.phenotype() : null;
         cub.setPhenotype(habitat.cubPhenotype(mother.phenotype(), father, cub.getRandom()));
         cub.kin().sex(Sex.of(cub.getRandom()));
@@ -357,6 +480,7 @@ public final class HydeEcology {
         SCANNED.clear();
         LAST_CHECK.clear();
         LAST_ROLL.clear();
+        LONELY.clear();
         DEBUG.clear();
     }
 
@@ -385,6 +509,7 @@ public final class HydeEcology {
         for (Territory t : registry.near(player.blockPosition(), AUDIT_RANGE, t -> t.species().equals(SPECIES))) {
             audit(level, registry, t, habitat);
             recolonise(level, registry, t, habitat, false);
+            bringMate(level, registry, t, habitat, false);
         }
         long spent = System.nanoTime() - start;
         Metrics.observeNanos += spent;
@@ -492,6 +617,24 @@ public final class HydeEcology {
         if (t.state() == Territory.State.ABANDONED) return "abandoned";
         if (t.state() != Territory.State.VACANT) return "occupied";
         if (!force && !t.readyForSettlers(now, habitat.recolonizeCooldown())) return "cooldown";
+        String blocked = settlerBlocked(level, t, habitat, force);
+        if (blocked != null) return blocked;
+        HydeSocial social = habitat.rollSocial(level.random);
+        Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(level.random);
+        var group = spawnGroup(level, t.id(), t.anchor(), t.radius(), t.site(), facing, social, habitat, level.random, MobSpawnType.NATURAL);
+        if (group.isEmpty()) return "no_room";
+        t.social(social.id());
+        registry.changed();
+        Metrics.recolonised++;
+        return "settled:" + social.id();
+    }
+
+    /**
+     * What keeps newcomers from arriving at a den right now, or {@code null}: unloaded, a player too close or none near
+     * enough, an unlivable or disturbed den, a tamed Hyde beside it, or (unless forced) the once-a-minute roll.
+     */
+    private static String settlerBlocked(ServerLevel level, Territory t, HydeHabitat habitat, boolean force) {
+        long now = level.getGameTime();
         if (!level.isPositionEntityTicking(t.anchor())) return "unloaded";
         double nearest = Double.MAX_VALUE;
         for (ServerPlayer p : level.players()) if (!p.isSpectator()) nearest = Math.min(nearest, p.distanceToSqr(Vec3.atCenterOf(t.anchor())));
@@ -508,14 +651,7 @@ public final class HydeEcology {
             LAST_ROLL.put(t.id(), now);
             if (level.random.nextFloat() >= habitat.recolonizeChance()) return "chance";
         }
-        HydeSocial social = habitat.rollSocial(level.random);
-        Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(level.random);
-        var group = spawnGroup(level, t.id(), t.anchor(), t.radius(), t.site(), facing, social, habitat, level.random, MobSpawnType.NATURAL);
-        if (group.isEmpty()) return "no_room";
-        t.social(social.id());
-        registry.changed();
-        Metrics.recolonised++;
-        return "settled:" + social.id();
+        return null;
     }
 
     // ---- debug toggles

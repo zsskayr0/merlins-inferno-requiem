@@ -12,7 +12,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 
 public record ProfileRequest(UUID target, int session, String name) implements CustomPacketPayload {
     public static final Type<ProfileRequest> TYPE = new Type<>(
@@ -24,14 +23,8 @@ public record ProfileRequest(UUID target, int session, String name) implements C
 
     void handle(ServerPlayer owner) {
         if (!(owner.serverLevel().getEntity(target) instanceof HydeEntity h)) return;
-        if (session == 0 && h.canReceiveOrder(owner) && owner.containerMenu == owner.inventoryMenu) {
-            owner.openMenu(new SimpleMenuProvider((id, inv, p) -> new CreatureProfileMenu(id, inv, h),
-                    h.getDisplayName()), buf -> {
-                buf.writeVarInt(h.getId());
-                buf.writeUUID(target);
-                buf.writeEnum(h.temperament());
-                buf.writeEnum(h.physique());
-            });
+        if (session == 0 && h.canReceiveOrder(owner)) {
+            h.openProfile(owner);
         } else if (owner.containerMenu instanceof CreatureProfileMenu menu && menu.containerId == session
                 && menu.creature == h && menu.stillValid(owner) && !name.isBlank()
                 && name.codePoints().noneMatch(c -> Character.isISOControl(c) || c == 167 || Character.getType(c) == Character.FORMAT)) {

@@ -1,16 +1,19 @@
 package dev.zsskayr.merlins_inferno.client;
 
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import java.util.Locale;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
 
 final class ProfileArt {
     static final int INK = 0xffede2d7, MUTED = 0xffb9aca2, GOLD = 0xffefbd6e;
@@ -120,72 +123,57 @@ final class ProfileArt {
         g.pose().popPose();
     }
 
-    private static final int[][] GLYPHS = {
-        {0x1ce,0x1ce,0x1ce,0,0,0x1ce,0x1ce,0x1ce},
-        {0x030,0x030,0x036,0x036,0x1b6,0x1b6,0x1b6,0,0x1ff},
-        {0x0c6,0x1ef,0x1ff,0x0fe,0x0fe,0x07c,0x0fe,0x0ee,0x082},
-        {0x040,0x1ff,0x040,0x004,0x1ff,0x004,0x020,0x1ff,0x020},
-        {0x006,0x00b,0x017,0x02e,0x05c,0x0b8,0x170,0x120,0x1c0}
-    };
+    private static final ResourceLocation HUNGER_BAR = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID,
+            "textures/gui/creature_profile/hunger_bar.png");
 
-    void glyph(int i,int x,int y,int color) {
-        int[] rows = GLYPHS[i];
-        for (int row=0;row<rows.length;row++)
-            for (int col=0;col<9;col++)
-                if ((rows[row] & 256>>col)!=0) g.fill(x+col,y+row,x+col+1,y+row+1,tint(color));
-    }
-
-    // Hand-set pixels, from shadow to edge light.
-    enum Mark {
-        FEMALE(0x74343a,0xd35965,0xf18a8c,
-            "..33333..",".32...22.","32.....22","32.....22","22.....22",".22...22.","..22222..","....2....","....2....",".2222222.","....2....","....2...."),
-        MALE(0x34465b,0x77abce,0xa5d6ee,
-            "......33333","........232",".......22.2","......22..2","..33332...2",".32..22....","32....22...","22....22...","22....22...",".22..22....","..2222....."),
-        HEAD(0x6a5951,0xb09b89,0xdfcaba,
-            "...3...3.......","...33..33......","...323.232.....","...322322332...","..3222221222...",".322222221223..","..3222222222223",".32222221112222","322222211..111.",".222222223322..","222222221111...",".12222221......","..12222221.....","...11222222....","......11111...."),
-        HEART(0x832e36,0xcd494d,0xf89686,
-            "..111...111..",".12221.12221.","1233221222221","1322222222221",
-            "1222222222221","1122222222211",".11222222211.","..112222211..",
-            "...1122211...","....11211....",".....111.....","......1......"),
-        BOLT(0x95622f,0xeab455,0xffdf92,
-            ".....33333.","....33221..","....3221...","...3321....","...3223333.",
-            "..3322221..","..111321...","....321....","...321.....","...31......","..31.......","..1........"),
-        MASK(0x746d67,0xbdb3a0,0xf0e4ce,
-            ".3...........3.",".32.........23.",".322...3...223.",".3232223222323.",
-            "..23223332232..",".2233223223322.","123..23232..321",".12...232...21.",
-            "..122..3..221..",".1222323232221.","..11.23232.11..","...1.23332.1...",
-            ".....2...2.....","......212......",".......1......."),
-        PAW(0x786b5d,0xb9aa94,0xeee0c6,
-            "....3...3....","...332.332...","...232.232...",".3.121.121.3.",
-            "332.......332","232..333..232","121.33223.121","...3322222...","..322222222..",
-            ".32222222222.",".22222122222.",".1211...1121."),
-        SADDLE(0x534f50,0x868384,0xb5afab,
-            "..33.....33..",".32233333223.","3222222222223","2112222221112","1.12222221..1",
-            "...1222221...","...1211121...","...12..121...","...12..121...","...11..111..."),
-        TURN(0x726e68,0xaaa69d,0xe1d9c7,
-            "..33.....33..",".3.........3.","3...........3","2...........2",
-            ".2....3....2.","..222233222..","......33.....","......3......"),
-        EXPAND(0x736e68,0xaaa69d,0xe1d9c7,
-            "333...333","32.....23","3.2...2.3",".........",".........",".........","3.2...2.3","32.....23","333...333"),
-        UP(0x736e68,0xaaa69d,0xe1d9c7,
-            "....3....","...333...","..33233..",".33.2.33.","3...2...3","....2....","....2....","....2....","...222...");
-        final int[] palette;
-        final String[] pixels;
-        Mark(int dark,int mid,int light,String... pixels) {
-            palette=new int[]{dark,mid,light};
-            this.pixels=pixels;
-        }
-    }
-
-    void mark(Mark m,int x,int y,float size) {
+    /** The hunger gauge: the same socket and islands as the meters, without their motion. */
+    void gauge(float fill, int x, int y) {
         g.pose().pushPose();
         g.pose().translate(x,y,0);
-        g.pose().scale(size,size,1);
-        for(int i=0;i<m.pixels.length;i++) for(int j=0;j<m.pixels[i].length();j++){
-            char c=m.pixels[i].charAt(j);
-            if(c!='.') g.fill(j,i,j+1,i+1,tint(0xff000000|m.palette[c-'1']));
-        }
+        g.pose().scale(1.5f,1.5f,1);
+        g.pose().translate(-80,0,0);
+        RenderSystem.enableBlend();
+        RenderSystem.setShaderColor(1,1,1,opacity);
+        g.blit(HydeOrderWheel.texture("compass/socket"),80,0,0,0,86,8,86,8);
+        int width=Math.round(Math.clamp(fill,0f,1f)*80);
+        if(width>0)g.blit(HUNGER_BAR,83,2,0,0,width,4,80,4);
+        RenderSystem.setShaderColor(1,1,1,1);
         g.pose().popPose();
+    }
+
+    /** A small pill switch, copper when on. A switch the player may not touch is dimmed. */
+    void toggle(int x,int y,boolean on,boolean hover,boolean locked) {
+        int rim=locked?0xff3a3940:on?0xffb88462:hover?0xffaf9680:0xff484852;
+        int body=locked?0xff131217:on?0xff4a3326:0xff16151a;
+        panel(x,y,30,14,rim,body);
+        int knob=locked?0xff55525a:on?0xffd6a37c:MUTED;
+        int kx=x+(on?18:2);
+        panel(kx,y+2,10,10,knob,knob);
+        g.fill(kx+3,y+4,kx+7,y+5,tint(0x3cffffff));
+    }
+
+    enum Mark {
+        PROFILE, ATTRIBUTES, BEHAVIOR, FEMALE, MALE, EDIT, CLOSE, TURN, EXPAND, SADDLE, ARMOR, HEAD, HEART, BOLT, HUNGER, MASK, BUILD, INVENTORY;
+        final ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID,
+                "textures/gui/creature_profile/" + name().toLowerCase(Locale.ROOT) + ".png");
+    }
+
+    void icon(Mark mark, int cx, int cy, int size, int color) {
+        RenderSystem.enableBlend();
+        RenderSystem.setShaderColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f,
+                (color & 255) / 255f, opacity);
+        g.blit(mark.texture,cx-size/2,cy-size/2,size,size,0,0,16,16,16,16);
+        RenderSystem.setShaderColor(1,1,1,1);
+    }
+
+    /** A trait's own mark, drawn like the others: white with a dark rim, tinted. */
+    void trait(String id, int cx, int cy, int size, int color) {
+        RenderSystem.enableBlend();
+        RenderSystem.setShaderColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f,
+                (color & 255) / 255f, opacity);
+        g.blit(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "textures/gui/creature_profile/traits/" + id + ".png"),
+                cx-size/2,cy-size/2,size,size,0,0,16,16,16,16);
+        RenderSystem.setShaderColor(1,1,1,1);
     }
 
     void rule(int x,int y,int width,int color) {
@@ -195,10 +183,43 @@ final class ProfileArt {
         }
     }
 
-    void model(LivingEntity mob,float yaw,float zoom) {
+    void frame(int left,int width,int height) {
+        bevel(left,0,width,height,0xff151418);
+        rule(left+12,1,width-24,0xffb0987e);
+        rule(left+12,height-2,width-24,0xff766354);
+        for(int sx:new int[]{-1,1}) for(int sy:new int[]{-1,1}) {
+            int x=sx==1?left:left+width-1, y=sy==1?0:height-1;
+            for(int i=0;i<13;i++) {
+                int u=x+sx*(3+i), v=y+sy*(15-i);
+                int c=tint(i<3||i>9?0xff564944:0xff977e68);
+                g.fill(u,v,u+1,v+1,c);
+                g.fill(u,v+sy,u+1,v+sy+1,tint(0xff382f2e));
+            }
+        }
+    }
+
+    void bookmark(int top,int length,boolean active,boolean hover) {
+        int edge=tint(active?GOLD:hover?0xffaf9680:0xff695957);
+        for(int row=0;row<30;row++){
+            int notch=(14-Math.abs(14-row))/2;
+            int start=16-length+notch;
+            int y=top+row;
+            int body=active?0xff51382a:hover?0xff342d2c:0xff262329;
+            g.fill(start,y,16,y+1,edge);
+            if(row==0||row==29)continue;
+            g.fill(start+1,y,16,y+1,tint(body));
+            g.fill(start+2,y,start+3,y+1,tint(active?0xff8a623d:0xff453a39));
+            g.fill(11,y,15,y+1,tint(0x590e090a));
+        }
+    }
+
+    /** The creature turns about its middle, which stays put while zooming. */
+    void model(LivingEntity mob,float yaw,float degrees,float zoom,boolean basalt) {
+        float half = mob.getBbHeight() / 2, centre = 142 - 37 * half;
+        shadow(centre + 37 * zoom * half + 3, zoom, 1 - Math.abs(degrees) / 90);
         var pose = g.pose().last().pose();
-        Vector3f min=pose.transformPosition(new Vector3f(32,30,0));
-        Vector3f max=pose.transformPosition(new Vector3f(222,167,0));
+        Vector3f min=pose.transformPosition(new Vector3f(28,30,0));
+        Vector3f max=pose.transformPosition(new Vector3f(226,167,0));
         g.enableScissor((int)min.x,(int)min.y,(int)max.x,(int)max.y);
         float body = mob.yBodyRot, head = mob.yHeadRot, prev = mob.yHeadRotO;
         float oldBody = mob.yBodyRotO;
@@ -207,10 +228,14 @@ final class ProfileArt {
             mob.yBodyRotO = mob.yBodyRot = mob.yHeadRot = mob.yHeadRotO = 180 + yaw;
             mob.setXRot(0);
             mob.xRotO = 0;
-            Quaternionf tilt = new Quaternionf().rotationX(.12f);
-            InventoryScreen.renderEntityInInventory(g,107,146,35*zoom,new Vector3f(),
-                    new Quaternionf().rotationZ((float)Math.PI).mul(tilt),tilt,mob);
+            Quaternionf tilt = new Quaternionf().rotationX(degrees * ((float)Math.PI / 180));
+            Quaternionf turn = new Quaternionf().rotationZ((float)Math.PI).mul(tilt);
+            Vector3f pivot = turn.transform(new Vector3f(0,half,0)).negate();
+            g.flush();
+            if (basalt) RenderSystem.setShaderColor(1.54f,1.49f,1.5f,1);
+            draw(g,126,centre,37*zoom,pivot,turn,tilt,mob);
         } finally {
+            RenderSystem.setShaderColor(1,1,1,1);
             mob.yBodyRotO = oldBody;
             mob.yBodyRot = body;
             mob.yHeadRot = head;
@@ -218,6 +243,42 @@ final class ProfileArt {
             mob.setXRot(pitch);
             mob.xRotO = oldPitch;
             g.disableScissor();
+            // A close-up reaches far towards the viewer; what is drawn next still belongs on top.
+            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+        }
+    }
+
+    /**
+     * Vanilla's inventory entity, except for the partial tick: vanilla passes 1, ahead of the world's render.
+     * GeckoLib shares one clock between both, so the creature in the world would see time run backwards on
+     * every frame and keep restarting its clip.
+     */
+    private static void draw(GuiGraphics g,float x,float y,float scale,Vector3f offset,Quaternionf turn,
+                             Quaternionf camera,LivingEntity mob) {
+        Minecraft mc = Minecraft.getInstance();
+        float partial = mc.getTimer().getGameTimeDeltaPartialTick(!mob.level().tickRateManager().isEntityFrozen(mob));
+        g.pose().pushPose();
+        g.pose().translate(x,y,50);
+        g.pose().scale(scale,scale,-scale);
+        g.pose().translate(offset.x,offset.y,offset.z);
+        g.pose().mulPose(turn);
+        Lighting.setupForEntityInInventory();
+        var dispatcher = mc.getEntityRenderDispatcher();
+        dispatcher.overrideCameraOrientation(camera.conjugate(new Quaternionf()).rotateY((float)Math.PI));
+        dispatcher.setRenderShadow(false);
+        RenderSystem.runAsFancy(() -> dispatcher.render(mob,0,0,0,0,partial,g.pose(),g.bufferSource(),
+                LightTexture.FULL_BRIGHT));
+        g.flush();
+        dispatcher.setRenderShadow(true);
+        g.pose().popPose();
+        Lighting.setupFor3DItems();
+    }
+
+    private void shadow(float floor,float zoom,float strength) {
+        int colour = tint((Math.round(0x89 * strength) << 24) | 0x060509);
+        for(int row=-6;row<=6;row++){
+            int y = Math.round(floor) + row, r = Math.min(99, Math.round((54-row*row) * zoom));
+            if (y >= 30 && y < 167 && (colour >>> 24) != 0) g.fill(127-r,y,127+r,y+1,colour);
         }
     }
 }

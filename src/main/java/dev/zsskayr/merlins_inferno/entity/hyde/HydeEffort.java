@@ -2,29 +2,25 @@ package dev.zsskayr.merlins_inferno.entity.hyde;
 
 import net.minecraft.nbt.CompoundTag;
 
-/** Tenths of a stamina point, in server ticks. Fatigue recovers independently of the reserve. */
+/**
+ * Tenths of a stamina point, in server ticks. Fatigue recovers independently of the reserve. What an effort costs and how
+ * fast breath comes back are this Hyde's own, from its traits ({@link HydeTuning}); the health owed for working past
+ * empty is the species' and no trait touches it.
+ */
 public final class HydeEffort {
-    /** Independent of coat. Every build can perform every manoeuvre. */
-    public enum Build {
-        LIGHTFOOTED(45, 210, 26, 40), POWERFUL(65, 150, 22, 60), BALANCED(55, 180, 24, 50);
-        public final int pantBelow;
-        public final int jumpCost, chargeCost;
-        public final double sprintSpeed;
-        Build(int jumpCost, int chargeCost, int blocksPerSecond, int pantBelow) {
-            this.pantBelow = pantBelow * 10;
-            this.jumpCost = jumpCost;
-            this.chargeCost = chargeCost;
-            this.sprintSpeed = blocksPerSecond / 20.0;
-        }
-    }
+    /** The species' reserve; an individual's is {@link #capacity()}. */
     public static final int CAPACITY = 1500, BITE = 65, CLIMB = 2, CLIMB_RUSH = 4, CHARGE_BURN = 6;
-    private Build build = Build.BALANCED;
+    private HydeTuning tuning = HydeTuning.BASE;
     private static final int WINDED = 70, RESUME = 300;
     private int stamina = CAPACITY;
+    /** Age's share of the traits' reserve (HydeGrowth): 1 for the reference adult. */
+    private double ageFactor = 1;
     private int fatigue;
     private boolean recovering;
     private boolean pushed;
     private boolean road;
+    /** Fractions of a tenth carried between ticks, so a 10% saving is exactly 10% over time. */
+    private double drainCarry, recoverCarry;
     /** Health owed for working past an empty reserve, and for how long that has been going on. */
     private float owed;
     private int overdrawn, working;
@@ -61,23 +57,43 @@ public final class HydeEffort {
     public boolean winded() { return recovering && !pushed; }
 
     public int reserve() { return stamina; }
+    /** What the traits give, scaled by age. */
+    public int capacity() { return Math.max(10, (int)Math.round(tuning.capacity() * ageFactor)); }
+    /** A new age factor keeps the share of breath it had, as a new set of traits does: growing neither refills nor drains. */
+    public void ageFactor(double factor) {
+        int before = capacity();
+        ageFactor = Math.max(.01, factor);
+        if (before != capacity()) stamina = Math.clamp(Math.round(stamina * (float)capacity() / before), 0, capacity());
+    }
+    public double ageFactor() { return ageFactor; }
+    /** Breath enough to go on again after being spent: a fifth of what it holds, at most the adult's. */
+    private int resume() { return Math.min(RESUME, capacity() / 5); }
     public int fatigue() { return fatigue; }
     public boolean tired() { return recovering; }
 
     public boolean grip(boolean moving, int tick) {
         if (!pushed && (recovering || stamina == 0)) return false;
-        if (moving) drain(CLIMB, CLIMB_HURT);
-        else if ((tick & 1) == 0) drain(1, HANG_HURT * 2);
+        if (moving) drain(CLIMB * tuning.climb(), CLIMB_HURT);
+        else if ((tick & 1) == 0) drain(tuning.climb(), HANG_HURT * 2);
         return true;
     }
     /** One tick of a held charge: three times what a sprint costs. */
-    public void burn() { drain(road ? CHARGE_BURN / 2 : CHARGE_BURN, road ? CHARGE_HURT / 2 : CHARGE_HURT); }
+    public void burn() {
+        drain(CHARGE_BURN * tuning.chargeBurn() * (road ? .5 : 1), road ? CHARGE_HURT / 2 : CHARGE_HURT);
+    }
     /** The extra a climb sprint costs on top of the grip. */
-    public void rush() { drain(CLIMB_RUSH, RUSH_HURT); }
-    public Build build() { return build; }
+    public void rush() { drain(CLIMB_RUSH * tuning.climb(), RUSH_HURT); }
+    public HydeTuning tuning() { return tuning; }
     /** A tap costs two fifths of a full bound. */
-    public int jumpCost(float charge) { return Math.round(build.jumpCost * (.4F + .6F * charge)); }
-    public void initialize(Build build) { this.build = build; }
+    public int jumpCost(float charge) { return Math.round(tuning.jumpCost() * (.4F + .6F * charge)); }
+    public int chargeCost() { return tuning.chargeCost(); }
+
+    /** A new set of numbers keeps the share of breath it had. */
+    public void initialize(HydeTuning next) {
+        int before = capacity();
+        tuning = next;
+        if (before != capacity()) stamina = Math.clamp(Math.round(stamina * (float)capacity() / before), 0, capacity());
+    }
 
     public boolean spend(int cost) {
         if (cost <= 0 || !pushed && (recovering || stamina < cost)) return false;
@@ -85,9 +101,13 @@ public final class HydeEffort {
         return true;
     }
 
-    private void drain(int cost, float hurt) {
-        if (stamina < cost) owe(hurt);
-        stamina = Math.max(0, stamina - cost);
+    private void drain(double cost, float hurt) {
+        drainCarry += cost;
+        int whole = (int)drainCarry;
+        drainCarry -= whole;
+        // Past empty every working tick is owed, a cheap one included.
+        if (stamina < Math.max(1, whole)) owe(hurt);
+        stamina = Math.max(0, stamina - whole);
         if (stamina == 0 && !recovering) {
             fatigue = WINDED;
             recovering = true;
@@ -96,12 +116,12 @@ public final class HydeEffort {
 
     public void tick(boolean grounded, double speed, boolean sprint, boolean glide, boolean attacking) {
         if (!grounded) {
-            if (glide) drain(1, GLIDE_HURT); // No forced canopy close over a ravine.
+            if (glide) drain(tuning.locomotion(), GLIDE_HURT); // No forced canopy close over a ravine.
             return;
         }
         if (attacking) return;
         if ((pushed || !recovering) && sprint && speed > .35) {
-            drain(road ? 1 : 2, road ? SPRINT_HURT / 2 : SPRINT_HURT);
+            drain((road ? 1 : 2) * tuning.locomotion(), road ? SPRINT_HURT / 2 : SPRINT_HURT);
         } else if (speed < .35) {
             boolean resting = speed < .025;
             recover(resting ? 10 : 5, resting ? 2 : 1);
@@ -110,8 +130,8 @@ public final class HydeEffort {
 
     /** Active paddling costs 1 point/s normally or 6 points/s at full speed. */
     public void swim(boolean fast, int tick) {
-        if (fast) drain(3, FAST_SWIM_HURT);
-        else if ((tick & 1) == 0) drain(1, SWIM_HURT * 2);
+        if (fast) drain(3 * tuning.locomotion(), FAST_SWIM_HURT);
+        else if ((tick & 1) == 0) drain(tuning.locomotion(), SWIM_HURT * 2);
     }
 
     /** One tenth every two ticks, or one stamina point per second. */
@@ -120,25 +140,33 @@ public final class HydeEffort {
     }
 
     private void recover(int amount, int relief) {
-        stamina = Math.min(CAPACITY, stamina + amount);
+        recoverCarry += amount * tuning.recovery();
+        int whole = (int)recoverCarry;
+        recoverCarry -= whole;
+        stamina = Math.min(capacity(), stamina + whole);
         fatigue = Math.max(0, fatigue - relief);
-        if (fatigue == 0 && stamina >= RESUME) recovering = false;
+        if (fatigue == 0 && stamina >= resume()) recovering = false;
     }
 
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
-        tag.putString("Build", build.name());
         tag.putInt("Reserve", stamina);
+        tag.putInt("Capacity", capacity());
         tag.putInt("Fatigue", fatigue);
         tag.putBoolean("Recovering", recovering);
         return tag;
     }
 
+    /** The build an old save carried, read once to migrate it to traits; blank otherwise. */
+    public static String legacyBuild(CompoundTag tag) { return tag.getString("Build"); }
+
+    /** Load after {@link #initialize}: a reserve saved against another capacity keeps its share. */
     public void load(CompoundTag tag) {
-        try { build = Build.valueOf(tag.getString("Build")); }
-        catch (IllegalArgumentException ignored) { build = Build.BALANCED; }
-        stamina = tag.contains("Reserve", 99) ? Math.clamp(tag.getInt("Reserve"), 0, CAPACITY) : CAPACITY;
+        int saved = tag.contains("Capacity", 99) ? Math.max(1, tag.getInt("Capacity")) : CAPACITY;
+        int raw = tag.contains("Reserve", 99) ? tag.getInt("Reserve") : saved;
+        stamina = Math.clamp(Math.round(Math.clamp(raw, 0, saved) * (float)capacity() / saved), 0, capacity());
         fatigue = Math.clamp(tag.getInt("Fatigue"), 0, WINDED);
-        recovering = fatigue > 0 || stamina == 0 || tag.getBoolean("Recovering") && stamina < RESUME;
+        recovering = fatigue > 0 || stamina == 0 || tag.getBoolean("Recovering") && stamina < resume();
+        drainCarry = recoverCarry = 0;
     }
 }

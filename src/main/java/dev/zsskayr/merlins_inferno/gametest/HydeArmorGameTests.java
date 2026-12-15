@@ -1,6 +1,8 @@
 package dev.zsskayr.merlins_inferno.gametest;
 
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.Individuality;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.Personality;
 import dev.zsskayr.merlins_inferno.registry.ModEntityTypes;
 import dev.zsskayr.merlins_inferno.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -31,7 +33,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class HydeArmorGameTests {
     private static HydeEntity spawn(GameTestHelper h) {
         for (int x = 1; x <= 7; x++) for (int z = 1; z <= 7; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
-        return h.spawn(ModEntityTypes.HYDE.get(), 4, 2, 4);
+        var mount = h.spawn(ModEntityTypes.HYDE.get(), 4, 2, 4);
+        // The armor numbers below are for a Hyde with no traits: Robust or Resilient would move them.
+        mount.setIndividuality(new Individuality(Personality.CALM, java.util.List.of()));
+        return mount;
     }
 
     private static void wear(HydeEntity mount, Item item) {

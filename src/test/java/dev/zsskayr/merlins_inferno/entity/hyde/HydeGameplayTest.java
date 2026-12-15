@@ -131,13 +131,13 @@ class HydeGameplayTest {
         var loaded = new HydeEffort();
         loaded.load(effort.save());
         assertTrue(loaded.tired());
-        assertFalse(loaded.spend(loaded.build().jumpCost));
+        assertFalse(loaded.spend(loaded.tuning().jumpCost()));
         for (int t = 0; t < 100; t++) loaded.tick(false, .2, false, false, false);
         assertEquals(0, loaded.reserve());
         for (int t = 0; t < 60; t++) loaded.tick(true, .23, false, false, false);
         assertTrue(loaded.tired() && loaded.reserve() > 0);
         for (int t = 0; t < 15; t++) loaded.tick(true, .23, false, false, false);
-        assertTrue(loaded.spend(loaded.build().chargeCost));
+        assertTrue(loaded.spend(loaded.chargeCost()));
     }
 
     @Test void legacyAndCorruptEffortDataStayBounded() {
@@ -154,17 +154,17 @@ class HydeGameplayTest {
         assertEquals(HydeEffort.CAPACITY, energy.reserve());
     }
 
-    @Test void buildsRemainTradeoffsAndRoundTripIndependentlyFromCoat() {
-        var base = HydeEffort.Build.BALANCED;
-        for (var build : HydeEffort.Build.values()) {
+    @Test void everyTraitKeepsEveryEffortAffordableAndRoundTrips() {
+        for (var trait : dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureTraits.all()) {
+            var tuning = new HydeTuning(dev.zsskayr.merlins_inferno.entity.creature.individuality.StatSheet.of(java.util.List.of(trait)));
             var energy = new HydeEffort();
-            energy.initialize(build);
+            energy.initialize(tuning);
             var restored = new HydeEffort();
+            restored.initialize(tuning);
             restored.load(energy.save());
-            assertSame(build, restored.build());
-            assertTrue(restored.spend(build.jumpCost));
-            assertTrue(restored.spend(build.chargeCost));
-            if (build != base) assertTrue((build.jumpCost - base.jumpCost) * (build.chargeCost - base.chargeCost) < 0);
+            assertEquals(energy.reserve(), restored.reserve());
+            assertTrue(restored.spend(tuning.jumpCost()));
+            assertTrue(restored.spend(tuning.chargeCost()));
         }
     }
 
@@ -209,13 +209,13 @@ class HydeGameplayTest {
 
     @Test void challengesAreExclusiveAndTimeLimitedForAllTemperaments() {
         UUID a = UUID.randomUUID(), b = UUID.randomUUID();
-        for (var temper : HydeResolve.Temper.values()) {
+        for (var temper : dev.zsskayr.merlins_inferno.entity.creature.individuality.Personality.values()) {
             var resolve = new HydeResolve();
             assertFalse(resolve.begin(a, false, temper));
             assertTrue(resolve.begin(a, true, temper));
             assertFalse(resolve.begin(b, true, temper));
             assertFalse(resolve.evade(b));
-            for (int i = 0; i < temper.dodges; i++) assertTrue(resolve.evade(a));
+            for (int i = 0; i < temper.tamingDodges; i++) assertTrue(resolve.evade(a));
             assertTrue(resolve.canAccept(a));
             assertFalse(resolve.canAccept(b));
             for (int i = 0; i < 161; i++) resolve.tick(true);

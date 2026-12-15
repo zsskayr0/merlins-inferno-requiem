@@ -1,0 +1,15 @@
+{
+  "values": {
+    "minecraft:porkchop": { "hunger": 20 },
+    "minecraft:beef": { "hunger": 15 },
+    "minecraft:mutton": { "hunger": 15 },
+    "minecraft:chicken": { "hunger": 10 },
+    "minecraft:rabbit": { "hunger": 10 },
+    "minecraft:cooked_porkchop": { "hunger": 25 },
+    "minecraft:cooked_beef": { "hunger": 20 },
+    "minecraft:cooked_mutton": { "hunger": 18 },
+    "minecraft:cooked_chicken": { "hunger": 15 },
+    "minecraft:cooked_rabbit": { "hunger": 15 },
+    "minecraft:rotten_flesh": { "hunger": 5 }
+  }
+}

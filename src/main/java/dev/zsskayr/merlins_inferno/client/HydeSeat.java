@@ -93,7 +93,7 @@ public final class HydeSeat {
         double scale = hyde.getScale();
         Vec3 anchor = new Vec3(0, 1.45 * scale, -.125 * scale)
                 .add(shift.yRot(radians)).xRot(wall * Mth.HALF_PI)
-                .add(0, .8 * wall, hyde.getBbWidth() * .5 * wall);
+                .add(0, .8 * scale * wall, hyde.getBbWidth() * .5 * wall);
         double hips = .75 * player.getScale();
         Vec3 relative = player.getPosition(partial).subtract(hyde.getPosition(partial));
         Vec3 target = anchor.add(0, 0, -.08 * wall).yRot(-radians);

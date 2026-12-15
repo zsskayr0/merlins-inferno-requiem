@@ -4,7 +4,7 @@ package dev.zsskayr.merlins_inferno.entity.hyde;
 public final class HydeLocomotion {
     public static final double WALK_SPEED = .30; // the trot, 6 blocks a second
     public static final double RUN_SPEED = .75; // 15 blocks a second
-    public static final double SPRINT_SPEED = HydeEffort.Build.BALANCED.sprintSpeed;
+    public static final double SPRINT_SPEED = HydeTuning.BASE_SPRINT;
     public static final double SWIM_SPEED = 5.0 / 20;
     public static final double FAST_SWIM_SPEED = 10.0 / 20;
     public static final double GLIDE_BONUS = 5.0 / 20;
@@ -32,9 +32,12 @@ public final class HydeLocomotion {
         public static final Jump NONE = new Jump(0, 0, -1);
         public static final Jump SHORT = of(0), LONG = of(1);
 
-        public static Jump of(float charge) {
+        public static Jump of(float charge) { return of(charge, 1); }
+
+        /** A bound with this much more or less power: the height scales, the feel of the arc does not. */
+        public static Jump of(float charge, double power) {
             float held = Math.max(0, Math.min(1, charge));
-            double height = MIN_HEIGHT + (MAX_HEIGHT - MIN_HEIGHT) * held;
+            double height = (MIN_HEIGHT + (MAX_HEIGHT - MIN_HEIGHT) * held) * power;
             double gravity = SNAPPY + (FLOATY - SNAPPY) * held;
             // The launch that peaks at that height when gravity is taken off once a tick.
             return new Jump(gravity * (Math.sqrt(.25 + 2 * height / gravity) - .5), gravity, held);
@@ -46,6 +49,19 @@ public final class HydeLocomotion {
 
         public static Jump forTicks(long ticks) { return of(chargeFor(ticks)); }
         public boolean full() { return charge >= 1; }
+        /** The same bound for a stronger or weaker pair of legs. */
+        public Jump scaled(double power) { return this == NONE || power == 1 ? this : of(charge, power); }
+        public double height() { return this == NONE ? 0 : launch * launch / (2 * gravity) + launch / 2; }
+    }
+
+    /**
+     * An individual's handling, as factors on the species' own: how fast it picks up pace, sheds it, turns, and how
+     * much of its momentum a slide or a drift keeps. Neutral is exactly the species.
+     */
+    public record Handling(double acceleration, double braking, double turn, double retention) {
+        public static final Handling NEUTRAL = new Handling(1, 1, 1, 1);
+        /** A drift or slide's loss per tick, scaled down by a better retention and up by a worse one. */
+        public double keep(double retained) { return 1 - (1 - retained) / retention; }
     }
     private static final double DRIFT_MIN = .35; // above the trot, so Shift at a trot only slows to a walk
     public static final double CHARGE_BOOST = 1.4;
@@ -86,6 +102,11 @@ public final class HydeLocomotion {
 
     public static Motion step(Motion old, Intent raw, boolean grounded, double traction, double speedScale,
                               Jump arc, double sprintSpeed, boolean road) {
+        return step(old, raw, grounded, traction, speedScale, arc, sprintSpeed, road, Handling.NEUTRAL);
+    }
+
+    public static Motion step(Motion old, Intent raw, boolean grounded, double traction, double speedScale,
+                              Jump arc, double sprintSpeed, boolean road, Handling handling) {
         Intent in = raw.sanitized();
         traction = clamp(traction, .45, 1.3);
         speedScale = clamp(speedScale, .1, 1.5);
@@ -104,7 +125,7 @@ public final class HydeLocomotion {
         double bend = wrap(in.yaw - heading - Math.toDegrees(Math.atan2(in.strafe, Math.max(0, in.forward))));
         boolean drifting = grounded && in.drift && !brake && in.forward >= 0
                 && speed >= DRIFT_MIN && Math.abs(bend) > 3;
-        float yaw = (float)approachAngle(old.yaw, in.yaw, grounded ? (drifting ? 18 : speed < .35 ? 24 : 9) : 4);
+        float yaw = (float)approachAngle(old.yaw, in.yaw, grounded ? (drifting ? 18 : speed < .35 ? 24 : 9) * handling.turn : 4);
         double x = old.x, z = old.z, y;
         boolean request = grounded ? false : old.glideRequested;
         int used = grounded ? 0 : old.glideTicks;
@@ -118,8 +139,8 @@ public final class HydeLocomotion {
             if (drifting) {
                 // Redirect existing kinetic energy; holding drift never adds energy or a release boost.
                 double desired = moving ? Math.atan2(dz, dx) : Math.toRadians(yaw + 90);
-                double direction = approachRadians(Math.atan2(z, x), desired, Math.toRadians(DRIFT_TURN * traction));
-                speed *= DRIFT_RETENTION;
+                double direction = approachRadians(Math.atan2(z, x), desired, Math.toRadians(DRIFT_TURN * traction * handling.turn));
+                speed *= handling.keep(DRIFT_RETENTION);
                 x = Math.cos(direction) * speed;
                 z = Math.sin(direction) * speed;
                 state = bend < 0 ? HydeMovementState.DRIFT_LEFT : HydeMovementState.DRIFT_RIGHT;
@@ -127,17 +148,17 @@ public final class HydeLocomotion {
                 double target = targetSpeed;
                 double desired = Math.atan2(dz, dx);
                 double direction = speed < .1 ? desired : approachRadians(Math.atan2(z, x), desired,
-                        Math.toRadians((speed < .35 ? 65 : 11) * traction * grip));
+                        Math.toRadians((speed < .35 ? 65 : 11) * traction * grip * handling.turn));
                 // Sharp reversals dissipate momentum rather than sliding indefinitely at full speed.
                 double alignment = Math.cos(desired - direction);
                 target *= Math.max(.18, alignment);
                 // Picking up pace is brisk, shedding it is not: the weight carries on.
-                speed = approach(speed, target, (target < speed ? LOSE_PACE * weight : .045 * grip) * traction);
+                speed = approach(speed, target, (target < speed ? LOSE_PACE * weight * handling.braking : .045 * grip * handling.acceleration) * traction);
                 x = Math.cos(direction) * speed;
                 z = Math.sin(direction) * speed;
                 state = gait(speed);
             } else {
-                speed = Math.max(0, speed - (brake ? .13 : COAST) * weight * traction);
+                speed = Math.max(0, speed - (brake ? .13 : COAST) * weight * traction * handling.braking);
                 double previous = Math.hypot(x, z);
                 x = previous > 0 ? x * speed / previous : 0;
                 z = previous > 0 ? z * speed / previous : 0;
@@ -194,9 +215,13 @@ public final class HydeLocomotion {
     }
 
     public static Motion charge(Motion old, float aim, double sprintSpeed, double scale, boolean road) {
-        float yaw = (float)approachAngle(old.yaw, aim, 9);
+        return charge(old, aim, sprintSpeed, scale, road, Handling.NEUTRAL);
+    }
+
+    public static Motion charge(Motion old, float aim, double sprintSpeed, double scale, boolean road, Handling handling) {
+        float yaw = (float)approachAngle(old.yaw, aim, 9 * handling.turn);
         double speed = approach(Math.hypot(old.x, old.z), sprintSpeed * CHARGE_BOOST * (road ? ROAD_CHARGE : 1) * clamp(scale, .1, 1.5),
-                road ? .12 * ROAD_GRIP : .12);
+                (road ? .12 * ROAD_GRIP : .12) * handling.acceleration);
         double radians = Math.toRadians(yaw);
         return new Motion(-Math.sin(radians) * speed, -.08, Math.cos(radians) * speed, yaw,
                 HydeMovementState.CHARGE, false, 0);

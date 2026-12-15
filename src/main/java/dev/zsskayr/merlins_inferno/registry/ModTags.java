@@ -73,6 +73,12 @@ public final class ModTags {
         /** The meat animals a wild Hyde hunts. */
         public static final TagKey<EntityType<?>> HYDE_PREY = TagKey.create(Registries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_prey"));
+        /** Prey a hungry Hyde wants above all (pig, hoglin). */
+        public static final TagKey<EntityType<?>> HYDE_PREY_FAVOURED = TagKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_prey_favoured"));
+        /** Small game: taken when nothing better is close (chicken, rabbit). */
+        public static final TagKey<EntityType<?>> HYDE_PREY_MINOR = TagKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_prey_minor"));
 
         /**
          * Demons (the Imp so far; future demons join here): take extra damage from Seraphium

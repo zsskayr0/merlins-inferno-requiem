@@ -20,6 +20,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.EventHooks;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureStat;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureTraits;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.Individuality;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.IndividualityWeights;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.Personality;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.Trait;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeTuning;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeAttack;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePack;
@@ -40,6 +47,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.SimpleMenuProvider;
+import dev.zsskayr.merlins_inferno.menu.CreatureProfileMenu;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -69,7 +78,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** Ground mount. The server owns physics; no client-supplied vehicle position is accepted. */
 public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.merlins_inferno.entity.creature.MountVitals,
-        dev.zsskayr.merlins_inferno.vessel.VesselCreature {
+        dev.zsskayr.merlins_inferno.vessel.VesselCreature, HasCustomInventoryScreen {
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> WALL = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.FLOAT);
@@ -84,6 +93,21 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     private static final EntityDataAccessor<Byte> FRIENDSHIP = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> ACTIVE_ORDER = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<ItemStack> SADDLE = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.ITEM_STACK);
+    /** Personality and traits, for the profile and the client's own reading of its numbers. */
+    private static final EntityDataAccessor<String> INDIVIDUALITY = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.STRING);
+    /** Age in hundredths of a day, and the reserve's maximum in stamina points, for the client (see HydeGrowth). */
+    private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> MAX_RESERVE = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.INT);
+    /** Whole points of hunger and the owner's hunting switch, for the profile. */
+    private static final EntityDataAccessor<Byte> HUNGER = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> HUNTING = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final long AGE_UNIT = dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.DAY / 100;
+    private final dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth growth = new dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth();
+    /** The one modifier id traits use on each attribute: replacing it can never stack a second copy. */
+    private static final ResourceLocation TRAIT_MODIFIER = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "individuality");
+    private Individuality individuality;
+    /** The build an old save was converted from, kept with the traits for reference. */
+    private String migratedFrom = "";
     private static final HydeBehaviour.Order[] ORDERS = HydeBehaviour.Order.values();
     private static final CreatureBond.Friendship[] STAGES = CreatureBond.Friendship.values();
     private Jump arc = Jump.NONE;
@@ -93,7 +117,8 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     private final HydeInputBuffer inputs = new HydeInputBuffer();
     private final HydeEffort effort = new HydeEffort();
     private final HydeAttack attack = new HydeAttack();
-    private final HydeBehaviour behaviour = new HydeBehaviour(this, bond, attack, effort);
+    private final dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals vitals = new dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals();
+    private final HydeBehaviour behaviour = new HydeBehaviour(this, bond, attack, effort, vitals);
     private final dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeKin kin = new dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeKin();
     private boolean glideRequested;
     private boolean autoGlidePending;
@@ -134,10 +159,13 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     public HydeEntity(EntityType<? extends HydeEntity> type, Level level) {
         super(type, level);
         // Direct creation (including devspawn) can bypass finalizeSpawn.
+        // A saved Hyde replaces this with its own as it loads; a new one keeps it for life.
         if (!level.isClientSide) {
-            var builds = HydeEffort.Build.values();
-            effort.initialize(builds[getRandom().nextInt(builds.length)]);
-            syncBuild();
+            individuality = IndividualityWeights.of(CreatureTraits.HYDE).roll(CreatureTraits.HYDE, getRandom());
+            applyIndividuality();
+            setHealth(getMaxHealth());
+            // Met at any point of its day: some have eaten lately, some are about to go looking.
+            vitals.hunger(30 + getRandom().nextInt(61));
         }
         // Lava and Soul Lava are ordinary ground to a Hyde, on its own as much as under a rider.
         setPathfindingMalus(PathType.LAVA, 0);
@@ -169,8 +197,13 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(RESERVE, HydeEffort.CAPACITY / 10);
+        builder.define(AGE, (int)(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.ADULT_AGE / AGE_UNIT));
+        builder.define(MAX_RESERVE, HydeEffort.CAPACITY / 10);
+        builder.define(HUNGER, (byte) 80);
+        builder.define(HUNTING, false);
         builder.define(WINDED, false);
-        builder.define(BASE_SPRINT, (int)Math.round(HydeEffort.Build.BALANCED.sprintSpeed * 20));
+        builder.define(BASE_SPRINT, (int)Math.round(HydeTuning.BASE_SPRINT * 20));
+        builder.define(INDIVIDUALITY, Personality.CALM.id() + ";");
         builder.define(BITING, false);
         builder.define(JUMP_STAGE, 0);
         builder.define(WALL, false);
@@ -203,8 +236,61 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     public HydeMovementState movementState() { return HydeMovementState.fromId(entityData.get(STATE)); }
     public float groundSpeed() { return entityData.get(SPEED); }
     public int baseSprint() { return entityData.get(BASE_SPRINT); }
+    // ---- individuality
+
+    public Individuality individuality() {
+        if (individuality == null) individuality = Individuality.decode(entityData.get(INDIVIDUALITY), CreatureTraits.HYDE);
+        return individuality;
+    }
+    public Personality personality() { return individuality().personality(); }
+    /** This Hyde's own numbers, on either side. */
+    public HydeTuning tuning() { return effort.tuning(); }
+
+    /** For commands and tests: health and breath keep their share of the new maximums. */
+    public void setIndividuality(Individuality next) {
+        if (level().isClientSide) return;
+        float share = getHealth() / getMaxHealth();
+        individuality = next.validated(CreatureTraits.HYDE);
+        migratedFrom = "";
+        applyIndividuality();
+        setHealth(getMaxHealth() * share);
+    }
+
+    /** Native attributes take what they can carry; the rest goes into the Hyde's own systems through its tuning. */
+    private void applyIndividuality() {
+        var sheet = individuality.stats();
+        modify(Attributes.MAX_HEALTH, sheet.multiplier(CreatureStat.MAX_HEALTH) - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        modify(Attributes.ATTACK_DAMAGE, sheet.multiplier(CreatureStat.ATTACK_DAMAGE) - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        modify(Attributes.KNOCKBACK_RESISTANCE, sheet.multiplier(CreatureStat.KNOCKBACK_RESISTANCE) - 1,
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        modify(Attributes.ARMOR_TOUGHNESS, sheet.flat(CreatureStat.ARMOR_TOUGHNESS), AttributeModifier.Operation.ADD_VALUE);
+        effort.initialize(new HydeTuning(sheet));
+        entityData.set(INDIVIDUALITY, individuality.encode());
+        syncBuild();
+    }
+
+    /** Transient on purpose: never saved, so a load can only ever put back the one copy. */
+    private void modify(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                        double amount, AttributeModifier.Operation operation) {
+        AttributeInstance instance = getAttribute(attribute);
+        if (instance == null) return;
+        instance.removeModifier(TRAIT_MODIFIER);
+        if (amount != 0) instance.addTransientModifier(new AttributeModifier(TRAIT_MODIFIER, amount, operation));
+    }
+
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (INDIVIDUALITY.equals(key) && level().isClientSide) {
+            individuality = Individuality.decode(entityData.get(INDIVIDUALITY), CreatureTraits.HYDE);
+            if (individuality != null) effort.initialize(new HydeTuning(individuality.stats()));
+        }
+    }
+
+    /** Resilient heals better from what already heals it: meals and potions. No regeneration of its own. */
+    @Override public void heal(float amount) { super.heal(amount * (float)tuning().healing()); }
+
     private void syncBuild() {
-        entityData.set(BASE_SPRINT, (int)Math.round(effort.build().sprintSpeed * 20));
+        entityData.set(BASE_SPRINT, (int)Math.round(tuning().sprintSpeed() * 20));
     }
     /** 0 while no jump is held, otherwise 1 to 101 as it fills. */
     public int jumpStage() { return entityData.get(JUMP_STAGE); }
@@ -223,9 +309,28 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     public boolean isDevelopmentMount() { return developmentMount; }
     /** Sex, lineage and wild home (see HydeEcology). */
     public dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeKin kin() { return kin; }
-    public boolean young() { return behaviour.young(); }
-    /** Youth set when a wild group or cub is created; it grows up in the wild or under its owner. */
-    public void setYoungWild(boolean young) { behaviour.setYoung(young); refreshYouth(); }
+    // ---- age (HydeAge, HydeGrowth). The server counts ticks; the client reads the synced hundredths of a day.
+    public dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth growth() { return growth; }
+    public long ageTicks() { return level().isClientSide ? entityData.get(AGE) * AGE_UNIT : growth.age(); }
+    public double ageDays() { return dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.days(ageTicks()); }
+    public dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.Stage ageStage() { return dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.Stage.of(ageTicks()); }
+    public double growthProgress() { return dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.growthProgress(ageTicks()); }
+    /** Carries a rider, a saddle and armor: from Teen on. */
+    public boolean rideable() { return dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.rideable(ageTicks()); }
+    public boolean armorable() { return dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.armorable(ageTicks()); }
+    /** Not grown yet: tameable, keeps to its mother, does not hunt or breed. */
+    public boolean young() { return dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.young(ageTicks()); }
+    /** A new age, applied at once: size, attributes and stamina. */
+    public void setAge(long ticks) {
+        growth.set(ticks);
+        refreshYouth();
+    }
+    /** The age a wild Hyde of this role has when it appears (HydeAge#wild). */
+    public void setWildAge(dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeSocial.Role role) {
+        setAge(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.wild(role, getRandom()));
+    }
+    /** Older callers: young is a teen, grown the reference adult. */
+    public void setYoungWild(boolean young) { setAge(young ? 11 * dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.DAY : dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.ADULT_AGE); }
     public void wildAlarm(LivingEntity culprit) { if (!owned()) behaviour.wildlife().alarm(culprit); }
     public String ecologyStatus() { return behaviour.status() + " | " + behaviour.wildlife().describe(); }
     /** Residents stay put while unloaded; their den keeps their place. */
@@ -238,17 +343,117 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     public boolean owned() { return isTame() && getOwnerUUID() != null; }
     @Override public boolean isFood(ItemStack stack) { return false; }
     @Override public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) { return null; }
-    public int stamina() { return entityData.get(RESERVE); }
+    /** The synced bar on the client; the live reserve on the server, which a tick may not have published yet. */
+    // ---- hunger and healing (HydeVitals, HydeForaging)
+    public dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals vitals() { return vitals; }
+    /** The owner's switch for hunting while wandering. Off stops any hunt under way. */
+    public void allowHunting(boolean allow) {
+        vitals.allowHunting(allow);
+        if (!allow) behaviour.foraging().cancel();
+        if (!level().isClientSide) entityData.set(HUNTING, allow);
+    }
+
+    /** Hunger as the profile shows it: whole points, synced. */
+    public int hungerShown() {
+        return level().isClientSide ? entityData.get(HUNGER) : (int) Math.round(vitals.hunger());
+    }
+
+    public boolean huntingAllowed() {
+        return level().isClientSide ? entityData.get(HUNTING) : vitals.allowHunting();
+    }
+
+    /** From the profile: only the owner, with this Hyde's profile open, flips it. */
+    public void requestHunting(Player player, boolean allow) {
+        if (level().isClientSide || !owned() || !isOwnedBy(player)) return;
+        if (!(player.containerMenu instanceof dev.zsskayr.merlins_inferno.menu.CreatureProfileMenu menu) || menu.creature != this) return;
+        allowHunting(allow);
+    }
+    public dev.zsskayr.merlins_inferno.entity.hyde.HydeForaging foraging() { return behaviour.foraging(); }
+
+    /** Hunger burns with what it is doing; health comes back slowly once it has been out of any fight for a while. */
+    private void liveVitals() {
+        boolean charging = attack.charging() || behaviour.chargingAfterOwner();
+        boolean fighting = attack.biting() || behaviour.fighting() || hurtTime > 0;
+        var activity = charging ? dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.CHARGE : fighting ? dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.COMBAT
+                : vitalsActivity(movementState());
+        int heal = vitals.tick(activity, ground(), getHealth(), getMaxHealth(), getScale());
+        if (heal > 0) heal(heal);
+        entityData.set(HUNGER, (byte) Math.round(vitals.hunger()));
+        entityData.set(HUNTING, vitals.allowHunting());
+    }
+
+    private static dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity vitalsActivity(HydeMovementState state) {
+        if (state.climbing()) return dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.CLIMB;
+        return switch (state) {
+            case SPRINT, DRIFT_LEFT, DRIFT_RIGHT, CHARGE -> dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.SPRINT;
+            case GLIDE, JUMP, LANDING -> dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.GLIDE;
+            case SIT, LIE -> dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.REST;
+            case WALK, TROT, RUN, SWIM -> dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.WALK;
+            default -> dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.IDLE;
+        };
+    }
+
+    /**
+     * Where it is healing: the best fluid it is in or standing on. A Hyde stands on lava as on ground, so its feet are
+     * inside the top of the block without being under, which a vanilla immersion check would miss.
+     */
+    public dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Ground ground() {
+        var best = dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Ground.NORMAL;
+        BlockPos feet = blockPosition();
+        for (BlockPos pos : new BlockPos[]{feet, feet.below(), getOnPos()}) {
+            FluidState fluid = level().getFluidState(pos);
+            if (fluid.isEmpty()) continue;
+            if (fluid.getFluidType() == ModFluids.SOUL_LAVA_TYPE.get()) return dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Ground.SOUL_LAVA;
+            if (fluid.is(FluidTags.LAVA)) best = dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Ground.LAVA;
+        }
+        return best;
+    }
+
+    public int stamina() { return level().isClientSide ? entityData.get(RESERVE) : effort.reserve() / 10; }
     @Override public int mountStamina() { return stamina(); }
-    @Override public int mountMaxStamina() { return HydeEffort.CAPACITY / 10; }
+    @Override public int mountMaxStamina() { return level().isClientSide ? entityData.get(MAX_RESERVE) : effort.capacity() / 10; }
     @Override public boolean mountExhausted() { return entityData.get(WINDED); }
     public String debugStatus() {
-        return behaviour.status() + " " + effort.build() + " SP=" + stamina() + " fatigue=" + effort.fatigue()
+        return behaviour.status() + " " + individuality().encode() + " SP=" + stamina()
+                + String.format(java.util.Locale.ROOT, " hunger=%.1f calm=%d %s", vitals.hunger(), vitals.calmTicks(), ground().id()) + " fatigue=" + effort.fatigue()
                 + " cd=" + attack.cooldown() + " input=" + inputs.fresh(level().getGameTime());
     }
+    /** Body and numbers brought in line with the age, and the client told. Cheap when nothing changed. */
     public void refreshYouth() {
-        getAttribute(Attributes.SCALE).setBaseValue(behaviour.young() ? .88 : 1);
+        if (level().isClientSide) return;
+        growth.apply(this, effort);
+        entityData.set(AGE, (int)Math.min(Integer.MAX_VALUE, growth.age() / AGE_UNIT));
+        entityData.set(MAX_RESERVE, effort.capacity() / 10);
     }
+    /** Entered a new stage while loaded. A wild one that stops being young leaves home or stays as an adult. */
+    private void grewInto(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.Stage stage) {
+        if (!young() && !owned() && stage == dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.Stage.YOUNG_ADULT) behaviour.wildlife().grownUp();
+        if (owned() && getOwner() instanceof Player owner && owner.distanceToSqr(this) < 48 * 48)
+            HydeBehaviour.tell(owner, "stage", getDisplayName(), net.minecraft.network.chat.Component.translatable(stage.translationKey()));
+    }
+    /**
+     * Hyde Kibble: one more day of growth, nothing else. No healing, no breath, no cure and no friendship: maxima move
+     * and what it has keeps its share. Refused when it would be wasted (fully grown) or would grow it into a wall.
+     */
+    private void feedKibble(Player player, ItemStack stack) {
+        long age = growth.age();
+        if (age >= dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.GROWTH_CAP) {
+            HydeBehaviour.tell(player, "grown");
+            return;
+        }
+        long next = Math.min(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.GROWTH_CAP, age + dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.DAY);
+        double size = dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.scale(next);
+        if (size > getScale() + 1e-3 && !dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth.room(this, size)) {
+            HydeBehaviour.tell(player, "no_room");
+            return;
+        }
+        setAge(next);
+        stack.consume(1, player);
+        playSound(SoundEvents.GENERIC_EAT, .9F, getVoicePitch() * .8F);
+        if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                getX(), getY() + getBbHeight() * .8, getZ(), 5, getBbWidth() * .35, getBbHeight() * .2, getBbWidth() * .35, 0);
+    }
+    @Override public float getVoicePitch() { return super.getVoicePitch() * dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.voice(ageTicks()); }
     @Override public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty,
                                                   MobSpawnType type, SpawnGroupData data) {
         // Youth is managed by HydeBehaviour, independently of vanilla group spawning.
@@ -269,6 +474,9 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
                 || EventHooks.onAnimalTame(this, owner)) return false;
         behaviour.prepareBond();
         tame(owner);
+        // A new companion does not hunt until its owner says it may.
+        vitals.allowHunting(false);
+        behaviour.foraging().cancel();
         dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeEcology.tamed(this);
         return true;
     }
@@ -291,6 +499,12 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     }
     public boolean mayRide(Player player) {
         return player.isAlive() && !player.isSpectator() && isOwnedBy(player);
+    }
+    /** Development and tests: lifts the bond straight to a stage, never down. */
+    public void befriend(CreatureBond.Friendship stage) {
+        if (level().isClientSide || !owned()) return;
+        while (bond.friendship().ordinal() < stage.ordinal() && bond.advance()) { }
+        entityData.set(FRIENDSHIP, (byte) bond.friendship().ordinal());
     }
     public boolean advanceCreativeBond(Player player) {
         return !level().isClientSide && player.level() == level() && isAlive() && !isVehicle()
@@ -337,10 +551,14 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     @Override public void vesselProfile(java.util.List<net.minecraft.network.chat.Component> lines) {
         lines.add(net.minecraft.network.chat.Component.translatable("item.merlins_inferno.soul_vessel.order",
                 net.minecraft.network.chat.Component.translatable("gui.merlins_inferno.orders." + lower(behaviour.order()))));
-        lines.add(net.minecraft.network.chat.Component.translatable("item.merlins_inferno.soul_vessel.temper",
-                net.minecraft.network.chat.Component.translatable("message.merlins_inferno.hyde." + lower(behaviour.temper()))));
-        lines.add(net.minecraft.network.chat.Component.translatable("item.merlins_inferno.soul_vessel.build",
-                net.minecraft.network.chat.Component.translatable("message.merlins_inferno.hyde." + lower(effort.build()))));
+        lines.add(net.minecraft.network.chat.Component.translatable("item.merlins_inferno.soul_vessel.personality",
+                net.minecraft.network.chat.Component.translatable(personality().translationKey())));
+        var traits = net.minecraft.network.chat.Component.empty();
+        for (Trait trait : individuality().traits()) {
+            if (!traits.getSiblings().isEmpty()) traits.append(", ");
+            traits.append(net.minecraft.network.chat.Component.translatable(trait.translationKey()));
+        }
+        lines.add(net.minecraft.network.chat.Component.translatable("item.merlins_inferno.soul_vessel.traits", traits));
         if (isWearingBodyArmor()) lines.add(net.minecraft.network.chat.Component.translatable(
                 "item.merlins_inferno.soul_vessel.armor", getBodyArmorItem().getHoverName()));
     }
@@ -350,7 +568,9 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     // and the server ignores injected vanilla movement packets. Our validated intent channel is the only control path.
     @Override public LivingEntity getControllingPassenger() { return null; }
     @Override public boolean isControlledByLocalInstance() { return !level().isClientSide; }
-    @Override protected boolean canAddPassenger(Entity passenger) { return !isVehicle() && passenger instanceof Player p && mayRide(p); }
+    @Override protected boolean canAddPassenger(Entity passenger) {
+        return !isVehicle() && rideable() && passenger instanceof Player p && mayRide(p);
+    }
     @Override public boolean canUseSlot(EquipmentSlot slot) { return slot == EquipmentSlot.BODY || super.canUseSlot(slot); }
     @Override public boolean isBodyArmorItem(ItemStack stack) {
         return stack.getItem() instanceof dev.zsskayr.merlins_inferno.item.CreatureArmorItem armor && armor.fits(this);
@@ -377,21 +597,17 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         setItemSlot(EquipmentSlot.BODY, ItemStack.EMPTY);
         spawnAtLocation(worn);
     }
-    /** Health a piece of meat gives back. Raw is what it wants, pork above all. */
-    private static float meal(ItemStack stack) {
-        if (stack.is(Items.PORKCHOP)) return 22;
-        if (stack.is(Items.BEEF)) return 15;
-        if (stack.is(Items.MUTTON) || stack.is(Items.COOKED_PORKCHOP)) return 13;
-        if (stack.is(Items.RABBIT) || stack.is(Items.COOKED_BEEF)) return 11;
-        if (stack.is(Items.ROTTEN_FLESH)) return 4;
-        return stack.is(ItemTags.MEAT) ? 9 : 0;
-    }
 
     public int sharedExperiences() { return bond.sharedCount(); }
     public int requiredExperiences() { return bond.requiredCount(); }
-    public int youthSeconds() { return behaviour.youthSeconds(); }
-    public HydeEffort.Build physique() { return effort.build(); }
-    public dev.zsskayr.merlins_inferno.entity.hyde.HydeResolve.Temper temperament() { return behaviour.temper(); }
+    /** Seconds of growth left before it takes a saddle (0 from Teen on), short-sized for a menu slot. */
+    public int youthSeconds() { return secondsUntil(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.Stage.TEEN); }
+    /** Seconds of growth left before it takes armor (0 from Young Adult on). */
+    public int armorYouthSeconds() { return secondsUntil(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.Stage.YOUNG_ADULT); }
+    private int secondsUntil(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.Stage stage) {
+        long left = stage.fromTicks() - ageTicks();
+        return left <= 0 ? 0 : (int)Math.min(Short.MAX_VALUE, (left + 19) / 20);
+    }
 
     public boolean canReceiveOrder(Player player) {
         return owned() && mayRide(player) && isAlive() && !isVehicle() && player.getMainHandItem().isEmpty()
@@ -400,6 +616,20 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
 
     public HydeBehaviour.Order activeOrder() {
         return level().isClientSide ? ORDERS[entityData.get(ACTIVE_ORDER)] : behaviour.order();
+    }
+
+    /** Vanilla asks for this when the rider presses the inventory key, as it does with horses. */
+    @Override public void openCustomInventoryScreen(Player player) {
+        if (player instanceof ServerPlayer owner && player.getVehicle() == this && mayRide(player) && isAlive()) openProfile(owner);
+    }
+
+    public void openProfile(ServerPlayer owner) {
+        if (owner.containerMenu != owner.inventoryMenu) return;
+        owner.openMenu(new SimpleMenuProvider((id, inv, p) -> new CreatureProfileMenu(id, inv, this),
+                getDisplayName()), buf -> {
+            buf.writeVarInt(getId());
+            buf.writeUUID(getUUID());
+        });
     }
 
     public void receiveOrder(Player player, int choice) {
@@ -427,9 +657,11 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             if (!empty) return InteractionResult.PASS;
             if (!level().isClientSide) behaviour.interactWild(player);
         } else if (!mayRide(player)) return InteractionResult.PASS;
-        else if (stack.is(ModItems.HYDE_SADDLE.get())) {
+        else if (stack.is(ModItems.HYDE_KIBBLE.get())) {
+            if (!level().isClientSide) feedKibble(player, stack);
+        } else if (stack.is(ModItems.HYDE_SADDLE.get())) {
             if (!level().isClientSide && !hasSaddle()) {
-                if (behaviour.young()) HydeBehaviour.tell(player, "mature");
+                if (!rideable()) HydeBehaviour.tell(player, "mature");
                 else {
                     setSaddleItem(stack);
                     stack.consume(1, player);
@@ -438,12 +670,12 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             }
         } else if (isBodyArmorItem(stack) && !isWearingBodyArmor()) {
             if (!level().isClientSide) {
-                if (behaviour.young()) HydeBehaviour.tell(player, "mature");
+                if (!armorable()) HydeBehaviour.tell(player, "armor_young");
                 else setBodyArmorItem(stack.split(1));
             }
-        } else if (meal(stack) > 0 && getHealth() < getMaxHealth()) {
-            // At full health the meat in hand does not get in the way of mounting.
-            if (level() instanceof ServerLevel server && behaviour.care(meal(stack))) {
+        } else if (dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet.hunger(stack) > 0 && (level().isClientSide || !vitals.full())) {
+            // Food fills it up, it does not heal. Full, the meat in hand does not get in the way of mounting.
+            if (level() instanceof ServerLevel server && behaviour.care(dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet.hunger(stack))) {
                 stack.consume(1, player);
                 playSound(SoundEvents.GENERIC_EAT, 1, .8F);
                 server.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight(), getZ(), 4, .5, .2, .5, 0);
@@ -456,6 +688,8 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             }
         } else if (player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
+        } else if (!rideable()) {
+            if (!level().isClientSide) HydeBehaviour.tell(player, "mature");
         } else if (!level().isClientSide) {
             getNavigation().stop();
             inputs.clear();
@@ -475,6 +709,17 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         boolean accepted = super.hurt(source, amount);
         if (accepted && !level().isClientSide) behaviour.wounded();
         return accepted;
+    }
+    /** Every blow that lands on it, overexertion included, puts healing back by twenty seconds. */
+    @Override protected void actuallyHurt(DamageSource source, float amount) {
+        super.actuallyHurt(source, amount);
+        if (!level().isClientSide && amount > 0) vitals.combat();
+    }
+    /** So does every blow it lands. */
+    @Override public boolean doHurtTarget(Entity target) {
+        boolean hit = super.doHurtTarget(target);
+        if (hit && !level().isClientSide) vitals.combat();
+        return hit;
     }
 
     @Override protected void removePassenger(Entity passenger) {
@@ -541,6 +786,14 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             updateSoulSpeed();
             updateRoad();
             strain();
+            if (isAlive()) {
+                var entered = growth.tick();
+                if (entered != null) {
+                    refreshYouth();
+                    grewInto(entered);
+                } else if ((tickCount + getId()) % dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth.REFRESH == 0) refreshYouth();
+                liveVitals();
+            }
         }
         if (level().isClientSide) {
             previousWall = wall;
@@ -559,13 +812,15 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             boolean flare = visual == HydeMovementState.GLIDE && level().getBlockCollisions(this,
                     getBoundingBox().move(0, -.58, 0)).iterator().hasNext();
             motion.terrain(grounded ? visualSupport(.85) : 0, grounded ? visualSupport(-.97) : 0, flare);
-            motion.tick(visual, speed, getYRot(), getY() - yo, hurtTime, companion, getId());
+            // Legs as long as the body: a cub at the same pace takes more, shorter strides.
+            motion.tick(visual, speed / Math.max(.25F, getScale()), getYRot(), getY() - yo, hurtTime, companion, getId());
             if (entityData.get(BITING)) motion.bite();
             motion.updateDrying(HydeEntity::clipTicks);
         } else {
             updateRestAnimation(Math.min(beforeRecovery, effort.reserve()));
             if (catchingBreath > 0) entityData.set(STATE, HydeMovementState.EXHAUSTED_EXTREME.ordinal());
             var pose = behaviour.restPose(movementState());
+            if (behaviour.foraging().eating()) pose = HydeMovementState.EAT;
             entityData.set(STATE, pose.ordinal());
             setInSittingPose(pose == HydeMovementState.SIT || pose == HydeMovementState.LIE);
             entityData.set(RESERVE, effort.reserve() / 10);
@@ -595,7 +850,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     }
     private void updateRestAnimation(int reserve) {
         // Visual recovery outlasts the mechanical cooldown. Movement temporarily takes priority.
-        if (effort.reserve() >= HydeEffort.CAPACITY * 9 / 10) restAnimation = HydeMovementState.IDLE;
+        if (effort.reserve() >= effort.capacity() * 9 / 10) restAnimation = HydeMovementState.IDLE;
         else if (reserve == 0) restAnimation = HydeMovementState.EXHAUSTED;
         var state = movementState();
         // Only standing still: a Hyde pushed past empty keeps its gait, it does not freeze into the collapse.
@@ -608,7 +863,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         }
         if (state != HydeMovementState.IDLE && state != HydeMovementState.EXHAUSTED
                 && state != HydeMovementState.EXHAUSTED_EXTREME) return;
-        if (restAnimation == HydeMovementState.IDLE && reserve < effort.build().pantBelow)
+        if (restAnimation == HydeMovementState.IDLE && reserve < HydeTuning.PANT_BELOW * effort.capacity() / HydeEffort.CAPACITY)
             restAnimation = HydeMovementState.EXHAUSTED;
         entityData.set(STATE, restAnimation.ordinal());
     }
@@ -645,7 +900,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         LivingEntity owner = behaviour.followTarget();
         // A wild one glides down to its den from high ground.
         Vec3 goal = owner != null ? owner.position() : owned() ? null : behaviour.wildlife().glideGoal();
-        if (goal == null || effort.tired() || isInWater() || isInLava())
+        if (goal == null || effort.tired() || isInWater() || isInLava() || !dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.glides(ageTicks()))
             return false;
         Vec3 delta = goal.subtract(start);
         double distance = delta.horizontalDistance();
@@ -653,7 +908,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         if (distance < (continuing ? 4 : 10) || delta.y > (continuing ? -1 : -3)
                 || !(owner != null ? hasLineOfSight(owner) : clearFlight(goal)) || getDeltaMovement().y > .01) return false;
         // Glide only downhill with a clear approach. Ground navigation takes over at the landing.
-        double speed = Math.min(effort.build().sprintSpeed + HydeLocomotion.GLIDE_BONUS, distance / 14);
+        double speed = Math.min(tuning().sprintSpeed() + HydeLocomotion.GLIDE_BONUS, distance / 14);
         double descent = Mth.clamp(-delta.y * speed / distance, .12, .55);
         Vec3 motion = new Vec3(delta.x * speed / distance, -descent, delta.z * speed / distance);
         if (onGround() && !level().noCollision(this, getBoundingBox().move(motion))) return false;
@@ -777,7 +1032,9 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         var before = new HydeLocomotion.Motion(velocity.x, velocity.y, velocity.z, getYRot(), movementState(), glideRequested, glideTicks);
         boolean preparingJump = jumpStage() > 0 || sample.launch() != Jump.NONE;
         // Held, the charge carries on through hops and ledges; it only takes the ground to set off.
+        // Under a rider the charge waits for Friends: before that it will not run blind at a command.
         boolean wantsCharge = catchingBreath == 0 && !effort.winded() && (inputs.chargeHeld(now) || sample.charge())
+                && friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal()
                 && !input.brake() && !input.drift() && input.forward() > 0;
         if (!inputs.fresh(now)) attack.cancel();
         else if (!wantsCharge) attack.stopCharge();
@@ -785,15 +1042,15 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         if (sample.bite() && grounded && !preparingJump) attack.startBite(effort);
         if (attack.charging()) effort.burn();
 
-        Jump leap = sample.launch();
+        Jump leap = sample.launch().scaled(tuning().jumpPower());
         boolean jump = !attack.biting() && leap != Jump.NONE;
         if (jump && !effort.spend(effort.jumpCost(leap.charge()))) {
             // Without the breath for that height it gives the small one rather than nothing.
-            leap = Jump.SHORT;
+            leap = Jump.SHORT.scaled(tuning().jumpPower());
             jump = effort.spend(effort.jumpCost(0));
         }
         if (jump) {
-            arc = leap;
+            arc = growth.bound(leap);
             autoGlidePending = arc.full()
                     && friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal();
         }
@@ -801,9 +1058,11 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
                 input.sprint() && !effort.winded(), input.drift(), input.brake(), jump, input.toggleGlide(),
                 input.run() && !effort.winded());
         double pace = getAttributeValue(Attributes.MOVEMENT_SPEED) / .26;
-        var after = HydeLocomotion.step(before, controls, grounded || jump, traction, pace, arc, effort.build().sprintSpeed, onRoad);
+        var handling = tuning().handling();
+        var after = HydeLocomotion.step(before, controls, grounded || jump, traction, pace, arc, tuning().sprintSpeed(), onRoad,
+                handling);
         if (attack.charging()) {
-            var boost = HydeLocomotion.charge(before, input.yaw(), effort.build().sprintSpeed, pace, onRoad);
+            var boost = HydeLocomotion.charge(before, input.yaw(), tuning().sprintSpeed(), pace, onRoad, handling);
             // Leaps and falls stay what they were; only the run underneath is boosted.
             after = new HydeLocomotion.Motion(boost.x(), grounded && !jump ? boost.y() : after.y(), boost.z(), boost.yaw(),
                     HydeMovementState.CHARGE, false, 0);
@@ -900,7 +1159,8 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
                 return false;
             }
         } else {
-            if (above < 2 || effort.tired() || effort.reserve() < HydeEffort.CAPACITY / 4 || isInWater() || isInLava())
+            if (above < 2 || effort.tired() || effort.reserve() < effort.capacity() / 4 || isInWater() || isInLava()
+                    || !dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.climbs(ageTicks()))
                 return false;
             Vec3 toward = goal.subtract(position());
             Vec3 normal = Math.abs(toward.x) >= Math.abs(toward.z) ? new Vec3(Math.signum(toward.x), 0, 0)
@@ -1051,11 +1311,13 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             setDeltaMovement(flat);
             return true;
         }
-        // The collision has already dropped the blocked axis: what is left runs along the wall.
+        // The collision has already dropped the blocked axis: what is left runs along the wall. A nimble one slides off a
+        // squarer blow and keeps more of the pace; a clumsy one less.
         Vec3 along = getDeltaMovement().multiply(1, 0, 1);
         double kept = along.length();
-        if (kept < pace * .35) return false;
-        Vec3 slide = along.scale(pace * .99 / kept);
+        var handling = tuning().handling();
+        if (kept < pace * .35 / handling.retention()) return false;
+        Vec3 slide = along.scale(pace * handling.keep(.99) / kept);
         setDeltaMovement(slide.x, getDeltaMovement().y, slide.z);
         return true;
     }
@@ -1068,9 +1330,9 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
 
     private double surfaceTraction() {
         var state = level().getBlockState(getBlockPosBelowThatAffectsMyMovement());
-        if (state.is(BlockTags.ICE)) return .5;
-        if (state.is(Blocks.MUD) || state.is(Blocks.MUDDY_MANGROVE_ROOTS)) return .85;
-        if (state.is(BlockTags.SAND)) return .75;
+        if (state.is(BlockTags.ICE)) return tuning().traction(.5);
+        if (state.is(Blocks.MUD) || state.is(Blocks.MUDDY_MANGROVE_ROOTS)) return tuning().traction(.85);
+        if (state.is(BlockTags.SAND)) return tuning().traction(.75);
         return state.getBlock().getFriction() < .7 ? 1.1 : 1;
     }
     /**
@@ -1114,10 +1376,15 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.put("HydeEffort", effort.save());
+        CompoundTag self = individuality().save();
+        if (!migratedFrom.isEmpty()) self.putString("MigratedFrom", migratedFrom);
+        tag.put(Individuality.TAG, self);
         tag.putString("HydeRestAnimation", restAnimation.name());
         attack.save(tag);
         behaviour.save(tag);
+        tag.put(dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.TAG, vitals.save());
         tag.put("HydeKin", kin.save());
+        growth.save(tag);
         tag.putString(PHENOTYPE_TAG, entityData.get(PHENOTYPE));
         if (hasSaddle()) tag.put("HydeSaddle", getSaddleItem().save(registryAccess()));
         tag.put("CreatureBond", bond.save()); tag.putBoolean("HydeDevelopmentMount", developmentMount);
@@ -1127,13 +1394,16 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag); bond.load(tag.getCompound("CreatureBond"));
         setSaddleItem(ItemStack.parseOptional(registryAccess(), tag.getCompound("HydeSaddle")));
-        // A Hyde saved with the old base of 60 grows to the new one, keeping the share of health it had.
+        // Health is put back once the traits are on (below): the value vanilla just read was clamped to whatever this
+        // instance rolled when it was created, not to what the save had.
         var health = getAttribute(Attributes.MAX_HEALTH);
-        if (health != null && health.getBaseValue() < MAX_HEALTH) {
-            float share = getHealth() / getMaxHealth();
-            health.setBaseValue(MAX_HEALTH);
-            setHealth(getMaxHealth() * share);
-        }
+        double savedBase = health.getBaseValue();
+        // What the save's maximum was without traits: everything else saved with it (age, say) is already back on.
+        health.removeModifier(TRAIT_MODIFIER);
+        double untraited = Math.max(1, health.getValue());
+        float storedHealth = tag.contains("Health", 99) ? tag.getFloat("Health") : getHealth();
+        // A Hyde saved with the old base of 60 grows to the new one, keeping the share of health it had.
+        if (savedBase < MAX_HEALTH) health.setBaseValue(MAX_HEALTH);
         // Saved attributes would otherwise keep an older Hyde at the old bite and hide.
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(BITE_DAMAGE);
         getAttribute(Attributes.ARMOR).setBaseValue(ARMOR);
@@ -1151,10 +1421,17 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         glideRequested = tag.getBoolean("HydeGlideRequested");
         inputs.clear();
         var savedEffort = tag.getCompound("HydeEffort");
-        var spawnedBuild = effort.build();
+        var saved = tag.contains(Individuality.TAG, 10)
+                ? Individuality.load(tag.getCompound(Individuality.TAG), CreatureTraits.HYDE) : null;
+        double savedMax = untraited;
+        if (saved != null) {
+            individuality = saved;
+            migratedFrom = tag.getCompound(Individuality.TAG).getString("MigratedFrom");
+            savedMax *= saved.stats().multiplier(CreatureStat.MAX_HEALTH);
+        } else migrateLegacy(tag, savedEffort);
+        applyIndividuality();
         effort.load(savedEffort);
-        if (!savedEffort.contains("Build")) effort.initialize(spawnedBuild);
-        syncBuild();
+        if (storedHealth > 0) setHealth((float)Math.min(getMaxHealth(), storedHealth / Math.max(1, savedMax) * getMaxHealth()));
         restAnimation = switch (tag.getString("HydeRestAnimation")) {
             case "EXHAUSTED_EXTREME", "EXHAUSTED" -> HydeMovementState.EXHAUSTED;
             default -> HydeMovementState.IDLE;
@@ -1163,10 +1440,37 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         entityData.set(WINDED, effort.tired());
         attack.load(tag);
         behaviour.load(tag);
+        vitals.load(tag.getCompound(dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.TAG));
         kin.load(tag.getCompound("HydeKin"));
+        // The old binary youth set the scale base to .88; size is the age modifier's alone now.
+        getAttribute(Attributes.SCALE).setBaseValue(1);
+        growth.load(tag, kin.role());
         refreshYouth();
         if (owned()) setPersistenceRequired();
     }
+    /**
+     * A save from before traits, or a partial tag from a command. A real old save always carried its effort, so it
+     * keeps its temperament and turns its build into the matching trait, without any new roll: Lightfooted became
+     * Athletic, Powerful (the efficient charger) Relentless, and Balanced Tireless. A command tag without those keeps
+     * what this instance rolled, apart from a temperament it names.
+     */
+    private void migrateLegacy(CompoundTag tag, CompoundTag savedEffort) {
+        var rolled = individuality();
+        if (!tag.contains("HydeEffort", 10)) {
+            Personality named = Personality.fromId(tag.getString("HydeTemper"));
+            if (named != null) individuality = new Individuality(named, rolled.traits());
+            return;
+        }
+        String build = HydeEffort.legacyBuild(savedEffort);
+        Trait trait = switch (build) {
+            case "LIGHTFOOTED" -> CreatureTraits.ATHLETIC;
+            case "POWERFUL" -> CreatureTraits.RELENTLESS;
+            default -> CreatureTraits.TIRELESS; // Balanced, and what the old code read a missing build as
+        };
+        individuality = new Individuality(Personality.legacy(tag.getString("HydeTemper"), getUUID()), java.util.List.of(trait));
+        migratedFrom = build.isBlank() ? "BALANCED" : build;
+    }
+
     private static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(
             Merlins_inferno.MODID, "animations/hyde.animation.json");
 
@@ -1182,6 +1486,8 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             if (clipTicks(name) == 0) return name.endsWith("_idle") ? "idle" : "walk";
         }
         if (name.equals("exhausted_extreme") && clipTicks(name) == 0) return "exhausted";
+        // Until an eating clip is authored, the head-down sniff stands in for it.
+        if (name.equals("eat") && clipTicks(name) == 0) return "sniff";
         return name;
     }
 

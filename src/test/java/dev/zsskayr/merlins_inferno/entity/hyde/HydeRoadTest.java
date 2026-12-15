@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 class HydeRoadTest {
-    private static final double SPRINT = HydeEffort.Build.BALANCED.sprintSpeed;
+    private static final double SPRINT = HydeTuning.BASE_SPRINT;
     private static final HydeLocomotion.Intent SPRINTING =
             new HydeLocomotion.Intent(1, 0, 0, true, false, false, false, false);
 

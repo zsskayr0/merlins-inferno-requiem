@@ -8,6 +8,7 @@ import java.util.function.Predicate;
 import dev.zsskayr.merlins_inferno.attachment.ProgressionHelper;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.Personality;
 import dev.zsskayr.merlins_inferno.portal.OblivionDimension;
 import java.util.Comparator;
 import java.util.UUID;
@@ -39,18 +40,16 @@ public final class HydeBehaviour {
     private int wanderDelay, idleTicks, poseTicks;
     private boolean ownerNear, orderChanged;
     private HydeMovementState posture = HydeMovementState.IDLE;
-    private static final int MATURITY = 3600;
     private final HydeEntity mob;
     private final CreatureBond bond;
     private final HydeAttack attack;
     private final HydeEffort effort;
     private final HydeResolve resolve = new HydeResolve();
-    private HydeResolve.Temper temper;
     private Order order = Order.STAY;
     public Order order() { return order; }
     private UUID opponent;
     private BlockPos home, landmark;
-    private int warning, youth, retreat, careDelay;
+    private int warning, retreat, careDelay;
     private LivingEntity prey;
     /** The prey was picked up from a wounded Hyde of the same owner. */
     private boolean helping;
@@ -69,17 +68,27 @@ public final class HydeBehaviour {
     private Vec3 biteDirection;
     private String activity = "idle";
     private final dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeWildLife wildlife;
+    private final HydeVitals vitals;
+    private final HydeForaging foraging;
+    /** It went for something this tick: a fight or the chase before one. Healing waits while it does. */
+    private boolean fighting;
 
-    public HydeBehaviour(HydeEntity mob, CreatureBond bond, HydeAttack attack, HydeEffort effort) {
+    public HydeBehaviour(HydeEntity mob, CreatureBond bond, HydeAttack attack, HydeEffort effort, HydeVitals vitals) {
         this.mob = mob;
         this.bond = bond;
         this.attack = attack;
         this.effort = effort;
+        this.vitals = vitals;
+        this.foraging = new HydeForaging(mob, vitals, effort);
         this.wildlife = new dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeWildLife(mob, effort, new dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeWildLife.Host() {
             @Override public boolean young() { return HydeBehaviour.this.young(); }
-            @Override public void setYoung(boolean young) { HydeBehaviour.this.setYoung(young); }
         });
     }
+
+    /** Hunting and eating when hungry. */
+    public HydeForaging foraging() { return foraging; }
+    /** In a fight, or running at a target it means to fight, this tick. */
+    public boolean fighting() { return fighting; }
 
     /** Quiet life of a wild Hyde: rest, range, family, growth. */
     public dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeWildLife wildlife() { return wildlife; }
@@ -89,20 +98,21 @@ public final class HydeBehaviour {
         return dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeSpawnRules.spawnAllowed(type, access, reason, pos, random);
     }
 
-    public void setYoung(boolean young) { youth = young ? MATURITY : 0; }
-    public int youthSeconds() { return (youth + 19) / 20; }
-    public boolean young() { return youth > 0; }
+    /** Age decides it (HydeAge): young until it is a young adult. */
+    public boolean young() { return mob.young(); }
+    /** How far its jaws and shoulders reach, against an adult's. */
+    private double reach() { return HydeAge.reach(mob.ageTicks()); }
     public boolean submitted() { return resolve.submitted(); }
     public boolean warning() { return warning > 0 && !attack.biting(); }
-    public String status() { return activity + "/" + temper() + " resolve=" + resolve.remaining() + " growth=" + youth; }
-    public HydeResolve.Temper temper() {
-        if (temper == null) temper = HydeResolve.Temper.read("", mob.getUUID());
-        return temper;
-    }
+    public String status() { return activity + "/" + personality().id() + " resolve=" + resolve.remaining()
+            + String.format(java.util.Locale.ROOT, " age=%.2fd/%s", mob.ageDays(), mob.ageStage().id()); }
+    /** Its own, kept on the entity with its traits. */
+    public Personality personality() { return mob.personality(); }
 
     public static void tell(Player player, String key, Object... args) {
         for (int i = 0; i < args.length; i++) {
-            if (args[i] instanceof Enum<?> value) args[i] = Component.translatable(
+            if (args[i] instanceof Personality value) args[i] = Component.translatable(value.translationKey());
+            else if (args[i] instanceof Enum<?> value) args[i] = Component.translatable(
                     "message.merlins_inferno.hyde." + value.name().toLowerCase(java.util.Locale.ROOT));
         }
         player.displayClientMessage(Component.translatable("message.merlins_inferno.hyde." + key, args), true);
@@ -110,6 +120,7 @@ public final class HydeBehaviour {
 
     public void interactWild(Player player) {
         if (!young()) { tell(player, "adult"); return; }
+        if (!HydeAge.tameable(mob.ageTicks())) { tell(player, "too_young"); return; }
         if (!ProgressionHelper.hasReached(player, ProgressionHelper.SECOND_CIRCLE)) { tell(player, "circle"); return; }
         if (player.isSpectator() || player.isCreative() || mob.level().getDifficulty() == Difficulty.PEACEFUL
                 || !mob.hasLineOfSight(player) || retreat > 0 || mob.getHealth() < mob.getMaxHealth() * .25) {
@@ -118,13 +129,13 @@ public final class HydeBehaviour {
         }
         if (resolve.canAccept(player.getUUID())) {
             if (mob.bind(player)) tell(player, "bond", bond.friendship());
-        } else if (resolve.begin(player.getUUID(), true, temper())) {
+        } else if (resolve.begin(player.getUUID(), true, personality())) {
             opponent = player.getUUID();
-            warning = temper().warning;
+            warning = personality().warning;
             attack.cancel();
             // Challenging a cub under its mother's eyes brings her in.
             if (wildlife.mother() != null) wildlife.mother().wildAlarm(player);
-            tell(player, "challenge", temper(), resolve.remaining());
+            tell(player, "challenge", personality(), resolve.remaining());
         } else tell(player, resolve.matches(player.getUUID()) ? "dodge" : "busy", resolve.remaining());
     }
 
@@ -140,12 +151,14 @@ public final class HydeBehaviour {
     }
 
     public void wounded() {
+        // Nobody eats with something biting it.
+        foraging.interrupt();
         if (!mob.owned() && young() && wildlife.mother() != null && mob.getLastHurtByMob() != null)
             wildlife.mother().wildAlarm(mob.getLastHurtByMob());
         wildlife.rouse();
         if (resolve.active()) {
             resetEncounter();
-            retreat = 100;
+            retreat = personality().calmDown;
         }
     }
 
@@ -169,6 +182,8 @@ public final class HydeBehaviour {
         wanderCenter = order == Order.WANDER ? mob.blockPosition() : null;
         orderChanged = true;
         wanderDelay = 40;
+        // A new order ends the hunt at once: hunger never outranks the owner.
+        foraging.cancel();
         mob.getNavigation().stop();
     }
 
@@ -201,10 +216,10 @@ public final class HydeBehaviour {
         return head != null ? head : owner;
     }
 
-    /** Every meal heals; only one in ten seconds counts towards the bond. */
-    public boolean care(float healing) {
-        if (healing <= 0 || mob.getHealth() >= mob.getMaxHealth()) return false;
-        mob.heal(healing);
+    /** A meal from the hand fills it up (never heals); only one in ten seconds counts towards the bond. */
+    public boolean care(int hunger) {
+        if (hunger <= 0 || vitals.full()) return false;
+        vitals.feed(hunger);
         if (careDelay == 0) {
             careDelay = 200;
             share(CreatureBond.Experience.CARE);
@@ -228,10 +243,18 @@ public final class HydeBehaviour {
                 && (owner == null || !owner.isAlliedTo(target) && owner.canAttack(target));
     }
 
-    /** Following and guarding Hydes always come to help; wandering ones only if bold or wary. Staying ones hold their place. */
+    /**
+     * Following and guarding Hydes always come to help: that is the order. Wandering ones decide for themselves, by
+     * personality; staying ones hold their place.
+     */
     private boolean backsThePack() {
-        return followsOwner() || order == Order.WANDER && temper() != HydeResolve.Temper.CALM;
+        return followsOwner() || order == Order.WANDER && personality().volunteers(health());
     }
+
+    private float health() { return mob.getHealth() / mob.getMaxHealth(); }
+
+    /** How far it keeps after a foe while following, by personality, within a fifth of the standard either way. */
+    private double pursuitRange() { return 12 * Math.clamp(personality().pursuit, .85, 1.25); }
 
     /** What last hurt the nearest other Hyde of this owner. */
     private LivingEntity packAttacker(Player owner) {
@@ -285,10 +308,12 @@ public final class HydeBehaviour {
     public void ram(Player rider, double speed) {
         boolean bonded = bond.friendship() == CreatureBond.Friendship.BONDED;
         Vec3 direction = mob.getForward().multiply(1, 0, 1).normalize();
-        for (LivingEntity victim : mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(2.6),
-                target -> fairGame(target, rider) && inArc(target, direction, 2.6))) {
+        double reach = 2.6 * reach();
+        for (LivingEntity victim : mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(reach),
+                target -> fairGame(target, rider) && inArc(target, direction, reach))) {
             // The victim's own hurt cooldown keeps one pass from counting more than once.
-            float damage = (float)HydeAttack.damage(speed) * (bonded ? BONDED_CHARGE : 1);
+            // Strength is the traits' one multiplier, shared with the bite; the bond's bonus sits on top, once.
+            float damage = (float)(HydeAttack.damage(speed) * effort.tuning().strength()) * (bonded ? BONDED_CHARGE : 1);
             // Alight before the blow: what dies of it has to be burning for its meat to drop cooked.
             if (bonded) victim.igniteForSeconds(BONDED_BURN);
             if (!victim.hurt(mob.damageSources().mobAttack(mob), damage)) continue;
@@ -302,7 +327,7 @@ public final class HydeBehaviour {
     /** No client target, damage, or player hit list. */
     public boolean mountedHit(Player rider) {
         Vec3 direction = mob.getForward().multiply(1, 0, 1).normalize();
-        double reach = 2.65;
+        double reach = 2.65 * reach();
         var victim = mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(reach),
                 target -> fairGame(target, rider) && inArc(target, direction, reach)).stream()
                 .min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
@@ -315,18 +340,20 @@ public final class HydeBehaviour {
 
     public void tick(boolean strike) {
         following = null;
+        fighting = false;
         if (careDelay > 0) careDelay--;
         if (retreat > 0) retreat--;
-        if (young() && mob.owned() && --youth == 0) mob.refreshYouth();
         if (mob.isVehicle()) {
             wanderCenter = null;
+            foraging.cancel();
             activity = "ridden";
             prey = null;
             warning = 0;
             if (strike && mob.rider() != null && mob.mayRide(mob.rider())) mountedHit(mob.rider());
             if (mob.tickCount % 20 == 0 && mob.groundSpeed() > .1 && !effort.tired()) {
                 if (landmark == null) landmark = mob.blockPosition();
-                else if (!landmark.closerThan(mob.blockPosition(), 128)) {
+                // A curious one finds a new stretch of country worth sharing sooner.
+                else if (!landmark.closerThan(mob.blockPosition(), personality() == Personality.CURIOUS ? 96 : 128)) {
                     landmark = mob.blockPosition();
                     share(CreatureBond.Experience.EXPLORE);
                 }
@@ -353,6 +380,8 @@ public final class HydeBehaviour {
 
     public void recalled() {
         resetEncounter();
+        foraging.cancel();
+        curiosity = null;
         following = null;
         landmark = null;
         followPace = 0;
@@ -378,17 +407,27 @@ public final class HydeBehaviour {
             }
         }
         if (prey != null && owner != null && (helping ? menace(prey, owner) : hostile(prey, owner))
-                && mob.distanceToSqr(prey) < (helping ? PACK_RANGE * PACK_RANGE : order == Order.STAY ? 6 : 144)
-                && !effort.tired() && !(bond.friendship() == CreatureBond.Friendship.BONDED && mob.getHealth() < 15)) {
+                && mob.distanceToSqr(prey) < (helping ? PACK_RANGE * PACK_RANGE : order == Order.STAY ? 6 : pursuitRange() * pursuitRange())
+                && !effort.tired() && !(bond.friendship() == CreatureBond.Friendship.BONDED && mob.getHealth() < 15)
+                // A fight it picked while wandering is one it may also drop.
+                && !(order == Order.WANDER && health() < personality().retreatBelow)) {
             followPace = 0;
             fight(prey, strike);
             return;
         }
         prey = null;
-        if (order == Order.WANDER && !mob.isLeashed() && !mob.isPassenger() && !effort.tired() && !attack.active()) {
+        boolean roaming = order == Order.WANDER && !mob.isLeashed() && !mob.isPassenger();
+        // Only while wandering, only when the owner allows it, and never ahead of a threat (above). A bite in
+        // progress is part of the hunt, so it does not end it.
+        if (roaming && vitals.allowHunting() && !effort.tired() && foraging.tick(strike, companionGround)) {
+            activity = "forage_" + foraging.phase();
+            return;
+        }
+        if (roaming && !effort.tired() && !attack.active()) {
             wander();
             return;
         }
+        if (!roaming && foraging.active()) foraging.cancel();
         LivingEntity anchor = owner == null ? null : anchor(owner);
         // Two of them are wide: a packmate stops a little shorter of its leader than of its owner on foot.
         if (anchor != null && followsOwner() && mob.distanceToSqr(anchor) > (anchor == owner ? 9 : 16)
@@ -397,7 +436,7 @@ public final class HydeBehaviour {
             // Uneasy companions wait a little longer to break into a faster gait.
             double distance = mob.distanceTo(anchor) * (bond.friendship() == CreatureBond.Friendship.UNEASY ? .85 : 1);
             followPace = effort.tired() ? HydeLocomotion.WALK_SPEED
-                    : distance >= 16 ? effort.build().sprintSpeed * (mob.onRoad() ? HydeLocomotion.ROAD_SPRINT : 1)
+                    : distance >= 16 ? effort.tuning().sprintSpeed() * (mob.onRoad() ? HydeLocomotion.ROAD_SPRINT : 1)
                     : distance >= 8 ? HydeLocomotion.RUN_SPEED : distance >= 5 ? HydeLocomotion.WALK_SPEED : .12;
             catchUp(mob.distanceTo(anchor));
             activity = followPace > HydeLocomotion.RUN_SPEED ? "follow_sprint" : followPace == HydeLocomotion.RUN_SPEED
@@ -418,11 +457,11 @@ public final class HydeBehaviour {
                 burst = 0;
                 burstRest = BURST_REST;
             }
-        } else if (burstRest == 0 && distance >= BURST_FROM && mob.onGround() && !effort.tired()
-                && effort.reserve() > HydeEffort.CAPACITY / 2 && effort.spend(effort.build().chargeCost)) {
+        } else if (burstRest == 0 && distance >= BURST_FROM && mob.onGround() && !effort.tired() && HydeAge.charges(mob.ageTicks())
+                && effort.reserve() > effort.capacity() / 2 && effort.spend(effort.chargeCost())) {
             burst = BURST_TICKS;
         }
-        if (burst > 0) followPace = effort.build().sprintSpeed * HydeLocomotion.CHARGE_BOOST
+        if (burst > 0) followPace = effort.tuning().sprintSpeed() * HydeLocomotion.CHARGE_BOOST
                 * (mob.onRoad() ? HydeLocomotion.ROAD_CHARGE : 1);
     }
 
@@ -452,7 +491,7 @@ public final class HydeBehaviour {
 
     /** The owner is up there with a wall in the way, near enough to be worth climbing for. */
     private boolean wallBelow(LivingEntity owner) {
-        if (owner.getY() - mob.getY() < 2 || effort.tired() || effort.reserve() < HydeEffort.CAPACITY / 4
+        if (owner.getY() - mob.getY() < 2 || effort.tired() || effort.reserve() < effort.capacity() / 4
                 || mob.distanceToSqr(owner) > 48 * 48) return false;
         Vec3 from = mob.position().add(0, 1.2, 0);
         return mob.level().clip(new net.minecraft.world.level.ClipContext(from, new Vec3(owner.getX(), from.y, owner.getZ()),
@@ -474,8 +513,9 @@ public final class HydeBehaviour {
     }
 
     private void wander() {
-        activity = "wander";
+        activity = curiosity != null ? "investigate" : "wander";
         if (wanderCenter == null) wanderCenter = mob.blockPosition();
+        if (curiosity != null && investigate()) return;
         if (!mob.getNavigation().isDone() || wanderDelay-- > 0) return;
         Vec3 center = Vec3.atBottomCenterOf(wanderCenter);
         if (mob.distanceToSqr(center) >= 256) {
@@ -483,16 +523,51 @@ public final class HydeBehaviour {
             wanderDelay = 20;
             return;
         }
-        wanderDelay = 60 + mob.getRandom().nextInt(101);
+        double roam = personality().roam;
+        wanderDelay = (int)((60 + mob.getRandom().nextInt(101)) / roam);
+        if (personality() == Personality.CURIOUS && mob.getRandom().nextInt(3) == 0 && noticeSomething(center)) return;
         for (int i = 0; i < 4; i++) {
-            Vec3 point = net.minecraft.world.entity.ai.util.LandRandomPos.getPos(mob, 10, 4);
+            Vec3 point = net.minecraft.world.entity.ai.util.LandRandomPos.getPos(mob, (int)Math.round(10 * roam), 4);
             if (point != null && point.distanceToSqr(center) <= 256
                     && mob.getNavigation().moveTo(point.x, point.y, point.z, .35)) {
-                // The delay only counts down after arrival. Occasionally allow a longer rest.
-                if (mob.getRandom().nextInt(5) == 0) wanderDelay += 500;
+                // The delay only counts down after arrival. Occasionally allow a longer rest; a restless mind rests less.
+                if (mob.getRandom().nextInt(5) == 0) wanderDelay += (int)(500 / roam);
                 break;
             }
         }
+    }
+
+    /** What a curious Hyde has gone over to look at. */
+    private Entity curiosity;
+    private int curiosityTicks;
+
+    /** Something new nearby, inside its wandering ground and harmless: a dropped thing or a creature that is no threat. */
+    private boolean noticeSomething(Vec3 center) {
+        Player owner = mob.level().getPlayerByUUID(bond.owner());
+        curiosity = mob.level().getEntities(mob, mob.getBoundingBox().inflate(10, 4, 10), e -> e.isAlive()
+                        && e != owner && !(e instanceof Enemy) && e.position().distanceToSqr(center) <= 256
+                        && (e instanceof net.minecraft.world.entity.item.ItemEntity
+                        || e instanceof LivingEntity l && !(l instanceof HydeEntity) && !(l instanceof ArmorStand)))
+                .stream().min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
+        curiosityTicks = 200;
+        return curiosity != null && investigate();
+    }
+
+    /** Walks up to it and looks it over, then goes back to wandering. */
+    private boolean investigate() {
+        if (curiosity == null || !curiosity.isAlive() || --curiosityTicks <= 0) {
+            curiosity = null;
+            return false;
+        }
+        mob.getLookControl().setLookAt(curiosity, 30, 30);
+        if (mob.distanceToSqr(curiosity) > 9) {
+            if (mob.getNavigation().isDone() || mob.tickCount % 20 == 0)
+                mob.getNavigation().moveTo(curiosity.getX(), curiosity.getY(), curiosity.getZ(), .4);
+        } else {
+            mob.getNavigation().stop();
+            if (curiosityTicks > 60) curiosityTicks = 60; // a good look, then on its way
+        }
+        return true;
     }
 
     public HydeMovementState restPose(HydeMovementState state) {
@@ -562,6 +637,24 @@ public final class HydeBehaviour {
         poseTicks = 240 + mob.getRandom().nextInt(321);
     }
 
+    /** A companion forages around where it was told to wander, as far as it wanders. */
+    private final HydeForaging.Host companionGround = new HydeForaging.Host() {
+        @Override public void attack(LivingEntity target, boolean strike) { fight(target, strike); }
+        @Override public BlockPos range() { return wanderCenter != null ? wanderCenter : mob.blockPosition(); }
+        @Override public int leash() { return 16; }
+        @Override public int chaseTicks() { return wildlife.habitat().chaseTicks(); }
+    };
+
+    /** A wild one forages on its own ground and goes home after. */
+    private final HydeForaging.Host wildGround = new HydeForaging.Host() {
+        @Override public void attack(LivingEntity target, boolean strike) { fight(target, strike); }
+        @Override public BlockPos range() { return wildlife.home(); }
+        @Override public int leash() { return wildlife.leash(); }
+        @Override public int chaseTicks() { return wildlife.habitat().chaseTicks(); }
+        @Override public void chaseOver() { wildlife.lostQuarry(); }
+        @Override public void done() { wildlife.afterMeal(); }
+    };
+
     private void wild(boolean strike) {
         home = wildlife.home();
         int leash = wildlife.leash();
@@ -571,6 +664,14 @@ public final class HydeBehaviour {
         if (player != null && (!player.isAlive() || player.isCreative() || player.isSpectator()
                 || mob.distanceToSqr(player) > (guarding ? 400 : 225)
                 || !home.closerThan(player.blockPosition(), guarding ? 28 : 22) || safe)) player = null;
+        // A cautious young one bolts from a player who comes at it running: the approach has to be slow.
+        if (resolve.active() && player != null && personality() == Personality.CAUTIOUS && !resolve.submitted()
+                && player.isSprinting() && mob.distanceToSqr(player) < 64) {
+            tell(player, "spooked");
+            resetEncounter();
+            retreat = personality().calmDown;
+            return;
+        }
         if (resolve.active()) {
             resolve.tick(player != null);
             if (!resolve.active()) { resetEncounter(); return; }
@@ -594,42 +695,53 @@ public final class HydeBehaviour {
             player = threat;
             opponent = threat.getUUID();
             quarry = null;
-            warning = Math.max(6, temper().warning / 2);
+            warning = Math.max(6, personality().warning / 2);
             wildlife.rouse();
         } else if (guard != null && !(guard instanceof Player) && mob.canAttack(guard)) {
             fight(guard, strike);
             return;
         }
-        // Bold and wary ones go for Templars on their ground; calm ones only answer them.
-        if (!safe && !young() && !resolve.active() && !effort.tired() && temper() != HydeResolve.Temper.CALM
+        // Territorial ones go for Templars on their ground; calm and cautious ones only answer them.
+        if (!safe && !young() && !resolve.active() && !effort.tired() && personality().territorial()
                 && hunt(strike, TemplarEntity.class, templar -> home.closerThan(templar.blockPosition(), leash))) return;
+        // An aggressive one will not suffer any monster on its ground.
+        if (!safe && !young() && !resolve.active() && !effort.tired() && personality() == Personality.AGGRESSIVE
+                && health() >= personality().retreatBelow
+                && hunt(strike, Mob.class, foe -> foe instanceof Enemy && !(foe instanceof HydeEntity)
+                        && home.closerThan(foe.blockPosition(), leash))) return;
         if (player == null) {
-            if (opponent != null) resetEncounter();
+            if (opponent != null) {
+                resetEncounter();
+                // A calm one settles straight back down once the intruder has gone.
+                if (personality() == Personality.CALM) wildlife.unwind();
+            }
             // Players are looked for twice a second; a hunt already under way goes on every tick.
             boolean look = !safe && mob.tickCount % 10 == 0;
-            player = look ? mob.level().getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), temper().radius * wildlife.perception(),
+            player = look ? mob.level().getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), personality().alertRadius * wildlife.perception(),
                     EntitySelector.NO_CREATIVE_OR_SPECTATOR) : null;
             if (player == null || player.isCreative() || player.isSpectator() || !mob.hasLineOfSight(player)
                     || !home.closerThan(player.blockPosition(), 19)) {
                 // With nobody to mind, it hunts meat the way a wild wolf does, when hungry and on its own ground.
-                if (!safe && wildlife.hungry() && hunt(strike, Animal.class,
-                        animal -> prey(animal) && home.closerThan(animal.blockPosition(), leash))) return;
+                if (!safe && foraging.tick(strike, wildGround)) {
+                    activity = "forage_" + foraging.phase();
+                    return;
+                }
                 wildlife.idle();
                 activity = wildlife.activity().id();
                 return;
             }
             quarry = null;
             opponent = player.getUUID();
-            warning = temper().warning * 2;
+            warning = personality().warning * 2;
             wildlife.rouse();
-            if (young()) tell(player, "young", temper());
+            if (young()) tell(player, "young", personality());
         }
         // A cub with its mother near runs to her rather than standing its ground.
         if (young() && !resolve.active() && wildlife.seekMother(player)) {
             activity = "seek_mother";
             return;
         }
-        if (retreat > 0 || effort.tired() || mob.getHealth() < mob.getMaxHealth() * .25) {
+        if (retreat > 0 || effort.tired() || health() < personality().retreatBelow) {
             activity = "retreat";
             if (mob.tickCount % 15 == 0) {
                 Vec3 away = DefaultRandomPos.getPosAway(mob, 8, 4, player.position());
@@ -639,24 +751,37 @@ public final class HydeBehaviour {
             activity = "watch";
             if (warning > 0) warning--;
             mob.getLookControl().setLookAt(player, 30, 30);
-            mob.getNavigation().stop();
+            keepWatch(player);
         } else fight(player, strike);
     }
 
-    private static boolean prey(Animal animal) {
-        return animal.getType().is(ModTags.EntityTypes.HYDE_PREY) && !animal.hasCustomName() && !animal.isLeashed()
-                && !(animal instanceof OwnableEntity owned && owned.getOwnerUUID() != null);
+    /**
+     * While it warns: a cautious one keeps its distance, a curious one comes a little closer to see, the others stand.
+     * Only an adult on its own: a young one in a challenge stays put for the dodge.
+     */
+    private void keepWatch(Player player) {
+        var navigation = mob.getNavigation();
+        double distance = mob.distanceToSqr(player);
+        if (young() || resolve.active()) navigation.stop();
+        else if (personality() == Personality.CAUTIOUS && distance < 49) {
+            if (mob.tickCount % 10 == 0) {
+                Vec3 away = DefaultRandomPos.getPosAway(mob, 6, 3, player.position());
+                if (away != null) navigation.moveTo(away.x, away.y, away.z, .7);
+            }
+        } else if (personality() == Personality.CURIOUS && distance > 49) {
+            if (mob.tickCount % 10 == 0) navigation.moveTo(player, .45);
+        } else navigation.stop();
     }
 
     /** Keeps after the quarry it has, or looks for a new one of this kind twice a second. */
     private <T extends LivingEntity> boolean hunt(boolean strike, Class<T> kind, Predicate<T> wanted) {
         if (quarry != null && !quarry.isAlive() && !mob.owned()) {
             // A kill feeds it for a while: a wild Hyde does not empty its ground of game.
-            if (quarry.getLastHurtByMob() == mob) wildlife.fed();
-            else wildlife.lostQuarry();
+            wildlife.lostQuarry();
             quarry = null;
         }
-        if (quarry != null && (!quarry.isAlive() || mob.distanceToSqr(quarry) > HUNT_RANGE * HUNT_RANGE * 2.25)) {
+        double giveUp = HUNT_RANGE * 1.5 * personality().pursuit;
+        if (quarry != null && (!quarry.isAlive() || mob.distanceToSqr(quarry) > giveUp * giveUp)) {
             if (!mob.owned()) wildlife.lostQuarry();
             quarry = null;
         }
@@ -666,7 +791,7 @@ public final class HydeBehaviour {
                     .stream().min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
         }
         if (!kind.isInstance(quarry)) return false;
-        if (!mob.owned() && !wildlife.chasing()) {
+        if (!mob.owned() && !wildlife.chasing(personality().pursuit)) {
             quarry = null;
             return false;
         }
@@ -675,13 +800,26 @@ public final class HydeBehaviour {
     }
 
     private void fight(LivingEntity target, boolean strike) {
+        if (!HydeAge.fights(mob.ageTicks())) {
+            // A baby does not stand its ground: it gets away, to its mother when she is near.
+            activity = "flee";
+            attack.cancel();
+            if (mob.tickCount % 10 == 0) {
+                HydeEntity mother = wildlife.mother();
+                Vec3 away = mother != null ? mother.position() : DefaultRandomPos.getPosAway(mob, 10, 4, target.position());
+                if (away != null) mob.getNavigation().moveTo(away.x, away.y, away.z, 1.3);
+            }
+            return;
+        }
         activity = "fight";
+        fighting = true;
         if (strike && biteDirection != null) {
             // The taming challenge stays a duel: only a bite aimed at a mob sweeps.
             // On its own it stays choosy: only foes are swept along.
             Player owner = mob.owned() ? mob.level().getPlayerByUUID(bond.owner()) : null;
-            if (target instanceof Mob) sweep(target, biteDirection, 2.7, other -> hostile(other, owner));
-            if (inArc(target, biteDirection, 2.7)) {
+            double reach = 2.7 * reach();
+            if (target instanceof Mob) sweep(target, biteDirection, reach, other -> hostile(other, owner));
+            if (inArc(target, biteDirection, reach)) {
                 if (mob.doHurtTarget(target) && !target.isAlive() && mob.owned()) share(CreatureBond.Experience.DEFEND);
             } else if (target instanceof Player player && mob.hasLineOfSight(player)
                     && mob.distanceToSqr(player) < 36 && resolve.evade(player.getUUID())) {
@@ -695,13 +833,13 @@ public final class HydeBehaviour {
         }
         if (attack.biting()) return;
         mob.getLookControl().setLookAt(target, 40, 40);
-        if (mob.distanceToSqr(target) > 5.29) {
+        if (mob.distanceToSqr(target) > 5.29 * reach() * reach()) {
             // Wild, after game: a burst of speed when it is getting away. Players and owners' foes get the steady pace.
             double pace = !mob.owned() && !(target instanceof Player) ? wildlife.chaseSpeed(mob.distanceTo(target)) : 1.15;
             if (mob.tickCount % 6 == 0 || wildlife.bursting()) mob.getNavigation().moveTo(target, pace);
         } else {
             mob.getNavigation().stop();
-            if (mob.hasLineOfSight(target) && attack.startBite(effort)) {
+            if (mob.hasLineOfSight(target) && attack.startBite(effort, personality().attackRecovery)) {
                 biteDirection = target.position().subtract(mob.position()).multiply(1, 0, 1).normalize();
                 mob.lookAt(target, 180, 30);
             }
@@ -712,8 +850,8 @@ public final class HydeBehaviour {
     public boolean engaged() { return true; }
 
     public void save(CompoundTag tag) {
-        tag.putInt("HydeYouth", youth);
-        tag.putString("HydeTemper", temper().name());
+        // Older versions read this; the personality itself lives with the traits (see HydeEntity).
+        tag.putString("HydeTemper", personality().legacyName());
         tag.putString("HydeOrder", order.name());
         if (wanderCenter != null) tag.putLong("HydeWanderCenter", wanderCenter.asLong());
         tag.putInt("HydeCare", careDelay);
@@ -723,8 +861,6 @@ public final class HydeBehaviour {
         if (landmark != null) tag.putLong("HydeLandmark", landmark.asLong());
     }
     public void load(CompoundTag tag) {
-        youth = Math.clamp(tag.getInt("HydeYouth"), 0, MATURITY);
-        temper = HydeResolve.Temper.read(tag.getString("HydeTemper"), mob.getUUID());
         careDelay = Math.clamp(tag.getInt("HydeCare"), 0, 200);
         inPack = tag.getBoolean("HydePack");
         leader = tag.hasUUID("HydeLeader") ? tag.getUUID("HydeLeader") : null;

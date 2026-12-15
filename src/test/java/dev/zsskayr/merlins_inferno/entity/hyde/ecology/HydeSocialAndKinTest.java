@@ -21,7 +21,7 @@ class HydeSocialAndKinTest {
         assertEquals(.22, counts.get(HydeSocial.SOLITARY_JUVENILE) / (double) n, .015);
         assertEquals(.20, counts.get(HydeSocial.MOTHER_AND_OFFSPRING) / (double) n, .015);
         assertEquals(.08, counts.get(HydeSocial.BREEDING_PAIR) / (double) n, .01);
-        assertNull(counts.get(HydeSocial.FAMILY), "a family is born, never rolled");
+        assertNull(counts.get(HydeSocial.FAMILY), "a configuration without weight is never rolled");
     }
 
     @Test
@@ -48,6 +48,15 @@ class HydeSocialAndKinTest {
         var pair = HydeSocial.BREEDING_PAIR.members(random, 1);
         assertEquals(2, pair.size());
         assertNotEquals(pair.get(0).sex(), pair.get(1).sex(), "a breeding pair is one female and one male");
+        var family = HydeSocial.FAMILY.members(random, 1);
+        assertEquals(4, family.size(), "a pair and twins");
+        assertEquals(2, family.stream().filter(m -> m.role() == Role.MATE).count());
+        assertTrue(family.stream().skip(2).allMatch(HydeSocial.Member::young));
+        assertEquals(3, HydeSocial.FAMILY.members(random, 0).size(), "a pair and one cub");
+        var pack = HydeSocial.PACK.members(random, 1);
+        assertEquals(4, pack.size(), "a pack is the pair, a grown offspring and one cub");
+        assertEquals(1, pack.stream().filter(m -> m.role() == Role.ADULT).count());
+        assertEquals(1, pack.stream().filter(HydeSocial.Member::young).count());
         assertTrue(HydeSocial.SOLITARY_JUVENILE.members(random, 1).get(0).young());
         assertFalse(HydeSocial.SOLITARY_ADULT.members(random, 1).get(0).young());
     }
@@ -115,5 +124,28 @@ class HydeSocialAndKinTest {
         assertEquals(a.sex(self), b.sex(self));
         assertEquals(Role.WANDERER, a.role());
         assertFalse(a.resident());
+    }
+
+    @Test
+    void aSingleResidentWaitsForTheOtherSex() {
+        UUID mother = UUID.randomUUID(), widower = UUID.randomUUID(), gone = UUID.randomUUID();
+        var lone = HydeSocial.opening(java.util.List.of(new HydeSocial.Adult(mother, Sex.FEMALE, null, true)));
+        assertEquals(new HydeSocial.Opening(mother, Sex.MALE), lone, "a mother alone waits for a male");
+        var widowed = HydeSocial.opening(java.util.List.of(new HydeSocial.Adult(widower, Sex.MALE, gone, true)));
+        assertEquals(Sex.FEMALE, widowed.wanted(), "a mate that died or left no longer counts");
+        assertNull(HydeSocial.opening(java.util.List.of()), "an empty den is for settlers, not for a mate");
+    }
+
+    @Test
+    void aPairOrAMixedHouseholdTakesNoMate() {
+        UUID f = UUID.randomUUID(), m = UUID.randomUUID(), son = UUID.randomUUID(), daughter = UUID.randomUUID();
+        assertNull(HydeSocial.opening(java.util.List.of(new HydeSocial.Adult(f, Sex.FEMALE, m, true),
+                new HydeSocial.Adult(m, Sex.MALE, f, true), new HydeSocial.Adult(son, Sex.MALE, null, false))),
+                "a pack with its pair is complete");
+        assertNull(HydeSocial.opening(java.util.List.of(new HydeSocial.Adult(f, Sex.FEMALE, m, true),
+                new HydeSocial.Adult(son, Sex.MALE, null, false))), "a widow and her grown son are never paired, nor joined");
+        var withDaughter = HydeSocial.opening(java.util.List.of(new HydeSocial.Adult(daughter, Sex.FEMALE, null, false),
+                new HydeSocial.Adult(f, Sex.FEMALE, null, true)));
+        assertEquals(new HydeSocial.Opening(f, Sex.MALE), withDaughter, "the parent of the place is paired before her young");
     }
 }

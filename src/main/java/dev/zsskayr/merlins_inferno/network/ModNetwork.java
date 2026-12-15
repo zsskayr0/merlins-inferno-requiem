@@ -23,6 +23,12 @@ public final class ModNetwork {
                     if (player.level().getEntity(payload.entityId()) instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity hyde)
                         hyde.receiveOrder(player, payload.choice());
                 }));
+        event.registrar(PROTOCOL).playToServer(HydeHuntingPayload.TYPE, HydeHuntingPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    var player = context.player();
+                    if (player.level().getEntity(payload.entityId()) instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity hyde)
+                        hyde.requestHunting(player, payload.allow());
+                }));
         event.registrar(PROTOCOL).playToClient(HydePackPayload.TYPE, HydePackPayload.CODEC,
                 (payload, context) -> HydePackPayload.received = payload.entries());
         event.registrar(PROTOCOL).playToServer(HydeInputPayload.TYPE, HydeInputPayload.CODEC,

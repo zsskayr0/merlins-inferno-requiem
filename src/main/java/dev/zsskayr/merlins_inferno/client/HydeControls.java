@@ -3,10 +3,15 @@ package dev.zsskayr.merlins_inferno.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeCruise;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeCruise.Gait;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeInputBuffer;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeMovementState;
 import dev.zsskayr.merlins_inferno.network.HydeInputPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import java.util.Locale;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -59,9 +64,10 @@ public final class HydeControls {
             InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_RIGHT, "key.categories.merlins_inferno.hyde");
     public static final KeyMapping GLIDE = key("glide", GLFW.GLFW_KEY_UNKNOWN);
     public static final KeyMapping CHARGE = key("ram", GLFW.GLFW_KEY_V);
+    public static final KeyMapping CRUISE = key("cruise", GLFW.GLFW_KEY_CAPS_LOCK);
     public static final KeyMapping CHASE = new KeyMapping("key.merlins_inferno.hyde_chase", Chasing.INSTANCE,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, "key.categories.merlins_inferno.hyde");
-    private static final KeyMapping[] KEYS = {DISMOUNT, DRIFT, SPRINT, WALK, BRAKE, BITE, FREE_LOOK, GLIDE, CHARGE, CHASE};
+    private static final KeyMapping[] KEYS = {DISMOUNT, DRIFT, SPRINT, WALK, BRAKE, BITE, FREE_LOOK, GLIDE, CHARGE, CHASE, CRUISE};
     private static final int HOLD_TICKS = 10;
     private static int heldTicks;
     private static HydeEntity mount;
@@ -69,6 +75,9 @@ public final class HydeControls {
     private static final int SPRINT_HOLD_TICKS = 4;
     private static int sprintTicks;
     private static boolean running;
+    /** Kept while menus are open; only leaving the saddle, the key or braking ends it. */
+    private static HydeCruise cruise;
+    private static HydeEntity cruising;
 
     private HydeControls() {}
     private static KeyMapping key(String name, int code) {
@@ -118,6 +127,7 @@ public final class HydeControls {
                 drainClicks(key);
             }
         }
+        if (mc.player == null || mc.player.getVehicle() != cruising) cruise = null;
         if (mc.player == null || !(mc.player.getVehicle() instanceof HydeEntity hyde)) return;
         // Open menus send neutral intent, so a held input cannot keep accelerating in the background.
         float forward = active ? (mc.options.keyUp.isDown() ? 1 : 0) - (mc.options.keyDown.isDown() ? 1 : 0) : 0;
@@ -133,16 +143,62 @@ public final class HydeControls {
         sprintTicks = held && !swimming ? sprintTicks + 1 : 0;
         running = active && !swimming && forward > 0 && !BRAKE.isDown() && (running || tapped);
         boolean sprinting = swimming ? tapped : running && sprintTicks >= SPRINT_HOLD_TICKS;
-        int flags = !active ? HydeInputBuffer.CANCEL : (sprinting ? 1 : 0) | (DRIFT.isDown() ? 2 : 0)
-                | (BRAKE.isDown() ? 4 : 0) | (jump ? 8 : 0)
-                | ((GLIDE.isUnbound() ? jump : drainClicks(GLIDE) || GLIDE.isDown()) ? 16 : 0)
-                | (bite ? HydeInputBuffer.BITE : 0) | (CHARGE.isDown() ? HydeInputBuffer.CHARGE : 0)
-                | (FREE_LOOK.isDown() ? HydeInputBuffer.FREE_LOOK : 0)
-                | (running ? HydeInputBuffer.RUN : 0);
+        boolean walking = WALK.isDown() && !running && !swimming;
+        boolean charging = active && CHARGE.isDown();
+        if (drainClicks(CRUISE) && active) {
+            Gait gait = cruise != null ? null : charging ? Gait.CHARGE : sprinting ? Gait.SPRINT : running ? Gait.RUN
+                    : forward > 0 ? walking ? Gait.WALK : Gait.TROT : coasting(hyde.movementState());
+            cruise = gait == null ? null : new HydeCruise(gait);
+            cruising = hyde;
+            announce(mc, gait);
+        } else if (cruise != null && active && (mc.options.keyDown.isDown() || BRAKE.isDown())) {
+            cruise = null;
+            announce(mc, null);
+        }
+        boolean run = running;
+        // A menu does not interrupt the cruise: the Hyde keeps its pace while the profile or inventory is open.
+        if (cruise != null) {
+            Gait gait = cruise.tick(hyde.mountStamina(), hyde.mountExhausted());
+            if (gait == null) {
+                forward = strafe = 0;
+                run = sprinting = charging = false;
+            } else {
+                forward = 1;
+                run |= !swimming && gait.ordinal() >= Gait.RUN.ordinal();
+                sprinting |= gait.ordinal() >= Gait.SPRINT.ordinal();
+                charging |= gait == Gait.CHARGE;
+                walking = gait == Gait.WALK && !run && !swimming;
+            }
+        }
+        boolean cruiseOnly = !active && cruise != null;
+        int flags = !active && !cruiseOnly ? HydeInputBuffer.CANCEL : (sprinting ? 1 : 0)
+                | (active && DRIFT.isDown() ? 2 : 0) | (active && BRAKE.isDown() ? 4 : 0) | (active && jump ? 8 : 0)
+                | (active && (GLIDE.isUnbound() ? jump : drainClicks(GLIDE) || GLIDE.isDown()) ? 16 : 0)
+                | (active && bite ? HydeInputBuffer.BITE : 0) | (charging ? HydeInputBuffer.CHARGE : 0)
+                | (active && FREE_LOOK.isDown() ? HydeInputBuffer.FREE_LOOK : 0)
+                | (run ? HydeInputBuffer.RUN : 0);
         // Walking is the trot pushed half way: 3 blocks a second. A run or a sprint ignores the key.
-        float pace = WALK.isDown() && !running && !swimming ? .5F : 1F;
+        float pace = walking ? .5F : 1F;
         PacketDistributor.sendToServer(new HydeInputPayload(forward * pace, strafe * pace, mc.player.getYRot(), flags));
     }
+    /** The pace still being carried when no movement key is down. */
+    private static Gait coasting(HydeMovementState state) {
+        return switch (state) {
+            case WALK -> Gait.WALK;
+            case TROT -> Gait.TROT;
+            case RUN -> Gait.RUN;
+            case SPRINT -> Gait.SPRINT;
+            case CHARGE -> Gait.CHARGE;
+            default -> null;
+        };
+    }
+
+    private static void announce(Minecraft mc, Gait gait) {
+        String key = "message.merlins_inferno.hyde.cruise_";
+        mc.gui.setOverlayMessage(gait == null ? Component.translatable(key + "off") : Component.translatable(key + "on",
+                Component.translatable(key + gait.name().toLowerCase(Locale.ROOT))), false);
+    }
+
     @SubscribeEvent static void camera(ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || event.getCamera().getEntity() != mc.player) return;

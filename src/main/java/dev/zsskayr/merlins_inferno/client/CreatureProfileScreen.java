@@ -1,7 +1,10 @@
 package dev.zsskayr.merlins_inferno.client;
 
-import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureStat;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeAttack;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeEffort;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion.Jump;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeTuning;
 import dev.zsskayr.merlins_inferno.network.HydeOrderPayload;
 import dev.zsskayr.merlins_inferno.network.ProfileRequest;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -12,17 +15,23 @@ import dev.zsskayr.merlins_inferno.menu.CreatureProfileMenu;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 public final class CreatureProfileScreen extends AbstractContainerScreen<CreatureProfileMenu> {
-    private static final int W = 400, H = 272;
+    private static final int W = 448, H = 280;
     private final MountMotion motion = new MountMotion();
     private final long opened = Util.getMillis();
     private long changed, closing;
-    private float scale, yaw = 39, zoom = 1, targetYaw=39, targetZoom=1;
+    private static final float DEFAULT_YAW = 40;
+    private float scale, yaw = DEFAULT_YAW, zoom = 1, targetYaw=DEFAULT_YAW, targetZoom=1;
+    /** Degrees; zero is level with the creature, negative looks down on it. */
+    private float pitch, targetPitch;
     private String tip;
-    private int editRight;
+    /** Where the clickable name sits: the identity block on the profile page, the top left on the others. */
+    private int editLeft, editTop, editRight;
     private long lastFrame;
     private final boolean[] equipped=new boolean[2];
     private int page;
@@ -41,7 +50,8 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
 
     @Override protected void init() {
         super.init();
-        scale = Math.min(1.25f,Math.min(width / (W+64f),height / (H+54f)));
+        // 1 keeps items the size of the player's GUI scale; only a window too small for the panel shrinks it.
+        scale = Math.min(1f,Math.min(width / (W+64f),height / (H+54f)));
         leftPos = topPos = 0;
     }
 
@@ -75,9 +85,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         g.pose().translate((width-W*scale)/2,(height-H*scale)/2,0);
         g.pose().scale(scale,scale,1);
         tip=null;
-        a.panel(0,0,W,H,0xff201d21,0xf4111014);
-        a.rule(5,1,W-10,0xff968276);
-        a.rule(5,H-2,W-10,0xff685950);
+        a.frame(15,W-15,H);
         header(a,h);
         float enter=1-weight*(1-MountMotion.unit((now-changed)/150f));
         var body=new ProfileArt(g,font,a.mx,a.my,alpha*enter);
@@ -85,28 +93,23 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         else {
             g.pose().pushPose();
             g.pose().translate(24,22,0);
-            g.pose().scale(.76f,.84f,1);
-            var secondary=new ProfileArt(g,font,(a.mx-24)/.76,(a.my-22)/.84,alpha*enter);
+            g.pose().scale(.84f,.84f,1);
+            var secondary=new ProfileArt(g,font,(a.mx-24)/.84,(a.my-22)/.84,alpha*enter);
             if(page==1) attributes(secondary,h);
             else behavior(secondary,h);
             g.pose().popPose();
         }
         for(int i=0;i<TABS.length;i++){
-            int top=53+i*28;
-            boolean active=page==i, hover=a.over(0,top,27,28);
+            int top=48+i*35;
+            boolean active=page==i, hover=a.over(-18,top,33,30);
             int shade=active?GOLD:hover?INK:MUTED;
-            a.panel(0,top,27,28,active?GOLD:hover?MUTED:0xff493e39,active?0xff39291a:0xff1b191b);
-            if(active) {
-                a.rule(1,top+1,25,0xffffd387);
-                a.rule(1,top+26,25,0xffcd8a37);
-            }
-            float k=(active?1.52f:1.36f)*(active?.9f+.1f*enter:1);
-            g.pose().pushPose();
-            g.pose().translate(13.5f-4.5f*k,top+14-4.5f*k,0);
-            g.pose().scale(k,k,1);
-            if(i==0)a.mark(Mark.PAW,0,0,.72f);
-            else a.glyph(i==1?1:3,0,0,shade);
-            g.pose().popPose();
+            int length=active?34+Math.round(4*enter):hover?35:32;
+            a.bookmark(top,length,active,hover);
+            a.icon(switch(i) {
+                case 0 -> Mark.PROFILE;
+                case 1 -> Mark.ATTRIBUTES;
+                default -> Mark.BEHAVIOR;
+            },18-length/2,top+15,active?18:16,shade);
             if(hover)tip=TABS[i];
         }
         if(page==0)super.render(g,(int)Math.floor(a.mx),(int)Math.floor(a.my),dt);
@@ -117,40 +120,54 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     }
 
     private void header(ProfileArt a,HydeEntity h) {
-        a.mark(menu.sex().equals("Female")?Mark.FEMALE:Mark.MALE,41,9,1.05f);
+        if(page!=0)name(a,h,47,11,21,257);
+        a.panel(391,7,17,17,0xff685951,0xff171519);
+        a.icon(Mark.INVENTORY,400,16,13,a.over(391,7,17,17)?GOLD:MUTED);
+        if(a.over(391,7,17,17))tip="Inventory";
+        a.panel(411,7,17,17,0xff685951,0xff171519);
+        a.icon(Mark.CLOSE,420,16,13,a.over(411,7,17,17)?GOLD:MUTED);
+    }
+
+    /** Sex mark, name and pencil; returns where the pencil ends. */
+    private int name(ProfileArt a,HydeEntity h,int x,int y,int size,int room) {
+        boolean female=menu.sex().equals("Female");
+        a.icon(female?Mark.FEMALE:Mark.MALE,x,y+size/4,size*3/4,female?0xffd96373:0xff83b9dc);
         String name=editing!=null?editing+"|":h.hasCustomName()?h.getCustomName().getString():h.getType().getDescription().getString();
-        a.text(name,58,8,21,editing==null?INK:GOLD,false,257);
-        int pen=64+Math.min(257,font.width(Component.literal(name).withStyle(st->st.withFont(ROMAN)))*21/16);
-        editRight=pen+12;
-        boolean hover=a.over(56,4,editRight-56,22);
-        a.glyph(4,pen,12,hover?GOLD:MUTED);
+        int left=x+size/2+1;
+        a.text(name,left,y,size,editing==null?INK:GOLD,false,room);
+        int pen=left+6+Math.min(room,font.width(Component.literal(name).withStyle(st->st.withFont(ROMAN)))*size/16);
+        editLeft=x-size/2;
+        editTop=y-7*size/21;
+        editRight=pen+size/2+1;
+        boolean hover=a.over(editLeft,editTop,editRight-editLeft,size+1);
+        a.icon(Mark.EDIT,pen,y+size/4,size*3/5,hover?GOLD:MUTED);
         if(hover)tip=editing==null?"Rename":"Enter to save · Esc to cancel";
-        a.panel(378,5,17,17,0xff685951,0xff171519);
-        int color=a.tint(a.over(378,5,17,17)?GOLD:MUTED);
-        for(int i=-4;i<=4;i++){
-            a.g.fill(386+i,13+i,388+i,15+i,color);
-            a.g.fill(386-i,13+i,388-i,15+i,color);
-        }
+        return editRight;
     }
 
     private void profile(ProfileArt a,HydeEntity h,long now,float weight) {
-        a.bevel(30,28,194,141,0xff161519);
-        for(int y=-6;y<=6;y++){
-            int r=65-y*y;
-            a.g.fill(127-r,145+y,127+r,146+y,a.tint(0x89060509));
+        boolean basalt=h.phenotype()==dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype.BASALT;
+        a.bevel(26,28,202,141,basalt?0xff32323a:0xff1d1c21);
+        if(basalt){
+            for(int i=0;i<9;i++){
+                int inset=5+i*5;
+                a.g.fill(26+inset,28+inset,228-inset,156-i*2,a.tint(0x08787988));
+            }
         }
+        for(int y=0;y<44;y++)a.g.fill(29,122+y,225,123+y,a.tint(((44-Math.abs(20-y)*2)<<24)|0x635047));
         float ease=weight==0?1:1-(float)Math.exp(-Math.min(250,now-lastFrame)/65f);
         lastFrame=now;
         zoom+=(targetZoom-zoom)*ease;
         yaw+=(targetYaw-yaw)*ease;
-        a.model(h,yaw,zoom*(.96f+.04f*a.opacity));
+        pitch+=(targetPitch-pitch)*ease;
+        a.model(h,yaw,pitch,zoom*(.96f+.04f*a.opacity),basalt);
         a.panel(36,147,18,17,0xff5a4d46,0xe51a181a);
-        a.mark(Mark.TURN,39,152,1);
+        a.icon(Mark.TURN,45,155,14,a.over(36,147,18,17)?GOLD:MUTED);
         a.panel(201,147,18,17,0xff5a4d46,0xe51a181a);
-        a.mark(Mark.EXPAND,205,151,1);
+        a.icon(Mark.EXPAND,210,155,14,a.over(201,147,18,17)?GOLD:MUTED);
         if(a.over(36,147,18,17))tip="Reset view";
         if(a.over(201,147,18,17))tip="Toggle zoom · Scroll to adjust";
-        a.bevel(30,172,194,98,0xff100f12);
+        a.bevel(26,173,202,98,0xff100f12);
         for(var slot:menu.slots){
             int x=slot.x,y=slot.y;
             boolean hover=a.over(x-1,y-1,18,18);
@@ -163,15 +180,10 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
                 boolean flash=weight>0 && now-equipTime[slot.index]<200;
                 a.panel(x-4,y-4,24,24,hover||flash?INK:worn?GOLD:0xff79685a,flash?0xff483321:0xff151318);
                 if(!worn){
-                    if(slot.index==CreatureProfileMenu.SADDLE_SLOT)a.mark(Mark.SADDLE,x+1,y+3,1.1f);
-                    else {
-                        a.g.pose().pushPose();
-                        a.g.pose().translate(x+1,y+1,0);
-                        a.g.pose().scale(1.5f,1.5f,1);
-                        a.glyph(2,0,0,MUTED);
-                        a.g.pose().popPose();
-                    }
-                    if(hover)tip=menu.youthSeconds()>0?"Adults only":slot.index==0?"Hyde armor":"Hyde saddle";
+                    a.icon(slot.index==CreatureProfileMenu.SADDLE_SLOT?Mark.SADDLE:Mark.ARMOR,
+                            x+8,y+8,16,hover?INK:MUTED);
+                    if(hover)tip=slot.index==0?(menu.armorYouthSeconds()>0?"From Young Adult":"Hyde armor")
+                            :menu.youthSeconds()>0?"From Teen":"Hyde saddle";
                 }
             }else{
                 a.g.fill(x-2,y-2,x+19,y+19,a.tint(0xff564d4b));
@@ -179,100 +191,166 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
                 a.g.fill(x-1,y-1,x+18,y,a.tint(0xff121116));
             }
         }
-        a.bevel(229,29,165,46,0xff181619);
-        a.mark(Mark.HEAD,239,40,1.52f);
-        a.g.fill(268,36,269,68,a.tint(0xff69574d));
-        a.label(h.getType().getDescription().getString(),277,34,70);
-        a.text(title(h.phenotype())+" Phenotype · "+(menu.youthSeconds()>0?"Young":"Adult"),277,47,10,MUTED,true,111);
-        a.text(title(h.friendship()),277,60,11,GOLD,true,42);
-        for(int i=0;i<5;i++){
-            boolean lit=i<=h.friendship().ordinal();
-            int x=327+13*i;
-            for(int d=-4;d<=4;d++){
-                int w=4-Math.abs(d);
-                a.g.fill(x-w,64+d,x+w+1,65+d,a.tint(lit?GOLD:0xff8c7a6d));
-                if(w>0)a.g.fill(x-w+1,64+d,x+w,65+d,a.tint(lit?(d<0||motion.bond*weight>.5f?0xffffdf96:0xffd19b52):0xff181519));
-            }
+        a.icon(Mark.HEAD,261,52,26,MUTED);
+        a.g.fill(285,36,286,68,a.tint(0xff69574d));
+        int end=name(a,h,302,39,15,h.hasCustomName()?70:100);
+        // Only a named Hyde needs the species beside it.
+        if(h.hasCustomName() && editing==null)a.text(h.getType().getDescription().getString(),end+4,42,11,MUTED,false,430-end);
+        a.text(title(h.phenotype())+" Phenotype · "+net.minecraft.network.chat.Component.translatable(h.ageStage().translationKey())
+                .getString(),298,56,10,MUTED,true,111);
+        if(a.over(298,55,130,11)){
+            int days=(int)Math.floor(h.ageDays()), grown=(int)Math.floor(h.growthProgress()*100);
+            tip=days+(days==1?" day old":" days old")+" · "+(grown>=100?"fully grown":grown+"% grown");
         }
-        if(a.over(275,56,115,17))tip=h.friendship().ordinal()==4?"Bonded":menu.bondProgress();
-        a.bevel(229,80,165,82,0xff19171a);
-        resource(a,"Health",motion.health,(int)Math.ceil(h.getHealth()),(int)h.getMaxHealth(),91);
-        resource(a,"Stamina",motion.stamina,h.mountStamina(),h.mountMaxStamina(),127);
-        a.rule(235,171,70,0xff856e5c);
-        a.rule(318,171,70,0xff856e5c);
+        resource(a,"Health",motion.health,(int)Math.ceil(h.getHealth()),(int)h.getMaxHealth(),85);
+        resource(a,"Stamina",motion.stamina,h.mountStamina(),h.mountMaxStamina(),110);
+        hunger(a,h.hungerShown(),135);
+        a.rule(245,171,85,0xff856e5c);
+        a.rule(344,171,85,0xff856e5c);
         for(int d=-3;d<=3;d++){
             int w=3-Math.abs(d);
-            a.g.fill(311-w,171+d,312-w,172+d,a.tint(MUTED));
-            a.g.fill(311+w,171+d,312+w,172+d,a.tint(MUTED));
+            a.g.fill(337-w,171+d,338-w,172+d,a.tint(MUTED));
+            a.g.fill(337+w,171+d,338+w,172+d,a.tint(MUTED));
         }
-        a.bevel(229,181,165,84,0xff171618);
-        feature(a,190,"Personality",title(menu.temper),Mark.MASK,switch(menu.temper){
-            case BOLD -> new String[]{"Spots strangers","from farther away.","Warns briefly."};
-            case WARY -> new String[]{"Lets strangers","come closer before","a longer warning."};
-            case CALM -> new String[]{"Avoids pack fights","while wandering."};
-        });
-        a.rule(234,222,155,0xff665752);
-        feature(a,231,"Build",title(menu.build),Mark.PAW,switch(menu.build){
-            case LIGHTFOOTED -> new String[]{"Faster sprint.","A full jump costs","less stamina."};
-            case POWERFUL -> new String[]{"Charges use less","stamina. Slower","at a sprint."};
-            case BALANCED -> new String[]{"Moderate sprint","speed and jump","cost."};
-        });
+        a.icon(Mark.MASK,258,202,17,MUTED);
+        a.text("Personality",273,197,11,INK,false,55);
+        a.g.fill(332,191,333,214,a.tint(0xff584d48));
+        a.text(Component.translatable(h.personality().translationKey()).getString(),343,197,13,GOLD,true,84);
+        a.rule(244,222,186,0xff665752);
+        bond(a,h);
     }
 
-    private void feature(ProfileArt a,int y,String category,String name,Mark icon,String[] lines){
-        a.mark(icon,237,y+4,1.12f);
-        a.text(category,258,y+1,11,INK,false,48);
-        a.text(name,258,y+15,11,GOLD,true,49);
-        a.g.fill(310,y+1,311,y+24,a.tint(0xff584d48));
-        for(int i=0;i<lines.length;i++)a.text(lines[i],317,y+i*10,9.5f,0xffd5c9bc,false,71);
+    private void bond(ProfileArt a,HydeEntity h){
+        a.icon(Mark.BUILD,258,244,17,MUTED);
+        a.text(title(h.friendship()),273,242,11,GOLD,true,55);
+        a.g.fill(332,233,333,256,a.tint(0xff584d48));
+        for(int i=0;i<5;i++){
+            boolean lit=i<=h.friendship().ordinal();
+            int x=348+16*i;
+            for(int d=-4;d<=4;d++){
+                int w=4-Math.abs(d);
+                a.g.fill(x-w,244+d,x+w+1,245+d,a.tint(lit?GOLD:0xff8c7a6d));
+                if(w>0)a.g.fill(x-w+1,244+d,x+w,245+d,a.tint(lit?(d<0||motion.bond*MountHudConfig.MOTION.get()>.5?0xffffdf96:0xffd19b52):0xff181519));
+            }
+        }
+        if(a.over(240,232,194,26))tip=h.friendship().ordinal()==4?"Bonded":menu.bondProgress();
     }
+
+    private static String signed(double n){ return (n>0?"+":n<0?"\u2212":"")+number(Math.abs(n)); }
+
 
     private void resource(ProfileArt a,String name,MountMotion.Meter m,int value,int max,int y) {
-        a.mark(m.life?Mark.HEART:Mark.BOLT,239,y+4,1.25f);
-        a.text(name,261,y,12,INK,false,57);
-        a.text(""+value,342,y,12,INK,false,20);
-        a.text("/ "+max,363,y+1,11,MUTED,true,26);
+        heading(a,m.life?Mark.HEART:Mark.BOLT,m.life?0xffed8776:0xfff2bc61,name,value,max,y);
         a.g.pose().pushPose();
-        a.g.pose().translate(261,y+14,0);
-        a.g.pose().scale(.96f,.74f,1);
+        a.g.pose().translate(276,y+13,0);
+        a.g.pose().scale(1.16f,.74f,1);
         a.meter(m,0,0);
         a.g.pose().popPose();
     }
 
+    private void hunger(ProfileArt a,int value,int y) {
+        heading(a,Mark.HUNGER,0xffb88462,"Hunger",value,100,y);
+        a.g.pose().pushPose();
+        a.g.pose().translate(276,y+13,0);
+        a.g.pose().scale(1.16f,.74f,1);
+        a.gauge(value/100f,0,0);
+        a.g.pose().popPose();
+    }
+
+    private static void heading(ProfileArt a,Mark mark,int color,String name,int value,int max,int y) {
+        a.icon(mark,259,y+11,18,color);
+        a.text(name,276,y+3,12,INK,false,57);
+        a.text(""+value,373,y+3,12,INK,false,20);
+        a.text("/ "+max,397,y+4,11,MUTED,true,26);
+    }
+
+    /**
+     * One reading: the species' base, what the traits make of it, and the value in play. Anything between the traits'
+     * value and the final one (armor, age, the bond, effects) is shown as "other", so every modifier has a source.
+     */
+    private record Reading(String label,CreatureStat stat,double base,double traited,double total,
+                           java.util.function.DoubleFunction<String> format){}
+
+    private static Reading reading(String label,CreatureStat stat,HydeTuning tuning,double base,double total,
+                                   java.util.function.DoubleFunction<String> format){
+        return new Reading(label,stat,base,stat==null?base:tuning.sheet().apply(stat,base),total,format);
+    }
+
     private void attributes(ProfileArt a,HydeEntity h) {
+        var t=h.tuning();
         a.card(12,57,232,155);
         a.card(252,57,236,155);
-        a.text("Condition",24,70,15,GOLD,false,195);
-        a.text(title(menu.build)+"   ·   Movement",265,70,15,GOLD,false,209);
-        stat(a,24,94,"Maximum health",""+(int)h.getMaxHealth());
-        stat(a,24,116,"Maximum stamina",""+h.mountMaxStamina());
-        stat(a,24,138,"Armor",""+h.getArmorValue());
-        stat(a,24,160,"Attack damage",number(h.getAttributeValue(Attributes.ATTACK_DAMAGE)));
-        var key = a.over(24,94,204,18) ? Attributes.MAX_HEALTH : a.over(24,138,204,18) ? Attributes.ARMOR
-                : a.over(24,160,204,18) ? Attributes.ATTACK_DAMAGE : null;
-        var attr = key==null ? null : h.getAttribute(key);
-        if (attr==null) a.note("Hover a total to inspect its base value.",24,191,204);
-        else {
-            double delta = attr.getValue()-attr.getBaseValue();
-            a.note("Base "+number(attr.getBaseValue())+"    ·    Modifiers "+(delta>0?"+":"")+number(delta),24,191,204);
-        }
-        stat(a,265,94,"Sprint speed",number(menu.build.sprintSpeed*20)+" blocks/s");
-        stat(a,265,116,"Jump height",number(Jump.MIN_HEIGHT)+" – "+number(Jump.MAX_HEIGHT)+" blocks");
-        stat(a,265,138,"Full jump cost",number(menu.build.jumpCost/10d)+" stamina");
-        stat(a,265,160,"Climbing",number(HydeLocomotion.CLIMB_SPEED*20)+" blocks/s");
-        a.note("Base speeds on ordinary terrain.",265,191,210);
+        a.text("Condition",24,64,15,GOLD,false,195);
+        a.text("Movement",265,64,15,GOLD,false,209);
+        var health=h.getAttribute(Attributes.MAX_HEALTH);
+        var toughness=h.getAttribute(Attributes.ARMOR_TOUGHNESS);
+        var knockback=h.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        var bite=h.getAttribute(Attributes.ATTACK_DAMAGE);
+        double charge=HydeAttack.MAX_DAMAGE*t.strength()*(h.friendship().ordinal()==4?1.5:1);
+        double rest=10*20/10d; // tenths a tick at rest, in stamina a second
+        Reading[] left={
+                reading("Maximum health",CreatureStat.MAX_HEALTH,t,health.getBaseValue(),h.getMaxHealth(),CreatureProfileScreen::number),
+                reading("Healing",CreatureStat.HEALING,t,100,100*t.healing(),n->number(n)+"%"),
+                reading("Armor",null,t,h.getAttribute(Attributes.ARMOR).getBaseValue(),h.getArmorValue(),CreatureProfileScreen::number),
+                reading("Toughness",CreatureStat.ARMOR_TOUGHNESS,t,toughness.getBaseValue(),toughness.getValue(),CreatureProfileScreen::number),
+                reading("Knockback resistance",CreatureStat.KNOCKBACK_RESISTANCE,t,100*knockback.getBaseValue(),100*knockback.getValue(),n->number(n)+"%"),
+                reading("Bite damage",CreatureStat.ATTACK_DAMAGE,t,bite.getBaseValue(),bite.getValue(),CreatureProfileScreen::number),
+                reading("Charge damage",CreatureStat.ATTACK_DAMAGE,t,HydeAttack.MAX_DAMAGE,charge,n->"up to "+number(n)),
+                reading("Maximum stamina",CreatureStat.MAX_STAMINA,t,HydeEffort.CAPACITY/10d,h.mountMaxStamina(),CreatureProfileScreen::number),
+                reading("Recovery at rest",CreatureStat.STAMINA_RECOVERY,t,rest,rest*t.recovery(),n->number(n)+"/s")};
+        double sprintCost=2*20/10d, climbCost=HydeEffort.CLIMB*20/10d, burn=HydeEffort.CHARGE_BURN*20/10d;
+        Reading[] right={
+                reading("Sprint speed",CreatureStat.SPRINT_SPEED,t,HydeTuning.BASE_SPRINT*20,t.sprintSpeed()*20,n->number(n)+" blocks/s"),
+                reading("Acceleration",CreatureStat.ACCELERATION,t,100,100*t.handling().acceleration(),n->number(n)+"%"),
+                reading("Turning",CreatureStat.TURN_CONTROL,t,100,100*t.handling().turn(),n->number(n)+"%"),
+                reading("Momentum",CreatureStat.MOMENTUM_RETENTION,t,100,100*t.handling().retention(),n->number(n)+"%"),
+                reading("Grip on poor ground",CreatureStat.GRIP,t,100,100*t.multiplier(CreatureStat.GRIP),n->number(n)+"%"),
+                reading("Jump height",CreatureStat.JUMP_POWER,t,Jump.MAX_HEIGHT,Jump.MAX_HEIGHT*t.jumpPower(),
+                        n->number(n*Jump.MIN_HEIGHT/Jump.MAX_HEIGHT)+" \u2013 "+number(n)+" blocks"),
+                reading("Sprint and jumps",CreatureStat.LOCOMOTION_COST,t,sprintCost,sprintCost*t.locomotion(),n->number(n)+" stamina/s"),
+                reading("Climbing",CreatureStat.CLIMB_COST,t,climbCost,climbCost*t.climb(),n->number(n)+" stamina/s"),
+                reading("Charge",CreatureStat.CHARGE_COST,t,HydeTuning.BASE_CHARGE_COST/10d,t.chargeCost()/10d,
+                        n->number(n)+" + "+number(n/(HydeTuning.BASE_CHARGE_COST/10d)*burn)+"/s")};
+        Reading hovered=null;
+        int column=24;
+        for(int i=0;i<left.length;i++) if(stat(a,24,82+i*13,h,left[i]))hovered=left[i];
+        for(int i=0;i<right.length;i++) if(stat(a,265,82+i*13,h,right[i])){hovered=right[i];column=265;}
+        if(hovered==null){
+            a.note("Hover a reading to see where it comes from.",24,199,204);
+            a.note("On ordinary ground, without roads.",265,199,210);
+        }else a.note(breakdown(h,hovered),column,199,column==24?204:210);
+    }
+
+    /** Base, each trait, anything else, and the result: the order they are applied in. */
+    private static String breakdown(HydeEntity h,Reading r){
+        var parts=new java.util.ArrayList<String>();
+        parts.add("Base "+r.format.apply(r.base));
+        if(r.stat!=null) for(var c:h.tuning().sheet().contributions(r.stat))
+            parts.add(Component.translatable(c.trait().translationKey()).getString()+" "
+                    +(r.stat.flat?signed(c.amount()):signed(c.amount()*100)+"%"));
+        double other=r.total-r.traited;
+        if(Math.abs(other)>.05) parts.add("Other "+signed(other));
+        parts.add("Final "+r.format.apply(r.total));
+        return String.join("  \u00b7  ",parts);
     }
 
     private static String number(double n) { return String.format(java.util.Locale.ROOT,"%.1f",n).replaceFirst("[.]0$",""); }
 
-    private void stat(ProfileArt a,int x,int y,String label,String value) {
-        a.text(label,x,y,12,MUTED,false,111);
-        String previous=readings.put(label,value);
+    /** Gold where the traits help, rust where they hinder. Returns whether the reading is under the cursor. */
+    private boolean stat(ProfileArt a,int x,int y,HydeEntity h,Reading r) {
+        boolean hover=a.over(x,y-1,204,13);
+        a.text(r.label,x,y,11,hover?INK:MUTED,false,111);
+        String value=r.format.apply(r.total);
+        String previous=readings.put(r.label,value);
         long now=Util.getMillis();
-        if(previous!=null && !previous.equals(value)) flashes.put(label,now);
-        float t=MountMotion.unit((now-flashes.getOrDefault(label,now-500))/450f);
-        int color=net.minecraft.util.FastColor.ARGB32.lerp((1-t)*MountHudConfig.MOTION.get().floatValue(),INK,GOLD);
-        a.text(value,x+118,y,13,color,false,89);
+        if(previous!=null && !previous.equals(value)) flashes.put(r.label,now);
+        float t=MountMotion.unit((now-flashes.getOrDefault(r.label,now-500))/450f);
+        int rest=INK;
+        if(r.stat!=null && h.tuning().sheet().modifies(r.stat))
+            rest=r.stat.favourable(r.traited-r.base)?GOLD:0xffd98a7a;
+        int color=net.minecraft.util.FastColor.ARGB32.lerp((1-t)*MountHudConfig.MOTION.get().floatValue(),rest,GOLD);
+        a.text(value,x+118,y,12,color,false,89);
+        return hover;
     }
 
     private void behavior(ProfileArt a,HydeEntity h) {
@@ -290,6 +368,22 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
             if(active)a.note("Active",x+184,y+17,39);
             a.note(available?descriptions[i]:"Requires Friends",x+48,y+43,177);
         }
+        boolean locked=!h.isOwnedBy(minecraft.player), on=h.huntingAllowed();
+        boolean hover=!locked && a.over(HUNT_X,HUNT_Y,HUNT_W,HUNT_H);
+        a.panel(HUNT_X,HUNT_Y,HUNT_W,HUNT_H,hover?0xffaf9680:0xff484852,0x60101016);
+        a.text("Allow Hunting",HUNT_X+16,HUNT_Y+9,15,locked?MUTED:INK,false,200);
+        a.note("Allows this creature to hunt nearby prey when hungry.",HUNT_X+16,HUNT_Y+29,380);
+        a.toggle(HUNT_X+HUNT_W-46,HUNT_Y+16,on,hover,locked);
+    }
+
+    private static final int HUNT_X=12,HUNT_Y=222,HUNT_W=476,HUNT_H=46;
+
+    /** Swaps screens directly, so the cursor stays where it is. */
+    private void openInventory() {
+        var player=minecraft.player;
+        player.connection.send(new ServerboundContainerClosePacket(menu.containerId));
+        player.containerMenu=player.inventoryMenu;
+        minecraft.setScreen(new InventoryScreen(player));
     }
 
     private void navigate(int tab) {
@@ -302,25 +396,38 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         double u=local(x,width,W),v=local(y,height,H);
         if (closing!=0) return true;
         if(page==0 && !menu.getCarried().isEmpty())return super.mouseClicked(u,v,button);
-        if(u>=378&&u<=395&&v>=5&&v<=22){onClose();return true;}
-        if(button==0&&u>=56&&u<=editRight&&v>=4&&v<26){
+        if(u>=411&&u<=428&&v>=7&&v<=24){onClose();return true;}
+        if(button==0&&u>=391&&u<=408&&v>=7&&v<=24){openInventory();return true;}
+        if(button==0&&u>=editLeft&&u<=editRight&&v>=editTop&&v<editTop+(page==0?16:22)){
             editing=menu.creature.hasCustomName()?menu.creature.getCustomName().getString():"";
             return true;
         }
         editing=null;
-        if(u>=0&&u<27&&v>=53&&v<137){navigate((int)(v-53)/28);return true;}
+        if(u>=-22&&u<16&&v>=48&&v<153){
+            int tab=(int)(v-48)/35;
+            if(v<78+tab*35 && (tab==page||u>=-16))navigate(tab);
+            return true;
+        }
         if(page==2&&button==0){
             for(int i=0;i<4;i++){
                 int left=12+i%2*242,top=57+i/2*81;
                 var order=HydeOrderWheel.SECTORS[i];
-                double ax=(u-24)/.76,ay=(v-22)/.84;
+                double ax=(u-24)/.84,ay=(v-22)/.84;
                 if(ax>=left&&ax<left+234&&ay>=top&&ay<top+74&&order.available(menu.creature.friendship()))
                     PacketDistributor.sendToServer(new HydeOrderPayload(menu.creature.getId(),order.ordinal()));
             }
+            double ax=(u-24)/.84,ay=(v-22)/.84;
+            if(ax>=HUNT_X&&ax<HUNT_X+HUNT_W&&ay>=HUNT_Y&&ay<HUNT_Y+HUNT_H&&menu.creature.isOwnedBy(minecraft.player))
+                PacketDistributor.sendToServer(new dev.zsskayr.merlins_inferno.network.HydeHuntingPayload(
+                        menu.creature.getId(),!menu.creature.huntingAllowed()));
         }
         if(page!=0)return true;
-        if(u>=30&&u<224&&v>=28&&v<169&&!(u>=164&&v<=60)){
-            if(v>=146&&u<=55){targetZoom=1;targetYaw=39;}
+        if(u>=26&&u<228&&v>=28&&v<169&&!(u>=164&&v<=60)){
+            if(v>=146&&u<=55){
+                targetZoom=1;
+                targetPitch=0;
+                targetYaw=DEFAULT_YAW+360*Math.round((yaw-DEFAULT_YAW)/360); // the short way back
+            }
             else if(v>=146&&u>=200)targetZoom=targetZoom>1?1:1.35f;
             else rotating=true;
             return true;
@@ -334,14 +441,17 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     }
 
     @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy) {
-        if(rotating)targetYaw+=dx/scale;
+        if(rotating){
+            targetYaw+=dx/scale;
+            targetPitch=Math.clamp(targetPitch-(float)(dy/scale),-90f,90f);
+        }
         else if(page==0)return super.mouseDragged(local(x,width,W),local(y,height,H),button,dx/scale,dy/scale);
         return true;
     }
 
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy) {
         double u=local(x,width,W),v=local(y,height,H);
-        if(page==0&&u>=30&&u<224&&v>=28&&v<169) targetZoom=Math.clamp(targetZoom+(float)dy*.1f,.65f,1.8f);
+        if(page==0&&u>=26&&u<228&&v>=28&&v<169) targetZoom=Math.clamp(targetZoom*(1+(float)dy*.12f),.5f,3f);
         return true;
     }
 

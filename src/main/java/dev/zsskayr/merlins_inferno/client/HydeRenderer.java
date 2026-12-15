@@ -51,14 +51,18 @@ public final class HydeRenderer extends GeoEntityRenderer<HydeEntity> {
         }
     }
 
+    /** A shadow as wide as the body: a cub's is a quarter of an adult's. */
+    @Override protected float getShadowRadius(HydeEntity hyde) { return super.getShadowRadius(hyde) * hyde.getScale(); }
+
     /** On a tall wall the whole body pitches up, paws against the blocks. */
     @Override protected void applyRotations(HydeEntity hyde, PoseStack pose, float ageInTicks, float yaw,
                                             float partialTick, float nativeScale) {
         super.applyRotations(hyde, pose, ageInTicks, yaw, partialTick, nativeScale);
         float wall = hyde.wallAmount(partialTick);
         if (wall <= 0) return;
-        // Model forward is -Z here: paws end up on the wall face, half a hitbox ahead.
-        pose.translate(0, .8F * wall, -hyde.getBbWidth() / 2 * wall);
+        // Model forward is -Z here: paws end up on the wall face, half a hitbox ahead. The pose is already scaled to
+        // the body, the hitbox is not.
+        pose.translate(0, .8F * wall, -hyde.getBbWidth() / 2 / nativeScale * wall);
         pose.mulPose(Axis.XP.rotationDegrees(90 * wall));
     }
 }

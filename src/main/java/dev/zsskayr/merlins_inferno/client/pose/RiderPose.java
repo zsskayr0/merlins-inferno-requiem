@@ -54,7 +54,9 @@ public final class RiderPose {
         // stay on whoever the shared model draws next
         model.head.zRot = 0;
         model.hat.zRot = 0;
-        if (firstPersonHand || !(entity.getVehicle() instanceof HydeEntity hyde)) return;
+        // the hand flag is only trusted in first person: if another mod cancels the hand's draw, it would never be cleared
+        if (firstPersonHand && net.minecraft.client.Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
+        if (!(entity.getVehicle() instanceof HydeEntity hyde)) return;
 
         float fold = fold(entity, hyde) * (1 - hyde.wallAmount(1));
         float lean = lean(entity);

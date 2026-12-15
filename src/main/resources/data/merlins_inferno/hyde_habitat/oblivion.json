@@ -3,25 +3,27 @@
   "dimensions": ["merlins_inferno:oblivion"],
   "biomes": "#merlins_inferno:hyde_habitat",
   "surfaces": "#merlins_inferno:hyde_spawn_surface",
-  "min_y": 36,
-  "max_y": 210,
+  "min_y": 132,
+  "max_y": 290,
   "max_block_light": 7,
   "min_circle": 2,
   "wanderers": {
-    "chance": 0.35,
+    "chance": 0.45,
     "juvenile_chance": 0.25,
     "spacing": 64,
     "tamed_clearance": 48
   },
   "groups": {
     "social_weights": {
-      "solitary_adult": 50,
-      "solitary_juvenile": 22,
-      "mother_and_offspring": 20,
-      "breeding_pair": 8
+      "solitary_adult": 0,
+      "solitary_juvenile": 0,
+      "mother_and_offspring": 25,
+      "breeding_pair": 20,
+      "family": 40,
+      "pack": 15
     },
     "twin_chance": 0.35,
-    "vacant_den_chance": 0.2,
+    "vacant_den_chance": 0.1,
     "phenotype_weights": {"basalt": 1, "quartz": 1, "carmite": 1},
     "inherit_chance": 0.9
   },
@@ -39,7 +41,7 @@
     "wild_maturity": 96000,
     "gestation": 24000,
     "birth_cooldown": 96000,
-    "max_residents": 3,
+    "max_residents": 4,
     "conceive_chance": 0.25
   },
   "hunting": {

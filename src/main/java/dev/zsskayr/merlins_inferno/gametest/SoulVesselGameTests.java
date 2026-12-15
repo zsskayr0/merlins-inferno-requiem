@@ -76,6 +76,7 @@ public final class SoulVesselGameTests {
                 h.assertTrue(current != null, "missing after release");
             }
             h.assertTrue(current.phenotype() == coat && current.getHealth() == 57, "coat or wound changed");
+            h.assertTrue(current.individuality().equals(mount.individuality()), "personality or traits changed in storage");
             h.assertTrue(current.getItemBySlot(EquipmentSlot.BODY).is(ModItems.EBONY_HYDE_ARMOR.get()), "armor");
             h.assertTrue(current.getCustomName().getString().equals("Morrigan " + coat.id()), "name");
             h.assertTrue(current.getPersistentData().getString("untouched").equals(coat.id()), "unknown data");

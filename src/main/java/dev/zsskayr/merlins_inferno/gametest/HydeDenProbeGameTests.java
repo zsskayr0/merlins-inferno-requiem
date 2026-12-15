@@ -67,7 +67,7 @@ public final class HydeDenProbeGameTests {
         TagKey<Biome> allowed = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "has_structure/hyde_den"));
         long seed = 4242L;
         RandomState randomState = RandomState.create(gen.generatorSettings().value(), access.lookupOrThrow(Registries.NOISE), seed);
-        LevelHeightAccessor heights = LevelHeightAccessor.create(0, 256);
+        LevelHeightAccessor heights = LevelHeightAccessor.create(-64, 384);
         Path out = level.getServer().getServerDirectory().resolve("hyde_den_probe");
 
         AtomicReference<Report> done = new AtomicReference<>();

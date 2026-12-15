@@ -1,22 +1,15 @@
 package dev.zsskayr.merlins_inferno.entity.hyde;
 
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.Personality;
 import java.util.UUID;
 
-/** A challenge belongs to one player and one uninterrupted encounter. Never persisted as ownership. */
+/**
+ * A challenge belongs to one player and one uninterrupted encounter. Never persisted as ownership. How many dodges it
+ * takes and how long the young one keeps at it come from its personality.
+ */
 public final class HydeResolve {
-    public enum Temper {
-        CALM(3, 17, 9), BOLD(4, 12, 13), WARY(2, 22, 7);
-        public final int dodges, warning, radius;
-        Temper(int dodges, int warning, int radius) {
-            this.dodges = dodges;
-            this.warning = warning;
-            this.radius = radius;
-        }
-        public static Temper read(String name, UUID id) {
-            for (Temper value : values()) if (value.name().equals(name)) return value;
-            return values()[Math.floorMod(id.hashCode(), values().length)];
-        }
-    }
+    /** After the last dodge the young one waits this long for the hand. */
+    public static final int SUBMIT_WINDOW = 160;
     private UUID challenger;
     private int remaining, window;
     public int remaining() { return remaining; }
@@ -25,16 +18,16 @@ public final class HydeResolve {
     public boolean matches(UUID player) { return player != null && player.equals(challenger); }
     public boolean canAccept(UUID player) { return submitted() && matches(player); }
 
-    public boolean begin(UUID player, boolean young, Temper temper) {
+    public boolean begin(UUID player, boolean young, Personality personality) {
         if (!young || player == null || active()) return false;
         challenger = player;
-        remaining = temper.dodges;
-        window = 400;
+        remaining = personality.tamingDodges;
+        window = personality.tamingWindow;
         return true;
     }
     public boolean evade(UUID player) {
         if (!matches(player) || submitted()) return false;
-        if (--remaining == 0) window = 160;
+        if (--remaining == 0) window = SUBMIT_WINDOW;
         return true;
     }
     public void tick(boolean nearby) {

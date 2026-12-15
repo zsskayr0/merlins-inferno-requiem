@@ -120,6 +120,8 @@ public final class HydeEcologyCommands {
         say(c, "Territory " + t.id() + "\n " + HydeEcology.describe(t, now).getString()
                 + "\n den problem: " + String.valueOf(HydeEcology.denProblem(level, t, HydeHabitat.of(level.dimension())))
                 + "\n recolonisation: " + (t.state() == Territory.State.VACANT ? HydeEcology.recolonise(level, TerritoryRegistry.get(level), t,
+                HydeHabitat.of(level.dimension()), false) : "n/a")
+                + "\n mate: " + (t.state() == Territory.State.OCCUPIED ? HydeEcology.bringMate(level, TerritoryRegistry.get(level), t,
                 HydeHabitat.of(level.dimension()), false) : "n/a"));
         for (var r : t.residents()) {
             var e = level.getEntity(r.id);
@@ -261,6 +263,11 @@ public final class HydeEcologyCommands {
         Territory t = closest(level, BlockPos.containing(c.getSource().getPosition()), 64);
         if (t == null) { c.getSource().sendFailure(Component.literal("No territory within 64 blocks.")); return 0; }
         var habitat = HydeHabitat.of(level.dimension());
+        if (t.state() == Territory.State.OCCUPIED) {
+            String mate = HydeEcology.bringMate(level, TerritoryRegistry.get(level), t, habitat, true);
+            say(c, "Occupied den; bringing a mate: " + mate);
+            return mate.equals("paired") ? 1 : 0;
+        }
         String normal = HydeEcology.recolonise(level, TerritoryRegistry.get(level), t, habitat, false);
         if (normal.startsWith("settled")) { say(c, "Recolonised by the normal rules: " + normal); return 1; }
         if (t.state() == Territory.State.ABANDONED) TerritoryRegistry.get(level).vacate(t, level.getGameTime());
@@ -301,8 +308,8 @@ public final class HydeEcologyCommands {
         say(c, String.format(Locale.ROOT, "observe: %d runs, mean %.3f ms, worst %.3f ms; chunks scanned %d; audits %d; territories found %d",
                 HydeEcology.Metrics.observes, HydeEcology.Metrics.observeNanos / 1e6 / observes, HydeEcology.Metrics.worstNanos / 1e6,
                 HydeEcology.Metrics.scannedChunks, HydeEcology.Metrics.audits, HydeEcology.Metrics.territoriesFound));
-        say(c, String.format(Locale.ROOT, "settled %d, recolonised %d, claimed %d, births %d, dispersals %d, tamed %d, deaths %d, missing %d, abandoned %d",
-                HydeEcology.Metrics.settled, HydeEcology.Metrics.recolonised, HydeEcology.Metrics.claimed, HydeEcology.Metrics.births,
+        say(c, String.format(Locale.ROOT, "settled %d, recolonised %d, claimed %d, paired %d, births %d, dispersals %d, tamed %d, deaths %d, missing %d, abandoned %d",
+                HydeEcology.Metrics.settled, HydeEcology.Metrics.recolonised, HydeEcology.Metrics.claimed, HydeEcology.Metrics.paired, HydeEcology.Metrics.births,
                 HydeEcology.Metrics.dispersals, HydeEcology.Metrics.tamed, HydeEcology.Metrics.deaths, HydeEcology.Metrics.missing,
                 HydeEcology.Metrics.abandoned));
         StringBuilder tally = new StringBuilder("natural spawn outcomes:");

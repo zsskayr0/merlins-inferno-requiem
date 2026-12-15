@@ -1,8 +1,6 @@
 package dev.zsskayr.merlins_inferno.menu;
 
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
-import dev.zsskayr.merlins_inferno.entity.hyde.HydeEffort.Build;
-import dev.zsskayr.merlins_inferno.entity.hyde.HydeResolve.Temper;
 import dev.zsskayr.merlins_inferno.registry.ModMenuTypes;
 import dev.zsskayr.merlins_inferno.registry.ModItems;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -23,16 +21,14 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
     private static final int HOTBAR_START = INVENTORY_START + 27;
 
     public final HydeEntity creature;
-    public final Temper temper;
-    public final Build build;
-    private final DataSlot youth;
+    private final DataSlot youth, armorYouth;
     private final DataSlot shared = DataSlot.standalone(), required = DataSlot.standalone();
     public String bondProgress() { return shared.get()+" / "+required.get()+" shared experiences"; }
     private final DataSlot female = DataSlot.standalone();
     public String sex() { return female.get()==1 ? "Female" : "Male"; }
 
     public CreatureProfileMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
-        this(id, inv, resolve(inv, buf), buf.readEnum(Temper.class), buf.readEnum(Build.class));
+        this(id, inv, resolve(inv, buf));
     }
 
     private static HydeEntity resolve(Inventory inv, RegistryFriendlyByteBuf buf) {
@@ -41,15 +37,10 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
         return entity instanceof HydeEntity h && uuid.equals(h.getUUID()) ? h : null;
     }
 
+    /** Personality and traits are read from the creature itself, which syncs them. */
     public CreatureProfileMenu(int id, Inventory inv, HydeEntity h) {
-        this(id, inv, h, h.temperament(), h.physique());
-    }
-
-    private CreatureProfileMenu(int id, Inventory inv, HydeEntity h, Temper temper, Build build) {
         super(ModMenuTypes.PROFILE.get(), id);
         creature = h;
-        this.temper = temper;
-        this.build = build;
         // The client gets vanilla slot sync. The server works directly against BODY.
         SimpleContainer body = h == null || h.level().isClientSide ? new SimpleContainer(1) : new SimpleContainer(1) {
             @Override public ItemStack getItem(int index) { return h.getBodyArmorItem(); }
@@ -64,7 +55,7 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
         addSlot(new Slot(body,0,198,39) {
             @Override public int getMaxStackSize() { return 1; }
             @Override public boolean mayPlace(ItemStack stack) {
-                return creature != null && youthSeconds() == 0 && creature.isBodyArmorItem(stack);
+                return creature != null && armorYouthSeconds() == 0 && creature.isBodyArmorItem(stack);
             }
             @Override public boolean mayPickup(Player player) {
                 return !hasItem() || player.getInventory().contains(new ItemStack(Items.SHEARS));
@@ -93,20 +84,24 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
         for (int row=0; row<4; row++) for (int col=0; col<9; col++)
             addSlot(new Slot(inv, (row==3?0:row+1)*9+col, 39+col*20, 180+row*20+(row==3?6:0)));
         youth = addDataSlot(DataSlot.standalone());
+        armorYouth = addDataSlot(DataSlot.standalone());
         addDataSlot(female);
         addDataSlot(shared);
         addDataSlot(required);
         if (h != null && !h.level().isClientSide) {
             female.set(h.kin().sex(h.getUUID()) == dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeSocial.Sex.FEMALE ? 1 : 0);
             youth.set(h.youthSeconds());
+            armorYouth.set(h.armorYouthSeconds());
         }
     }
 
     public int youthSeconds() { return youth.get(); }
+    public int armorYouthSeconds() { return armorYouth.get(); }
 
     @Override public void broadcastChanges() {
         if (creature != null && !creature.level().isClientSide) {
             youth.set(creature.youthSeconds());
+            armorYouth.set(creature.armorYouthSeconds());
             shared.set(creature.sharedExperiences());
             required.set(creature.requiredExperiences());
         }
@@ -115,8 +110,8 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
 
     @Override public boolean stillValid(Player player) {
         return creature != null && !creature.isRemoved() && player.level() == creature.level()
-                && creature.isAlive() && creature.mayRide(player) && !creature.isVehicle()
-                && player.canInteractWithEntity(creature,0) && player.hasLineOfSight(creature);
+                && creature.isAlive() && creature.mayRide(player) && (player.getVehicle() == creature
+                || !creature.isVehicle() && player.canInteractWithEntity(creature,0) && player.hasLineOfSight(creature));
     }
 
     @Override public void clicked(int slot, int button, ClickType type, Player player) {

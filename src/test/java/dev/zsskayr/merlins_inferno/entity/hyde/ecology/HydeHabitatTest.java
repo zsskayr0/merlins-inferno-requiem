@@ -43,6 +43,15 @@ class HydeHabitatTest {
     }
 
     @Test
+    void oldFilesWithFourWeightsStillParse() {
+        var h = HydeHabitat.parse(ID, JsonParser.parseString("""
+                {"groups": {"social_weights": {"solitary_adult": 9, "pack": 3}}}""").getAsJsonObject());
+        assertEquals(HydeSocial.values().length, h.socialWeights().length);
+        assertEquals(9, h.socialWeights()[HydeSocial.SOLITARY_ADULT.ordinal()]);
+        assertEquals(3, h.socialWeights()[HydeSocial.PACK.ordinal()]);
+    }
+
+    @Test
     void overridesReachEveryGroup() {
         var json = JsonParser.parseString("""
                 {
@@ -62,12 +71,29 @@ class HydeHabitatTest {
         assertEquals(3, h.minCircle());
         assertEquals(.1F, h.wandererChance());
         assertEquals(0, h.socialWeights()[HydeSocial.BREEDING_PAIR.ordinal()]);
-        assertEquals(50, h.socialWeights()[HydeSocial.SOLITARY_ADULT.ordinal()], "unnamed weights keep the default");
+        assertEquals(40, h.socialWeights()[HydeSocial.FAMILY.ordinal()], "unnamed weights keep the default");
         assertEquals(5, h.phenotypeWeights()[HydePhenotype.fromId("quartz").ordinal()]);
         assertEquals(100, h.recolonizeCooldown());
         assertEquals(5, h.maxResidents());
         assertEquals(60, h.chaseTicks());
-        assertArrayEquals(new int[] {50, 22, 20, 8}, HydeHabitat.DEFAULT.socialWeights(), "parsing never edits the default");
+        assertArrayEquals(new int[] {0, 0, 25, 20, 40, 15}, HydeHabitat.DEFAULT.socialWeights(), "parsing never edits the default");
+    }
+
+    @Test
+    void denGroupsAreNeverAlone() {
+        var random = RandomSource.create(5);
+        var d = HydeHabitat.DEFAULT;
+        int animals = 0, n = 20_000;
+        for (int i = 0; i < n; i++) {
+            var social = d.rollSocial(random);
+            int size = social.members(random, d.twinChance()).size();
+            assertTrue(size >= 2 && size <= 4, social + " has " + size);
+            animals += size;
+        }
+        assertTrue(animals / (double) n > 2.7, "a den holds about three on average, not " + animals / (double) n);
+        assertEquals(3, HydeEcology.capacity("rock_shelter_small", d), "a small den holds three");
+        assertEquals(4, HydeEcology.capacity("cavern_large", d));
+        assertEquals(4, HydeEcology.capacity("range", d));
     }
 
     @Test

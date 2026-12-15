@@ -1,0 +1,222 @@
+# Cliente integrado. Encontro, queda livre e carga. Tempos PERF em ns.
+# TRY contém t, estado, posição, IA, esforço, dono e vida. TESTCLIP contém t, estado e clipe.
+TESTCLIP 5 IDLE idle
+TRY 5 IDLE (12.0, -60.0, 2.0) idle/BOLD resolve=0 growth=3600 BALANCED SP=100 fatigue=0 cd=0 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 10 IDLE idle
+TRY 10 IDLE (12.0, -60.0, 2.0) idle/BOLD resolve=0 growth=3600 BALANCED SP=100 fatigue=0 cd=0 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 15 THREAT growl
+TRY 15 THREAT (12.0, -60.0, 2.0) watch/BOLD resolve=0 growth=3600 BALANCED SP=100 fatigue=0 cd=0 input=false owner=false playerHp=20.0 mountHp=60.0
+CHALLENGE CONSUME
+TESTCLIP 20 THREAT growl
+TRY 20 THREAT (12.0, -60.0, 2.0) watch/BOLD resolve=4 growth=3600 BALANCED SP=100 fatigue=0 cd=0 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 25 THREAT growl
+TRY 25 THREAT (12.0, -60.0, 2.0) watch/BOLD resolve=4 growth=3600 BALANCED SP=100 fatigue=0 cd=0 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 30 IDLE idle
+EVADE 30
+TRY 30 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=4 growth=3600 BALANCED SP=93 fatigue=0 cd=24 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 35 IDLE bite
+TRY 35 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=4 growth=3600 BALANCED SP=93 fatigue=0 cd=19 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 40 IDLE bite
+TRY 40 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=3 growth=3600 BALANCED SP=93 fatigue=0 cd=14 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 45 IDLE idle
+TRY 45 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=3 growth=3600 BALANCED SP=96 fatigue=0 cd=9 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 50 IDLE idle
+TRY 50 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=3 growth=3600 BALANCED SP=100 fatigue=0 cd=4 input=false owner=false playerHp=20.0 mountHp=60.0
+EVADE 54
+TESTCLIP 55 IDLE bite
+TRY 55 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=3 growth=3600 BALANCED SP=93 fatigue=0 cd=23 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 60 IDLE bite
+TRY 60 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=2 growth=3600 BALANCED SP=93 fatigue=0 cd=18 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 65 IDLE bite
+TRY 65 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=2 growth=3600 BALANCED SP=93 fatigue=0 cd=13 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 70 IDLE idle
+TRY 70 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=2 growth=3600 BALANCED SP=97 fatigue=0 cd=8 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 75 IDLE idle
+TRY 75 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=2 growth=3600 BALANCED SP=100 fatigue=0 cd=3 input=false owner=false playerHp=20.0 mountHp=60.0
+EVADE 78
+TESTCLIP 80 IDLE bite
+TRY 80 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=2 growth=3600 BALANCED SP=93 fatigue=0 cd=22 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 85 IDLE bite
+TRY 85 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=1 growth=3600 BALANCED SP=93 fatigue=0 cd=17 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 90 IDLE bite
+TRY 90 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=1 growth=3600 BALANCED SP=93 fatigue=0 cd=12 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 95 IDLE idle
+TRY 95 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=1 growth=3600 BALANCED SP=98 fatigue=0 cd=7 input=false owner=false playerHp=20.0 mountHp=60.0
+TESTCLIP 100 IDLE idle
+TRY 100 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=1 growth=3600 BALANCED SP=100 fatigue=0 cd=2 input=false owner=false playerHp=20.0 mountHp=60.0
+EVADE 102
+TESTCLIP 105 IDLE bite
+TRY 105 IDLE (12.0, -60.0, 2.0) fight/BOLD resolve=1 growth=3600 BALANCED SP=93 fatigue=0 cd=21 input=false owner=false playerHp=20.0 mountHp=60.0
+ACCEPT CONSUME owner=true
+TESTCLIP 110 IDLE idle
+TRY 110 IDLE (12.0, -60.0, 2.0) rest/BOLD resolve=0 growth=3598 BALANCED SP=96 fatigue=0 cd=16 input=false owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 115 IDLE idle
+TRY 115 IDLE (12.0, -60.0, 2.0) rest/BOLD resolve=0 growth=3593 BALANCED SP=100 fatigue=0 cd=11 input=false owner=true playerHp=20.0 mountHp=60.0
+RIDE CONSUME mounted=true dev=false
+TESTCLIP 120 WALK walk
+TRY 120 TROT (11.765063305775655, -60.0, 1.8426465461524846) ridden/BOLD resolve=0 growth=3588 BALANCED SP=100 fatigue=0 cd=6 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 125 RUN run
+TRY 125 RUN (10.899556025192993, -60.0, 2.9127233702929893) ridden/BOLD resolve=0 growth=3583 BALANCED SP=99 fatigue=0 cd=1 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 130 SPRINT sprint
+TRY 130 SPRINT (10.82986447101757, -60.0, 5.629738526028122) ridden/BOLD resolve=0 growth=3578 BALANCED SP=98 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 135 SPRINT sprint
+TRY 135 SPRINT (10.82986447101757, -60.0, 9.12273852602812) ridden/BOLD resolve=0 growth=3573 BALANCED SP=97 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 140 SPRINT sprint
+TRY 140 SPRINT (10.82986447101757, -60.0, 12.622738526028117) ridden/BOLD resolve=0 growth=3568 BALANCED SP=96 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 145 SPRINT sprint
+TRY 145 SPRINT (10.82986447101757, -60.0, 16.122738526028115) ridden/BOLD resolve=0 growth=3563 BALANCED SP=95 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 150 SPRINT sprint
+TRY 150 SPRINT (10.82986447101757, -60.0, 19.62273852602811) ridden/BOLD resolve=0 growth=3558 BALANCED SP=94 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 155 DRIFT_RIGHT drift_right
+TRY 155 DRIFT_RIGHT (8.596182990432299, -60.0, 21.798573954461848) ridden/BOLD resolve=0 growth=3553 BALANCED SP=93 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 160 SPRINT sprint
+TRY 160 SPRINT (5.160243020203478, -60.0, 21.798573954461848) ridden/BOLD resolve=0 growth=3548 BALANCED SP=92 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 165 SPRINT sprint
+TRY 165 SPRINT (1.6602430202034777, -60.0, 21.798573954461848) ridden/BOLD resolve=0 growth=3543 BALANCED SP=91 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 170 SPRINT sprint
+TRY 170 SPRINT (-1.839756979796522, -60.0, 21.798573954461848) ridden/BOLD resolve=0 growth=3538 BALANCED SP=90 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 175 BRAKE brake
+TRY 175 BRAKE (-4.102256979796522, -60.0, 21.798573954461848) ridden/BOLD resolve=0 growth=3533 BALANCED SP=90 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 180 JUMP jump
+TRY 180 JUMP (12.0, 4.2315238272, -10.0) ridden/BOLD resolve=0 growth=3528 BALANCED SP=91 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 185 JUMP jump
+TRY 185 JUMP (12.0, 1.6537298500408104, -10.0) ridden/BOLD resolve=0 growth=3523 BALANCED SP=91 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 190 JUMP fall
+TRY 190 JUMP (12.0, -2.5595441184991645, -10.0) ridden/BOLD resolve=0 growth=3518 BALANCED SP=91 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 195 JUMP fall
+TRY 195 JUMP (12.0, -8.251162463998515, -10.0) ridden/BOLD resolve=0 growth=3513 BALANCED SP=91 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 200 JUMP fall
+TRY 200 JUMP (12.0, -15.279087036663787, -10.0) ridden/BOLD resolve=0 growth=3508 BALANCED SP=91 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 205 JUMP fall
+TRY 205 JUMP (12.0, -23.514926598957683, -10.0) ridden/BOLD resolve=0 growth=3503 BALANCED SP=91 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 210 JUMP fall
+TRY 210 JUMP (12.0, -32.84262564114334, -10.0) ridden/BOLD resolve=0 growth=3498 BALANCED SP=91 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 215 JUMP fall
+TRY 215 JUMP (12.0, -43.15727917438641, -10.0) ridden/BOLD resolve=0 growth=3493 BALANCED SP=91 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 220 JUMP fall
+TRY 220 JUMP (12.0, -54.364061397591406, -10.0) ridden/BOLD resolve=0 growth=3488 BALANCED SP=91 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 225 LANDING landing_heavy
+TRY 225 LANDING (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3483 BALANCED SP=93 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 230 IDLE landing_heavy
+TRY 230 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3478 BALANCED SP=98 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 235 IDLE landing_heavy
+TRY 235 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3473 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 240 IDLE idle
+TRY 240 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3468 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 245 IDLE idle
+TRY 245 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3463 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 250 IDLE idle
+TRY 250 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3458 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 255 IDLE idle
+TRY 255 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3453 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 260 IDLE idle
+TRY 260 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3448 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 265 IDLE idle
+TRY 265 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3443 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 270 IDLE idle
+TRY 270 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3438 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 275 IDLE idle
+TRY 275 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3433 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 280 IDLE idle
+TRY 280 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3428 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 285 IDLE idle
+TRY 285 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3423 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 290 IDLE idle
+TRY 290 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3418 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TESTCLIP 295 IDLE idle
+TRY 295 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3413 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 300 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3408 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 305 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3403 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 310 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3398 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 315 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3393 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 320 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3388 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 325 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3383 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 330 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3378 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 335 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3373 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 340 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3368 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 345 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3363 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 350 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3358 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 355 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3353 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 360 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3348 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 365 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3343 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 370 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3338 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 375 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3333 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 380 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3328 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 385 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3323 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 390 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3318 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 395 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3313 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 400 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3308 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 405 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3303 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 410 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3298 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 415 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3293 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+PERF 420 count=100 median=724300 p95=1126800 max=2477000 mobs=1
+TRY 420 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3288 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 425 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3283 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 430 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3278 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 435 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3273 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 440 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3268 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 445 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3263 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 450 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3258 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 455 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3253 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 460 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3248 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 465 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3243 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 470 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3238 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 475 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3233 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 480 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3228 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 485 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3223 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 490 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3218 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 495 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3213 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 500 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3208 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 505 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3203 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 510 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3198 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 515 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3193 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 520 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3188 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 525 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3183 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 530 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3178 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 535 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3173 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 540 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3168 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 545 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3163 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 550 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3158 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 555 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3153 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 560 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3148 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 565 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3143 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 570 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3138 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 575 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3133 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 580 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3128 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 585 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3123 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 590 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3118 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 595 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3113 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 600 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3108 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 605 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3103 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+PERF 610 count=100 median=1567400 p95=2500700 max=3772500 mobs=49
+TRY 610 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3098 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 615 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3093 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+TRY 620 IDLE (12.0, -60.0, -10.0) ridden/BOLD resolve=0 growth=3088 BALANCED SP=100 fatigue=0 cd=0 input=true owner=true playerHp=20.0 mountHp=60.0
+END_DRIVE complete
+# Execução intermediária anterior à imunidade. Pista e Evergarden. DRIVE contém t, estado, x, y, z, yaw, velocidade, vida, queda, ticks de planagem, montado e diagnóstico.
+MOUNT CONSUME true
+DRIVE 23 CHARGE 0.0 -59.5 -19.812500000000004 0.0 0.76 60.0 0.0 0 true ridden/CALM resolve=0 growth=0 SP=79 fatigue=0 cd=59 input=true
+DRIVE 29 JUMP 0.0 -60.0 -16.67500001192093 0.0 0.0 60.0 0.0 0 true ridden/CALM resolve=0 growth=0 SP=79 fatigue=0 cd=53 input=true
+DRIVE 32 LANDING 0.0 -59.0 -16.47799001192093 0.0 0.098505 60.0 0.0 0 true ridden/CALM resolve=0 growth=0 SP=74 fatigue=0 cd=50 input=true
+DRIVE 157 SPRINT -0.324999988079071 -60.0 -2.850706365526701 90.0 0.45374244 60.0 0.0 0 true ridden/CALM resolve=0 growth=0 SP=95 fatigue=0 cd=0 input=true
+DRIVE 210 SPRINT 12.0 -60.0 -23.402500000000003 0.0 0.7 60.0 0.0 0 true ridden/CALM resolve=0 growth=0 SP=98 fatigue=0 cd=0 input=true
+DRIVE 220 GLIDE 12.0 -57.66074200354402 -16.705369722899718 0.0 0.6433376 60.0 0.12 1 true ridden/CALM resolve=0 growth=0 SP=92 fatigue=0 cd=0 input=true
+DRIVE 230 GLIDE 12.0 -58.860742003544 -10.411843085796667 0.0 0.6180624 60.0 0.12 11 true ridden/CALM resolve=0 growth=0 SP=91 fatigue=0 cd=0 input=true
+DRIVE 240 GLIDE 12.0 -60.0 -4.365574172562235 0.0 0.59378016 60.0 0.0 21 true ridden/CALM resolve=0 growth=0 SP=90 fatigue=0 cd=0 input=true
+DRIVE 245 SPRINT 12.0 -60.0 -0.9295137943494338 0.0 0.7 60.0 0.0 0 true ridden/CALM resolve=0 growth=0 SP=89 fatigue=0 cd=0 input=true
+DRIVE 300 JUMP 12.0 -53.435235190011895 -30.0 0.0 0.0 60.0 23.435236 0 true ridden/CALM resolve=0 growth=0 SP=100 fatigue=0 cd=0 input=true
+DRIVE 302 GLIDE 12.0 -56.50369497817468 -30.0 0.0 0.0 60.0 26.503696 2 true ridden/CALM resolve=0 growth=0 SP=99 fatigue=0 cd=0 input=true
+DRIVE 304 GLIDE 12.0 -59.392154766337455 -30.0 0.0 0.0 60.0 29.392157 4 true ridden/CALM resolve=0 growth=0 SP=99 fatigue=0 cd=0 input=true
+DRIVE 306 LANDING 12.0 -60.0 -30.0 0.0 0.0 33.0 0.0 0 true ridden/CALM resolve=0 growth=0 SP=100 fatigue=0 cd=0 input=true
+GARDEN Optional[ResourceKey[minecraft:worldgen/biome / merlins_inferno:runic_highlands]] BlockPos{x=0, y=262, z=0}
+MOUNT CONSUME true
+DRIVE 380 LANDING 0.0 262.0 0.29700000000000004 0.0 0.1485 60.0 0.0 0 true ridden/WARY resolve=0 growth=0 SP=100 fatigue=0 cd=0 input=true
+DRIVE 385 RUN 0.0 262.0 1.782 0.0 0.396 60.0 0.0 0 true ridden/WARY resolve=0 growth=0 SP=99 fatigue=0 cd=0 input=true
+DRIVE 400 LANDING 1.0543875361903163E-16 259.92 9.750903488659073 0.0 0.7 60.0 0.08 0 true ridden/WARY resolve=0 growth=0 SP=98 fatigue=0 cd=0 input=true
+DRIVE 420 JUMP 1.9116402955934636E-16 257.2253132800001 23.570575802659068 0.0 0.6792093 60.0 0.7746867 0 true ridden/WARY resolve=0 growth=0 SP=96 fatigue=0 cd=0 input=true
+DRIVE 445 JUMP 2.7688930549966107E-16 256.54481369949326 40.26960469176886 0.0 0.60812205 60.0 1.9719801 0 true ridden/WARY resolve=0 growth=0 SP=90 fatigue=0 cd=0 input=true
+DRIVE 448 JUMP 2.7688930549966107E-16 255.0 42.057726215152925 0.0 0.59006023 59.0 0.0 0 true ridden/WARY resolve=0 growth=0 SP=90 fatigue=0 cd=0 input=true
+DRIVE 470 SPRINT 2.7688930549966107E-16 256.0 57.38634668589048 0.0 0.7 59.0 0.0 0 true ridden/WARY resolve=0 growth=0 SP=85 fatigue=0 cd=0 input=true
+DRIVE 475 JUMP 3.197519434698184E-16 257.1492 60.87934668589049 0.0 0.693 59.0 0.0 0 true ridden/WARY resolve=0 growth=0 SP=79 fatigue=0 cd=0 input=true
+DRIVE 515 SPRINT 3.197519434698184E-16 260.0 81.6224999880791 0.0 0.7 59.0 0.0 0 true ridden/WARY resolve=0 growth=0 SP=78 fatigue=0 cd=0 input=true
+DRIVE 519 JUMP 3.6261458143997575E-16 261.94242768000004 85.0807792880791 0.0 0.6792093 59.0 0.0 0 true ridden/WARY resolve=0 growth=0 SP=72 fatigue=0 cd=0 input=true

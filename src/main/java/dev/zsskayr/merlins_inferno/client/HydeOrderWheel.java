@@ -8,6 +8,7 @@ import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour.Order;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePack;
 import dev.zsskayr.merlins_inferno.network.HydePackPayload;
 import dev.zsskayr.merlins_inferno.network.HydeOrderPayload;
+import dev.zsskayr.merlins_inferno.network.ProfileRequest;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -43,7 +44,7 @@ public final class HydeOrderWheel extends Screen {
     private final ResourceLocation face;
 
     /** A pack press comes from the saddle: the order goes to the Hydes around the ridden one. */
-    private record Press(HydeEntity target, int button, long start, boolean pack, boolean shift) {
+    private record Press(HydeEntity target, int button, long start, boolean pack) {
         boolean valid(Minecraft mc) {
             return mc.isWindowActive() && mc.player != null && target.level() == mc.level
                     && (pack ? target.isAlive() && mc.player.getVehicle() == target : target.canReceiveOrder(mc.player));
@@ -79,13 +80,6 @@ public final class HydeOrderWheel extends Screen {
             Press click = pending;
             pending = null;
             if (Util.getMillis() - click.start < CompassMotion.HOLD_MS && click.valid(mc) && mc.gameMode != null) {
-                if (click.shift) {
-                    int at = java.util.Arrays.asList(SECTORS).indexOf(click.target.activeOrder());
-                    do { at = (at + 1) % SECTORS.length; }
-                    while (!SECTORS[at].available(click.target.friendship()));
-                    click.send(mc, SECTORS[at].ordinal());
-                    return;
-                }
                 if (reserved(mc)) return;
                 var result = mc.gameMode.interact(mc.player, click.target, InteractionHand.MAIN_HAND);
                 if (result.shouldSwing()) mc.player.swing(InteractionHand.MAIN_HAND);
@@ -96,9 +90,18 @@ public final class HydeOrderWheel extends Screen {
                 || mc.player == null || mc.player.isUsingItem() || !mc.mouseHandler.isMouseGrabbed()
                 || !(mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof HydeEntity hyde)
                 || !hyde.canReceiveOrder(mc.player)) return;
-        // Defer mounting until release so holding use cannot mount before the wheel opens.
-        pending = new Press(hyde, event.getButton(), Util.getMillis(), false, reserved(mc));
         event.setCanceled(true);
+        if (reserved(mc)) {
+            inspect(hyde);
+            mc.player.swing(InteractionHand.MAIN_HAND);
+            return;
+        }
+        // Defer mounting until release so holding use cannot mount before the wheel opens.
+        pending = new Press(hyde, event.getButton(), Util.getMillis(), false);
+    }
+
+    private static void inspect(HydeEntity hyde) {
+        PacketDistributor.sendToServer(new ProfileRequest(hyde.getUUID(), 0, ""));
     }
 
     @SubscribeEvent
@@ -132,12 +135,12 @@ public final class HydeOrderWheel extends Screen {
         while (mc.options.keyInventory.consumeClick()) pressed = true;
         if (!pressed) return;
         departing = null;
-        mc.setScreen(new HydeOrderWheel(new Press(hyde, -1, Util.getMillis(), true, false)));
+        mc.setScreen(new HydeOrderWheel(new Press(hyde, -1, Util.getMillis(), true)));
     }
 
     @Override public boolean mouseClicked(double x, double y, int button) {
         if (!press.pack && button == GLFW.GLFW_MOUSE_BUTTON_LEFT && press.valid(minecraft)) {
-            PacketDistributor.sendToServer(new dev.zsskayr.merlins_inferno.network.ProfileRequest(press.target.getUUID(), 0, ""));
+            inspect(press.target);
             minecraft.setScreen(null);
             return true;
         }

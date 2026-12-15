@@ -87,25 +87,22 @@ class HydeLocomotionTest {
             previousDuration = ticks;
         }
     }
-    @Test void sprintSpeedDependsOnSavedBuild() {
-        for (var build : HydeEffort.Build.values()) {
-            var effort = new HydeEffort();
-            effort.initialize(build);
-            var restored = new HydeEffort();
-            restored.load(effort.save());
+    @Test void sprintSpeedIsTheSpeciesOrAthleticsFivePercent() {
+        var athletic = new HydeTuning(dev.zsskayr.merlins_inferno.entity.creature.individuality.StatSheet.of(
+                java.util.List.of(dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureTraits.ATHLETIC)));
+        for (var tuning : new HydeTuning[] {HydeTuning.BASE, athletic}) {
             var m = at(0, 0, 0, 0);
             for (int i = 0; i < 60; i++) m = HydeLocomotion.step(m, run(0), true, 1, 1,
-                    HydeLocomotion.Jump.NONE, restored.build().sprintSpeed);
-            int expected = switch (build) { case POWERFUL -> 22; case BALANCED -> 24; case LIGHTFOOTED -> 26; };
-            assertEquals(expected, speed(m) * 20, 1e-6);
+                    HydeLocomotion.Jump.NONE, tuning.sprintSpeed());
+            assertEquals(tuning == athletic ? 25.2 : 24, speed(m) * 20, 1e-6);
         }
     }
     @Test void glideCruisesFiveBlocksPerSecondAboveEachSprint() {
-        for (var build : HydeEffort.Build.values()) {
-            var m = new HydeLocomotion.Motion(0, -.1, build.sprintSpeed, 0, HydeMovementState.JUMP, true, 0);
+        for (double sprint : new double[] {HydeTuning.BASE_SPRINT, HydeTuning.BASE_SPRINT * 1.05}) {
+            var m = new HydeLocomotion.Motion(0, -.1, sprint, 0, HydeMovementState.JUMP, true, 0);
             for (int t = 0; t < 10; t++)
-                m = HydeLocomotion.step(m, run(0), false, 1, 1, HydeLocomotion.Jump.NONE, build.sprintSpeed);
-            assertEquals(5, (speed(m) - build.sprintSpeed) * 20, 1e-6);
+                m = HydeLocomotion.step(m, run(0), false, 1, 1, HydeLocomotion.Jump.NONE, sprint);
+            assertEquals(5, (speed(m) - sprint) * 20, 1e-6);
         }
     }
     @Test void glidingAlwaysDescendsAndRespectsCruiseSpeed() {

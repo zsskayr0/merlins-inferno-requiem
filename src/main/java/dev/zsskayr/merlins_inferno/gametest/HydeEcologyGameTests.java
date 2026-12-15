@@ -91,6 +91,45 @@ public final class HydeEcologyGameTests {
     }
 
     @GameTest(template = "bench_empty")
+    public static void aLoneResidentGetsAMate(GameTestHelper h) {
+        var group = group(h, HydeSocial.MOTHER_AND_OFFSPRING, 9);
+        var level = h.getLevel();
+        var registry = TerritoryRegistry.get(level);
+        HydeEntity mother = group.stream().filter(x -> x.kin().role() == Role.MOTHER).findFirst().orElseThrow();
+        Territory t = registry.ofResident(mother.getUUID());
+
+        HydeEntity female = h.spawn(ModEntityTypes.HYDE.get(), 6, 2, 6);
+        female.setNoAi(true);
+        female.kin().sex(HydeSocial.Sex.FEMALE);
+        h.assertFalse(HydeEcology.claimMate(female), "a female moved in as the mother's mate");
+        female.discard();
+
+        HydeEntity male = h.spawn(ModEntityTypes.HYDE.get(), 6, 2, 6);
+        male.setNoAi(true);
+        male.kin().sex(HydeSocial.Sex.MALE);
+        h.assertTrue(HydeEcology.claimMate(male), "a passing male pairs with the lone mother");
+        h.assertTrue(male.getUUID().equals(mother.kin().mate()) && mother.getUUID().equals(male.kin().mate()), "mates linked");
+        h.assertTrue(male.kin().role() == Role.MATE && mother.kin().role() == Role.MOTHER, "roles: mate and mother");
+        h.assertTrue(registry.ofResident(male.getUUID()) == t && t.social().equals(HydeSocial.FAMILY.id()), "he lives in her den");
+
+        // He dies: she is single again, and after a while the den itself brings her one.
+        UUID first = male.getUUID();
+        male.kill();
+        var habitat = HydeHabitat.parse(HydeEcology.SPECIES,
+                com.google.gson.JsonParser.parseString("{\"wanderers\":{\"tamed_clearance\":6}}").getAsJsonObject());
+        String waiting = HydeEcology.bringMate(level, registry, t, habitat, false);
+        h.assertTrue(waiting.equals("lonely"), "a mate arrived at once: " + waiting);
+        String forced = HydeEcology.bringMate(level, registry, t, habitat, true);
+        h.assertTrue(forced.equals("paired"), "forced arrival: " + forced);
+        UUID second = mother.kin().mate();
+        h.assertTrue(second != null && !second.equals(first) && t.resident(second) != null, "a new mate lives in the den");
+        h.assertTrue(level.getEntity(second) instanceof HydeEntity m && m.kin().sex(second) == HydeSocial.Sex.MALE && !m.young(),
+                "the newcomer is an adult male");
+        h.assertTrue(HydeEcology.bringMate(level, registry, t, habitat, true).equals("no_opening"), "a paired den took another");
+        h.succeed();
+    }
+
+    @GameTest(template = "bench_empty")
     public static void anUnloadedResidentIsNotADeadOne(GameTestHelper h) {
         var group = group(h, HydeSocial.SOLITARY_ADULT, 2);
         h.assertTrue(group.size() == 1, "solitary adult placed");

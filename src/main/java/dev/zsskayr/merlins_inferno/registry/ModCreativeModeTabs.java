@@ -178,6 +178,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.DRUID_SPAWN_EGG.get());
                         output.accept(ModItems.HYDE_SPAWN_EGG.get());
                         output.accept(ModItems.HYDE_SADDLE.get());
+                        output.accept(ModItems.HYDE_KIBBLE.get());
                         output.accept(ModItems.DEMONBLOOD_HYDE_ARMOR.get());
                         output.accept(ModItems.EBONY_HYDE_ARMOR.get());
                         output.accept(ModItems.IMP_SPAWN_EGG.get());

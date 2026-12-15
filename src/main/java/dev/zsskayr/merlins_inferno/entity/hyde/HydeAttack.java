@@ -12,17 +12,22 @@ public final class HydeAttack {
     public boolean active() { return biting() || charging(); }
     public int cooldown() { return recovery; }
 
-    public boolean startBite(HydeEffort effort) {
+    public static final int RECOVERY = 20;
+
+    public boolean startBite(HydeEffort effort) { return startBite(effort, RECOVERY); }
+
+    /** A bite the Hyde decides on itself may come sooner, by its personality; never sooner than its own animation. */
+    public boolean startBite(HydeEffort effort, int recoveryTicks) {
         if (recovery != 0 || rushing || !effort.spend(HydeEffort.BITE)) return false;
         bite = 13;
-        recovery = 20;
+        recovery = Math.max(14, recoveryTicks);
         return true;
     }
 
     /** The charge is held, not timed: it ignites from any pace and lasts while the key does, burning breath. */
     public boolean startCharge(HydeEffort effort) {
         if (rushing) return true;
-        if (recovery != 0 || !effort.spend(effort.build().chargeCost)) return false;
+        if (recovery != 0 || !effort.spend(effort.chargeCost())) return false;
         rushing = true;
         return true;
     }
@@ -33,7 +38,7 @@ public final class HydeAttack {
         recovery = Math.max(recovery, AFTER_RUSH);
     }
 
-    private static final double BASE_DAMAGE = 8, MAX_DAMAGE = 18;
+    public static final double BASE_DAMAGE = 8, MAX_DAMAGE = 18;
 
     public static double damage(double speed) {
         return Math.clamp(BASE_DAMAGE + 12 * speed, BASE_DAMAGE, MAX_DAMAGE);

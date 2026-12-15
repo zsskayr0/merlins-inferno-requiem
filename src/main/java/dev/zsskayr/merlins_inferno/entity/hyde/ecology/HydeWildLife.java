@@ -28,7 +28,6 @@ public final class HydeWildLife {
 
     public interface Host {
         boolean young();
-        void setYoung(boolean young);
     }
 
     private final HydeEntity mob;
@@ -72,10 +71,8 @@ public final class HydeWildLife {
 
     public void tick() {
         var kin = mob.kin();
-        if (host.young()) {
-            kin.grow();
-            if (kin.growth() >= habitat().wildMaturity()) mature();
-        }
+        // Growing up is the age's business (HydeAge): the entity calls grownUp() when it becomes a young adult.
+        if (host.young()) kin.grow();
         if (kin.gestation() > 0) {
             kin.gestation(kin.gestation() - 1);
             if (kin.gestation() == 0) HydeEcology.birth(mob);
@@ -83,7 +80,7 @@ public final class HydeWildLife {
         if (mob.tickCount % 100 == 0) HydeEcology.report(mob);
         if (!kin.resident() && !host.young() && now() >= nextClaim) {
             nextClaim = now() + 400 + mob.getRandom().nextInt(200);
-            if (HydeEcology.claimVacant(mob)) activity = Activity.RETURN;
+            if (HydeEcology.claimMate(mob) || HydeEcology.claimVacant(mob)) activity = Activity.RETURN;
         }
         if (burstRest > 0) burstRest--;
         if (burst > 0) burst--;
@@ -95,9 +92,7 @@ public final class HydeWildLife {
     }
 
     /** Grown. A cub leaves for a range of its own, far enough not to share its mother's ground; a lone youngster stays. */
-    private void mature() {
-        host.setYoung(false);
-        mob.refreshYouth();
+    public void grownUp() {
         if (!HydeEcology.matured(mob)) return;
         double angle = mob.getRandom().nextDouble() * Math.PI * 2;
         int distance = 48 + mob.getRandom().nextInt(33);
@@ -153,20 +148,25 @@ public final class HydeWildLife {
 
     // ---- appetite
 
-    public boolean hungry() {
-        return !host.young() && mob.kin().gestation() == 0 && now() >= mob.kin().satedUntil() && !effort.tired();
-    }
+    /** Hunger is the Hyde's own (HydeVitals); hunting itself is HydeForaging. */
+    public boolean hungry() { return !host.young() && mob.vitals().hungry(); }
 
-    public void fed() {
-        var h = habitat();
-        mob.kin().satedUntil(now() + Mth.nextInt(mob.getRandom(), h.satietyMin(), Math.max(h.satietyMin(), h.satietyMax())));
+    /** Fed after a hunt: home again if the chase took it away, otherwise on with what it was doing. */
+    public void afterMeal() {
         chase = 0;
         burst = 0;
+        if (horizontal(home()) > 6 * 6) {
+            activity = Activity.RETURN;
+            settle = 0;
+        }
     }
 
-    /** One more tick of the chase; false once it has gone on too long and the Hyde gives up for a while. */
-    public boolean chasing() {
-        if (++chase <= habitat().chaseTicks()) return true;
+    /**
+     * One more tick of the chase; false once it has gone on too long and the Hyde gives up for a while. Persistence is
+     * the personality's: an aggressive one keeps at it half again as long, a cautious one lets go sooner.
+     */
+    public boolean chasing(double persistence) {
+        if (++chase <= habitat().chaseTicks() * persistence) return true;
         mob.kin().satedUntil(now() + 1200);
         chase = 0;
         burst = 0;
@@ -178,7 +178,7 @@ public final class HydeWildLife {
     /** A short sprint at prey that is getting away, paid for out of the same reserve as under a rider. */
     public double chaseSpeed(double distance) {
         if (burst == 0 && burstRest == 0 && distance > 9 && distance < 22 && mob.onGround()
-                && effort.reserve() > HydeEffort.CAPACITY / 2 && effort.spend(effort.build().chargeCost)) {
+                && dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.charges(mob.ageTicks()) && effort.reserve() > effort.capacity() / 2 && effort.spend(effort.chargeCost())) {
             burst = 30;
             burstRest = 200;
         }
@@ -221,9 +221,11 @@ public final class HydeWildLife {
         pause = 20;
         boolean family = !cubs.isEmpty();
         var r = mob.getRandom();
+        // A curious one is up and about for longer and lies down for less; a calm one the other way round.
+        double roam = mob.personality().roam;
         timer = switch (next) {
-            case REST -> family ? 2400 + r.nextInt(2400) : 1200 + r.nextInt(2400);
-            case EXPLORE, ROAM -> family ? 400 + r.nextInt(500) : host.young() ? 300 + r.nextInt(300) : 600 + r.nextInt(1200);
+            case REST -> (int)((family ? 2400 + r.nextInt(2400) : 1200 + r.nextInt(2400)) / roam);
+            case EXPLORE, ROAM -> (int)((family ? 400 + r.nextInt(500) : host.young() ? 300 + r.nextInt(300) : 600 + r.nextInt(1200)) * roam);
             default -> 200;
         };
     }
@@ -271,7 +273,7 @@ public final class HydeWildLife {
         }
         if (point == null) point = LandRandomPos.getPosTowards(mob, 10, 5, Vec3.atBottomCenterOf(home));
         if (point != null) nav.moveTo(point.x, point.y, point.z, activity == Activity.ROAM ? .6 : .5);
-        pause = 40 + mob.getRandom().nextInt(120);
+        pause = (int)((40 + mob.getRandom().nextInt(120)) / mob.personality().roam);
         if (activity == Activity.ROAM && !mob.kin().resident() && mob.getRandom().nextInt(6) == 0) range = mob.blockPosition();
     }
 
@@ -330,6 +332,9 @@ public final class HydeWildLife {
     /** Interrupt rest: something is going on. */
     public void rouse() { settle = 0; }
 
+    /** The intruder has gone: straight back to sitting, without the usual wait. */
+    public void unwind() { settle = Math.max(settle, 81); }
+
     /** Above it and reachable by climbing: home, when it is on its way there. */
     public Vec3 climbGoal() {
         if (activity != Activity.RETURN && activity != Activity.DISPERSE) return null;
@@ -348,7 +353,7 @@ public final class HydeWildLife {
 
     public String describe() {
         var kin = mob.kin();
-        return activity.id() + " " + kin.role().id() + (host.young() ? " growth=" + kin.growth() : "")
+        return activity.id() + " " + kin.role().id() + (host.young() ? String.format(Locale.ROOT, " age=%.1fd", mob.ageDays()) : "")
                 + (kin.gestation() > 0 ? " gestation=" + kin.gestation() : "") + (hungry() ? " hungry" : "")
                 + (cubs.isEmpty() ? "" : " cubs=" + cubs.size());
     }
