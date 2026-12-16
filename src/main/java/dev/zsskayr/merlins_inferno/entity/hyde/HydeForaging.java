@@ -240,6 +240,7 @@ public final class HydeForaging {
         if (rest.isEmpty()) item.discard();
         else item.setItem(rest);
         vitals.feed(points);
+        mob.show(HydeLife.Event.ATE);
         mob.playSound(SoundEvents.GENERIC_EAT, 1, mob.getVoicePitch() * .8F);
         return true;
     }

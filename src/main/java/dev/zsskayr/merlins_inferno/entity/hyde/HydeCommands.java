@@ -52,10 +52,18 @@ public final class HydeCommands {
                 .then(Commands.literal("hunting").then(Commands.argument("allow", BoolArgumentType.bool())
                         .executes(ctx -> adjust(ctx.getSource(), h -> h.allowHunting(BoolArgumentType.getBool(ctx, "allow"))))))
                 .then(Commands.literal("calm").executes(ctx -> adjust(ctx.getSource(), h -> h.vitals().load(calmed(h)))));
+        var animation = Commands.literal("animation").executes(ctx -> animation(ctx.getSource()))
+                .then(Commands.literal("play").then(Commands.argument("clip", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(HydeLibrary.clips(), b))
+                        .executes(ctx -> play(ctx.getSource(), StringArgumentType.getString(ctx, "clip")))))
+                .then(Commands.literal("next").executes(ctx -> step(ctx.getSource(), 1)))
+                .then(Commands.literal("previous").executes(ctx -> step(ctx.getSource(), -1)))
+                .then(Commands.literal("stop").executes(ctx -> play(ctx.getSource(), "")));
         event.getDispatcher().register(Commands.literal("hyde").requires(source -> source.hasPermission(2))
                 .then(spawn)
                 .then(individuality)
                 .then(vitals)
+                .then(animation)
                 .then(Commands.literal("status").executes(ctx -> {
                     var player = ctx.getSource().getPlayerOrException();
                     if (!(player.getVehicle() instanceof HydeEntity hyde)) {
@@ -77,6 +85,39 @@ public final class HydeCommands {
         if (player.getVehicle() instanceof HydeEntity ridden) return ridden;
         return source.getLevel().getEntitiesOfClass(HydeEntity.class, player.getBoundingBox().inflate(8)).stream()
                 .min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+    }
+
+    /** What it is playing on command, and everything there is to play. */
+    private static int animation(CommandSourceStack source) throws CommandSyntaxException {
+        var hyde = target(source);
+        String on = hyde == null || hyde.staged().isEmpty() ? "none" : hyde.staged();
+        source.sendSuccess(() -> Component.literal("Playing: " + on + " | " + HydeLibrary.clips().size() + " clips: "
+                + String.join(", ", HydeLibrary.clips())), false);
+        return HydeLibrary.clips().size();
+    }
+
+    /** Holds one clip on the nearest Hyde, over anything it does; empty lets it go. It keeps moving as it would. */
+    private static int play(CommandSourceStack source, String clip) throws CommandSyntaxException {
+        var hyde = target(source);
+        if (hyde == null) {
+            source.sendFailure(Component.literal("No Hyde ridden or within 8 blocks."));
+            return 0;
+        }
+        if (!clip.isEmpty() && !HydeLibrary.has(clip)) {
+            source.sendFailure(Component.literal("No such clip: " + clip));
+            return 0;
+        }
+        hyde.stage(clip);
+        source.sendSuccess(() -> Component.literal(clip.isEmpty() ? "Back to its own animations" : String.format(java.util.Locale.ROOT,
+                "%s | %.2f s%s", clip, HydeLibrary.ticks(clip) / 20.0, HydeLibrary.loops(clip) ? " | loop" : "")), false);
+        return 1;
+    }
+
+    private static int step(CommandSourceStack source, int by) throws CommandSyntaxException {
+        var hyde = target(source);
+        var clips = java.util.List.copyOf(HydeLibrary.clips());
+        int at = hyde == null ? -1 : clips.indexOf(hyde.staged());
+        return play(source, clips.get(at < 0 ? 0 : Math.floorMod(at + by, clips.size())));
     }
 
     /** Personality, traits and every stat they change, as the game applies them. */

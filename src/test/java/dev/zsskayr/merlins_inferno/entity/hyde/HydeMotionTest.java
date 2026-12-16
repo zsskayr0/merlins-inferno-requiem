@@ -8,7 +8,7 @@ class HydeMotionTest {
     private final HydeMotion motion = new HydeMotion();
 
     private String sample(HydeMovementState state, float speed, double dy) {
-        motion.tick(state, speed, 0, dy, 0, false, 1);
+        motion.tick(state, speed, 0, dy, 0);
         return motion.clip();
     }
 
@@ -51,21 +51,104 @@ class HydeMotionTest {
         assertEquals("jump", sample(JUMP, 0, .5));
     }
 
-    @Test void restingGestureDependsOnProximityAndYieldsToMovement() {
-        var tame = new HydeMotion();
-        for (int i=0; i<166; i++) {
-            sample(IDLE, 0, 0);
-            tame.tick(IDLE, 0, 0, 0, 0, true, 1);
+    @Test void restingGestureYieldsToMovement() {
+        sample(IDLE, 0, 0);
+        int ticks = 0;
+        while (motion.life().attentive() && ticks++ < 2000) sample(IDLE, 0, 0);
+        assertTrue(HydeLibrary.weights("ambient_stand", motion.life().tags()).containsKey(motion.clip()), motion.clip());
+        assertTrue(sample(WALK, .07F, 0).startsWith("walk"));
+        sample(IDLE, 0, 0);
+        assertTrue(motion.life().attentive());
+    }
+
+    /** A clip only starts over when the thing itself does. */
+    @Test void bitePlaysThroughWhateverItInterrupts() {
+        for (var state : new HydeMovementState[]{IDLE, THREAT, SIT, RUN}) {
+            var m = new HydeMotion();
+            for (int i = 0; i < 40; i++) m.tick(state, state == RUN ? .4F : 0, 0, 0, 0);
+            m.bite();
+            m.tick(state, 0, 0, 0, 0);
+            String bite = m.clip();
+            int serial = m.serial();
+            assertTrue(bite.startsWith("bite"), bite);
+            for (int i = 0; i < 11; i++) {
+                m.bite();
+                m.tick(state, 0, 0, 0, 0);
+                assertEquals(bite, m.clip());
+                assertEquals(serial, m.serial(), state.name());
+            }
+            m.tick(state, state == RUN ? .4F : 0, 0, 0, 0);
+            assertFalse(m.clip().startsWith("bite"));
         }
-        assertEquals("alert", motion.clip());
-        assertEquals("trust", tame.clip());
-        assertEquals("walk", sample(WALK, .07F, 0));
-        assertEquals("idle", sample(IDLE, 0, 0));
+    }
+
+    @Test void warningsArePlayedOutAndVaried() {
+        var seen = new java.util.HashSet<String>();
+        String before = "";
+        int held = 0;
+        for (int i = 0; i < 4000; i++) {
+            String clip = sample(THREAT, 0, 0);
+            if (clip.equals(before)) held++;
+            else {
+                assertTrue(before.isEmpty() || held >= 10, before + " cut after " + held);
+                held = 0;
+            }
+            before = clip;
+            seen.add(clip);
+        }
+        assertEquals(java.util.Set.of("growl", "snarl", "snap", "guard"), seen);
+    }
+
+    @Test void mealEndsWhenTheMeatDoes() {
+        sample(IDLE, 0, 0);
+        for (int i = 0; i < 9; i++) assertEquals("eat_reach", sample(EAT, 0, 0));
+        for (int i = 0; i < 20; i++) assertTrue(sample(EAT, 0, 0).startsWith("eat"));
+        motion.on(HydeLife.Event.ATE);
+        // One tick between two pieces is not the end of the meal.
+        assertTrue(sample(IDLE, 0, 0).startsWith("eat"));
+        assertNotEquals("eat_reach", sample(EAT, 0, 0)); // nor does it lower its head twice
+        motion.on(HydeLife.Event.ATE);
+        for (int i = 0; i < 3; i++) sample(IDLE, 0, 0);
+        assertEquals("eat_swallow", motion.clip());
+        for (int i = 0; i < HydeLibrary.ticks("eat_swallow") + 4; i++) sample(IDLE, 0, 0);
+        assertEquals("lick_muzzle", motion.clip());
+    }
+
+    @Test void blowsAreAnsweredFromTheirSide() {
+        sample(IDLE, 0, 0);
+        motion.struck(-1, false);
+        motion.tick(IDLE, 0, 0, 0, 9);
+        assertEquals("hurt_left", motion.clip());
+        var heavy = new HydeMotion();
+        heavy.tick(IDLE, 0, 0, 0, 0);
+        heavy.struck(1, true);
+        heavy.tick(IDLE, 0, 0, 0, 9);
+        assertEquals("hurt_heavy", heavy.clip());
+        for (int i = 0; i < HydeLibrary.ticks("hurt_heavy") + 2; i++) heavy.tick(IDLE, 0, 0, 0, 0);
+        assertEquals("guard", heavy.clip());
+    }
+
+    @Test void deathIsFinal() {
+        for (int i = 0; i < 30; i++) sample(RUN, .45F, 0);
+        motion.die();
+        assertEquals("death_run", sample(IDLE, 0, 0));
+        assertEquals("death_run", sample(RUN, .4F, 0));
+        for (int i = 0; i < 40; i++) sample(IDLE, 0, 0);
+        assertEquals(motion.turn(0), motion.turn(1), 1e-3);
+    }
+
+    @Test void burstAndHardStopOnlyFrameARealGallop() {
+        for (int i = 0; i < 30; i++) sample(IDLE, 0, 0);
+        assertEquals("launch", sample(RUN, .3F, 0));
+        for (int i = 0; i < 6; i++) assertEquals("launch", sample(RUN, .4F, 0));
+        assertEquals("run", sample(RUN, .45F, 0));
+        for (int i = 0; i < 30; i++) assertEquals("sprint", sample(SPRINT, .5F, 0));
+        for (int i = 0; i < 14; i++) assertEquals("brake_hard", sample(BRAKE, .4F, 0));
     }
 
     @Test void yawWrapDoesNotFlipBank() {
-        motion.tick(GLIDE, .4F, 179, -.1, 0, false, 1);
-        motion.tick(GLIDE, .4F, -179, -.1, 0, false, 1);
+        motion.tick(GLIDE, .4F, 179, -.1, 0);
+        motion.tick(GLIDE, .4F, -179, -.1, 0);
         assertEquals(-.18, motion.turn(1), .001);
         assertEquals(-.09, motion.turn(.5F), .001);
     }

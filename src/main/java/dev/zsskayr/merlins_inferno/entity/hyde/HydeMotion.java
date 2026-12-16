@@ -2,13 +2,26 @@ package dev.zsskayr.merlins_inferno.entity.hyde;
 
 import static dev.zsskayr.merlins_inferno.entity.hyde.HydeMovementState.*;
 
-/** Per-Hyde visual state. Sampled once per client tick, never used by travel or networking. */
+/**
+ * Per-Hyde visual state. Sampled once per client tick, never used by travel or networking. What it does with itself at
+ * rest is {@link HydeLife}'s; here its movement picks the clip, worn the way its build and mood have it.
+ */
 public final class HydeMotion {
     private HydeMovementState last = IDLE;
-    private int rest, air, recovery, gesture, visits;
+    private int air, recovery;
     private boolean runningLaunch, falling, initialized;
     private float speed, yaw, descent, previousTurn, turn, previousLoad, load;
-    private String clip = "idle";
+    private String clip = "idle", gait = "idle";
+    private final HydeLife life = new HydeLife();
+    private final HydeExpression expression = new HydeExpression();
+    /** Ticks since it last stood still, and for how long it has been galloping. */
+    private int moving = 1000, dash, push, sinceWalk = 1000, sinceBite = 1000;
+    private String mood = "walk", bite = "bite", staged = "";
+    private int fade = 2, serial, stagedTicks, eating, notEating;
+    private boolean ate, dead, biting;
+    private float held;
+    private int heldAge = 100, struckAge = 100, struckSide;
+    private boolean struckHard;
     private double rate = 1;
     private float previousPitch, slopePitch, previousHeight, slopeHeight;
     private boolean flare;
@@ -30,8 +43,69 @@ public final class HydeMotion {
     public float pitch(float partial) { return previousPitch + partial * (slopePitch - previousPitch); }
     public float height(float partial) { return previousHeight + partial * (slopeHeight - previousHeight); }
 
-    public void tick(HydeMovementState state, float velocity, float facing, double dy,
-                     int hurt, boolean companion, int seed) {
+    public HydeLife life() { return life; }
+    public HydeExpression expression() { return expression; }
+    public void persona(HydeLife.Persona persona) { life.persona(persona); }
+    public void scene(HydeLife.Scene scene) { life.scene(scene); }
+
+    /** Something the server reported. Meat it has just finished is swallowed once it stops eating. */
+    public void on(HydeLife.Event event) {
+        if (event == HydeLife.Event.ATE) ate = true;
+        else life.on(event);
+    }
+    /** A blow landed: -1 from its left, 1 from its right, 0 from ahead, behind or nowhere. */
+    public void struck(int side, boolean hard) {
+        struckSide = side;
+        struckHard = hard;
+        struckAge = 0;
+        life.fight();
+    }
+    /** How far the jump is wound up, or negative. It is remembered for the take-off that follows. */
+    public void winding(float charge) {
+        if (charge >= 0) {
+            held = charge;
+            heldAge = 0;
+        } else heldAge++;
+    }
+    /** Development: plays this clip over everything else until it is cleared with an empty name. */
+    public void stage(String clip) {
+        staged = clip;
+        stagedTicks = 0;
+        serial++;
+    }
+    public void die() {
+        if (dead) return;
+        dead = true;
+        drying = null;
+        clip = gait = moving > 4 && speed > .24F ? "death_run" : "death";
+        fade = 2;
+        rate = 1;
+        serial++;
+    }
+
+    public void tick(HydeMovementState state, float velocity, float facing, double dy, int hurt) {
+        if (dead) {
+            // The fall has the body to itself: what was laid over it fades out.
+            previousTurn = turn;
+            previousLoad = load;
+            previousBank = bank;
+            turn *= .7F;
+            load *= .7F;
+            bank *= .7F;
+            return;
+        }
+        String before = clip;
+        boolean resting = false, bites = biting && !(state == JUMP || state == GLIDE || state == IMPACT);
+        biting = false;
+        if (!staged.isEmpty() && ++stagedTicks > HydeLibrary.ticks(staged) + 16) {
+            stagedTicks = 0;
+            if (!HydeLibrary.loops(staged)) serial++;
+        }
+        struckAge++;
+        sinceBite++;
+        moving++;
+        sinceWalk++;
+        if (push > 0) push--;
         boolean airborne = state == JUMP || state == GLIDE;
         previousTurn = turn;
         previousLoad = load;
@@ -52,10 +126,15 @@ public final class HydeMotion {
         speed = velocity;
         yaw = facing;
         initialized = true;
-        if (state != IDLE) {
-            rest = gesture = 0;
-        }
-        if (state.swimming() || state.climbing() || state == EXHAUSTED_EXTREME) {
+        if (bites) {
+            if (sinceBite > 1) {
+                bite = life.pick("bite");
+                serial++;
+                life.fight();
+            }
+            sinceBite = air = recovery = eating = 0;
+            clip = bite;
+        } else if (state.swimming() || state.climbing() || state == EXHAUSTED_EXTREME) {
             air = recovery = 0;
             clip = state.animation();
         } else if (airborne) {
@@ -67,7 +146,9 @@ public final class HydeMotion {
             descent = state == GLIDE ? (float)Math.max(0, -dy) : Math.max(descent, (float) -dy);
             falling |= state == GLIDE || dy < -.035 || air > 9;
             if (state == GLIDE) clip = flare && dy <= 0 ? "fall" : "glide";
-            else clip = falling ? "fall" : runningLaunch ? "jump_run" : "jump";
+            else if (falling) clip = air > 26 && descent > .7 ? "fall_long" : "fall";
+            else if (air == 1) clip = heldAge <= 4 && held >= (life.persona().is("explosive") ? .6F : .8F) ? "jump_high"
+                    : runningLaunch ? "jump_run" : "jump";
             recovery = 0;
         } else if (state == IMPACT) {
             if (last != IMPACT) recovery = 9;
@@ -75,37 +156,49 @@ public final class HydeMotion {
             air = 0;
         } else if (air >= 3 || (state == LANDING && last != LANDING)) {
             boolean hard = descent > .33;
-            clip = hard ? "landing_heavy" : "landing";
-            recovery = speed > .15 ? 4 : hard ? 10 : 7;
+            clip = hard ? "landing_heavy" : speed > .15 ? "landing" : life.pick("land");
+            recovery = speed > .15 ? 4 : hard ? 10 : clip.equals("stumble") ? 17 : 7;
             air = 0;
         } else {
             air = 0;
-            if (hurt >= 9 && state == IDLE && !clip.equals("hurt")) {
-                clip = "hurt";
-                recovery = 10;
-                gesture = 0;
+            boolean still = state == IDLE || state == SIT || state == LIE;
+            if (hurt >= 9 && state == IDLE && !clip.startsWith("hurt")) {
+                boolean known = struckAge < 5;
+                clip = !known ? "hurt" : struckHard ? "hurt_heavy" : struckSide < 0 ? "hurt_left" : struckSide > 0 ? "hurt_right" : "hurt";
+                recovery = clip.equals("hurt") ? 10 : HydeLibrary.ticks(clip);
             } else if (recovery > 0 && (state == IDLE || state == LANDING || state == BRAKE)) {
                 recovery--;
             } else {
                 recovery = 0;
-                if (state == IDLE) {
-                    if (gesture > 0) {
-                        gesture--;
-                    } else if (++rest >= 134 + Math.floorMod(seed * 31 + visits * 73, 107)) {
-                        visits++;
-                        rest = 0;
-                        clip = visits % 2 == 0 ? "sniff" : companion ? "trust" : "alert";
-                        gesture = switch (clip) { case "sniff" -> 58; case "trust" -> 49; default -> 63; };
-                    } else clip = "idle";
-                } else {
-                    clip = state.animation();
-                    if (state == BRAKE && last != BRAKE) recovery = 8;
-                }
+                if (state == EAT) clip = eat();
+                else if (eating > 0 && still && ++notEating <= 2) { /* The next piece is on its way to its jaws. */ }
+                else if (still) {
+                    if (eating > 0 && ate) life.swallow();
+                    eating = 0;
+                    ate = false;
+                    resting = true;
+                    moving = 0;
+                    // Shaking itself dry comes before anything else it might feel like doing.
+                    if (state != IDLE || !"dry_idle".equals(drying)) clip = life.rest(state);
+                } else if (state == THREAT) clip = life.perform("threat");
+                else clip = stride(state);
+                if (state == BRAKE && last != BRAKE) recovery = clip.equals("brake_hard") ? 13 : 8;
             }
+        }
+        if (state != EAT && state != IDLE && state != SIT && state != LIE) eating = 0;
+        if (state != THREAT && state != EAT) life.performed();
+        dash = state == SPRINT || state == CHARGE ? dash + 1 : state == BRAKE ? dash : 0;
+        if (resting) {
+            fade = life.fade();
+            gait = life.attentive() && life.posture() == HydeLife.Posture.STAND ? "idle" : clip;
+        } else {
+            int rising = life.interrupt();
+            if (!clip.equals(before)) fade = Math.max(hurt >= 9 ? 1 : rising, fade(clip));
+            gait = base(clip);
         }
         last = state;
         // Contact distances in model units. Vanilla unmounted movement reports post-friction speed.
-        rate = switch (clip) {
+        rate = switch (gait) {
             case "swim" -> Math.max(.65, Math.min(1.6, .4 + .6 * speed / HydeLocomotion.SWIM_SPEED));
             case "climb" -> Math.min(1.8, 1 + .35 * Math.max(0, speed / HydeLocomotion.CLIMB_SPEED - 1));
             case "walk" -> cadence(.95, 23);
@@ -117,18 +210,63 @@ public final class HydeMotion {
         };
     }
 
+    /** Head down, then tearing and chewing for as long as it lasts. */
+    private String eat() {
+        notEating = 0;
+        ate = false;
+        if (eating++ < 9) return "eat_reach";
+        return life.perform("eat");
+    }
+
+    private String stride(HydeMovementState state) {
+        String base = state.animation();
+        switch (state) {
+            case BRAKE -> {
+                // Only a real gallop needs the haunches to stop it.
+                if (last == BRAKE && clip.equals("brake_hard")) return clip;
+                return last != BRAKE && dash >= 20 && speed > .28F ? "brake_hard" : base;
+            }
+            case WALK, TROT, RUN, SPRINT -> { }
+            default -> { return base; }
+        }
+        if ((state == RUN || state == SPRINT) && moving <= 12 && push == 0 && !life.persona().is("sluggish") && !life.wounded()) {
+            moving = 1000;
+            push = 7;
+            return life.persona().is("explosive") ? "launch_burst" : "launch";
+        }
+        if (push > 0 && clip.startsWith("launch")) return clip;
+        if (state == WALK) {
+            if (sinceWalk > 20) mood = life.pick("walk");
+            sinceWalk = 0;
+            if (life.wounded()) return "walk_limp";
+            if (!mood.equals("walk") && !life.ridden()) return mood;
+        }
+        return life.style().equals("plain") ? base : base + "_" + life.style();
+    }
+
+    /** The approved gait under a style or a mood: same stride, same cadence. */
+    private static String base(String clip) {
+        for (String gait : new String[]{"walk", "trot", "run", "sprint"})
+            if (clip.equals(gait) || clip.startsWith(gait + "_")) return gait;
+        return clip;
+    }
+
     private static float clamp(float x) { return Math.max(-1, Math.min(1, x)); }
     private double cadence(double duration, double stride) {
         return Math.max(.34, Math.min(1.75, speed * 320 * duration / stride));
     }
     public float turn(float partial) { return previousTurn + partial * (turn - previousTurn); }
     public float load(float partial) { return previousLoad + partial * (load - previousLoad); }
-    public void bite() {
-        if (last != JUMP && last != GLIDE && last != IMPACT) {
-            clip = "bite";
-            rate = 1;
-            recovery = gesture = 0;
-        }
+    /** Its jaws are at work in the tick about to be sampled. */
+    public void bite() { biting = true; }
+
+    /** Where it looks and how it carries itself, after {@link #tick}. Yaw is positive to its right, pitch downwards. */
+    public void express(boolean watching, float yaw, float pitch) {
+        boolean rests = last == IDLE || last == SIT || last == LIE;
+        boolean free = !dead && staged.isEmpty() && drying == null && sinceBite > 1 && recovery == 0 && eating == 0
+                && (rests ? life.attentive() : last == WALK || last == TROT);
+        expression.tick(life, watching && free && !clip.equals("lie_chin"), yaw, pitch,
+                free && !life.posture().down(), life.winded(), dead);
     }
     public void cameraStrafe(float input) { strafe = input; }
     public float bank(float partial) { return previousBank + partial * (bank - previousBank); }
@@ -143,7 +281,7 @@ public final class HydeMotion {
             return;
         }
         if (drying == null && wetTicks == 0) return;
-        String candidate = switch (clip) {
+        String candidate = switch (gait) {
             case "idle" -> "dry_idle";
             case "walk", "trot" -> "dry_trot";
             case "run" -> "dry_run";
@@ -159,7 +297,7 @@ public final class HydeMotion {
         if (candidate == null || dryDelay-- > 0 || Math.abs(load) > .18F && wetTicks > 65) return;
         // Switch to the matching authored stride near the cycle boundary, not halfway through a foot plant.
         if (!candidate.equals("dry_idle")) {
-            int cycle = duration.applyAsInt(clip);
+            int cycle = duration.applyAsInt(gait);
             if (cycle > 0 && stridePhase % cycle > rate && cycle - stridePhase % cycle > rate) return;
         }
         dryTicks = duration.applyAsInt(candidate);
@@ -167,16 +305,18 @@ public final class HydeMotion {
         if (dryTicks > 0) drying = candidate;
         wetTicks = 0;
     }
-    public String clip() { return drying != null ? drying : clip; }
-    public double rate() { return rate; }
-    public int blend() {
+    public boolean eyesShut() { return staged.startsWith("sleep_") || staged.isEmpty() && expression.eyesShut(); }
+    public String clip() { return !staged.isEmpty() ? staged : drying != null ? drying : clip; }
+    /** Moves on whenever the same clip has to start over. */
+    public int serial() { return serial + (drying != null || !staged.isEmpty() ? 0 : life.serial()); }
+    public double rate() { return staged.isEmpty() ? rate : 1; }
+    public int blend() { return staged.isEmpty() ? fade : 3; }
+    private int fade(String clip) {
         return switch (clip) {
-            case "jump", "jump_run", "landing", "landing_heavy", "impact", "hurt" -> 1;
-            case "glide" -> 2;
-            case "sit" -> 10;
-            case "lie" -> 15;
+            case "jump", "jump_run", "jump_high", "landing", "landing_heavy", "impact", "hurt", "hurt_left", "hurt_right", "hurt_heavy" -> 1;
             case "fall" -> flare ? 4 : 2;
-            case "idle", "sniff", "alert", "trust", "exhausted" -> 4;
+            case "fall_long", "stumble", "exhausted", "exhausted_extreme" -> 4;
+            case "eat_reach", "growl", "snarl", "snap", "guard" -> 3;
             default -> 2;
         };
     }

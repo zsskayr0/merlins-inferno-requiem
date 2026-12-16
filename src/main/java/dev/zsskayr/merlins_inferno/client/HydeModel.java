@@ -50,6 +50,25 @@ public final class HydeModel extends GeoModel<HydeEntity> {
         getBone(name).ifPresent(bone -> bone.setRotX(bone.getRotX() - degrees * Mth.DEG_TO_RAD));
     }
 
+    /** Likewise for Y: positive turns towards its right. */
+    private void yaw(String name, float degrees) {
+        getBone(name).ifPresent(bone -> bone.setRotY(bone.getRotY() - degrees * Mth.DEG_TO_RAD));
+    }
+
+    /** Where it looks, how it carries its head, its ears and its breath: over whatever clip is playing. */
+    private void express(HydeEntity entity, float partial) {
+        var e = entity.motion().expression();
+        float breath = e.panting(partial), pant = Mth.sin((entity.tickCount + partial) * 1.15F) * breath;
+        yaw("neck", e.yaw(partial) * .45F);
+        yaw("head", e.yaw(partial) * .55F);
+        pitch("neck", e.neck(partial) + e.pitch(partial) * .4F);
+        pitch("head", e.head(partial) + e.pitch(partial) * .6F + pant * .8F);
+        pitch("jaw", breath * 9 + pant * 4);
+        // The rig's _L side is the one on its right.
+        pitch("ear_L", e.ears(partial) + e.ear(true, partial));
+        pitch("ear_R", e.ears(partial) + e.ear(false, partial));
+    }
+
     @Override public void setCustomAnimations(HydeEntity entity, long id, AnimationState<HydeEntity> state) {
         float partial = state.getPartialTick();
         float turn = entity.motion().turn(partial);
@@ -59,6 +78,7 @@ public final class HydeModel extends GeoModel<HydeEntity> {
         // All affected channels have explicit keys, including at rest.
         float held = entity.jumpCharge();
         if (held > 0) crouch(held);
+        express(entity, partial);
         getBone("body").ifPresent(body -> {
             body.setRotZ(body.getRotZ() + bank);
             body.setRotX(body.getRotX() + load * .031F - entity.motion().pitch(partial));

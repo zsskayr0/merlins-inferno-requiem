@@ -170,8 +170,8 @@ class HydeGameplayTest {
 
     @Test void hardLandingStillHasVisualWeightWithFallImmunity() {
         var m = new HydeMotion();
-        for (int i = 0; i < 6; i++) m.tick(HydeMovementState.GLIDE, .2F, 0, -1.4, 0, true, 0);
-        m.tick(HydeMovementState.LANDING, .2F, 0, 0, 0, true, 0);
+        for (int i = 0; i < 6; i++) m.tick(HydeMovementState.GLIDE, .2F, 0, -1.4, 0);
+        m.tick(HydeMovementState.LANDING, .2F, 0, 0, 0);
         assertEquals("landing_heavy", m.clip());
     }
 

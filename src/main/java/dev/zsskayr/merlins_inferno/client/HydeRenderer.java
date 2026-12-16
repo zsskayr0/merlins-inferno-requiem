@@ -23,11 +23,37 @@ public final class HydeRenderer extends GeoEntityRenderer<HydeEntity> {
     public HydeRenderer(EntityRendererProvider.Context context) {
         super(context, new HydeModel());
         // Order matters: coat, its glow, then worn gear. A saddle layer belongs before the armor.
-        addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        addRenderLayer(new AutoGlowingGeoLayer<>(this) {
+            @Override public void render(PoseStack pose, HydeEntity hyde, BakedGeoModel model, RenderType type,
+                                         MultiBufferSource buffers, VertexConsumer buffer, float partialTick,
+                                         int light, int overlay) {
+                if (!hyde.motion().eyesShut()) super.render(pose, hyde, model, type, buffers, buffer, partialTick, light, overlay);
+            }
+        });
+        addRenderLayer(new Eyelids(this));
         addRenderLayer(new HydeSaddleLayer(this));
         addRenderLayer(new CreatureArmorLayer<>(this));
         addRenderLayer(new ChargeAura(this));
         this.shadowRadius = .65F;
+    }
+
+    /** Asleep, dead or blinking: the skin closes over the eyes, which stop glowing (scripts/hyde/life_lids.py). */
+    private static final class Eyelids extends GeoRenderLayer<HydeEntity> {
+        private Eyelids(GeoRenderer<HydeEntity> renderer) { super(renderer); }
+
+        @Override public void render(PoseStack pose, HydeEntity hyde, BakedGeoModel model, RenderType type,
+                                     MultiBufferSource buffers, VertexConsumer buffer, float partialTick,
+                                     int light, int overlay) {
+            if (type == null || hyde.isInvisible() || !hyde.motion().eyesShut()) return;
+            RenderType lids = RenderType.entityCutoutNoCull(getTextureResource(hyde).withPath(p -> p.replace(".png", "_lids.png")));
+            getRenderer().reRender(model, pose, buffers, hyde, lids, buffers.getBuffer(lids), partialTick, light, overlay, -1);
+        }
+    }
+
+    /** It lies down to die by itself (the death clips): nothing tips it over, and it does not stay red for all of it. */
+    @Override protected float getDeathMaxRotation(HydeEntity hyde) { return 0; }
+    @Override public int getPackedOverlay(HydeEntity hyde, float u, float partialTick) {
+        return OverlayTexture.pack(OverlayTexture.u(u), OverlayTexture.v(hyde.hurtTime > 0 || hyde.deathTime > 0 && hyde.deathTime < 10));
     }
 
     /** While charging, a red energy shell crawls over the body (the charged creeper's effect, tinted). */

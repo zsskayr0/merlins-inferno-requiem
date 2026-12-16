@@ -1,0 +1,122 @@
+{
+  "stand": {
+    "idle":           {"weight": 10},
+    "idle_proud":     {"weight": 1.5, "bold": 9, "young_adult": 1.4, "adult": 1.3, "baby": 0.3, "uneasy": 0.6},
+    "idle_hipshot":   {"weight": 2, "calm": 6, "senior": 2, "sluggish": 1.6, "cautious": 0.2, "aggressive": 0.4, "restless": 0.4, "baby": 0.2, "not": ["ridden"]},
+    "idle_tense":     {"weight": 0.8, "aggressive": 14, "uneasy": 1.8, "bonded": 0.5, "senior": 0.7, "not": ["baby"]},
+    "idle_wary":      {"weight": 1, "cautious": 12, "wild": 1.8, "uneasy": 2, "loyal": 0.6, "bonded": 0.4, "bold": 0.2, "not": ["ridden"]}
+  },
+  "lie": {
+    "lie":            {"weight": 5},
+    "lie_watch":      {"weight": 5, "cautious": 3, "bold": 1.6, "wild": 1.5, "calm": 0.5, "curious": 1.5},
+    "lie_chin":       {"weight": 4, "calm": 2, "senior": 1.8, "aggressive": 0.6, "restless": 0.5, "tired": 2}
+  },
+  "sleep": {
+    "sleep_chin":     {"weight": 5, "cautious": 2, "aggressive": 1.6, "equipped": 1.6, "wild": 1.5},
+    "sleep_side":     {"weight": 3, "bonded": 2.5, "loyal": 1.6, "calm": 1.6, "baby": 1.8, "cautious": 0.2, "uneasy": 0, "not": ["equipped"]},
+    "sleep_curl":     {"weight": 4, "baby": 2.2, "child": 1.6, "cautious": 1.4, "bold": 0.6}
+  },
+
+  "ambient_stand": {
+    "look_around":    {"weight": 8, "cautious": 2, "bold": 1.2, "calm": 0.8, "not": ["ridden"]},
+    "listen":         {"weight": 6, "cautious": 2.4, "wild": 1.4, "calm": 0.7},
+    "alert":          {"weight": 4, "cautious": 1.8, "bold": 1.5, "wild": 1.5, "calm": 0.4, "not": ["ridden"]},
+    "sniff":          {"weight": 7, "curious": 2.2, "child": 1.5, "baby": 1.4},
+    "sniff_air":      {"weight": 6, "curious": 1.8, "cautious": 1.4, "wild": 1.4, "bold": 1.1},
+    "head_tilt":      {"weight": 2, "curious": 4, "baby": 2.5, "child": 1.8, "senior": 0.3, "aggressive": 0.4, "not": ["ridden"]},
+    "yawn":           {"weight": 3, "calm": 1.8, "senior": 1.6, "tired": 2, "night": 1.8, "restless": 0.5},
+    "stretch":        {"weight": 3, "athletic": 1.8, "nimble": 1.5, "senior": 1.4, "sluggish": 1.3, "not": ["ridden"]},
+    "shake_coat":     {"weight": 4, "robust": 1.3, "restless": 1.4},
+    "shift_paws":     {"weight": 6, "restless": 2, "clumsy": 1.6, "robust": 1.2, "calm": 0.8},
+    "paw_ground":     {"weight": 1, "aggressive": 6, "bold": 2, "explosive": 2, "teen": 1.6, "senior": 0.4, "not": ["baby"]},
+    "head_toss":      {"weight": 0.8, "teen": 7, "young_adult": 2, "restless": 2, "senior": 0, "calm": 0.5},
+    "play_bow":       {"weight": 7, "curious": 1.6, "bold": 1.3, "cautious": 0.4, "aggressive": 0.6, "teen": 0.35, "tired": 0.1, "only": ["baby", "child", "teen"], "not": ["ridden"]},
+    "pounce":         {"weight": 7, "curious": 1.5, "explosive": 1.5, "teen": 0.25, "tired": 0.1, "only": ["baby", "child", "teen"], "not": ["ridden"]},
+    "trust":          {"weight": 4, "friends": 1, "loyal": 1.6, "bonded": 2.2, "only": ["friends", "loyal", "bonded"], "needs": ["near"]},
+    "nuzzle":         {"weight": 4, "bonded": 3, "calm": 1.3, "curious": 1.3, "aggressive": 0.5, "cautious": 0.7, "only": ["loyal", "bonded"], "needs": ["near"], "not": ["ridden"]},
+    "curious_muzzle": {"weight": 3, "curious": 3, "tolerant": 1.5, "uneasy": 0.6, "bonded": 0.4, "needs": ["near"], "not": ["ridden"]},
+    "stumble":        {"weight": 1, "only": ["clumsy", "baby"]}
+  },
+  "ambient_sit": {
+    "look_around_sit": {"weight": 8, "cautious": 2, "bold": 1.2},
+    "listen_sit":      {"weight": 7, "cautious": 2.2, "calm": 0.8},
+    "head_tilt_sit":   {"weight": 2.5, "curious": 4, "baby": 2.5, "child": 1.8, "senior": 0.4, "aggressive": 0.5},
+    "yawn_sit":        {"weight": 4, "calm": 1.8, "senior": 1.6, "tired": 2, "night": 1.8},
+    "scratch_sit":     {"weight": 5, "restless": 1.6, "baby": 1.3, "not": ["equipped"]},
+    "lick_muzzle_sit": {"weight": 3}
+  },
+  "ambient_lie": {
+    "look_around_lie": {"weight": 7, "cautious": 2},
+    "listen_lie":      {"weight": 7, "cautious": 2, "wild": 1.3},
+    "yawn_lie":        {"weight": 5, "calm": 1.8, "senior": 1.6, "night": 1.8},
+    "lick_paw_lie":    {"weight": 6, "calm": 1.4, "young_adult": 1.2},
+    "lick_muzzle_lie": {"weight": 3}
+  },
+
+  "threat": {
+    "growl":          {"weight": 5, "cautious": 1.6, "senior": 1.4},
+    "snarl":          {"weight": 5, "aggressive": 2, "bold": 1.3},
+    "snap":           {"weight": 2.5, "aggressive": 2.5, "cautious": 0.6, "teen": 1.6, "calm": 0.6},
+    "guard":          {"weight": 5, "bold": 1.8, "calm": 1.5}
+  },
+  "bite": {
+    "bite":           {"weight": 6},
+    "bite_left":      {"weight": 4, "nimble": 1.5},
+    "bite_right":     {"weight": 4, "nimble": 1.5},
+    "bite_lunge":     {"weight": 4, "aggressive": 2, "powerful": 1.6, "explosive": 1.6, "cautious": 0.5, "senior": 0.7}
+  },
+
+  "eat": {
+    "eat":            {"weight": 6, "aggressive": 1.8, "powerful": 1.3, "wild": 1.3},
+    "eat_chew":       {"weight": 4, "calm": 1.8, "senior": 1.6, "baby": 1.5}
+  },
+  "food_stand": {
+    "take_food":      {"weight": 5, "uneasy": 0, "tolerant": 0.6},
+    "take_food_wary": {"weight": 5, "cautious": 1.5, "loyal": 0, "bonded": 0, "friends": 0.15}
+  },
+  "food_sit": { "take_food_sit": {"weight": 1} },
+  "food_lie": { "take_food_lie": {"weight": 1} },
+
+  "pet_stand": {
+    "pet_refuse":     {"weight": 6, "aggressive": 1.8, "cautious": 1.3, "calm": 0.4, "tolerant": 0.15, "only": ["uneasy", "tolerant"]},
+    "pet_tolerate":   {"weight": 5, "uneasy": 0.6, "friends": 0.4, "loyal": 0.05, "bonded": 0, "bold": 1.2},
+    "pet_lean":       {"weight": 5, "uneasy": 0, "tolerant": 0.3, "calm": 1.4, "aggressive": 0.6},
+    "pet_bask":       {"weight": 5, "loyal": 0.7, "bonded": 1.8, "calm": 1.3, "only": ["loyal", "bonded"]},
+    "nuzzle":         {"weight": 3, "curious": 1.5, "only": ["bonded"]}
+  },
+  "pet_sit":  { "pet_lean_sit": {"weight": 1} },
+  "pet_lie":  { "pet_lean_lie": {"weight": 1} },
+
+  "greet_stand": {
+    "greet":          {"weight": 5, "friends": 0.5, "bonded": 2, "only": ["friends", "loyal", "bonded"]},
+    "trust":          {"weight": 3, "friends": 1.6, "bonded": 0.4, "only": ["friends", "loyal", "bonded"]},
+    "curious_muzzle": {"weight": 3, "curious": 1.6, "only": ["tolerant", "friends"]},
+    "listen":         {"weight": 3, "only": ["uneasy", "tolerant"]},
+    "pet_tolerate":   {"weight": 2, "only": ["uneasy"]}
+  },
+  "greet_sit": {
+    "greet_sit":      {"weight": 5, "bonded": 2, "only": ["friends", "loyal", "bonded"]},
+    "head_tilt_sit":  {"weight": 1.5, "curious": 3, "only": ["tolerant", "friends"]},
+    "listen_sit":     {"weight": 4, "only": ["uneasy", "tolerant"]}
+  },
+  "greet_lie": { "look_around_lie": {"weight": 1}, "listen_lie": {"weight": 1} },
+
+  "walk": {
+    "walk":           {"weight": 10},
+    "walk_prowl":     {"weight": 1, "aggressive": 5, "cautious": 5, "wild": 2, "uneasy": 1.5, "bonded": 0.5, "baby": 0.3, "not": ["ridden"]},
+    "walk_sniff":     {"weight": 1.5, "curious": 5, "child": 1.8, "wild": 1.4, "bold": 0.7, "not": ["ridden"]}
+  },
+  "gait": {
+    "plain":          {"weight": 1, "baby": 0, "clumsy": 0, "athletic": 0, "nimble": 0, "robust": 0, "sluggish": 0, "senior": 0.3},
+    "loose":          {"weight": 1, "child": 0.5, "baby": 50, "clumsy": 50, "only": ["baby", "child", "clumsy"]},
+    "heavy":          {"weight": 1, "child": 0.2, "only": ["robust", "sluggish", "senior"]},
+    "fluid":          {"weight": 1, "senior": 0.5, "only": ["athletic", "nimble"]}
+  },
+  "land": {
+    "landing":        {"weight": 10},
+    "stumble":        {"weight": 5, "baby": 0.8, "only": ["clumsy", "baby"]}
+  },
+
+  "gap": { "pace": {"curious": 0.6, "cautious": 0.75, "aggressive": 0.9, "calm": 1.4, "baby": 0.5, "child": 0.6, "teen": 0.75, "senior": 1.35, "restless": 0.75, "sluggish": 1.2} },
+  "doze": { "pace": {"calm": 0.6, "cautious": 1.7, "aggressive": 1.4, "curious": 1.2, "baby": 0.5, "child": 0.8, "senior": 0.6, "night": 0.5, "uneasy": 1.6, "wild": 1.2, "bonded": 0.8, "restless": 1.5, "tired": 0.6} }
+}

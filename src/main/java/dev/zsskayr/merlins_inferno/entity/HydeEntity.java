@@ -34,6 +34,8 @@ import dev.zsskayr.merlins_inferno.entity.hyde.HydeEffort;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeInputBuffer;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion.Jump;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeLibrary;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeLife;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeMotion;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeMovementState;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype;
@@ -101,6 +103,8 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     /** Whole points of hunger and the owner's hunting switch, for the profile. */
     private static final EntityDataAccessor<Byte> HUNGER = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> HUNTING = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Development: the clip an operator is looking at and a count, so the same one can be asked for twice (see HydeCommands). */
+    private static final EntityDataAccessor<String> STAGED = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.STRING);
     private static final long AGE_UNIT = dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.DAY / 100;
     private final dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth growth = new dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth();
     /** The one modifier id traits use on each attribute: replacing it can never stack a second copy. */
@@ -154,6 +158,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     private final HydeMotion motion = new HydeMotion();
     public HydeMotion motion() { return motion; }
     private String animationName = "";
+    private int animationSerial = -1;
     private RawAnimation animation = RawAnimation.begin().thenLoop("animation.hyde.idle");
 
     public HydeEntity(EntityType<? extends HydeEntity> type, Level level) {
@@ -205,6 +210,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         builder.define(BASE_SPRINT, (int)Math.round(HydeTuning.BASE_SPRINT * 20));
         builder.define(INDIVIDUALITY, Personality.CALM.id() + ";");
         builder.define(BITING, false);
+        builder.define(STAGED, "");
         builder.define(JUMP_STAGE, 0);
         builder.define(WALL, false);
         builder.define(STATE, 0); builder.define(SPEED, 0F); builder.define(MEMBRANE, 0F);
@@ -284,6 +290,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             individuality = Individuality.decode(entityData.get(INDIVIDUALITY), CreatureTraits.HYDE);
             if (individuality != null) effort.initialize(new HydeTuning(individuality.stats()));
         }
+        if (STAGED.equals(key) && level().isClientSide) motion.stage(staged());
     }
 
     /** Resilient heals better from what already heals it: meals and potions. No regeneration of its own. */
@@ -449,6 +456,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         }
         setAge(next);
         stack.consume(1, player);
+        show(HydeLife.Event.FED);
         playSound(SoundEvents.GENERIC_EAT, .9F, getVoicePitch() * .8F);
         if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                 getX(), getY() + getBbHeight() * .8, getZ(), 5, getBbWidth() * .35, getBbHeight() * .2, getBbWidth() * .35, 0);
@@ -495,7 +503,108 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     }
     @Override public boolean isOwnedBy(LivingEntity entity) { return fromOwner(entity); }
     @Override public boolean skipAttackInteraction(Entity attacker) {
-        return fromOwner(attacker) || super.skipAttackInteraction(attacker);
+        if (!fromOwner(attacker)) return super.skipAttackInteraction(attacker);
+        // Its owner cannot hit it: an empty hand is a hand on its neck. A gesture, worth nothing to the bond.
+        if (!level().isClientSide && attacker instanceof Player player && player.getMainHandItem().isEmpty()
+                && !isVehicle() && isAlive() && !attack.active() && tickCount >= pettedUntil) {
+            pettedUntil = tickCount + 30;
+            show(HydeLife.Event.PETTED);
+        }
+        return true;
+    }
+    private int pettedUntil;
+
+    // ---- what it looks like (HydeLife, HydeMotion). None of this reaches movement, orders or the bond.
+
+    private static final byte EVENTS = 100;
+    private static final int DEATH_TICKS = 54;
+
+    /** Tells whoever can see it that this just happened. */
+    public void show(HydeLife.Event event) {
+        if (!level().isClientSide) level().broadcastEntityEvent(this, (byte)(EVENTS + event.ordinal()));
+    }
+    @Override public void handleEntityEvent(byte id) {
+        int event = id - EVENTS;
+        if (event >= 0 && event < HydeLife.Event.values().length) motion.on(HydeLife.Event.values()[event]);
+        else super.handleEntityEvent(id);
+    }
+
+    /** Development: holds one clip over everything else on every client; empty gives the body back. */
+    public void stage(String clip) {
+        if (!level().isClientSide) entityData.set(STAGED, clip.isEmpty() ? "" : clip + "#" + tickCount);
+    }
+    public String staged() {
+        String s = entityData.get(STAGED);
+        return s.isEmpty() ? s : s.substring(0, s.indexOf('#'));
+    }
+
+    private Vec3 blow;
+    private boolean struck;
+    private float lastHealth;
+    @Override public void handleDamageEvent(DamageSource source) {
+        super.handleDamageEvent(source);
+        struck = true;
+        blow = source.getSourcePosition();
+    }
+
+    /** It takes its time going down, and stays there a moment. */
+    @Override protected void tickDeath() {
+        if (++deathTime >= DEATH_TICKS && !level().isClientSide && !isRemoved()) {
+            level().broadcastEntityEvent(this, EntityEvent.POOF);
+            remove(RemovalReason.KILLED);
+        }
+    }
+
+    /** Client: who it is and how it is doing, from what is already synced. */
+    private void live(LivingEntity owner) {
+        if (tickCount % 20 == 1) {
+            var tags = new java.util.HashSet<String>();
+            tags.add(personality().id());
+            for (Trait trait : individuality().traits()) tags.add(trait.id());
+            tags.add(ageStage().id());
+            tags.add(owned() ? "tame" : "wild");
+            if (owned()) tags.add(friendship().name().toLowerCase(java.util.Locale.ROOT));
+            motion.persona(new HydeLife.Persona(getId(), java.util.Set.copyOf(tags)));
+        }
+        motion.scene(new HydeLife.Scene(mountStamina() / (double)Math.max(1, mountMaxStamina()), getHealth() / getMaxHealth(),
+                owner == null ? Double.MAX_VALUE : distanceTo(owner), isVehicle(), hasSaddle() || isWearingBodyArmor(),
+                !level().dimensionType().hasFixedTime() && level().isNight()));
+        motion.winding(jumpCharge());
+        if (struck) {
+            struck = false;
+            float from = blow == null ? 0 : bearing(blow);
+            motion.struck(Math.abs(from) < 35 || Math.abs(from) > 145 ? 0 : from < 0 ? -1 : 1, lastHealth - getHealth() > getMaxHealth() * .12F);
+        }
+        lastHealth = getHealth();
+    }
+
+    /** Degrees from the way it faces to a point, positive to its right. */
+    private float bearing(Vec3 point) {
+        return Mth.wrapDegrees((float)(Mth.atan2(point.z - getZ(), point.x - getX()) * Mth.RAD_TO_DEG) - 90 - yBodyRot);
+    }
+
+    private LivingEntity watched;
+    private int watching;
+    /** Client: keeps its eyes on somebody for a while, its owner more often than others, then on nobody. */
+    private void gaze(LivingEntity owner) {
+        if (--watching <= 0) {
+            watching = 40 + random.nextInt(100);
+            watched = null;
+            if (!isVehicle() && random.nextInt(3) != 0) {
+                if (owner != null && distanceToSqr(owner) < 144 && random.nextInt(3) != 0) watched = owner;
+                else watched = level().getNearestEntity(LivingEntity.class, net.minecraft.world.entity.ai.targeting.TargetingConditions
+                        .forNonCombat().range(10), this, getX(), getEyeY(), getZ(), getBoundingBox().inflate(10, 4, 10));
+            }
+        }
+        float yaw = 0, pitch = 0;
+        boolean sees = watched != null && watched.isAlive() && !watched.isSpectator() && !isVehicle() && distanceToSqr(watched) < 196;
+        if (sees) {
+            Vec3 eyes = watched.getEyePosition();
+            yaw = bearing(eyes);
+            pitch = (float)(Mth.atan2(getEyeY() - eyes.y, Math.max(.5, eyes.subtract(position()).horizontalDistance())) * Mth.RAD_TO_DEG);
+            sees = Math.abs(yaw) < 100;
+        }
+        motion.express(sees, yaw, pitch);
     }
     public boolean mayRide(Player player) {
         return player.isAlive() && !player.isSpectator() && isOwnedBy(player);
@@ -677,6 +786,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             // Food fills it up, it does not heal. Full, the meat in hand does not get in the way of mounting.
             if (level() instanceof ServerLevel server && behaviour.care(dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet.hunger(stack))) {
                 stack.consume(1, player);
+                show(HydeLife.Event.FED);
                 playSound(SoundEvents.GENERIC_EAT, 1, .8F);
                 server.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight(), getZ(), 4, .5, .2, .5, 0);
             }
@@ -799,7 +909,6 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             previousWall = wall;
             wall = Mth.approach(wall, onWall() ? 1 : 0, .25F);
             LivingEntity owner = getOwner();
-            boolean companion = isVehicle() || owner != null && distanceToSqr(owner) < 36;
             float speed = groundSpeed();
             HydeMovementState visual = movementState();
             if (!isVehicle() && (visual == HydeMovementState.WALK || visual == HydeMovementState.IDLE)) {
@@ -811,10 +920,13 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
                     || visual == HydeMovementState.RUN || visual == HydeMovementState.SPRINT;
             boolean flare = visual == HydeMovementState.GLIDE && level().getBlockCollisions(this,
                     getBoundingBox().move(0, -.58, 0)).iterator().hasNext();
+            if (isDeadOrDying()) motion.die();
+            live(owner);
+            if (entityData.get(BITING)) motion.bite();
             motion.terrain(grounded ? visualSupport(.85) : 0, grounded ? visualSupport(-.97) : 0, flare);
             // Legs as long as the body: a cub at the same pace takes more, shorter strides.
-            motion.tick(visual, speed / Math.max(.25F, getScale()), getYRot(), getY() - yo, hurtTime, companion, getId());
-            if (entityData.get(BITING)) motion.bite();
+            motion.tick(visual, speed / Math.max(.25F, getScale()), getYRot(), getY() - yo, hurtTime);
+            gaze(owner);
             motion.updateDrying(HydeEntity::clipTicks);
         } else {
             updateRestAnimation(Math.min(beforeRecovery, effort.reserve()));
@@ -1486,16 +1598,21 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             if (clipTicks(name) == 0) return name.endsWith("_idle") ? "idle" : "walk";
         }
         if (name.equals("exhausted_extreme") && clipTicks(name) == 0) return "exhausted";
-        // Until an eating clip is authored, the head-down sniff stands in for it.
-        if (name.equals("eat") && clipTicks(name) == 0) return "sniff";
+        // A resource pack with only the first forty clips still moves: the plain gait, or standing.
+        if (HydeLibrary.has(name) && clipTicks(name) == 0) {
+            int styled = name.indexOf('_');
+            return styled > 0 && clipTicks(name.substring(0, styled)) > 0 ? name.substring(0, styled) : "idle";
+        }
         return name;
     }
 
     @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<HydeEntity>(this, "locomotion", 2, state -> {
+        var body = new AnimationController<HydeEntity>(this, "locomotion", 2, state -> {
             String desired = availableClip(motion.clip());
-            if (!animationName.equals(desired)) {
+            if (!animationName.equals(desired) || animationSerial != motion.serial()) {
+                if (animationName.equals(desired)) state.getController().forceAnimationReset();
                 animationName = desired;
+                animationSerial = motion.serial();
                 state.getController().transitionLength(motion.blend());
                 // Use the loop/hold mode authored in the common animation resource.
                 animation = RawAnimation.begin().thenPlay("animation.hyde." + desired);
@@ -1518,7 +1635,11 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
                 motion.stridePhase(phase);
                 return phase;
             }
-        });
+        };
+        // Settling down or turning to something starts and ends softly; a change of gait stays as crisp as it was.
+        body.setOverrideEasingTypeFunction(hyde -> body.getAnimationState() == AnimationController.State.TRANSITIONING
+                && hyde.motion.blend() >= 3 ? EasingType.EASE_IN_OUT_SINE : null);
+        controllers.add(body);
     }
     @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
 }
