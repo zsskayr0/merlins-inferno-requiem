@@ -141,6 +141,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> COVENANT_SHRINE_PENDING =
             ATTACHMENT_TYPES.register("covenant_shrine_pending", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).build());
 
+    /** Game time the player last woke from a bed: a pending celestial manifestation prefers that moment (see celestial.CelestialPursuitHandler). Throwaway, not saved. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> CELESTIAL_WOKE_AT =
+            ATTACHMENT_TYPES.register("celestial_woke_at", () -> AttachmentType.builder(() -> Long.MIN_VALUE).build());
+
     public static void register(IEventBus modEventBus) {
         ATTACHMENT_TYPES.register(modEventBus);
     }

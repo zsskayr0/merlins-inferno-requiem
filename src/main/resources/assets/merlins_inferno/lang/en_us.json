@@ -1308,5 +1308,20 @@
   "message.merlins_inferno.soul_vessel.unreadable": "The soul is sealed away. An administrator can help.",
   "message.merlins_inferno.soul_vessel.already_out": "That soul is already in the world.",
   "subtitles.merlins_inferno.item.soul_vessel.capture": "Soul drawn in",
-  "subtitles.merlins_inferno.item.soul_vessel.release": "Soul called forth"
+  "subtitles.merlins_inferno.item.soul_vessel.release": "Soul called forth",
+  "entity.merlins_inferno.gevriel": "Gevri'el, the Messenger",
+  "entity.merlins_inferno.mikhael": "Mîkha'el, the Unanswered",
+  "item.merlins_inferno.gevriel_spawn_egg": "Gevri'el Spawn Egg",
+  "item.merlins_inferno.mikhael_spawn_egg": "Mîkha'el Spawn Egg",
+  "item.merlins_inferno.halo_of_the_messenger": "Halo of the Messenger",
+  "item.merlins_inferno.halo_of_the_unanswered": "Halo of the Unanswered",
+  "item.merlins_inferno.broken_trumpet": "Broken Trumpet",
+  "item.merlins_inferno.celestial_key_fragment": "Celestial Key Fragment",
+  "message.merlins_inferno.celestial.noticed": "The heavens have taken notice of your deeds.",
+  "message.merlins_inferno.celestial.gevriel.descended": "Gevri'el, the Messenger, has descended.",
+  "message.merlins_inferno.celestial.not_forgotten": "The heavens have not forgotten you.",
+  "message.merlins_inferno.celestial.gevriel.fallen": "The Messenger has fallen. The heavens remain silent.",
+  "message.merlins_inferno.celestial.mikhael.descended": "Mîkha'el, the Unanswered, has descended.",
+  "message.merlins_inferno.celestial.mikhael.fallen": "Your prayers will no longer be answered.",
+  "message.merlins_inferno.celestial.rewards_recovered": "What the heavens left behind has found its way to you."
 }

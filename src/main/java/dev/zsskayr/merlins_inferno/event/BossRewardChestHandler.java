@@ -37,6 +37,15 @@ import dev.zsskayr.merlins_inferno.registry.ModTags;
 public class BossRewardChestHandler {
     private static final int SEARCH_RADIUS = 3;
 
+    /**
+     * A boss that chooses where its reward chest goes (by default, where it died). {@code null} means no safe place: no chest,
+     * and the boss's own handling takes over its drops (see {@code celestial.CelestialRewardHandler}).
+     */
+    public interface RewardAnchored {
+        @javax.annotation.Nullable
+        BlockPos rewardOrigin();
+    }
+
     @SubscribeEvent
     public void onLivingDrops(LivingDropsEvent event) {
         LivingEntity boss = event.getEntity();
@@ -53,7 +62,11 @@ public class BossRewardChestHandler {
         if (lootrChest.isEmpty()) {
             return; // no Lootr: the loot drops as usual
         }
-        BlockPos spot = findSpot(level, boss.blockPosition());
+        BlockPos origin = boss instanceof RewardAnchored anchored ? anchored.rewardOrigin() : boss.blockPosition();
+        if (origin == null) {
+            return;
+        }
+        BlockPos spot = findSpot(level, origin);
         if (spot == null) {
             return;
         }

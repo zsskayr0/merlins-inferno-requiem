@@ -1094,6 +1094,24 @@ public final class ModItems {
             props -> new DeferredSpawnEggItem(ModEntityTypes.CAIN, 0x1A1420, 0x7A2BC9, props));
     public static final DeferredItem<DeferredSpawnEggItem> FLESH_GOLEM_SPAWN_EGG = ITEMS.registerItem("flesh_golem_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.FLESH_GOLEM, 0x6B2A2A, 0xC9A66B, props));
+    public static final DeferredItem<DeferredSpawnEggItem> GEVRIEL_SPAWN_EGG = ITEMS.registerItem("gevriel_spawn_egg",
+            props -> new DeferredSpawnEggItem(ModEntityTypes.GEVRIEL, 0xF2EEDC, 0xE0B84A, props));
+    public static final DeferredItem<DeferredSpawnEggItem> MIKHAEL_SPAWN_EGG = ITEMS.registerItem("mikhael_spawn_egg",
+            props -> new DeferredSpawnEggItem(ModEntityTypes.MIKHAEL, 0xDCE3F0, 0x5A6F9E, props));
+
+    // --- Circle 2 Celestial route: what Gevri'el and Mîkha'el always drop (handoff RC-C2). Placeholder art. ---
+    /** Gevri'el's drop; meant to raise him again at an altar (the altar is future content). Not needed for Circle III. */
+    public static final DeferredItem<Item> HALO_OF_THE_MESSENGER = ITEMS.registerSimpleItem("halo_of_the_messenger",
+            new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
+    /** Mîkha'el's drop; meant to raise him again at an altar (the altar is future content). Not needed for Circle III. */
+    public static final DeferredItem<Item> HALO_OF_THE_UNANSWERED = ITEMS.registerSimpleItem("halo_of_the_unanswered",
+            new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
+    /** The Celestial route's item for the Pandora Box's Circle II -> III gate (as The Weight of Truth is the Infernal one's). */
+    public static final DeferredItem<Item> BROKEN_TRUMPET = ITEMS.registerSimpleItem("broken_trumpet",
+            new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
+    /** Only crafts the celestial gates' key, which opens El'ysium. Name and id are placeholders (TBD in the handoff). */
+    public static final DeferredItem<Item> CELESTIAL_KEY_FRAGMENT = ITEMS.registerSimpleItem("celestial_key_fragment",
+            new Item.Properties().fireResistant().rarity(net.minecraft.world.item.Rarity.RARE));
 
     // --- Edenweed: Raw edenweed (found on the bush; eating it raw is weak) -> Drying Rack -> Dried Edenweed -> boiled
     // into a Minor Sight Potion, giving the Druidic Trance. ---

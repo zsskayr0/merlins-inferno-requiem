@@ -1308,5 +1308,20 @@
   "message.merlins_inferno.soul_vessel.unreadable": "A alma está selada. Um administrador pode ajudar.",
   "message.merlins_inferno.soul_vessel.already_out": "Essa alma já está no mundo.",
   "subtitles.merlins_inferno.item.soul_vessel.capture": "Alma recolhida",
-  "subtitles.merlins_inferno.item.soul_vessel.release": "Alma invocada"
+  "subtitles.merlins_inferno.item.soul_vessel.release": "Alma invocada",
+  "entity.merlins_inferno.gevriel": "Gevri'el, o Mensageiro",
+  "entity.merlins_inferno.mikhael": "Mîkha'el, o Sem Resposta",
+  "item.merlins_inferno.gevriel_spawn_egg": "Ovo de Spawn de Gevri'el",
+  "item.merlins_inferno.mikhael_spawn_egg": "Ovo de Spawn de Mîkha'el",
+  "item.merlins_inferno.halo_of_the_messenger": "Auréola do Mensageiro",
+  "item.merlins_inferno.halo_of_the_unanswered": "Auréola do Sem Resposta",
+  "item.merlins_inferno.broken_trumpet": "Trombeta Quebrada",
+  "item.merlins_inferno.celestial_key_fragment": "Fragmento da Chave Celestial",
+  "message.merlins_inferno.celestial.noticed": "Os céus notaram os seus atos.",
+  "message.merlins_inferno.celestial.gevriel.descended": "Gevri'el, o Mensageiro, desceu.",
+  "message.merlins_inferno.celestial.not_forgotten": "Os céus não se esqueceram de você.",
+  "message.merlins_inferno.celestial.gevriel.fallen": "O Mensageiro caiu. Os céus permanecem em silêncio.",
+  "message.merlins_inferno.celestial.mikhael.descended": "Mîkha'el, o Sem Resposta, desceu.",
+  "message.merlins_inferno.celestial.mikhael.fallen": "Suas preces não serão mais atendidas.",
+  "message.merlins_inferno.celestial.rewards_recovered": "O que os céus deixaram para trás encontrou o caminho até você."
 }

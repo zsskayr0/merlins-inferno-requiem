@@ -185,6 +185,23 @@ public final class ModEntityTypes {
                     .sized(0.6F, 0.6F).noSave().noSummon().fireImmune().clientTrackingRange(10).updateInterval(1)
                     .build(Merlins_inferno.MODID + ":excalibur_awakening"));
 
+    // Circle 2 Celestial bosses sent by the Sin Counter's pursuit - see entity.celestial. Placeholder zombie-sized bodies until
+    // their models exist. Hunters are never saved to disk (CelestialBossEntity#shouldBeSaved).
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.celestial.GevrielEntity>> GEVRIEL = ENTITY_TYPES.register("gevriel",
+            () -> EntityType.Builder.of(dev.zsskayr.merlins_inferno.entity.celestial.GevrielEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.74F)
+                    .fireImmune()
+                    .clientTrackingRange(10)
+                    .build(Merlins_inferno.MODID + ":gevriel"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.celestial.MikhaelEntity>> MIKHAEL = ENTITY_TYPES.register("mikhael",
+            () -> EntityType.Builder.of(dev.zsskayr.merlins_inferno.entity.celestial.MikhaelEntity::new, MobCategory.MONSTER)
+                    .sized(0.72F, 2.34F)
+                    .eyeHeight(2.1F)
+                    .fireImmune()
+                    .clientTrackingRange(10)
+                    .build(Merlins_inferno.MODID + ":mikhael"));
+
     private ModEntityTypes() {
     }
 

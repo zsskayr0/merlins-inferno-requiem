@@ -39,5 +39,7 @@ public final class ModEntityAttributes {
         event.put(ModEntityTypes.OSTARA.get(), OstaraEntity.createAttributes().build());
         event.put(ModEntityTypes.CAIN.get(), dev.zsskayr.merlins_inferno.entity.CainEntity.createAttributes().build());
         event.put(ModEntityTypes.FLESH_GOLEM.get(), dev.zsskayr.merlins_inferno.entity.FleshGolemEntity.createAttributes().build());
+        event.put(ModEntityTypes.GEVRIEL.get(), dev.zsskayr.merlins_inferno.entity.celestial.GevrielEntity.createAttributes().build());
+        event.put(ModEntityTypes.MIKHAEL.get(), dev.zsskayr.merlins_inferno.entity.celestial.MikhaelEntity.createAttributes().build());
     }
 }

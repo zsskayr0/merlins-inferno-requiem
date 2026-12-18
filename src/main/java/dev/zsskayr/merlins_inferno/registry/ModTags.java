@@ -40,6 +40,13 @@ public final class ModTags {
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "fairies"));
 
         /**
+         * The faithful of the Sacred Cult of El: killing one adds to the world's Sin Counter (from Circle II on), each with its
+         * configurable weight - see {@code celestial.CelestialPursuitHandler}.
+         */
+        public static final TagKey<EntityType<?>> SINFUL_KILLS = TagKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "sinful_kills"));
+
+        /**
          * Bosses whose loot appears in a chest when they die, instead of dropping on the ground - see
          * {@code event.BossRewardChestHandler}. Other mods' bosses can join with their own
          * {@code <namespace>:chests/boss/<entity>} loot table.

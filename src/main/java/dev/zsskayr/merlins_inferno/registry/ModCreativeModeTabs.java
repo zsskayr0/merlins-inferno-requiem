@@ -532,6 +532,12 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.EXCALIBUR_TRUE.get());
                         output.accept(ModItems.CAIN_SPAWN_EGG.get());
                         output.accept(ModItems.FLESH_GOLEM_SPAWN_EGG.get());
+                        output.accept(ModItems.GEVRIEL_SPAWN_EGG.get());
+                        output.accept(ModItems.MIKHAEL_SPAWN_EGG.get());
+                        output.accept(ModItems.HALO_OF_THE_MESSENGER.get());
+                        output.accept(ModItems.HALO_OF_THE_UNANSWERED.get());
+                        output.accept(ModItems.BROKEN_TRUMPET.get());
+                        output.accept(ModItems.CELESTIAL_KEY_FRAGMENT.get());
 
                         // Enchanted books at max level - the only way to get one of these
                         // otherwise is the enchanting table/anvil RNG, or an /enchant command.
