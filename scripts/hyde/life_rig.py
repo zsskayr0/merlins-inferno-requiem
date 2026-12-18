@@ -109,10 +109,11 @@ def spline(times, values, t):
     """Monotone cubic through the keys: it passes moving keys without stopping and never overshoots a held one."""
     times = np.asarray(times, float)
     values = np.asarray(values, float)
+    # Copies: what is layered over a frame must never reach back into the keys.
     if t <= times[0]:
-        return values[0]
+        return values[0].copy()
     if t >= times[-1]:
-        return values[-1]
+        return values[-1].copy()
     h = np.diff(times)
     d = np.diff(values, axis=0) / h[:, None]
     m = np.zeros_like(values)

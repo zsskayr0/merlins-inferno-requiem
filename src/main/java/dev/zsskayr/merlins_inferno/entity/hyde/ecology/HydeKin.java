@@ -25,6 +25,11 @@ public final class HydeKin {
     private int growth;
     /** Ticks left of a pregnancy; 0 when not expecting. */
     private int gestation;
+    /** A tamed mother's litter on the way: who sired it and the coat it will have (see HydeBreeding). */
+    private UUID sire;
+    private String litterCoat = "";
+    /** Ticks a tamed mother still rests after a birth before she can carry again. */
+    private long recovery;
     /** Game time before which it does not go hunting again. */
     private long satedUntil;
 
@@ -52,6 +57,11 @@ public final class HydeKin {
     public void grow() { if (growth < Integer.MAX_VALUE) growth++; }
     public int gestation() { return gestation; }
     public void gestation(int ticks) { gestation = Math.max(0, ticks); }
+    public UUID sire() { return sire; }
+    public String litterCoat() { return litterCoat; }
+    public void litter(UUID sire, String coat) { this.sire = sire; this.litterCoat = coat == null ? "" : coat; }
+    public long recovery() { return recovery; }
+    public void recovery(long ticks) { recovery = Math.max(0, ticks); }
     public long satedUntil() { return satedUntil; }
     public void satedUntil(long tick) { satedUntil = tick; }
     public boolean resident() { return territory != null; }
@@ -92,6 +102,9 @@ public final class HydeKin {
         }
         tag.putInt("Growth", growth);
         tag.putInt("Gestation", gestation);
+        if (sire != null) tag.putUUID("Sire", sire);
+        if (!litterCoat.isEmpty()) tag.putString("LitterCoat", litterCoat);
+        if (recovery > 0) tag.putLong("Recovery", recovery);
         tag.putLong("SatedUntil", satedUntil);
         return tag;
     }
@@ -117,6 +130,9 @@ public final class HydeKin {
         }
         growth = Math.max(0, tag.getInt("Growth"));
         gestation = Math.max(0, tag.getInt("Gestation"));
+        sire = tag.hasUUID("Sire") ? tag.getUUID("Sire") : null;
+        litterCoat = tag.getString("LitterCoat");
+        recovery = Math.max(0, tag.getLong("Recovery"));
         satedUntil = tag.getLong("SatedUntil");
     }
 }

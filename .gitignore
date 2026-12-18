@@ -67,3 +67,7 @@ docs/**/*.jpg
 docs/**/*.jpeg
 docs/**/*.gif
 docs/**/*.webp
+
+# Cut from Humble Pixel's Paper UI pack, whose licence forbids redistribution. Built locally by
+# scripts/import_paper_ui.py; it still ships inside the mod's jar.
+src/main/resources/assets/merlins_inferno/textures/gui/creature_profile/paper/

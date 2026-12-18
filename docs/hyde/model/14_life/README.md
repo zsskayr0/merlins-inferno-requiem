@@ -1,6 +1,6 @@
 # Hyde: vida e expressão
 
-136 clipes: os 40 aprovados, sem alteração, e 96 novos. Gerado por `scripts/hyde/life_catalogue.py`; não edite à mão.
+145 clipes: 38 dos 40 aprovados, sem alteração, e 107 feitos depois. `exhausted` e `exhausted_extreme` foram refeitos a pedido; os originais estão no backup. Gerado por `scripts/hyde/life_catalogue.py`; não edite à mão.
 
 - **Projeto:** `Hyde_Animations_V2.bbmodel` (modelo, rig, textura e todos os clipes)
 - **Prévia:** `viewer.html`, abre direto no navegador
@@ -143,6 +143,15 @@ O dono deu carne ou Hyde Kibble e ela foi consumida.
 | `take_food` | – | 38 | 87 | 100 | 100 | uneasy ×0; tolerant ×0.6 |
 | `take_food_wary` | 100 | 62 | 13 | – | – | cautious ×1.5; loyal ×0; bonded ×0; friends ×0.15 |
 
+### Recusa comida em pé (`refuse_stand`)
+
+O dono oferece carne a um Hyde cheio e sem ferimento.
+
+| Clipe | Uneasy | Tolerant | Friends | Loyal | Bonded | Fatores |
+|---|--:|--:|--:|--:|--:|---|
+| `food_refuse` | 100 | 79 | 54 | 45 | 39 | aggressive ×1.4; cautious ×1.3; bold ×1.2 |
+| `food_refuse_nudge` | – | 21 | 46 | 55 | 61 | uneasy ×0; tolerant ×0.3; loyal ×1.4; bonded ×1.8; calm ×1.3; curious ×1.4; aggressive ×0.6 |
+
 ### Carinho em pé (`pet_stand`)
 
 Clique esquerdo do dono com a mão vazia.
@@ -216,7 +225,7 @@ Sorteado uma vez por indivíduo. Só muda se os traits ou a idade mudarem.
 | `heavy` | – | – | – | – | – | 77 | – | 100 | – | child ×0.2; **só** robust, sluggish, senior |
 | `fluid` | – | – | – | – | – | – | 100 | – | – | senior ×0.5; **só** athletic, nimble |
 
-Listas de um clipe só: `food_sit` → `take_food_sit`, `food_lie` → `take_food_lie`, `pet_sit` → `pet_lean_sit`, `pet_lie` → `pet_lean_lie`.
+Listas de um clipe só: `food_sit` → `take_food_sit`, `food_lie` → `take_food_lie`, `refuse_sit` → `food_refuse_sit`, `refuse_lie` → `food_refuse_lie`, `pet_sit` → `pet_lean_sit`, `pet_lie` → `pet_lean_lie`.
 
 ### Relógios
 
@@ -243,7 +252,6 @@ e idade. O olhar desliga durante gestos, corrida, combate e com alguém montado.
 | `sprint` | 0.45 s ↻ | estado de movimento do servidor, como antes |  |
 | `charge` | 0.45 s ↻ | estado de movimento do servidor, como antes |  |
 | `idle` | 7.60 s ↻ | lista `stand` |  |
-| `exhausted` | 1.95 s ↻ | estado de movimento do servidor, como antes |  |
 | `alert` | 3.10 s | lista `ambient_stand` |  |
 | `sniff` | 2.85 s | lista `ambient_stand` |  |
 | `trust` | 2.40 s | lista `ambient_stand`, `greet_stand` |  |
@@ -273,7 +281,6 @@ e idade. O olhar desliga durante gestos, corrida, combate e com alguém montado.
 | `dry_trot` | 1.30 s | estado de movimento do servidor, como antes |  |
 | `dry_run` | 1.10 s | estado de movimento do servidor, como antes |  |
 | `dry_sprint` | 1.35 s | estado de movimento do servidor, como antes |  |
-| `exhausted_extreme` | 2.20 s ↻ | estado de movimento do servidor, como antes |  |
 | `sit` | 6.00 s ↻ | sentado |  |
 | `lie` | 8.00 s ↻ | lista `lie` |  |
 | `climb_slide` | 0.65 s ↻ | estado de movimento do servidor, como antes |  |
@@ -289,6 +296,10 @@ e idade. O olhar desliga durante gestos, corrida, combate e com alguém montado.
 | `wounded` | 3.20 s ↻ | parado com menos de 25% da vida | Uma pata dianteira fora do chão, ainda encarando a ameaça |
 | `guard` | 2.80 s ↻ | parado até 6 s depois de morder ou apanhar; também no pool de ameaça; lista `threat` | De frente, balançando o peso, pronto para atacar |
 | `pant` | 2.40 s ↻ | parado com menos de 30% do fôlego, até recuperar 55% | Recupera o fôlego de pé |
+| `exhausted_ease` | 2.40 s | ao passar do colapso (EXHAUSTED_EXTREME) para a exaustão comum | Recolhe as dianteiras, tira o peito do chão e só depois a cabeça acompanha |
+| `exhausted_recover` | 3.00 s | ao sair da exaustão para o idle, já com fôlego | A respiração acalma, as patas voltam pra baixo do corpo e a cabeça sobe num fôlego longo |
+| `exhausted` | 5.40 s ↻ | parado e cansado (estado EXHAUSTED) ou rendido na doma (SUBMITTED) | Cabeça pendente sobre as dianteiras abertas, arfando e balançando; só para pra engolir |
+| `exhausted_extreme` | 6.40 s ↻ | parado sem nenhum fôlego (estado EXHAUSTED_EXTREME) | Peito quase no chão, pernas tremendo; uma cede e segura, a cabeça tenta subir e não aguenta |
 
 ### Ambient
 
@@ -357,6 +368,13 @@ e idade. O olhar desliga durante gestos, corrida, combate e com alguém montado.
 | `take_food_sit` | 2.50 s | lista `food_sit` | Pega a comida da mão com cuidado, mastiga e engole, sentado |
 | `take_food_lie` | 2.50 s | lista `food_lie` | Pega a comida da mão com cuidado, mastiga e engole, deitado |
 | `take_food_wary` | 2.30 s | lista `food_stand` | Abocanha depressa e vira o rosto para mastigar |
+| `drink_reach` | 1.10 s | primeiros 22 ticks bebendo numa poça de lava (estado DRINK) | Abaixa até a borda e testa a superfície antes de mergulhar o focinho |
+| `drink` | 1.60 s ↻ | bebendo numa poça de lava (estado DRINK) | Lambe rápido e depois dá um gole longo |
+| `drink_rise` | 2.00 s | ao terminar de beber, se a cabeça chegou à poça | Levanta pingando, sacode o focinho e lambe |
+| `food_refuse` | 2.60 s | lista `refuse_stand` | Cheira, bufa e vira o rosto, com uma orelha ainda no dono |
+| `food_refuse_sit` | 2.60 s | lista `refuse_sit` | Cheira, bufa e vira o rosto, com uma orelha ainda no dono, sentado |
+| `food_refuse_lie` | 2.60 s | lista `refuse_lie` | Cheira, bufa e vira o rosto, com uma orelha ainda no dono, deitado |
+| `food_refuse_nudge` | 2.40 s | lista `refuse_stand` | Enfia o focinho por baixo da carne e a empurra de volta para a mão |
 
 ### Social
 

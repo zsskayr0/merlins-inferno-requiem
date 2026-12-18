@@ -128,6 +128,47 @@ class HydeMotionTest {
         assertEquals("guard", heavy.clip());
     }
 
+    @Test void aDrinkIsLoweredToAndRisenFrom() {
+        sample(IDLE, 0, 0);
+        for (int i = 0; i < HydeLibrary.ticks("drink_reach"); i++) assertEquals("drink_reach", sample(DRINK, 0, 0));
+        for (int i = 0; i < 50; i++) assertEquals("drink", sample(DRINK, 0, 0));
+        sample(IDLE, 0, 0);
+        assertEquals("drink_rise", motion.clip());
+        for (int i = 0; i < HydeLibrary.ticks("drink_rise") - 2; i++) assertEquals("drink_rise", sample(IDLE, 0, 0));
+    }
+
+    @Test void calledAwayFromThePoolItOnlyLeaves() {
+        sample(IDLE, 0, 0);
+        for (int i = 0; i < 60; i++) sample(DRINK, 0, 0);
+        sample(WALK, .1F, 0);
+        for (int i = 0; i < 5; i++) assertNotEquals("drink_rise", sample(IDLE, 0, 0));
+        // Nor does one that never got its head down come up dripping.
+        for (int i = 0; i < 6; i++) sample(DRINK, 0, 0);
+        for (int i = 0; i < 5; i++) assertNotEquals("drink_rise", sample(IDLE, 0, 0));
+    }
+
+    @Test void itsWindComesBackInStages() {
+        sample(IDLE, 0, 0);
+        for (int i = 0; i < 30; i++) assertEquals("exhausted_extreme", sample(EXHAUSTED_EXTREME, 0, 0));
+        for (int i = 0; i < HydeLibrary.ticks("exhausted_ease"); i++) assertEquals("exhausted_ease", sample(EXHAUSTED, 0, 0));
+        for (int i = 0; i < 6; i++) sample(EXHAUSTED, 0, 0);
+        for (int i = 0; i < 40; i++) assertEquals("exhausted", sample(EXHAUSTED, 0, 0));
+        assertEquals("exhausted_recover", sample(IDLE, 0, 0));
+        assertTrue(motion.blend() >= 6);
+        for (int i = 0; i < HydeLibrary.ticks("exhausted_recover"); i++) assertEquals("exhausted_recover", sample(IDLE, 0, 0));
+        for (int i = 0; i < 12; i++) sample(IDLE, 0, 0);
+        assertFalse(motion.clip().startsWith("exhausted"));
+    }
+
+    @Test void onlyACollapseHasToBeGotUpFrom() {
+        sample(RUN, .4F, 0);
+        for (int i = 0; i < 20; i++) assertNotEquals("exhausted_ease", sample(EXHAUSTED, 0, 0));
+        assertEquals("exhausted", motion.clip());
+        // Walking off it lifts its head over a few ticks, not in one.
+        sample(WALK, .1F, 0);
+        assertTrue(motion.blend() >= 5);
+    }
+
     @Test void deathIsFinal() {
         for (int i = 0; i < 30; i++) sample(RUN, .45F, 0);
         motion.die();

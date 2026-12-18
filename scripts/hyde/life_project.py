@@ -13,6 +13,7 @@ MODELS = Path('../src/Models/Hyde/Hyde_Animations_V2.bbmodel')
 PREFIX = 'animation.hyde.'
 NOTES = json.loads(Path(__file__).with_name('life_notes_pt.json').read_text(encoding='utf8'))
 SIGNS = {'rotation': (-1, -1, 1), 'position': (-1, 1, 1), 'scale': (1, 1, 1)}
+REMADE = ('exhausted', 'exhausted_extreme')
 LOOPS = {True: 'loop', False: 'once', 'hold_on_last_frame': 'hold'}
 
 
@@ -54,7 +55,8 @@ def write(groups, publish):
     current = json.loads(ASSET.read_bytes())
     fresh = {PREFIX + n for n in CLIPS}
     approved = {n: c for n, c in current['animations'].items() if n not in fresh}
-    assert len(approved) == 40, len(approved)
+    # Of the first forty, these have since been authored again in life_motion.py.
+    assert len(approved) + len(fresh & {PREFIX + n for n in REMADE}) == 40, len(approved)
     library = dict(format_version=current['format_version'], animations={**approved, **rig.clips})
     (FOLDER / ASSET.name).write_text(compact(library), encoding='utf8', newline='\n')
 

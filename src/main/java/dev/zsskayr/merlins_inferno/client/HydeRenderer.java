@@ -80,6 +80,10 @@ public final class HydeRenderer extends GeoEntityRenderer<HydeEntity> {
     /** A shadow as wide as the body: a cub's is a quarter of an adult's. */
     @Override protected float getShadowRadius(HydeEntity hyde) { return super.getShadowRadius(hyde) * hyde.getScale(); }
 
+    @Override protected int getBlockLightLevel(HydeEntity hyde, net.minecraft.core.BlockPos pos) {
+        return dev.zsskayr.merlins_inferno.client.inspection.InspectionCamera.light(hyde, super.getBlockLightLevel(hyde, pos));
+    }
+
     /** On a tall wall the whole body pitches up, paws against the blocks. */
     @Override protected void applyRotations(HydeEntity hyde, PoseStack pose, float ageInTicks, float yaw,
                                             float partialTick, float nativeScale) {

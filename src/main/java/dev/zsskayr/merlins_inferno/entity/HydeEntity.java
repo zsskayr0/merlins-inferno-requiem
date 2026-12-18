@@ -376,6 +376,56 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         allowHunting(allow);
     }
     public dev.zsskayr.merlins_inferno.entity.hyde.HydeForaging foraging() { return behaviour.foraging(); }
+    public dev.zsskayr.merlins_inferno.entity.hyde.HydeDrinking drinking() { return behaviour.drinking(); }
+
+    /**
+     * Server: its owner offers it one piece of this stack. It eats (and the caller takes the piece) or turns it down,
+     * full and unhurt. Fed from the hand, from the profile's cursor and from meat its owner drops at its feet.
+     */
+    public boolean offerFood(ItemStack stack) {
+        int food = dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet.hunger(stack);
+        if (food <= 0 || !(level() instanceof ServerLevel server)) return false;
+        if (!behaviour.care(food)) {
+            show(HydeLife.Event.REFUSED);
+            return false;
+        }
+        show(HydeLife.Event.FED);
+        behaviour.drinking().ate();
+        playSound(SoundEvents.GENERIC_EAT, 1, .8F);
+        server.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight(), getZ(), 4, .5, .2, .5, 0);
+        return true;
+    }
+
+    /** Would it take a piece now: hungry at all, or hurt. */
+    public boolean wantsFood() { return !vitals.full() || getHealth() < getMaxHealth(); }
+
+    /** The profile, Pou style: the owner lets go of the meat on the cursor over the Hyde. */
+    public void feedFromCursor(Player player) {
+        if (level().isClientSide || !owned() || !isOwnedBy(player)) return;
+        if (!(player.containerMenu instanceof dev.zsskayr.merlins_inferno.menu.CreatureProfileMenu menu) || menu.creature != this) return;
+        ItemStack carried = menu.getCarried();
+        if (carried.isEmpty() || !offerFood(carried)) return;
+        if (!player.hasInfiniteMaterials()) carried.shrink(1);
+        menu.setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
+        menu.broadcastChanges();
+    }
+
+    /** Meat its owner dropped at its feet: eaten once it lands, if it wants any; left lying otherwise. */
+    private void eatDroppedTreats() {
+        if (!owned() || isVehicle() || isPassenger() || tickCount % 10 != 0) return;
+        for (var item : level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, getBoundingBox().inflate(2.5),
+                i -> i.isAlive() && !i.hasPickUpDelay() && i.getOwner() instanceof Player p && isOwnedBy(p)
+                        && dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet.hunger(i.getItem()) > 0)) {
+            if (!wantsFood()) return;
+            if (!offerFood(item.getItem())) return;
+            ItemStack rest = item.getItem().copy();
+            rest.shrink(1);
+            if (rest.isEmpty()) item.discard();
+            else item.setItem(rest);
+            getLookControl().setLookAt(item);
+            return;
+        }
+    }
 
     /** Hunger burns with what it is doing; health comes back slowly once it has been out of any fight for a while. */
     private void liveVitals() {
@@ -387,6 +437,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         if (heal > 0) heal(heal);
         entityData.set(HUNGER, (byte) Math.round(vitals.hunger()));
         entityData.set(HUNTING, vitals.allowHunting());
+        if (!fighting) eatDroppedTreats();
     }
 
     private static dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity vitalsActivity(HydeMovementState state) {
@@ -457,6 +508,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         setAge(next);
         stack.consume(1, player);
         show(HydeLife.Event.FED);
+        behaviour.drinking().ate();
         playSound(SoundEvents.GENERIC_EAT, .9F, getVoicePitch() * .8F);
         if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                 getX(), getY() + getBbHeight() * .8, getZ(), 5, getBbWidth() * .35, getBbHeight() * .2, getBbWidth() * .35, 0);
@@ -498,6 +550,15 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             setPersistenceRequired();
         }
     }
+    /** Born to a tamed mother: it belongs to her owner from its first tick, with a bond of its own to build. */
+    public void bornTo(UUID owner) {
+        if (level().isClientSide || owned() || owner == null) return;
+        setTame(true, false);
+        setOwnerUUID(owner);
+        vitals.allowHunting(false);
+    }
+    /** Only a grown Hyde leaves anything behind. */
+    @Override protected boolean shouldDropLoot() { return super.shouldDropLoot() && !young(); }
     private boolean fromOwner(Entity entity) {
         return entity != null && isTame() && entity.getUUID().equals(getOwnerUUID());
     }
@@ -782,15 +843,10 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
                 if (!armorable()) HydeBehaviour.tell(player, "armor_young");
                 else setBodyArmorItem(stack.split(1));
             }
-        } else if (dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet.hunger(stack) > 0 && (level().isClientSide || !vitals.full())) {
-            // Food fills it up, it does not heal. Full, the meat in hand does not get in the way of mounting.
-            if (level() instanceof ServerLevel server && behaviour.care(dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet.hunger(stack))) {
-                stack.consume(1, player);
-                show(HydeLife.Event.FED);
-                playSound(SoundEvents.GENERIC_EAT, 1, .8F);
-                server.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight(), getZ(), 4, .5, .2, .5, 0);
-            }
-        } else if (stack.is(Items.SHEARS) && isWearingBodyArmor()) {
+        } else if (dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet.hunger(stack) > 0) {
+            // Food fills it up and heals it. Full and unhurt, it turns the meat down; the click never mounts.
+            if (!level().isClientSide && offerFood(stack)) stack.consume(1, player);
+        } else if (stack.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_SHEAR) && isWearingBodyArmor()) {
             if (!level().isClientSide) {
                 var removed = getBodyArmorItem();
                 setBodyArmorItem(ItemStack.EMPTY);
@@ -903,6 +959,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
                     grewInto(entered);
                 } else if ((tickCount + getId()) % dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth.REFRESH == 0) refreshYouth();
                 liveVitals();
+                if (owned()) dev.zsskayr.merlins_inferno.entity.hyde.HydeBreeding.tick(this);
             }
         }
         if (level().isClientSide) {
@@ -933,6 +990,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
             if (catchingBreath > 0) entityData.set(STATE, HydeMovementState.EXHAUSTED_EXTREME.ordinal());
             var pose = behaviour.restPose(movementState());
             if (behaviour.foraging().eating()) pose = HydeMovementState.EAT;
+            else if (behaviour.drinking().drinking()) pose = HydeMovementState.DRINK;
             entityData.set(STATE, pose.ordinal());
             setInSittingPose(pose == HydeMovementState.SIT || pose == HydeMovementState.LIE);
             entityData.set(RESERVE, effort.reserve() / 10);

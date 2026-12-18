@@ -17,7 +17,7 @@ import java.util.Set;
  */
 public final class HydeLife {
     /** One-off moments the server reports. */
-    public enum Event { PETTED, FED, ATE }
+    public enum Event { PETTED, FED, ATE, REFUSED }
 
     /** Who it is. The tags are those of {@link HydeLibrary}: personality, traits, age, friendship, wild or tame. */
     public record Persona(int seed, Set<String> tags) {
@@ -210,7 +210,8 @@ public final class HydeLife {
             rouse();
             return true;
         }
-        String next = pick((pending == Event.FED ? "food_" : pending == Event.PETTED ? "pet_" : "greet_") + place());
+        String next = pick((pending == Event.FED ? "food_" : pending == Event.PETTED ? "pet_" : pending == Event.REFUSED ? "refuse_" : "greet_")
+                + place());
         if (pending == null) greeting = false;
         pending = null;
         waiting = 0;
@@ -252,13 +253,30 @@ public final class HydeLife {
 
     /** It swallowed what it had in its jaws. */
     String swallow() {
+        after("eat_swallow", 3);
+        then = "lick_muzzle";
+        return clip;
+    }
+
+    /** It lifts its muzzle from the pool it was drinking at. */
+    String rise() {
+        after("drink_rise", 3);
+        return clip;
+    }
+
+    /** Its wind is back: up out of the stance it was blowing in. */
+    String recover(int blend) {
+        after("exhausted_recover", blend);
+        return clip;
+    }
+
+    /** What ends something it did head down, on its feet. */
+    private void after(String name, int blend) {
         posture = Posture.STAND;
         arriving = null;
         settled = true;
         performing = null;
-        gesture("eat_swallow", 3);
-        then = "lick_muzzle";
-        return clip;
+        gesture(name, blend);
     }
 
     /** Draws on one pool for as long as a state lasts: warnings, eating. Loops play a few rounds. */

@@ -70,6 +70,7 @@ public final class HydeBehaviour {
     private final dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeWildLife wildlife;
     private final HydeVitals vitals;
     private final HydeForaging foraging;
+    private final HydeDrinking drinking;
     /** It went for something this tick: a fight or the chase before one. Healing waits while it does. */
     private boolean fighting;
 
@@ -80,6 +81,7 @@ public final class HydeBehaviour {
         this.effort = effort;
         this.vitals = vitals;
         this.foraging = new HydeForaging(mob, vitals, effort);
+        this.drinking = new HydeDrinking(mob);
         this.wildlife = new dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeWildLife(mob, effort, new dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeWildLife.Host() {
             @Override public boolean young() { return HydeBehaviour.this.young(); }
         });
@@ -87,6 +89,8 @@ public final class HydeBehaviour {
 
     /** Hunting and eating when hungry. */
     public HydeForaging foraging() { return foraging; }
+    /** Walks to a pool of lava now and then, and after meals, to drink. */
+    public HydeDrinking drinking() { return drinking; }
     /** In a fight, or running at a target it means to fight, this tick. */
     public boolean fighting() { return fighting; }
 
@@ -151,8 +155,9 @@ public final class HydeBehaviour {
     }
 
     public void wounded() {
-        // Nobody eats with something biting it.
+        // Nobody eats or drinks with something biting it.
         foraging.interrupt();
+        drinking.interrupt();
         if (!mob.owned() && young() && wildlife.mother() != null && mob.getLastHurtByMob() != null)
             wildlife.mother().wildAlarm(mob.getLastHurtByMob());
         wildlife.rouse();
@@ -184,6 +189,7 @@ public final class HydeBehaviour {
         wanderDelay = 40;
         // A new order ends the hunt at once: hunger never outranks the owner.
         foraging.cancel();
+        drinking.cancel();
         mob.getNavigation().stop();
     }
 
@@ -216,10 +222,18 @@ public final class HydeBehaviour {
         return head != null ? head : owner;
     }
 
-    /** A meal from the hand fills it up (never heals); only one in ten seconds counts towards the bond. */
-    public boolean care(int hunger) {
-        if (hunger <= 0 || vitals.full()) return false;
-        vitals.feed(hunger);
+    /** A meal from the hand fills the stomach and heals a quarter of that, at most {@link #MEAL_HEAL_CAP} per piece;
+     *  refused only when full and unhurt. Only one in ten seconds counts towards the bond. */
+    public static final float MEAL_HEAL_CAP = 5;
+    public static float mealHealing(int food) { return Math.min(MEAL_HEAL_CAP, food / 4F); }
+    /** What it eats on its own (prey, meat on the ground) heals half of what the same piece does from the hand. */
+    public static float forageHealing(int food) { return mealHealing(food) / 2; }
+
+    public boolean care(int food) {
+        boolean hurt = mob.getHealth() < mob.getMaxHealth();
+        if (food <= 0 || (vitals.full() && !hurt)) return false;
+        if (!vitals.full()) vitals.feed(food);
+        if (hurt) mob.heal(mealHealing(food));
         if (careDelay == 0) {
             careDelay = 200;
             share(CreatureBond.Experience.CARE);
@@ -346,6 +360,7 @@ public final class HydeBehaviour {
         if (mob.isVehicle()) {
             wanderCenter = null;
             foraging.cancel();
+            drinking.cancel();
             activity = "ridden";
             prey = null;
             warning = 0;
@@ -381,6 +396,7 @@ public final class HydeBehaviour {
     public void recalled() {
         resetEncounter();
         foraging.cancel();
+        drinking.cancel();
         curiosity = null;
         following = null;
         landmark = null;
@@ -423,11 +439,17 @@ public final class HydeBehaviour {
             activity = "forage_" + foraging.phase();
             return;
         }
+        // Now and then, and soon after a meal, it walks to a pool of lava to drink; only while wandering.
+        if (roaming && !effort.tired() && !attack.active() && drinking.tick(companionGround)) {
+            activity = "drink_" + drinking.phase();
+            return;
+        }
         if (roaming && !effort.tired() && !attack.active()) {
             wander();
             return;
         }
         if (!roaming && foraging.active()) foraging.cancel();
+        if (!roaming && drinking.active()) drinking.cancel();
         LivingEntity anchor = owner == null ? null : anchor(owner);
         // Two of them are wide: a packmate stops a little shorter of its leader than of its owner on foot.
         if (anchor != null && followsOwner() && mob.distanceToSqr(anchor) > (anchor == owner ? 9 : 16)
@@ -724,6 +746,11 @@ public final class HydeBehaviour {
                 // With nobody to mind, it hunts meat the way a wild wolf does, when hungry and on its own ground.
                 if (!safe && foraging.tick(strike, wildGround)) {
                     activity = "forage_" + foraging.phase();
+                    return;
+                }
+                // And it goes down to the lava to drink, now and then and after it has eaten.
+                if (!safe && !effort.tired() && drinking.tick(wildGround)) {
+                    activity = "drink_" + drinking.phase();
                     return;
                 }
                 wildlife.idle();

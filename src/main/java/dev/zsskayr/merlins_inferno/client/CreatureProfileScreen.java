@@ -1,308 +1,389 @@
 package dev.zsskayr.merlins_inferno.client;
 
+import static dev.zsskayr.merlins_inferno.client.ProfileArt.*;
+
+import dev.zsskayr.merlins_inferno.client.inspection.InspectionCamera;
+import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureStat;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Trait;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeAttack;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeEffort;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion.Jump;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeTuning;
+import dev.zsskayr.merlins_inferno.menu.CreatureProfileMenu;
+import dev.zsskayr.merlins_inferno.network.HydeFeedPayload;
+import dev.zsskayr.merlins_inferno.network.HydeHuntingPayload;
 import dev.zsskayr.merlins_inferno.network.HydeOrderPayload;
 import dev.zsskayr.merlins_inferno.network.ProfileRequest;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import static dev.zsskayr.merlins_inferno.client.ProfileArt.*;
-import dev.zsskayr.merlins_inferno.entity.HydeEntity;
-import dev.zsskayr.merlins_inferno.menu.CreatureProfileMenu;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
+import net.neoforged.neoforge.network.PacketDistributor;
 
+/**
+ * A creature's page in the bestiary, laid over the creature itself: {@link InspectionCamera} frames it in the world and two
+ * stacks of paper come in from the sides. Left, who it is, over three pages. Right, its gear and the player's inventory,
+ * always there. The world between them turns and zooms the view.
+ */
 public final class CreatureProfileScreen extends AbstractContainerScreen<CreatureProfileMenu> {
-    private static final int W = 448, H = 280;
-    /** The profile page has no title bar, so its panel starts lower. */
-    private static final int PROFILE_TOP = 20;
+    private static final int LEFT_W = Paper.LEFT_FRONT.width, LEFT_H = Paper.LEFT_FRONT.height,
+            RIGHT_W = Paper.RIGHT_FRONT.width, RIGHT_H = Paper.RIGHT_FRONT.height;
+    /** The window the sheets need at full size, the creature's share included. */
+    private static final float NEED_W = 560, NEED_H = 336;
+    /** In a wide window the sheets stand this far apart at most, so the creature is not left alone in the middle. */
+    private static final int EDGE = 18, WIDEST = 900;
+    /** Written between these columns on the left-hand sheet. */
+    private static final int IN = 13, OUT = 151;
+    /** When each thing starts, in milliseconds from opening: the sheets wait for the camera to be on its way. */
+    private static final float SHEETS_AT = 220, SHEET_MS = 420, TAGS_AT = 640, TAG_MS = 220,
+            CLOSE_MS = 200;
+    /** Changing pages: the sheet is drawn out of the window and another comes back. */
+    private static final float AWAY_MS = 150, BACK_MS = 260;
+    private static final String[] TABS = {"Profile", "Attributes", "Behavior"};
+    /** Written on the bookmarks: the page's own colour. */
+    private static final int CREAM = 0xfff3e6c8;
+    /** The bookmarks: low on the sheet, clear of the creature's face, and either side of a tear in its edge. */
+    private static final int TAB_Y = 226, TAB_STEP = 25, TAB_H = 21;
+
     private final MountMotion motion = new MountMotion();
     private final long opened = Util.getMillis();
-    private long changed, closing;
-    private static final float DEFAULT_YAW = 40;
-    private float scale, yaw = DEFAULT_YAW, zoom = 1, targetYaw=DEFAULT_YAW, targetZoom=1;
-    /** Degrees; zero is level with the creature, negative looks down on it. */
-    private float pitch, targetPitch;
-    private String tip;
-    /** A trait's bonuses and penalties; wins over {@link #tip}. */
-    private java.util.List<Component> tipLines;
-    /** Where the clickable name sits: the identity block on the profile page, the top left on the others. */
-    private int editLeft, editTop, editRight;
+    private long turned, closing;
+    private boolean inspecting;
+    /** Size of the sheets, where each one's corner is on the window, and their shared top lines. */
+    private float scale, leftX, leftY, rightX, rightY;
+    private final float[] tabs = {0, 0, 0};
     private long lastFrame;
-    private final boolean[] equipped=new boolean[2];
-    private int page;
+    private String tip;
+    /** A reading's sources; wins over {@link #tip}. */
+    private List<Component> tipLines;
+    private final boolean[] equipped = new boolean[2];
+    private final long[] equipTime = new long[2];
+    /** The page on the sheet, and the one it is to come back with. */
+    private int page, next;
     private String editing;
     private boolean rotating;
-    private final long[] equipTime=new long[2];
-    private final java.util.Map<String,String> readings = new java.util.HashMap<>();
-    private final java.util.Map<String,Long> flashes = new java.util.HashMap<>();
-    private static final String[] TABS = {"Profile","Attributes","Behavior"};
+    /** Pressed over the creature with food in hand; it is given on release. */
+    private boolean feeding;
+    private final Map<String, String> readings = new HashMap<>();
+    private final Map<String, Long> flashes = new HashMap<>();
 
     public CreatureProfileScreen(CreatureProfileMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
-        imageWidth = W;
-        imageHeight = H;
     }
 
     @Override protected void init() {
         super.init();
-        // 1 keeps items the size of the player's GUI scale; only a window too small for the panel shrinks it.
-        scale = Math.min(1f,Math.min(width / (W+64f),height / (H+54f)));
+        // 1 keeps items the size of the player's GUI scale; only a window too small for the sheets shrinks them.
+        scale = Math.min(1F, Math.min(width / NEED_W, height / NEED_H));
+        float edge = Math.max(EDGE * scale, (width - WIDEST * scale) / 2);
+        leftX = edge;
+        leftY = (height - LEFT_H * scale) / 2;
+        rightX = width - edge - RIGHT_W * scale;
+        rightY = (height - RIGHT_H * scale) / 2;
+        // The whole window is ours, so recipe viewers find no room to draw over the world.
         leftPos = topPos = 0;
+        imageWidth = width;
+        imageHeight = height;
+        if (menu.creature != null && !inspecting) {
+            inspecting = true;
+            InspectionCamera.open(this, menu.creature, weight());
+        }
+        InspectionCamera.frame(this, (rightX - leftX - (LEFT_W + 16) * scale) / width);
     }
 
-    private double local(double x,int extent,int panel) { return (x-extent*.5)/scale+panel*.5; }
+    private static float weight() { return MountHudConfig.MOTION.get().floatValue(); }
 
     @Override public void containerTick() {
         super.containerTick();
-        if (!menu.stillValid(minecraft.player) || closing != 0 && Util.getMillis()-closing >= 120) super.onClose();
+        if (!menu.stillValid(minecraft.player) || closing != 0 && Util.getMillis() - closing >= CLOSE_MS) super.onClose();
     }
 
     @Override public void onClose() {
-        if (MountHudConfig.MOTION.get() == 0) super.onClose();
+        InspectionCamera.leave(this);
+        if (weight() == 0) super.onClose();
         else if (closing == 0) closing = Util.getMillis();
     }
 
-    @Override public void renderBackground(GuiGraphics g,int x,int y,float dt) {}
-    @Override protected void renderBg(GuiGraphics g,float dt,int x,int y) {}
-    @Override protected void renderLabels(GuiGraphics g,int x,int y) {}
+    @Override public void renderBackground(GuiGraphics g, int x, int y, float dt) {}
+    @Override protected void renderBg(GuiGraphics g, float dt, int x, int y) {}
+    @Override protected void renderLabels(GuiGraphics g, int x, int y) {}
 
-    @Override public void render(GuiGraphics g,int x,int y,float dt) {
+    // ---- timing
+
+    /** 0 to 1 over a stretch that starts {@code at} milliseconds after opening; all done at once with motion off. */
+    private float since(float at, float span) {
+        return weight() == 0 ? 1 : MountMotion.unit((Util.getMillis() - opened - at * weight()) / (span * weight()));
+    }
+
+    private static float out(float t) { return 1 - (1 - t) * (1 - t) * (1 - t); }
+
+    /** How far off its place a sheet still is, 1 being out of the window. */
+    private float away(float delay) {
+        float leaving = closing == 0 ? 0 : MountMotion.unit((Util.getMillis() - closing) / CLOSE_MS);
+        return Math.max(1 - out(since(SHEETS_AT + delay, SHEET_MS)), leaving * leaving);
+    }
+
+    /** The same for the left-hand sheet between two pages. */
+    private float turning(float delay) {
+        if (turned == 0 || weight() == 0) return 0;
+        float t = (Util.getMillis() - turned) / weight() - delay;
+        return t < AWAY_MS ? (float) Math.pow(Math.max(0, t) / AWAY_MS, 2) : 1 - out(MountMotion.unit((t - AWAY_MS) / BACK_MS));
+    }
+
+    // ---- drawing
+
+    @Override public void render(GuiGraphics g, int x, int y, float dt) {
         HydeEntity h = menu.creature;
         if (h == null || h.isRemoved()) return;
         long now = Util.getMillis();
-        float weight = MountHudConfig.MOTION.get().floatValue();
-        float alpha = 1 - weight * (1 - MountMotion.unit(closing == 0 ? (now-opened)/180f : 1-(now-closing)/120f));
-        motion.update(now,weight,true,h.friendship().ordinal(),h.getHealth(),h.getMaxHealth(),
-                h.mountStamina(),h.mountMaxStamina(),h.mountExhausted(),-1,-1);
-        var a = new ProfileArt(g,font,local(x,width,W),local(y,height,H),alpha);
-        g.fill(0,0,width,height,a.tint(0x5505080e));
-        g.pose().pushPose();
-        g.pose().translate((width-W*scale)/2,(height-H*scale)/2,0);
-        g.pose().scale(scale,scale,1);
-        tip=null;
-        tipLines=null;
-        a.frame(15,W-15,page==0?PROFILE_TOP:0,H);
-        header(a,h);
-        float enter=1-weight*(1-MountMotion.unit((now-changed)/150f));
-        var body=new ProfileArt(g,font,a.mx,a.my,alpha*enter);
-        if(page==0)profile(body,h,now,weight);
-        else {
-            g.pose().pushPose();
-            g.pose().translate(24,22,0);
-            g.pose().scale(.84f,.84f,1);
-            var secondary=new ProfileArt(g,font,(a.mx-24)/.84,(a.my-22)/.84,alpha*enter);
-            if(page==1) attributes(secondary,h);
-            else behavior(secondary,h);
-            g.pose().popPose();
+        float weight = weight();
+        motion.update(now, weight, true, h.friendship().ordinal(), h.getHealth(), h.getMaxHealth(),
+                h.mountStamina(), h.mountMaxStamina(), h.mountExhausted(), -1, -1);
+        tip = null;
+        tipLines = null;
+        Paper.vignette(g, width, height, InspectionCamera.amount());
+        if (InspectionCamera.cut() > 0) g.fill(0, 0, width, height, Math.round(235 * InspectionCamera.cut()) << 24 | 0x06050a);
+        view(g, x, y);
+
+        float ms = Math.min(100, now - lastFrame);
+        lastFrame = now;
+        var left = art(g, leftX, leftY, x, y);
+        for (int i = 0; i < TABS.length; i++) {
+            int length = page == i ? 84 : tab(left) == i ? 44 : 38;
+            float shown = out(since(TAGS_AT + 60 * i, TAG_MS));
+            tabs[i] = weight == 0 ? length : Mth.lerp(1 - (float) Math.exp(-ms / 55), tabs[i], length * shown);
         }
-        for(int i=0;i<TABS.length;i++){
-            int top=48+i*35;
-            boolean active=page==i, hover=a.over(-18,top,33,30);
-            int shade=active?GOLD:hover?INK:MUTED;
-            int length=active?34+Math.round(4*enter):hover?35:32;
-            a.bookmark(top,length,active,hover);
-            a.icon(switch(i) {
+
+        if (page != next && (weight == 0 || now - turned >= AWAY_MS * weight)) {
+            page = next;
+            for (int i = 0; i < TABS.length; i++) tabs[i] = page == i ? 84 : 38;
+        }
+        float slide = (leftX + (LEFT_W + 100) * scale) * -1, leave = Math.max(away(0), turning(0));
+        under(g, Paper.LEFT_BACK, leftX, leftY, -9, -3, slide * Math.max(away(70), turning(30)));
+        g.pose().pushPose();
+        g.pose().translate(leftX + slide * leave, leftY, 0);
+        g.pose().scale(scale, scale, 1);
+        tabs(left);
+        Paper.LEFT_FRONT.draw(g, 0, 0, 1);
+        identity(left, h);
+        if (page == 0) profile(left, h);
+        else if (page == 1) attributes(left, h);
+        else behavior(left, h);
+        g.pose().popPose();
+
+        slide = width - rightX + 30 * scale;
+        under(g, Paper.RIGHT_BACK, rightX, rightY, -8, -5, slide * away(70));
+        var right = art(g, rightX, rightY, x, y);
+        g.pose().pushPose();
+        g.pose().translate(rightX + slide * away(0), rightY, 0);
+        g.pose().scale(scale, scale, 1);
+        Paper.RIGHT_FRONT.draw(g, 0, 0, 1);
+        equipment(right, now, weight);
+        super.render(g, (int) Math.floor(right.mx), (int) Math.floor(right.my), dt);
+        g.pose().popPose();
+
+        if (closing != 0) return;
+        if (hoveredSlot != null && hoveredSlot.hasItem()) renderTooltip(g, x, y);
+        else if (tipLines != null && menu.getCarried().isEmpty()) g.renderComponentTooltip(font, tipLines, x, y);
+        else if (tip != null && menu.getCarried().isEmpty()) g.renderTooltip(font, Component.literal(tip), x, y);
+    }
+
+    private ProfileArt art(GuiGraphics g, float left, float top, double x, double y) {
+        return new ProfileArt(g, font, (x - left) / scale, (y - top) / scale, 1);
+    }
+
+    private void under(GuiGraphics g, Paper sheet, float left, float top, int dx, int dy, float slide) {
+        g.pose().pushPose();
+        g.pose().translate(left + slide, top, 0);
+        g.pose().scale(scale, scale, 1);
+        sheet.draw(g, dx, dy, 1);
+        g.pose().popPose();
+    }
+
+    /** The view's two buttons, on the world itself. */
+    private void view(GuiGraphics g, int x, int y) {
+        float shown = closing == 0 ? since(TAGS_AT, 300) : 0;
+        if (shown <= 0) return;
+        var a = new ProfileArt(g, font, (x - width / 2F) / scale, (y - height) / scale, shown);
+        g.pose().pushPose();
+        g.pose().translate(width / 2F, height, 0);
+        g.pose().scale(scale, scale, 1);
+        a.centered("Drag to turn  \u00b7  Scroll to zoom", 0, -21, 11, 0xffd9cfc0, true, 150);
+        a.icon(Mark.TURN, -84, -17, 14, over(a, RESET) ? 0xffffffff : 0xffb9aca2);
+        a.icon(Mark.EXPAND, 84, -17, 14, over(a, CLOSER) ? 0xffffffff : 0xffb9aca2);
+        if (over(a, RESET)) tip = "Reset view";
+        if (over(a, CLOSER)) tip = "Toggle zoom";
+        g.pose().popPose();
+    }
+
+    /** Places on a sheet that can be clicked: x, y, width, height. */
+    private static final int[] RESET = {-94, -27, 20, 20}, CLOSER = {74, -27, 20, 20}, NAME = {27, 12, 110, 18}, AGE = {27, 30, 110, 12},
+            BAG = {127, 11, 17, 17}, CLOSE = {146, 11, 17, 17}, HUNT = {10, 236, 144, 42};
+
+    private static boolean over(ProfileArt a, int[] r) { return a.over(r[0], r[1], r[2], r[3]); }
+
+    private static int orderY(int i) { return 52 + 45 * i; }
+
+    private void tabs(ProfileArt a) {
+        int hovered = tab(a);
+        for (int i = 0; i < TABS.length; i++) {
+            boolean active = page == i;
+            int length = Math.round(tabs[i]), y = TAB_Y + i * TAB_STEP, at = LEFT_W + length - Paper.BOOKMARK.width;
+            (active ? Paper.BOOKMARK_OPEN : Paper.BOOKMARK).draw(a.g, at, y, Math.max(0, LEFT_W - 6 - at), Paper.BOOKMARK.width, 1);
+            // The page's shadow where the ribbon comes out from under it.
+            if (length > 4) {
+                a.g.fill(LEFT_W - 4, y + 1, LEFT_W + 1, y + TAB_H - 1, 0x40000000);
+                a.g.fill(LEFT_W + 1, y + 1, LEFT_W + 3, y + TAB_H - 1, 0x1c000000);
+            }
+            int color = active || hovered == i ? CREAM : 0xffd6bf9c;
+            if (length > 30) a.icon(switch (i) {
                 case 0 -> Mark.PROFILE;
                 case 1 -> Mark.ATTRIBUTES;
                 default -> Mark.BEHAVIOR;
-            },18-length/2,top+15,active?18:16,shade);
-            if(hover)tip=TABS[i];
+            }, LEFT_W + length - 29, y + 10, 14, color);
+            if (active && length > 78) a.right(TABS[i], LEFT_W + length - 38, y + 6, 11, CREAM, false, 43);
+            if (hovered == i && !active) tip = TABS[i];
         }
-        if(page==0)super.render(g,(int)Math.floor(a.mx),(int)Math.floor(a.my),dt);
-        g.pose().popPose();
-        if(page==0 && hoveredSlot!=null && hoveredSlot.hasItem())renderTooltip(g,x,y);
-        else if(tipLines!=null && menu.getCarried().isEmpty())
-            g.renderComponentTooltip(font,tipLines,x,y);
-        else if(tip!=null && menu.getCarried().isEmpty())
-            g.renderTooltip(font,Component.literal(tip),x,y);
     }
 
-    private void header(ProfileArt a,HydeEntity h) {
-        if(page!=0)name(a,h,47,11,21,257);
-        int y=buttonsTop();
-        a.panel(391,y,17,17,0xff685951,0xff171519);
-        a.icon(Mark.INVENTORY,400,y+9,13,a.over(391,y,17,17)?GOLD:MUTED);
-        if(a.over(391,y,17,17))tip="Inventory";
-        a.panel(411,y,17,17,0xff685951,0xff171519);
-        a.icon(Mark.CLOSE,420,y+9,13,a.over(411,y,17,17)?GOLD:MUTED);
+    /** The tag under the cursor, or -1. */
+    private int tab(ProfileArt a) {
+        for (int i = 0; i < TABS.length; i++)
+            if (a.over(LEFT_W, TAB_Y + i * TAB_STEP, Math.round(tabs[i]), TAB_H)) return i;
+        return -1;
     }
 
-    /** Beside the identity block on the profile page, in the title bar on the others. */
-    private int buttonsTop() { return page==0?1:7; }
+    // ---- the head of every page, between the sheet's flourishes
 
-    /** Sex mark, name and pencil; returns where the pencil ends. */
-    private int name(ProfileArt a,HydeEntity h,int x,int y,int size,int room) {
-        boolean female=menu.sex().equals("Female");
-        a.icon(female?Mark.FEMALE:Mark.MALE,x,y+size/4,size*3/4,female?0xffd96373:0xff83b9dc);
-        String name=editing!=null?editing+"|":h.hasCustomName()?h.getCustomName().getString():h.getType().getDescription().getString();
-        int left=x+size/2+1;
-        a.text(name,left,y,size,editing==null?INK:GOLD,false,room);
-        int pen=left+6+Math.min(room,font.width(Component.literal(name).withStyle(st->st.withFont(ROMAN)))*size/16);
-        editLeft=x-size/2;
-        editTop=y-7*size/21;
-        editRight=pen+size/2+1;
-        boolean hover=a.over(editLeft,editTop,editRight-editLeft,size+1);
-        a.icon(Mark.EDIT,pen,y+size/4,size*3/5,hover?GOLD:MUTED);
-        if(hover)tip=editing==null?"Rename":"Enter to save · Esc to cancel";
-        return editRight;
+    private void identity(ProfileArt a, HydeEntity h) {
+        boolean female = menu.sex().equals("Female"), hover = over(a, NAME);
+        String name = editing != null ? editing + "|" : h.hasCustomName() ? h.getCustomName().getString()
+                : h.getType().getDescription().getString();
+        int center = LEFT_W / 2, room = 86;
+        // Long names shrink a little and are then cut short; what is being typed shows its end.
+        String full = name;
+        while (a.width(name, 11, false) > room && name.length() > 2)
+            name = editing != null ? name.substring(1) : name.substring(0, name.length() - 2).stripTrailing() + "\u2026";
+        int natural = a.width(name, 17, false), wide = Math.min(room, natural), left = center - (wide + 24) / 2;
+        a.icon(female ? Mark.FEMALE : Mark.MALE, left + 5, 20, 12, female ? 0xffb8434f : 0xff4b7ba0);
+        // A shrunken name stays level with its marks.
+        a.text(name, left + 13, 14 + Math.round(9 * (1 - wide / (float) Math.max(1, natural))), 17, editing == null ? INK : RED, false, room);
+        a.icon(Mark.EDIT, left + 19 + wide, 20, 9, hover ? INK : MUTED);
+        if (hover) tip = editing == null ? name.equals(full) ? "Rename" : full : "Enter to save \u00b7 Esc to cancel";
+        a.centered(title(h.phenotype()) + " " + h.getType().getDescription().getString() + " \u00b7 "
+                + Component.translatable(h.ageStage().translationKey()).getString(), center, 30, 11, MUTED, true, 110);
+        a.rule(IN, 43, OUT - IN, 0xff8f7a64);
+        if (over(a, AGE)) {
+            int days = (int) Math.floor(h.ageDays()), grown = (int) Math.floor(h.growthProgress() * 100);
+            tip = days + (days == 1 ? " day old" : " days old") + " \u00b7 " + (grown >= 100 ? "fully grown" : grown + "% grown");
+        }
     }
 
-    private void profile(ProfileArt a,HydeEntity h,long now,float weight) {
-        boolean basalt=h.phenotype()==dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype.BASALT;
-        a.bevel(26,28,202,141,basalt?0xff32323a:0xff1d1c21);
-        if(basalt){
-            for(int i=0;i<9;i++){
-                int inset=5+i*5;
-                a.g.fill(26+inset,28+inset,228-inset,156-i*2,a.tint(0x08787988));
+    // ---- first page
+
+    /** Where the writing starts, right of the marks. */
+    private static final int TEXT = 33;
+
+    private void profile(ProfileArt a, HydeEntity h) {
+        String personality = h.personality().translationKey();
+        String manner = Component.translatable(personality + ".desc").getString().replace('\n', ' ');
+        // The page at its tightest, from the first line down. What the sheet has left over is let in as air: first where
+        // lines crowd each other, then around the rules.
+        int held = 124 + 10 * a.count(manner, OUT - TEXT) - 5;
+        for (Trait t : h.individuality().traits()) {
+            held += 19;
+            for (Component stat : traitStats(t)) held += 10 * a.count(stat.getString(), OUT - TEXT);
+        }
+        float spare = LEFT_H - 18 - 48 - held, air = Mth.clamp(spare / 21, 0, 1), ease = Mth.clamp((spare - 21) / 12, 0, 1);
+        int y = 48 + Math.round(3 * ease), step = 25 + Math.round(4 * air);
+        resource(a, Mark.HEART, "Health", (int) Math.ceil(h.getHealth()), (int) h.getMaxHealth(), y);
+        resource(a, Mark.BOLT, "Stamina", h.mountStamina(), h.mountMaxStamina(), y + step);
+        resource(a, Mark.HUNGER, "Hunger", h.hungerShown(), 100, y + 2 * step);
+        bar(a, y + 13, () -> a.meter(motion.health, 0, 0));
+        bar(a, y + step + 13, () -> a.meter(motion.stamina, 0, 0));
+        bar(a, y + 2 * step + 13, () -> a.gauge(h.hungerShown() / 100F, 0, 0));
+        y += 3 * step;
+        a.rule(IN, y, OUT - IN, 0xff8f7a64);
+        y += 8 + Math.round(3 * ease);
+        a.icon(Mark.MASK, 21, y + 9, 16, INK);
+        a.text(Component.translatable(personality).getString(), TEXT, y, 14, INK, false, 70);
+        a.right("Personality", OUT, y + 3, 10, MUTED, true, 48);
+        y += 14 + 10 * a.lines(manner, TEXT, y + 14, OUT - TEXT, MUTED) + 2 + Math.round(5 * air);
+        bond(a, h, y);
+        y += 17 + Math.round(2 * ease);
+        a.rule(IN, y, OUT - IN, 0xff8f7a64);
+        traits(a, h, y + 8 + Math.round(3 * ease), 5 + Math.round(4 * air) + Math.round(ease));
+    }
+
+    private void resource(ProfileArt a, Mark mark, String name, int value, int max, int y) {
+        a.icon(mark, 21, y + 11, 16, INK);
+        a.text(name, TEXT, y, 13, INK, false, 70);
+        String limit = "/ " + max;
+        int edge = OUT - a.width(limit, 11, true);
+        a.right(limit, OUT, y + 1, 11, MUTED, true, 40);
+        a.right("" + value, edge - 3, y, 13, INK, false, 40);
+    }
+
+    private static void bar(ProfileArt a, int y, Runnable meter) {
+        a.g.pose().pushPose();
+        a.g.pose().translate(TEXT, y, 0);
+        a.g.pose().scale(.915F, .74F, 1);
+        meter.run();
+        a.g.pose().popPose();
+    }
+
+    private void bond(ProfileArt a, HydeEntity h, int top) {
+        a.text(title(h.friendship()), TEXT, top, 13, RED, false, 50);
+        for (int i = 0; i < 5; i++) {
+            boolean lit = i <= h.friendship().ordinal();
+            int x = 95 + 13 * i, y = top + 6;
+            for (int d = -4; d <= 4; d++) {
+                int w = 4 - Math.abs(d);
+                a.g.fill(x - w, y + d, x + w + 1, y + d + 1, a.tint(lit ? 0xff7c1f1c : 0xff9c8a76));
+                if (w > 0) a.g.fill(x - w + 1, y + d, x + w, y + d + 1, a.tint(lit
+                        ? d < 0 || motion.bond * weight() > .5 ? 0xffd0443c : 0xffb0332e : 0xffdccba8));
             }
         }
-        for(int y=0;y<44;y++)a.g.fill(29,122+y,225,123+y,a.tint(((44-Math.abs(20-y)*2)<<24)|0x635047));
-        float ease=weight==0?1:1-(float)Math.exp(-Math.min(250,now-lastFrame)/65f);
-        lastFrame=now;
-        zoom+=(targetZoom-zoom)*ease;
-        yaw+=(targetYaw-yaw)*ease;
-        pitch+=(targetPitch-pitch)*ease;
-        a.model(h,yaw,pitch,zoom*(.96f+.04f*a.opacity),basalt);
-        a.panel(36,147,18,17,0xff5a4d46,0xe51a181a);
-        a.icon(Mark.TURN,45,155,14,a.over(36,147,18,17)?GOLD:MUTED);
-        a.panel(201,147,18,17,0xff5a4d46,0xe51a181a);
-        a.icon(Mark.EXPAND,210,155,14,a.over(201,147,18,17)?GOLD:MUTED);
-        if(a.over(36,147,18,17))tip="Reset view";
-        if(a.over(201,147,18,17))tip="Toggle zoom · Scroll to adjust";
-        a.bevel(26,173,202,98,0xff100f12);
-        for(var slot:menu.slots){
-            int x=slot.x,y=slot.y;
-            boolean hover=a.over(x-1,y-1,18,18);
-            if(slot.index<2){
-                boolean worn=slot.hasItem();
-                if(worn!=equipped[slot.index]){
-                    equipped[slot.index]=worn;
-                    equipTime[slot.index]=now;
-                }
-                boolean flash=weight>0 && now-equipTime[slot.index]<200;
-                a.panel(x-4,y-4,24,24,hover||flash?INK:worn?GOLD:0xff79685a,flash?0xff483321:0xff151318);
-                if(!worn){
-                    a.icon(slot.index==CreatureProfileMenu.SADDLE_SLOT?Mark.SADDLE:Mark.ARMOR,
-                            x+8,y+8,16,hover?INK:MUTED);
-                    if(hover)tip=slot.index==0?(menu.armorYouthSeconds()>0?"From Young Adult":"Hyde armor")
-                            :menu.youthSeconds()>0?"From Teen":"Hyde saddle";
-                }
-            }else{
-                a.g.fill(x-2,y-2,x+19,y+19,a.tint(0xff564d4b));
-                a.g.fill(x-1,y-1,x+18,y+18,a.tint(hover?0xff353031:0xff211f22));
-                a.g.fill(x-1,y-1,x+18,y,a.tint(0xff121116));
-            }
-        }
-        a.icon(Mark.HEAD,261,52,26,MUTED);
-        a.g.fill(285,36,286,68,a.tint(0xff69574d));
-        name(a,h,302,39,15,70);
-        a.text(title(h.phenotype())+" "+h.getType().getDescription().getString()+" · "+net.minecraft.network.chat.Component.translatable(h.ageStage().translationKey())
-                .getString(),298,56,10,MUTED,true,136);
-        if(a.over(298,55,130,11)){
-            int days=(int)Math.floor(h.ageDays()), grown=(int)Math.floor(h.growthProgress()*100);
-            tip=days+(days==1?" day old":" days old")+" · "+(grown>=100?"fully grown":grown+"% grown");
-        }
-        resource(a,"Health",motion.health,(int)Math.ceil(h.getHealth()),(int)h.getMaxHealth(),83);
-        resource(a,"Stamina",motion.stamina,h.mountStamina(),h.mountMaxStamina(),111);
-        hunger(a,h.hungerShown(),139);
-        a.rule(245,174,85,0xff856e5c);
-        a.rule(344,174,85,0xff856e5c);
-        for(int d=-3;d<=3;d++){
-            int w=3-Math.abs(d);
-            a.g.fill(337-w,174+d,338-w,175+d,a.tint(MUTED));
-            a.g.fill(337+w,174+d,338+w,175+d,a.tint(MUTED));
-        }
-        a.icon(Mark.MASK,254,198,19,MUTED);
-        a.text(Component.translatable(h.personality().translationKey()).getString(),270,194,14,GOLD,true,58);
-        a.g.fill(332,187,333,212,a.tint(0xff584d48));
-        bond(a,h);
-        a.rule(244,220,186,0xff665752);
-        traits(a,h);
+        if (a.over(IN, top - 1, OUT - IN, 16)) tip = h.friendship().ordinal() == 4 ? "Bonded" : menu.bondProgress();
     }
 
-    private void bond(ProfileArt a,HydeEntity h){
-        for(int i=0;i<5;i++){
-            boolean lit=i<=h.friendship().ordinal();
-            int x=355+14*i;
-            for(int d=-4;d<=4;d++){
-                int w=4-Math.abs(d);
-                a.g.fill(x-w,193+d,x+w+1,194+d,a.tint(lit?GOLD:0xff8c7a6d));
-                if(w>0)a.g.fill(x-w+1,193+d,x+w,194+d,a.tint(lit?(d<0||motion.bond*MountHudConfig.MOTION.get()>.5?0xffffdf96:0xffd19b52):0xff181519));
-            }
-        }
-        centered(a,title(h.friendship()),383,202,11,GOLD,ITALIC,90);
-        if(a.over(338,186,96,28))tip=h.friendship().ordinal()==4?"Bonded":menu.bondProgress();
-    }
-
-    /** Each trait's name above its mark, side by side; hovering one lists what it changes. */
-    private void traits(ProfileArt a,HydeEntity h){
-        var list=h.individuality().traits();
-        if(list.isEmpty())return;
-        int slot=186/list.size();
-        for(int i=0;i<list.size();i++){
-            Trait t=list.get(i);
-            int center=244+slot*i+slot/2;
-            boolean hover=a.over(244+slot*i,226,slot,40);
-            int color=hover?INK:t.negative()?0xffd98a7a:GOLD;
-            centered(a,Component.translatable(t.translationKey()).getString(),center,229,11,color,ROMAN,slot-4);
-            a.trait(t.id(),center,253,19,color);
-            if(hover)tipLines=traitStats(t);
+    /** Each trait with its mark and what it changes written under its name. */
+    private void traits(ProfileArt a, HydeEntity h, int y, int gap) {
+        for (Trait t : h.individuality().traits()) {
+            a.trait(t.id(), 21, y + 9, 16);
+            a.text(Component.translatable(t.translationKey()).getString(), TEXT, y, 14, t.negative() ? MUTED : INK, false, OUT - TEXT);
+            y += 14;
+            for (Component stat : traitStats(t))
+                y += 10 * a.lines(stat.getString(), TEXT, y, OUT - TEXT, stat.getStyle().getColor().getValue() | 0xff000000);
+            y += gap;
         }
     }
 
-    private void centered(ProfileArt a,String text,int center,int y,int size,int color,
-                          net.minecraft.resources.ResourceLocation face,int room){
-        int wide=Math.min(room,font.width(Component.literal(text).withStyle(st->st.withFont(face)))*size/16);
-        a.text(text,center-wide/2,y,size,color,face==ITALIC,wide+1);
-    }
-
-    private static java.util.List<Component> traitStats(Trait t){
-        var lines=new java.util.ArrayList<Component>();
+    private static List<Component> traitStats(Trait t){
+        var lines=new ArrayList<Component>();
         t.effects().forEach((stat,amount)->{
             String value=stat.flat?signed(amount):signed(amount*100)+"%";
             lines.add(Component.literal(value+" ").append(Component.translatable("stat.merlins_inferno."+stat.id()))
-                    .withStyle(st->st.withColor(stat.favourable(amount)?0x9fcf8a:0xd98a7a)));
+                    .withStyle(st->st.withColor((stat.favourable(amount)?GREEN:RED)&0xffffff)));
         });
         return lines;
     }
 
     private static String signed(double n){ return (n>0?"+":n<0?"\u2212":"")+number(Math.abs(n)); }
 
-
-    private void resource(ProfileArt a,String name,MountMotion.Meter m,int value,int max,int y) {
-        heading(a,m.life?Mark.HEART:Mark.BOLT,m.life?0xffed8776:0xfff2bc61,name,value,max,y);
-        a.g.pose().pushPose();
-        a.g.pose().translate(276,y+13,0);
-        a.g.pose().scale(1.16f,.74f,1);
-        a.meter(m,0,0);
-        a.g.pose().popPose();
-    }
-
-    private void hunger(ProfileArt a,int value,int y) {
-        heading(a,Mark.HUNGER,0xffb88462,"Hunger",value,100,y);
-        a.g.pose().pushPose();
-        a.g.pose().translate(276,y+13,0);
-        a.g.pose().scale(1.16f,.74f,1);
-        a.gauge(value/100f,0,0);
-        a.g.pose().popPose();
-    }
-
-    private static void heading(ProfileArt a,Mark mark,int color,String name,int value,int max,int y) {
-        a.icon(mark,259,y+11,18,color);
-        a.text(name,276,y+3,12,INK,false,57);
-        a.text(""+value,373,y+3,12,INK,false,20);
-        a.text("/ "+max,397,y+4,11,MUTED,true,26);
-    }
+    // ---- second page
 
     /**
      * One reading: the species' base, what the traits make of it, and the value in play. Anything between the traits'
@@ -316,12 +397,8 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         return new Reading(label,stat,base,stat==null?base:tuning.sheet().apply(stat,base),total,format);
     }
 
-    private void attributes(ProfileArt a,HydeEntity h) {
-        var t=h.tuning();
-        a.card(12,57,232,155);
-        a.card(252,57,236,155);
-        a.text("Condition",24,64,15,GOLD,false,195);
-        a.text("Movement",265,64,15,GOLD,false,209);
+    private void attributes(ProfileArt a, HydeEntity h) {
+        var t = h.tuning();
         var health=h.getAttribute(Attributes.MAX_HEALTH);
         var toughness=h.getAttribute(Attributes.ARMOR_TOUGHNESS);
         var knockback=h.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
@@ -351,72 +428,112 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
                 reading("Climbing",CreatureStat.CLIMB_COST,t,climbCost,climbCost*t.climb(),n->number(n)+" stamina/s"),
                 reading("Charge",CreatureStat.CHARGE_COST,t,HydeTuning.BASE_CHARGE_COST/10d,t.chargeCost()/10d,
                         n->number(n)+" + "+number(n/(HydeTuning.BASE_CHARGE_COST/10d)*burn)+"/s")};
-        Reading hovered=null;
-        int column=24;
-        for(int i=0;i<left.length;i++) if(stat(a,24,82+i*13,h,left[i]))hovered=left[i];
-        for(int i=0;i<right.length;i++) if(stat(a,265,82+i*13,h,right[i])){hovered=right[i];column=265;}
-        if(hovered==null){
-            a.note("Hover a reading to see where it comes from.",24,199,204);
-            a.note("On ordinary ground, without roads.",265,199,210);
-        }else a.note(breakdown(h,hovered),column,199,column==24?204:210);
+        a.text("Condition", IN, 51, 13, RED, false, 150);
+        for (int i = 0; i < left.length; i++) stat(a, 65 + i * 11, h, left[i]);
+        a.text("Movement", IN, 173, 13, RED, false, 150);
+        for (int i = 0; i < right.length; i++) stat(a, 187 + i * 11, h, right[i]);
+        a.centered("On ordinary ground, without roads.", LEFT_W / 2, 294, 9, MUTED, true, 120);
     }
 
     /** Base, each trait, anything else, and the result: the order they are applied in. */
-    private static String breakdown(HydeEntity h,Reading r){
-        var parts=new java.util.ArrayList<String>();
-        parts.add("Base "+r.format.apply(r.base));
-        if(r.stat!=null) for(var c:h.tuning().sheet().contributions(r.stat))
-            parts.add(Component.translatable(c.trait().translationKey()).getString()+" "
-                    +(r.stat.flat?signed(c.amount()):signed(c.amount()*100)+"%"));
-        double other=r.total-r.traited;
-        if(Math.abs(other)>.05) parts.add("Other "+signed(other));
-        parts.add("Final "+r.format.apply(r.total));
-        return String.join("  \u00b7  ",parts);
+    private static List<Component> breakdown(HydeEntity h, Reading r) {
+        var parts = new ArrayList<Component>();
+        parts.add(Component.literal(r.label));
+        parts.add(source("Base", r.format.apply(r.base)));
+        if (r.stat != null) for (var c : h.tuning().sheet().contributions(r.stat))
+            parts.add(source(Component.translatable(c.trait().translationKey()).getString(),
+                    r.stat.flat ? signed(c.amount()) : signed(c.amount() * 100) + "%"));
+        double other = r.total - r.traited;
+        if (Math.abs(other) > .05) parts.add(source("Other", signed(other)));
+        parts.add(source("Final", r.format.apply(r.total)));
+        return parts;
+    }
+
+    private static Component source(String name, String value) {
+        return Component.literal(name + "  " + value).withStyle(net.minecraft.ChatFormatting.GRAY);
     }
 
     private static String number(double n) { return String.format(java.util.Locale.ROOT,"%.1f",n).replaceFirst("[.]0$",""); }
 
-    /** Gold where the traits help, rust where they hinder. Returns whether the reading is under the cursor. */
-    private boolean stat(ProfileArt a,int x,int y,HydeEntity h,Reading r) {
-        boolean hover=a.over(x,y-1,204,13);
-        a.text(r.label,x,y,11,hover?INK:MUTED,false,111);
-        String value=r.format.apply(r.total);
-        String previous=readings.put(r.label,value);
-        long now=Util.getMillis();
-        if(previous!=null && !previous.equals(value)) flashes.put(r.label,now);
-        float t=MountMotion.unit((now-flashes.getOrDefault(r.label,now-500))/450f);
-        int rest=INK;
-        if(r.stat!=null && h.tuning().sheet().modifies(r.stat))
-            rest=r.stat.favourable(r.traited-r.base)?GOLD:0xffd98a7a;
-        int color=net.minecraft.util.FastColor.ARGB32.lerp((1-t)*MountHudConfig.MOTION.get().floatValue(),rest,GOLD);
-        a.text(value,x+118,y,12,color,false,89);
-        return hover;
-    }
-
-    private void behavior(ProfileArt a,HydeEntity h) {
-        String[] descriptions={"Travel alongside your companion.","Follow and assist attacks from Loyal onward.",
-                "Remain here and defend at close range.","Roam around the current location."};
-        for(int i=0;i<4;i++){
-            var order=HydeOrderWheel.SECTORS[i];
-            int x=12+i%2*242,y=57+i/2*81;
-            boolean active=h.activeOrder()==order, available=order.available(h.friendship());
-            int color=HydeOrderWheel.accent(order);
-            boolean hover=available && a.over(x,y,234,74);
-            a.panel(x,y,234,74,active||hover?color:0xff484852,active?0x20202020|(color&0xffffff):0x60101016);
-            a.command(i,x+10,y+21,28,active||hover?color:MUTED);
-            a.text(title(order),x+48,y+15,15,active||hover?color:INK,false,92);
-            if(active)a.note("Active",x+184,y+17,39);
-            a.note(available?descriptions[i]:"Requires Friends",x+48,y+43,177);
+    /** Green where the traits help, red where they hinder. Hovered, a reading lists where it comes from. */
+    private void stat(ProfileArt a, int y, HydeEntity h, Reading r) {
+        boolean hover = a.over(IN, y, OUT - IN, 11);
+        if (hover) {
+            a.g.fill(IN - 3, y, OUT + 3, y + 11, a.tint(0x22a32a25));
+            tipLines = breakdown(h, r);
         }
-        boolean locked=!h.isOwnedBy(minecraft.player), on=h.huntingAllowed();
-        boolean hover=!locked && a.over(HUNT_X,HUNT_Y,HUNT_W,HUNT_H);
-        a.panel(HUNT_X,HUNT_Y,HUNT_W,HUNT_H,hover?0xffaf9680:0xff484852,0x60101016);
-        a.text("Allow Hunting",HUNT_X+16,HUNT_Y+9,15,locked?MUTED:INK,false,200);
-        a.note("Allows this creature to hunt nearby prey when hungry.",HUNT_X+16,HUNT_Y+29,380);
-        a.toggle(HUNT_X+HUNT_W-46,HUNT_Y+16,on,hover,locked);
+        a.text(r.label, IN, y, 10.5F, hover ? INK : MUTED, false, 96);
+        String value = r.format.apply(r.total);
+        String previous = readings.put(r.label, value);
+        long now = Util.getMillis();
+        if (previous != null && !previous.equals(value)) flashes.put(r.label, now);
+        float t = MountMotion.unit((now - flashes.getOrDefault(r.label, now - 500)) / 450F);
+        int rest = INK;
+        if (r.stat != null && h.tuning().sheet().modifies(r.stat)) rest = r.stat.favourable(r.traited - r.base) ? GREEN : RED;
+        a.right(value, OUT, y, 10.5F, FastColor.ARGB32.lerp((1 - t) * weight(), rest, 0xffd0443c), false, 66);
     }
 
-    private static final int HUNT_X=12,HUNT_Y=222,HUNT_W=476,HUNT_H=46;
+    // ---- third page
+
+    private static final String[] ORDERS = {"Travel alongside your companion.", "Follow and assist attacks from Loyal onward.",
+            "Remain here and defend at close range.", "Roam around the current location."};
+
+    private void behavior(ProfileArt a, HydeEntity h) {
+        for (int i = 0; i < 4; i++) {
+            var order = HydeOrderWheel.SECTORS[i];
+            int y = orderY(i);
+            boolean active = h.activeOrder() == order, available = order.available(h.friendship());
+            boolean hover = available && a.over(10, y, 144, 40);
+            if (active || hover) a.g.fill(10, y, 154, y + 40, a.tint(active ? 0x2ea32a25 : 0x1a75604d));
+            if (active) a.g.fill(10, y, 12, y + 40, a.tint(RED));
+            a.command(i, 16, y + 9, 22, active ? RED : hover ? INK : available ? MUTED : 0xffb4a794);
+            a.text(title(order), 44, y + 3, 14, active ? RED : available ? INK : MUTED, false, 80);
+            if (active) a.right("Active", OUT, y + 5, 10, RED, true, 40);
+            a.lines(available ? ORDERS[i] : "Requires Friends", 44, y + 18, 108, MUTED);
+        }
+        boolean locked = !h.isOwnedBy(minecraft.player), hover = !locked && over(a, HUNT);
+        a.rule(IN, 234, OUT - IN, 0xff8f7a64);
+        a.text("Allow Hunting", IN + 3, 241, 14, locked ? MUTED : INK, false, 110);
+        a.lines("Allows this creature to hunt nearby prey when hungry.", IN + 3, 256, 100, MUTED);
+        a.toggle(OUT - 28, 243, h.huntingAllowed(), hover, locked);
+    }
+
+    // ---- the right-hand sheet
+
+    private void equipment(ProfileArt a, long now, float weight) {
+        a.right("Equipment", 122, 15, 14, INK, false, 62);
+        boolean bag = over(a, BAG), close = over(a, CLOSE);
+        a.icon(Mark.INVENTORY, 135, 19, 15, bag ? INK : MUTED);
+        a.icon(Mark.CLOSE, 154, 19, 14, close ? INK : MUTED);
+        if (bag) tip = "Inventory";
+        if (close) tip = "Close";
+        for (var slot : menu.slots) {
+            int x = slot.x, y = slot.y;
+            boolean hover = a.over(x - 1, y - 1, 18, 18);
+            if (slot.index >= 2) {
+                a.g.fill(x - 1, y - 1, x + 17, y + 17, a.tint(0xffb4a794));
+                a.g.fill(x, y, x + 16, y + 16, a.tint(0xffdccba8));
+                continue;
+            }
+            boolean worn = slot.hasItem(), saddle = slot.index == CreatureProfileMenu.SADDLE_SLOT;
+            if (worn != equipped[slot.index]) {
+                equipped[slot.index] = worn;
+                equipTime[slot.index] = now;
+            }
+            boolean flash = weight > 0 && now - equipTime[slot.index] < 200;
+            a.panel(x - 4, y - 4, 24, 24, flash || worn ? RED : hover ? INK : MUTED, flash ? 0xffe3a79b : 0xffdccba8);
+            if (!worn) a.icon(saddle ? Mark.SADDLE : Mark.ARMOR, x + 8, y + 8, 16, hover ? INK : MUTED);
+            int youth = saddle ? menu.youthSeconds() : menu.armorYouthSeconds();
+            a.text(saddle ? "Saddle" : "Armor", x + 28, y - 3, 13, INK, false, 114);
+            a.note(worn ? slot.getItem().getHoverName().getString() : youth > 0 ? saddle ? "From Teen" : "From Young Adult" : "None",
+                    x + 28, y + 10, 114);
+            if (!worn && hover) tip = youth > 0 ? saddle ? "From Teen" : "From Young Adult" : saddle ? "Hyde saddle" : "Hyde armor";
+        }
+        a.rule(10, 93, RIGHT_W - 20, 0xff8f7a64);
+        a.text("Inventory", 9, 95, 13, INK, false, 100);
+    }
+
+    // ---- input
 
     /** Swaps screens directly, so the cursor stays where it is. */
     private void openInventory() {
@@ -427,71 +544,107 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     }
 
     private void navigate(int tab) {
-        if (!menu.getCarried().isEmpty() || tab==page) return;
-        page=tab;
-        changed=Util.getMillis();
+        if (!menu.getCarried().isEmpty() || tab == next) return;
+        // Already on its way out, it simply comes back with the newer choice; on its way in, it turns round where it is.
+        if (page == next) turned = Util.getMillis() - Math.round(AWAY_MS * weight() * Math.sqrt(turning(0)));
+        next = tab;
     }
 
-    @Override public boolean mouseClicked(double x,double y,int button) {
-        double u=local(x,width,W),v=local(y,height,H);
-        if (closing!=0) return true;
-        if(page==0 && !menu.getCarried().isEmpty())return super.mouseClicked(u,v,button);
-        if(u>=411&&u<=428&&v>=buttonsTop()&&v<=buttonsTop()+17){onClose();return true;}
-        if(button==0&&u>=391&&u<=408&&v>=buttonsTop()&&v<=buttonsTop()+17){openInventory();return true;}
-        if(button==0&&u>=editLeft&&u<=editRight&&v>=editTop&&v<editTop+(page==0?16:22)){
-            editing=menu.creature.hasCustomName()?menu.creature.getCustomName().getString():"";
+    /** On paper, or on anything else that answers a click. */
+    private boolean onSheet(double x, double y) {
+        var world = new ProfileArt(null, font, (x - width / 2F) / scale, (y - height) / scale, 1);
+        if (tab(art(null, leftX, leftY, x, y)) >= 0 || over(world, RESET) || over(world, CLOSER)) return true;
+        double u = (x - leftX) / scale, v = (y - leftY) / scale, w = (x - rightX) / scale, z = (y - rightY) / scale;
+        return u >= 0 && u < LEFT_W && v >= 0 && v < LEFT_H || w >= 0 && w < RIGHT_W && z >= 0 && z < RIGHT_H;
+    }
+
+    /** Its owner holds something it eats over the creature itself. */
+    private boolean offering(double x, double y) {
+        return HydeDiet.hunger(menu.getCarried()) > 0 && menu.creature.isOwnedBy(minecraft.player) && !onSheet(x, y)
+                && InspectionCamera.over(2 * x / width - 1, 1 - 2 * y / height);
+    }
+
+    /** Told in the right-hand sheet's own measure, like everything the container is told. */
+    @Override protected boolean hasClickedOutside(double x, double y, int left, int top, int button) {
+        return !onSheet(x * scale + rightX, y * scale + rightY);
+    }
+
+    private double slotX(double x) { return (x - rightX) / scale; }
+    private double slotY(double y) { return (y - rightY) / scale; }
+
+    @Override public boolean mouseClicked(double x, double y, int button) {
+        if (closing != 0) return true;
+        if (!menu.getCarried().isEmpty()) {
+            // Food let go over the creature is for it, not for the ground.
+            if (button != 0 || !offering(x, y)) return super.mouseClicked(slotX(x), slotY(y), button);
+            feeding = true;
             return true;
         }
-        editing=null;
-        if(u>=-22&&u<16&&v>=48&&v<153){
-            int tab=(int)(v-48)/35;
-            if(v<78+tab*35 && (tab==page||u>=-16))navigate(tab);
+        var left = art(null, leftX, leftY, x, y);
+        var right = art(null, rightX, rightY, x, y);
+        var world = new ProfileArt(null, font, (x - width / 2F) / scale, (y - height) / scale, 1);
+        if (over(right, CLOSE)) {
+            onClose();
             return true;
         }
-        if(page==2&&button==0){
-            for(int i=0;i<4;i++){
-                int left=12+i%2*242,top=57+i/2*81;
-                var order=HydeOrderWheel.SECTORS[i];
-                double ax=(u-24)/.84,ay=(v-22)/.84;
-                if(ax>=left&&ax<left+234&&ay>=top&&ay<top+74&&order.available(menu.creature.friendship()))
-                    PacketDistributor.sendToServer(new HydeOrderPayload(menu.creature.getId(),order.ordinal()));
+        if (button == 0 && over(right, BAG)) {
+            openInventory();
+            return true;
+        }
+        if (button == 0 && over(left, NAME)) {
+            editing = menu.creature.hasCustomName() ? menu.creature.getCustomName().getString() : "";
+            return true;
+        }
+        editing = null;
+        int tab = tab(left);
+        if (tab >= 0) {
+            navigate(tab);
+            return true;
+        }
+        if (over(world, RESET) || over(world, CLOSER)) {
+            if (over(world, RESET)) InspectionCamera.reset();
+            else InspectionCamera.toggleCloseUp();
+            return true;
+        }
+        if (!onSheet(x, y)) {
+            rotating = true;
+            return true;
+        }
+        if (page == 2 && button == 0 && turning(0) == 0) {
+            for (int i = 0; i < 4; i++) {
+                var order = HydeOrderWheel.SECTORS[i];
+                if (left.over(10, orderY(i), 144, 40) && order.available(menu.creature.friendship()))
+                    PacketDistributor.sendToServer(new HydeOrderPayload(menu.creature.getId(), order.ordinal()));
             }
-            double ax=(u-24)/.84,ay=(v-22)/.84;
-            if(ax>=HUNT_X&&ax<HUNT_X+HUNT_W&&ay>=HUNT_Y&&ay<HUNT_Y+HUNT_H&&menu.creature.isOwnedBy(minecraft.player))
-                PacketDistributor.sendToServer(new dev.zsskayr.merlins_inferno.network.HydeHuntingPayload(
-                        menu.creature.getId(),!menu.creature.huntingAllowed()));
+            if (over(left, HUNT) && menu.creature.isOwnedBy(minecraft.player))
+                PacketDistributor.sendToServer(new HydeHuntingPayload(menu.creature.getId(), !menu.creature.huntingAllowed()));
         }
-        if(page!=0)return true;
-        if(u>=26&&u<228&&v>=28&&v<169&&!(u>=164&&v<=60)){
-            if(v>=146&&u<=55){
-                targetZoom=1;
-                targetPitch=0;
-                targetYaw=DEFAULT_YAW+360*Math.round((yaw-DEFAULT_YAW)/360); // the short way back
-            }
-            else if(v>=146&&u>=200)targetZoom=targetZoom>1?1:1.35f;
-            else rotating=true;
+        return super.mouseClicked(slotX(x), slotY(y), button);
+    }
+
+    @Override public boolean mouseReleased(double x, double y, int button) {
+        if (feeding) {
+            feeding = false;
+            if (offering(x, y)) PacketDistributor.sendToServer(new HydeFeedPayload(menu.creature.getId()));
             return true;
         }
-        return super.mouseClicked(u,v,button);
-    }
-
-    @Override public boolean mouseReleased(double x,double y,int button) {
-        if(rotating){rotating=false;return true;}
-        return page!=0||super.mouseReleased(local(x,width,W),local(y,height,H),button);
-    }
-
-    @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy) {
-        if(rotating){
-            targetYaw+=dx/scale;
-            targetPitch=Math.clamp(targetPitch-(float)(dy/scale),-90f,90f);
+        if (rotating) {
+            rotating = false;
+            InspectionCamera.settle();
+            return true;
         }
-        else if(page==0)return super.mouseDragged(local(x,width,W),local(y,height,H),button,dx/scale,dy/scale);
+        return super.mouseReleased(slotX(x), slotY(y), button);
+    }
+
+    @Override public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        if (!rotating) return super.mouseDragged(slotX(x), slotY(y), button, dx / scale, dy / scale);
+        // A drag across the free space is half a turn, whatever the window.
+        InspectionCamera.orbit((float) (dx * 400 / width), (float) (dy * 160 / height));
         return true;
     }
 
-    @Override public boolean mouseScrolled(double x,double y,double dx,double dy) {
-        double u=local(x,width,W),v=local(y,height,H);
-        if(page==0&&u>=26&&u<228&&v>=28&&v<169) targetZoom=Math.clamp(targetZoom*(1+(float)dy*.12f),.5f,3f);
+    @Override public boolean mouseScrolled(double x, double y, double dx, double dy) {
+        if (!onSheet(x, y)) InspectionCamera.zoom((float) Math.pow(1.13, dy));
         return true;
     }
 
@@ -503,9 +656,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
 
     @Override public boolean keyPressed(int key,int scan,int mods) {
         if(editing==null) {
-            if(page==0)return super.keyPressed(key,scan,mods);
-            if(key==256||minecraft.options.keyInventory.matches(key,scan))onClose();
-            return true;
+            return super.keyPressed(key,scan,mods);
         }
         if(key==256) editing=null;
         else if(key==259 && !editing.isEmpty()) editing=editing.substring(0,editing.offsetByCodePoints(editing.length(),-1));

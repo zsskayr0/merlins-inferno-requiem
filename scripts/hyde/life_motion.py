@@ -15,7 +15,7 @@ import numpy as np
 
 import basalt_motion as rig
 import life_gaits
-from life_rig import act, bump, exact, osc, read, solve, stance
+from life_rig import act, bump, exact, inhale, osc, read, solve, stance
 
 # ---------------------------------------------------------------- stances
 
@@ -172,6 +172,103 @@ def stances():
         stance(STAND, body=(1.4, 0, 0), at=(-.5, 0, 0), neck=(5, 0, 0), head=(-5, 0, 0), jaw=14, fl=(-.6, 0, .4),
                fr=(.5, 0, .4), **ears(-9, 6)),
         True, over=panting, note='getting its wind back on its feet')
+
+    # Spent. These two take the place of the first exhausted clips, which were one short even heave.
+    SPENT = stance(STAND, body=(4.5, 0, 0), at=(-1.7, -.3, 0), hips=(-3, 0, 0), neck=(20, 0, 0), head=(-7, 0, 0), jaw=15,
+                   tx=(-10, -6, -2, 2), fl=(-1.3, 0, 1.1), fr=(-.5, 0, 1.2), hl=(.6, 0, .4), hr=(-.3, 0, .5), **ears(-13, 10))
+    DONE = stance(STAND, body=(9, 0, 0), at=(-4.4, -.8, 0), hips=(-7, 0, 0), neck=(17, 0, 0), head=(-4, 0, 0), jaw=19,
+                  tx=(-16, -10, -4, 2), fl=(-2.2, 0, 2.6), fr=(-1.2, 0, 2.8), hl=(1, 0, .9), hr=(-.2, 0, 1), **ears(-20, 14))
+
+    def gather(a, b, steps, more):
+        """From one stance up to a taller one: the forepaws come in under it one at a time, each as the weight leaves it."""
+        (l0, l1), (r0, r1) = steps
+        keys = [(0, {}, a)]
+        for t, u, left, right, lift in ((l0, .08, 0, 0, None), ((l0 + l1) / 2, .3, .5, 0, 'fl'), (l1, .5, 1, 0, None),
+                                        (r0, .6, 1, 0, None), ((r0 + r1) / 2, .78, 1, .5, 'fr'), (r1, .92, 1, 1, None)):
+            feet = dict(fl=a['fl'] + left * (b['fl'] - a['fl']), fr=a['fr'] + right * (b['fr'] - a['fr']))
+            if lift:
+                feet[lift] = feet[lift] + np.pad([0, 1., 0, 12], (0, len(feet[lift]) - 4))
+            keys.append((t, more.get(t, {}), between(a, b, u, **feet)))
+        return keys
+
+    def lifting(seconds, depth, ends):
+        """Still blowing on the way up, less with every breath; `ends` is where the mouth finally shuts."""
+        def over(t, s):
+            ease = 1 - bump(t, ends - .7, seconds + 1, .7) if ends else 1
+            air = .5 - .5 * math.cos(2 * math.pi * 1.25 * t)
+            inhale(s, depth * (.4 + .6 * ease) * air)
+            s['jaw'][0] += 6 * ease * (1 - air)
+            s['neck'][0] -= 2 * ease * air
+            # Whichever forepaw is in the air, the shoulders lean off it.
+            lean = s['fr'][1] - s['fl'][1]
+            s['at'][2] += .6 * lean
+            s['body'][2] += 2.2 * lean
+            s['hips'][2] -= 1.2 * lean
+        return over
+    act('exhausted_ease', 2.4, gather(DONE, SPENT, ((.5, .95), (1.25, 1.7)), {
+            .5: dict(neck=(4, 0, 0), head=(-3, 0, 0)), .95: dict(neck=(7, 2, 0), head=(-3, 0, 2)),
+            1.25: dict(neck=(6, 0, 0), head=(-2, 0, 0)), 1.7: dict(neck=(3, -2, 0), head=(0, 0, -2))}) + [(2.4, {}, SPENT)],
+        SPENT, over=lifting(2.4, 2, 0), trail=1.2,
+        note='gets its forelegs back under it and its chest off the ground, the head the last thing to follow')
+    act('exhausted_recover', 3, gather(SPENT, STAND, ((.7, 1.1), (1.35, 1.75)), {
+            .7: dict(neck=(-2, 0, 0), jaw=-4, **ears(4)), 1.1: dict(neck=(2, 3, 0), head=(-2, 2, 0), jaw=-6),
+            1.35: dict(neck=(1, 3, 0), head=(-2, 3, 0), jaw=-5), 1.75: dict(neck=(-3, 0, 0), head=(-2, 0, 0), jaw=-2)}) + [
+            (2.2, dict(neck=(-7, -2, 0), head=(3, -2, 0), at=(.35, -.2, 0), body=(-1.2, 0, 0), jaw=1, **ears(6)), STAND),
+            (2.6, dict(neck=(-3, 0, 0), head=(-3, 0, 0), jaw=-.5, **ears(3)), STAND), (3, {}, STAND)],
+        STAND, over=lifting(3, 1.5, 2.3), trail=1.2,
+        note='its breathing slows, the forepaws come back under it and the head comes up for one long breath')
+
+    def spent(t, s, T=5.4, count=7):
+        swallow = bump(t, 3.3, 4.05, .3)
+        air = .5 - .5 * math.cos(2 * math.pi * (t * count / T + .1 * osc(t, 1 / T)))
+        # No two breaths the same depth, and it has to stop breathing to swallow.
+        depth = (1 + .3 * osc(t, 1 / T, .15) + .18 * osc(t, 2 / T, .4)) * (1 - .85 * swallow)
+        inhale(s, 1.7 * depth * air)
+        s['jaw'][0] += 7 * depth * (1 - air) - 13 * swallow
+        s['neck'][0] += -2.2 * depth * air - 7 * swallow
+        s['head'][0] += 1.5 * depth * air - 3 * swallow + jolt(t, 3.78, 5, 4, 10)
+        s['at'][2] += .55 * osc(t, 1 / T, .1)
+        s['body'][2] += 1.6 * osc(t, 1 / T, .06)
+        s['hips'][2] -= 1.1 * osc(t, 1 / T)
+        s['neck'][1] += 4 * osc(t, 1 / T, -.05)
+        s['head'][1] += 3 * osc(t, 1 / T, -.12)
+        s['head'][2] += 3 * osc(t, 1 / T, -.16) + 1.2 * osc(t, 2 / T, .3)
+        s['ty'] += np.array([3, 5, 7, 10]) * osc(t, 1 / T, -.2)
+        for ear in ('ear_l', 'ear_r'):
+            s[ear][0] += 4 * depth * air
+    act('exhausted', 5.4, [
+        (0, {}), (1.9, {}), (2.12, dict(fl=(.5, .9, .1, 10))), (2.36, dict(fl=(1, 0, .2))), (4.5, dict(fl=(1, 0, .2))),
+        (4.74, dict(fl=(.5, .8, .1, 10))), (5, {}), (5.4, {})],
+        SPENT, True, over=spent, note='head hanging over spread forelegs, heaving, swaying, stopping only to swallow')
+
+    def done(t, s, T=6.4, count=9):
+        lift = bump(t, 4.1, 5.5, .35)
+        air = .5 - .5 * math.cos(2 * math.pi * (t * count / T + .12 * osc(t, 1 / T, .3)))
+        depth = (1 + .25 * osc(t, 1 / T, .4) + .2 * osc(t, 3 / T)) * (1 - .35 * lift)
+        inhale(s, 2.3 * depth * air)
+        s['at'][1] += .5 * depth * (air - .5)
+        s['jaw'][0] += 8 * depth * (1 - air)
+        s['neck'][0] -= 2.6 * depth * air
+        s['head'][0] += 2 * depth * air
+        # Legs that have nothing left: worst just before one of them gives.
+        shake = .35 + .65 * bump(t, .5, 1.5, .4) + .4 * bump(t, 5.3, 6.2, .4)
+        s['at'][0] += .16 * shake * osc(t, 58 / T)
+        s['fl'][2] += .22 * shake * osc(t, 61 / T)
+        s['fr'][2] += .22 * shake * osc(t, 53 / T, .3)
+        s['body'][2] += .7 * shake * osc(t, 29 / T) + 1.4 * osc(t, 1 / T)
+        s['at'][2] += .5 * osc(t, 1 / T, .04)
+        s['head'][2] += 4 * osc(t, 1 / T, -.12)
+        s['neck'][1] += 3 * osc(t, 1 / T, -.06)
+        s['ty'] += np.array([2, 3, 5, 7]) * osc(t, 1 / T, -.2)
+    act('exhausted_extreme', 6.4, [
+        (0, {}), (1.12, {}),
+        (1.34, dict(at=(-1.5, -.5, .8), body=(3, 0, -4.5), hips=(-2, 0, 3), neck=(-4, -3, 0), head=(-3, 0, 5), fl=(0, 0, .5, 14))),
+        (1.56, dict(at=(-.7, -.1, .3), body=(1.2, 0, -1.8), neck=(-3, 0, 0), head=(-2, 0, 2))), (2.2, {}), (4, {}),
+        (4.6, dict(neck=(-13, 5, 0), head=(-6, 4, 0), jaw=-9, at=(.5, .3, 0), **ears(9, -4))),
+        (5.1, dict(neck=(-11, 6, 0), head=(-5, 5, -3), jaw=-7, at=(.4, .3, 0), **ears(6, -3))),
+        (5.75, dict(neck=(2, 0, 0), head=(1, 0, 0), jaw=2, at=(-.3, -.2, 0))), (6.4, {})],
+        DONE, True, over=done, trail=1.3,
+        note='chest nearly on the ground, legs shaking; one gives and catches, the head tries to come up and cannot stay')
 
 
 # ---------------------------------------------------------------- small things an animal does
@@ -489,6 +586,57 @@ def feeding():
         (.86, dict(neck=(0, 3, 0), head=(0, 5, 4), jaw=1, at=(-1.4, -.8, 0), **ears(-14))),
         (1.1, dict(neck=(3, -15, 0), head=(0, -13, 0), at=(-1, 1.6, 0), **ears(-8))), (1.8, dict(neck=(2, -14, 0), head=(0, -12, 3), at=(-.6, 1, 0), **ears(-2))),
         (2.3, {})], STAND, over=munch, note='snatches it and turns away to chew')
+
+    # At the edge of a pool, muzzle past its forepaws and a little below the ground they stand on.
+    DRINK = stance(STAND, body=(13, 0, 0), at=(-3.7, -2.3, 0), hips=(-10, 0, 0), neck=(30, 0, 0), head=(-2, 0, 0), jaw=6,
+                   tx=(8, 4, 2, 0), fl=(-2.8, 0, 1.6), fr=(-1.6, 0, 1.8), hl=(.8, 0, .5), hr=(-.6, 0, .5), **ears(-8, 5))
+    act('drink_reach', 1.1, [
+        (0, {}, STAND), (.4, dict(neck=(-8, 0, 0), head=(-7, 0, 0), at=(.9, .6, 0), **ears(10)), between(STAND, DRINK, .55)),
+        (.72, dict(neck=(-7, 0, 0), head=(-4, 0, 0), jaw=-3, at=(.7, .5, 0), **ears(8)), DRINK), (1.1, {}, DRINK)],
+        STAND, trail=.6, note='lowers itself to the edge and tests the surface before its muzzle goes in')
+
+    def lap(t, s):
+        beat = osc(t, 5 / 1.6)
+        gulp = bump(t, 1.05, 1.45, .4)
+        s['jaw'][0] += (4 + 4 * beat) * (1 - gulp) - 3 * gulp
+        s['head'][0] += 1.8 * beat * (1 - gulp) - 4 * gulp
+        s['neck'][0] += -.9 * beat - 3 * gulp
+        s['at'][0] += .1 * beat
+        s['ty'] += np.array([3, 4, 6, 8]) * osc(t, 1 / 1.6, -.1)
+        s['ear_r'][0] += 12 * bump(t, .3, .7, .45)
+    act('drink', 1.6, [(0, {}), (.8, dict(neck=(1, 2, 0), head=(0, 1, 3), at=(0, 0, .2))), (1.6, {})],
+        DRINK, True, 1, .5, over=lap, note='laps fast, then one long swallow down the throat')
+
+    def drip(t, s):
+        g = bump(t, .62, 1.2, .3)
+        s['head'][2] += 10 * osc(t, 4.5) * g
+        s['neck'][2] += 3 * osc(t, 4.5, -.12) * g
+        s['jaw'][0] += 3 * g + 9 * bump(t, 1.25, 1.6, .4)
+        s['head'][0] -= 4 * bump(t, 1.25, 1.6, .4)
+    act('drink_rise', 2, [
+        (0, {}, DRINK), (.5, dict(neck=(11, 0, 0), head=(3, 0, 0), jaw=2, at=(-.5, -.3, 0), **ears(-10, 6)), STAND),
+        (1.2, dict(neck=(6, 0, 0), head=(1, 0, 0), jaw=1, at=(-.3, -.1, 0), **ears(-6)), STAND), (1.65, dict(neck=(-3, 0, 0), **ears(4)), STAND),
+        (2, {}, STAND)], STAND, over=drip, note='comes up dripping, shakes its muzzle off and licks it clean')
+
+    def snort(t, s):
+        # One hard breath out through the nose: the lips part and the head kicks with it.
+        s['jaw'][0] += 6 * bump(t, .8, 1.02, .45)
+        s['head'][0] += jolt(t, .84, 7, 6, 9)
+        s['neck'][0] += jolt(t, .84, -3.5, 6, 9)
+        s['at'][0] += jolt(t, .84, -.4, 6, 9)
+    on(('sit', 'lie'), 'food_refuse', 2.6, [
+        (0, {}), (.42, dict(neck=(5, 0, 0), head=(-7, 0, 0), at=(0, -.9, 0), **ears(9))),
+        (.8, dict(neck=(-2, -3, 0), head=(-1, -2, 3), at=(-.2, .3, 0), **ears(-8))),
+        (1.12, dict(neck=(-8, -20, 0), head=(-6, -19, -8), at=(-.5, .9, -.4), **ears(-19, 8))),
+        (1.85, dict(neck=(-9, -24, 0), head=(-7, -22, -10), at=(-.5, 1, -.5), ear_l=(-20, 5, -8), ear_r=(6, 12, 8))),
+        (2.6, {})], over=snort, note='smells it, snorts and turns its face away, one ear left on its owner')
+    act('food_refuse_nudge', 2.4, [
+        (0, {}), (.36, dict(neck=(11, 0, 0), head=(1, 0, 0), at=(-.7, -1, 0), **ears(-6))),
+        (.6, dict(neck=(0, 11, 0), head=(-15, 10, -10), at=(-.1, -3.3, .6), tx=(5, 3, 0, 0), **ears(-13))),
+        (.82, dict(neck=(-5, 16, 0), head=(-17, 13, -12), at=(.1, -2.7, .8), tx=(4, 2, 0, 0), **ears(-11))),
+        (1.35, dict(neck=(-4, 2, 0), head=(-2, 0, 0), at=(0, -.4, 0), **ears(5))),
+        (1.95, dict(neck=(-4, 0, 0), head=(-1, 0, 3), **ears(2))), (2.4, {})],
+        STAND, note='gets its muzzle under the meat and shoves it back at the hand')
 
 
 # ---------------------------------------------------------------- the owner's hand

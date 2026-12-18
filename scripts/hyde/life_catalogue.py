@@ -23,6 +23,8 @@ POOLS = {
     'eat': ('Comendo', 'Estado EAT, depois de `eat_reach`.'),
     'food_stand': ('Recebe comida em pé', 'O dono deu carne ou Hyde Kibble e ela foi consumida.'),
     'food_sit': ('Recebe comida sentado', 'Idem.'), 'food_lie': ('Recebe comida deitado', 'Idem.'),
+    'refuse_stand': ('Recusa comida em pé', 'O dono oferece carne a um Hyde cheio e sem ferimento.'),
+    'refuse_sit': ('Recusa comida sentado', 'Idem.'), 'refuse_lie': ('Recusa comida deitado', 'Idem.'),
     'pet_stand': ('Carinho em pé', 'Clique esquerdo do dono com a mão vazia.'),
     'pet_sit': ('Carinho sentado', 'Idem.'), 'pet_lie': ('Carinho deitado', 'Idem.'),
     'greet_stand': ('Dono voltou, em pé', 'O dono passou 10 s ou mais além de 16 blocos e chegou a 8.'),
@@ -40,6 +42,9 @@ WHEN = {
     'wounded': 'parado com menos de 25% da vida', 'guard': 'parado até 6 s depois de morder ou apanhar; também no pool de ameaça',
     'pant': 'parado com menos de 30% do fôlego, até recuperar 55%', 'walk_limp': 'caminhando com menos de 25% da vida',
     'roar': 'disponível, sem uso no jogo', 'deploy': 'disponível, sem uso no jogo', 'landing_heavy': 'pouso com impacto', 'hurt': 'golpe de frente, de trás ou sem origem', 'sit': 'sentado',
+    'exhausted': 'parado e cansado (estado EXHAUSTED) ou rendido na doma (SUBMITTED)', 'exhausted_extreme': 'parado sem nenhum fôlego (estado EXHAUSTED_EXTREME)',
+    'exhausted_ease': 'ao passar do colapso (EXHAUSTED_EXTREME) para a exaustão comum', 'exhausted_recover': 'ao sair da exaustão para o idle, já com fôlego',
+    'drink_reach': 'primeiros 22 ticks bebendo numa poça de lava (estado DRINK)', 'drink': 'bebendo numa poça de lava (estado DRINK)', 'drink_rise': 'ao terminar de beber, se a cabeça chegou à poça',
     'hurt_left': 'golpe pela esquerda', 'hurt_right': 'golpe pela direita', 'hurt_heavy': 'golpe que tira mais de 12% da vida máxima',
     'death': 'morte parado ou devagar', 'death_run': 'morte em velocidade', 'launch': 'do repouso à corrida em até 12 ticks',
     'launch_burst': 'o mesmo, com o trait Explosive', 'brake_hard': 'freada depois de 1 s ou mais de galope',
@@ -67,7 +72,7 @@ def rules(entry):
 
 lines = f'''# Hyde: vida e expressão
 
-{len(clips)} clipes: os 40 aprovados, sem alteração, e {len(clips) - 40} novos. Gerado por `scripts/hyde/life_catalogue.py`; não edite à mão.
+{len(clips)} clipes: 38 dos 40 aprovados, sem alteração, e {len(clips) - 38} feitos depois. `exhausted` e `exhausted_extreme` foram refeitos a pedido; os originais estão no backup. Gerado por `scripts/hyde/life_catalogue.py`; não edite à mão.
 
 - **Projeto:** `Hyde_Animations_V2.bbmodel` (modelo, rig, textura e todos os clipes)
 - **Prévia:** `viewer.html`, abre direto no navegador
@@ -107,7 +112,7 @@ AGES = ('baby', 'child', 'teen', 'young_adult', 'adult', 'senior')
 base = {'adult', 'tame', 'friends', 'near'}
 lines += ['', '## Listas e probabilidades']
 for name in POOLS:
-    if name.startswith(('pet_', 'food_', 'greet_')):
+    if name.startswith(('pet_', 'food_', 'greet_', 'refuse_')):
         columns = [(b.capitalize(), {'calm', 'adult', 'tame', 'near', b}) for b in BONDS]
     elif name == 'gait':
         columns = [(a, {'calm', 'tame', 'friends', a}) for a in AGES] + [(t, {'calm', 'adult', t}) for t in ('athletic', 'robust', 'clumsy')]

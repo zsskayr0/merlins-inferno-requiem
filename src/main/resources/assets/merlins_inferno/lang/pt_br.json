@@ -1183,6 +1183,8 @@
   "message.merlins_inferno.hyde.bond": "Vínculo com o Hyde • %s",
   "message.merlins_inferno.hyde.challenge": "%s • Atraia a mordida e desvie sem ferir o Hyde. Faltam %s.",
   "message.merlins_inferno.hyde.dodge": "Desvie da mordida • Faltam %s",
+  "message.merlins_inferno.hyde.expecting": "%s está prenhe",
+  "message.merlins_inferno.hyde.born": "%s deu cria",
   "message.merlins_inferno.hyde.busy": "Outro jogador já iniciou o desafio.",
   "gui.merlins_inferno.orders.follow": "Follow",
   "gui.merlins_inferno.orders.stay": "Stay",

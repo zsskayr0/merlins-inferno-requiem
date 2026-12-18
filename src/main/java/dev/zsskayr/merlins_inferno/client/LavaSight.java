@@ -46,6 +46,11 @@ public final class LavaSight {
     public static boolean lensActive() {
         return hasLens();
     }
+    private static final float DARK_SIGHT = 0.7F;
+    /** Read by LightTextureMixin: how much of night vision the Hell Sight gives, in the Nether and the Oblivion only. */
+    public static float darkSight() {
+        return hasLens() && netherHaze() ? DARK_SIGHT : 0;
+    }
     private static boolean active() {
         return hellSightClearsLava();
     }

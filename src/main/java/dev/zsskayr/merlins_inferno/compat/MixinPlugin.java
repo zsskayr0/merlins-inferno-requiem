@@ -20,6 +20,7 @@ public final class MixinPlugin implements IMixinConfigPlugin {
         String name = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
         if (name.startsWith("Ae2")) return present("ae2");
         if (name.startsWith("EpicFight")) return present("epicfight");
+        if (name.startsWith("Emi")) return present("emi");
         if (name.startsWith("Iris")) return present("iris");
         return true;
     }

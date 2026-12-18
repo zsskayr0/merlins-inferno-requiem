@@ -7,7 +7,7 @@ Três sistemas pequenos que conversam entre si e nunca punem: o Hyde se cura soz
 | Peça | Papel |
 | --- | --- |
 | `HydeVitals` | Lógica pura (sem mundo): fome 0–100, ritmo de gasto por atividade, relógio de calma pós-combate e acúmulo da regeneração. Salvo em `HydeVitals` no NBT da entidade. |
-| `HydeDiet` + `data_maps/item/hyde_food.json` | Data map `merlins_inferno:hyde_food`: quanto de fome cada item devolve. Item fora do mapa não é comida de Hyde. |
+| `HydeDiet` + `data_maps/item/hyde_food.json` | Data map `merlins_inferno:hyde_food`: quanto de fome cada item devolve (e de vida, quando dado na mão). Item fora do mapa não é comida de Hyde. |
 | `HydeForaging` | O ciclo de comer: procurar carne no chão, escolher presa, perseguir, comer os drops, parar saciado. Serve ao selvagem e ao domado; quem chama passa um `Host` com território, raio e tempo de perseguição. |
 | `HydeEntity#liveVitals` | Lê a atividade (estado de movimento, investida, mordida, dano) e o chão (lava, Soul Lava), aplica o gasto e cura via `heal()`. |
 | Tags `hyde_prey`, `hyde_prey_favoured`, `hyde_prey_minor` | Quem é presa e de que valor. |
@@ -73,7 +73,8 @@ Data map `merlins_inferno:hyde_food` (`{"hunger": N}` por item). Outros mods ou 
 | Frango assado, coelho assado | 15 |
 | Carne podre | 5 |
 
-- Dar comida restaura **fome**, não vida. O jogador pode alimentar até 100; o Hyde recusa a carne quando está cheio (o clique segue para montar).
+- Dar comida na mão restaura **fome** e cura **¼ desse valor, no máximo 5 HP por pedaço** (porkchop 5, beef 3,75, chicken 2,5, rotten flesh 1,25; passa pelo modificador Healing). O Hyde só recusa a carne quando está cheio e sem ferimento: o clique não monta, ele vira a cara (evento `REFUSED`, clipe a cargo da sessão de animação). Cheio mas ferido, ainda aceita, pela cura. Comer sozinho (caça, carne no chão) enche a fome e cura metade do que o mesmo pedaço cura na mão (máx. 2,5 HP).
+- Estilo Pou: carne que o **dono** solta a até 2,5 blocos dele é comida assim que pousa (um pedaço a cada meio segundo), com a cura da mão, se ele quiser (com fome ou ferido); carne de outros fica no chão. No perfil, soltar a carne do cursor sobre o modelo manda `HydeFeedPayload`, e o servidor alimenta pelo item carregado no menu aberto (só o dono).
 - O vínculo CARE continua: no máximo uma vez a cada 10 s.
 - A preferência por porco aparece no valor do item e na escolha de presa.
 - A **Hyde Kibble** (crescimento) continua separada e não mexe na fome.
@@ -128,6 +129,17 @@ Ferido (menos de metade da vida) o risco cai a 40%; jovem adulto, a 70%. Resulta
 
 cavaleiro → ordens do dono → defesa/ameaça → sobrevivência (recuo, cansaço) → caça e comida → exploração → ócio. Levar dano interrompe a refeição e afasta o Hyde da comida por 7,5 s; ele não come sob ataque.
 
+## Beber lava
+
+`HydeDrinking`: como um animal bebe água, o Hyde vai até um poço de lava ou Soul Lava e bebe. É só rotina: não há medidor, não cura e não mexe na fome.
+
+- **Quando:** de vez em quando (a cada 8–16 min) e logo depois de comer (10–45 s após uma refeição: caça, carne no chão, mão, cursor do perfil ou Hyde Kibble).
+- **Onde:** fonte de lava ou Soul Lava com ar em cima, até 16 blocos na horizontal e 6 na vertical, dentro do território (selvagem) ou da área de Wander (domado). Prefere ficar na margem, em chão firme ao lado do poço; sem margem, fica sobre a lava (o Hyde pisa nela). Se já está em cima de lava, bebe ali.
+- **Como:** anda até lá, para, vira o corpo inteiro de frente para o poço (12°/tick, até ficar a menos de 15°), abaixa a cabeça para a superfície e bebe por 4 s (estado `DRINK`; partículas de lava ou chama de alma e som de beber a cada segundo).
+- **Quem:** o selvagem, quando não há ninguém para vigiar e ele não está caçando; o domado só em **Wander**. Stay, Follow e Guard nunca saem para beber; ordem, cavaleiro, recall ou dano cancelam.
+- **Custo:** busca no máximo uma vez por segundo, pede caminho só aos 4 poços mais perto, poço inalcançável fica recusado por 1 min, e sem poço por perto o desejo some por 2 min.
+- Debug: `/hyde vitals thirsty` faz o Hyde querer beber agora; `/hyde vitals` mostra fase, tempo até a próxima sede e quantas vezes bebeu.
+
 ## Comandos (admin)
 
 ```
@@ -154,7 +166,7 @@ Agem no Hyde que o jogador está olhando ou montando.
 ## Testes
 
 - `HydeVitalsTest` (unitário, 12): ritmos por ambiente, escala com HP máximo, atraso de 20 s, combate e investida bloqueando, fome zero sem efeito na cura, gasto por atividade e tamanho, limites e histerese 40/70, save/load, ordem de escolha de presa por distância, personalidade e condição, valores do data map e tags.
-- `HydeVitalsGameTests` (no jogo, 20): cura em pedra, lava e Soul Lava; imerso em lava; Resiliente; 20 s após dano; faminto monta e investe; comida da mão restaura fome e não vida, até 100; pão recusado; persistência e troca de dono; selvagem mata porco e come; carne no chão antes de matar; para em ≥ 70; dois Hydes e um item; domado em Wander com o botão ligado ou desligado; Stay não caça; ordem cancela; cavaleiro cancela; animais com nome, filhotes, em laço, aldeões e outros Hydes não são presa; o botão só obedece ao dono com o perfil aberto.
+- `HydeVitalsGameTests` (no jogo, 20): cura em pedra, lava e Soul Lava; imerso em lava; Resiliente; 20 s após dano; faminto monta e investe; comida da mão restaura fome e vida, até 100, e cheio mas ferido ainda aceita; pão recusado; persistência e troca de dono; selvagem mata porco e come; carne no chão antes de matar; para em ≥ 70; dois Hydes e um item; domado em Wander com o botão ligado ou desligado; Stay não caça; ordem cancela; cavaleiro cancela; animais com nome, filhotes, em laço, aldeões e outros Hydes não são presa; o botão só obedece ao dono com o perfil aberto.
 
 **Resultado (15/12/2026):** os 12 unitários e os 20 GameTests passam, estáveis em duas rodadas seguidas. As 5 falhas restantes da suíte (asas de rota, investida contra hostil, Soul Vessel montado, Vault da forja, exposição crítica) já existiam antes deste sistema.
 

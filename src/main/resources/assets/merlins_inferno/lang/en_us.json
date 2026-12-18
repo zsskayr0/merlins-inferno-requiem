@@ -1183,6 +1183,8 @@
   "message.merlins_inferno.hyde.bond": "Hyde bond • %s",
   "message.merlins_inferno.hyde.challenge": "%s • Bait the bite and dodge without hurting the Hyde. %s left.",
   "message.merlins_inferno.hyde.dodge": "Dodge the bite • %s left",
+  "message.merlins_inferno.hyde.expecting": "%s is expecting",
+  "message.merlins_inferno.hyde.born": "%s gave birth",
   "message.merlins_inferno.hyde.busy": "Another player has claimed this challenge.",
   "gui.merlins_inferno.orders.follow": "Follow",
   "gui.merlins_inferno.orders.stay": "Stay",

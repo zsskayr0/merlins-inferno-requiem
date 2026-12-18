@@ -77,12 +77,13 @@ Os projetos editáveis e os renders ficam em `docs/hyde/model/13_armor`.
 
 - **Ebony (Círculo 2):** mesa de ferraria com Withered Bone de molde, a Demonblood Hyde Armor de base e um Bloco de Ebony
   (`recipe/ebony_hyde_armor.json`). Nome e componentes passam para a nova peça.
-- **Em aberto:** as duas são da rota Infernal. Falta decidir se as rotas Divina e Mundana ganham equivalentes.
+- **Só demoníacas:** as rotas Divina e Mundana não ganham equivalentes. A próxima peça é a de Zeremythium (Círculo 3), quando o material entrar no mod.
 
 ## Decisões que mudam o comportamento anterior
 
 - O Hyde deixou de aceitar armadura de cavalo de ferro e couro, e a penalidade de 6% do ferro saiu. Uma que já esteja
-  equipada continua lá e sai com tesoura.
+  equipada continua lá e sai pelo slot do perfil.
+- A armadura entra e sai livremente pelo slot Armor do perfil, sem tesoura. A tesoura na mão continua tirando-a pelo clique no Hyde.
 - `client/CreatureProfileScreen.java` ainda mostra o aviso da penalidade do ferro (só aparece num Hyde antigo com ferro).
 - Na morte a armadura volta sempre, mesmo com `doMobLoot` desligado, salvo item com Maldição do Desaparecimento.
 

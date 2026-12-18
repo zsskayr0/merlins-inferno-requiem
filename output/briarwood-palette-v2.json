@@ -1,0 +1,82 @@
+{
+  "block\\briarwood_door_bottom.png": {
+    "source_colors": 198,
+    "output_colors": 96,
+    "previous_colors": 9
+  },
+  "block\\briarwood_door_top.png": {
+    "source_colors": 217,
+    "output_colors": 108,
+    "previous_colors": 11
+  },
+  "block\\briarwood_leaves.png": {
+    "source_colors": 188,
+    "output_colors": 104,
+    "previous_colors": 6
+  },
+  "block\\briarwood_log.png": {
+    "source_colors": 227,
+    "output_colors": 91,
+    "previous_colors": 4
+  },
+  "block\\briarwood_log_top.png": {
+    "source_colors": 235,
+    "output_colors": 133,
+    "previous_colors": 7
+  },
+  "block\\briarwood_planks.png": {
+    "source_colors": 140,
+    "output_colors": 110,
+    "previous_colors": 56
+  },
+  "block\\briarwood_sapling.png": {
+    "source_colors": 80,
+    "output_colors": 79,
+    "previous_colors": 15
+  },
+  "block\\briarwood_trapdoor.png": {
+    "source_colors": 220,
+    "output_colors": 115,
+    "previous_colors": 6
+  },
+  "block\\stripped_briarwood_log.png": {
+    "source_colors": 225,
+    "output_colors": 86,
+    "previous_colors": 5
+  },
+  "block\\stripped_briarwood_log_top.png": {
+    "source_colors": 10,
+    "output_colors": 10,
+    "previous_colors": 4
+  },
+  "entity\\signs\\briarwood.png": {
+    "source_colors": 18,
+    "output_colors": 18,
+    "previous_colors": 8
+  },
+  "entity\\signs\\hanging\\briarwood.png": {
+    "source_colors": 12,
+    "output_colors": 12,
+    "previous_colors": 7
+  },
+  "gui\\hanging_signs\\briarwood.png": {
+    "source_colors": 11,
+    "output_colors": 11,
+    "previous_colors": 7
+  },
+  "item\\briarwood_door.png": {
+    "source_colors": 385,
+    "output_colors": 152,
+    "previous_colors": 13
+  },
+  "item\\briarwood_hanging_sign.png": {
+    "source_colors": 14,
+    "output_colors": 14,
+    "previous_colors": 10
+  },
+  "item\\briarwood_sign.png": {
+    "source_colors": 15,
+    "output_colors": 15,
+    "previous_colors": 8
+  }
+}

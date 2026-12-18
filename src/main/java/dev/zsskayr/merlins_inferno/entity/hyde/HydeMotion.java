@@ -17,7 +17,7 @@ public final class HydeMotion {
     /** Ticks since it last stood still, and for how long it has been galloping. */
     private int moving = 1000, dash, push, sinceWalk = 1000, sinceBite = 1000;
     private String mood = "walk", bite = "bite", staged = "";
-    private int fade = 2, serial, stagedTicks, eating, notEating;
+    private int fade = 2, serial, stagedTicks, eating, notEating, drinking, easing;
     private boolean ate, dead, biting;
     private float held;
     private int heldAge = 100, struckAge = 100, struckSide;
@@ -132,7 +132,7 @@ public final class HydeMotion {
                 serial++;
                 life.fight();
             }
-            sinceBite = air = recovery = eating = 0;
+            sinceBite = air = recovery = eating = drinking = 0;
             clip = bite;
         } else if (state.swimming() || state.climbing() || state == EXHAUSTED_EXTREME) {
             air = recovery = 0;
@@ -171,9 +171,14 @@ public final class HydeMotion {
             } else {
                 recovery = 0;
                 if (state == EAT) clip = eat();
+                else if (state == DRINK) clip = drinking++ < HydeLibrary.ticks("drink_reach") ? "drink_reach" : "drink";
                 else if (eating > 0 && still && ++notEating <= 2) { /* The next piece is on its way to its jaws. */ }
                 else if (still) {
                     if (eating > 0 && ate) life.swallow();
+                    // Only a head that got as far as the pool comes up dripping.
+                    else if (drinking > HydeLibrary.ticks("drink_reach")) life.rise();
+                    // Its wind is back. One still blowing only straightens into its panting, slowly.
+                    else if (state == IDLE && spent(before) && !life.winded()) life.recover(before.equals("exhausted_extreme") ? 9 : 6);
                     eating = 0;
                     ate = false;
                     resting = true;
@@ -181,19 +186,29 @@ public final class HydeMotion {
                     // Shaking itself dry comes before anything else it might feel like doing.
                     if (state != IDLE || !"dry_idle".equals(drying)) clip = life.rest(state);
                 } else if (state == THREAT) clip = life.perform("threat");
+                else if (state == EXHAUSTED && (easing > 0 || before.equals("exhausted_extreme"))) {
+                    // Off the ground first: the collapse does not turn into mere tiredness in a blink.
+                    if (easing == 0) easing = HydeLibrary.ticks("exhausted_ease") + 4;
+                    clip = --easing > 0 ? "exhausted_ease" : "exhausted";
+                }
                 else clip = stride(state);
                 if (state == BRAKE && last != BRAKE) recovery = clip.equals("brake_hard") ? 13 : 8;
             }
         }
         if (state != EAT && state != IDLE && state != SIT && state != LIE) eating = 0;
+        if (state != DRINK) drinking = 0;
+        if (state != EXHAUSTED) easing = 0;
         if (state != THREAT && state != EAT) life.performed();
         dash = state == SPRINT || state == CHARGE ? dash + 1 : state == BRAKE ? dash : 0;
         if (resting) {
             fade = life.fade();
+            if (spent(before) && !clip.equals(before) && !clip.equals("exhausted_recover")) fade = Math.max(fade, 10);
             gait = life.attentive() && life.posture() == HydeLife.Posture.STAND ? "idle" : clip;
         } else {
             int rising = life.interrupt();
             if (!clip.equals(before)) fade = Math.max(hurt >= 9 ? 1 : rising, fade(clip));
+            // A head hanging that low takes a moment to come up, even into a stride.
+            if (spent(before) && !spent(clip) && fade > 1) fade = Math.max(fade, 5);
             gait = base(clip);
         }
         last = state;
@@ -208,6 +223,11 @@ public final class HydeMotion {
             case "drift_left", "drift_right" -> .68 + speed * .72;
             default -> 1;
         };
+    }
+
+    /** Standing with nothing left, in any of its stages. */
+    private static boolean spent(String clip) {
+        return clip.equals("exhausted") || clip.equals("exhausted_extreme") || clip.equals("exhausted_ease");
     }
 
     /** Head down, then tearing and chewing for as long as it lasts. */
@@ -316,7 +336,8 @@ public final class HydeMotion {
             case "jump", "jump_run", "jump_high", "landing", "landing_heavy", "impact", "hurt", "hurt_left", "hurt_right", "hurt_heavy" -> 1;
             case "fall" -> flare ? 4 : 2;
             case "fall_long", "stumble", "exhausted", "exhausted_extreme" -> 4;
-            case "eat_reach", "growl", "snarl", "snap", "guard" -> 3;
+            case "exhausted_ease" -> 5;
+            case "eat_reach", "drink_reach", "growl", "snarl", "snap", "guard" -> 3;
             default -> 2;
         };
     }

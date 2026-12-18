@@ -76,6 +76,12 @@
   },
   "food_sit": { "take_food_sit": {"weight": 1} },
   "food_lie": { "take_food_lie": {"weight": 1} },
+  "refuse_stand": {
+    "food_refuse":       {"weight": 6, "aggressive": 1.4, "cautious": 1.3, "bold": 1.2},
+    "food_refuse_nudge": {"weight": 4, "uneasy": 0, "tolerant": 0.3, "loyal": 1.4, "bonded": 1.8, "calm": 1.3, "curious": 1.4, "aggressive": 0.6}
+  },
+  "refuse_sit": { "food_refuse_sit": {"weight": 1} },
+  "refuse_lie": { "food_refuse_lie": {"weight": 1} },
 
   "pet_stand": {
     "pet_refuse":     {"weight": 6, "aggressive": 1.8, "cautious": 1.3, "calm": 0.4, "tolerant": 0.15, "only": ["uneasy", "tolerant"]},

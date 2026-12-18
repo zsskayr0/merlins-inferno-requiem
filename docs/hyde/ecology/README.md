@@ -2,7 +2,7 @@
 
 14/12/2026 · [Handoff de arte](arte.md) · [Entrega de sobrevivência](../gameplay/entrega.md)
 
-Hydes selvagens agora vivem em territórios persistentes, com tocas geradas no mundo, grupos sociais com parentesco real, reprodução vivípara limitada e recolonização lenta de tocas vazias. Todo número de design é provisório e fica em dados, não em código.
+Hydes selvagens agora vivem em territórios persistentes, com tocas geradas no mundo, grupos sociais com parentesco real, reprodução vivípara limitada e recolonização lenta de tocas vazias. Os números de design foram aprovados em 18/12/2026 e ficam em dados, não em código.
 
 ## Progressão
 
@@ -60,7 +60,7 @@ Moldes em `data/merlins_inferno/structure/hyde_den/`, listados em `worldgen/stru
 
 - **Geração inicial:** cada toca construída recebe um grupo, nunca um animal só (10% ficam vagas): família (par com 1–2 filhotes) 40, mãe com 1–2 filhotes 25, par reprodutor 20, alcateia pequena (par, um filho adulto que ficou e um filhote) 15. Média de cerca de 3 por toca. Toca pequena comporta 3 (o excedente, filhotes primeiro, fica de fora), as outras 4 (`max_residents`). Todos os membros nascem juntos e já conhecem os UUIDs uns dos outros e dos pais. Os pesos solitários continuam no JSON, zerados, para habitats de outras espécies ou mods.
 - **Errantes:** spawn natural (biome modifier, peso 8, chance 45%) passa pelas regras de habitat: dimensão, bioma, círculo, altitude, superfície natural da tag, sem fluido, luz de bloco ≤ 7, regras vanilla, fora de territórios, 64 blocos de outro errante, 48 de qualquer Hyde domado. Errantes longe de jogadores (> 64 blocos) podem desaparecer; residentes, domados, nomeados e jovens em submissão nunca.
-- **Reprodução vivípara:** só em tocas, com par presente, chance por tentativa, gestação de 1 dia e intervalo de 4 dias, sem passar da lotação da toca (3 na pequena, 4 nas outras). Filhote herda a pelagem de um dos pais com 90% (provisório, sem genética). Crescimento selvagem em 4 dias carregados. Filhote crescido dispersa e vira errante; jovem solitário residente fica com a toca como adulto. Errantes reivindicam tocas vagas próximas depois de metade do cooldown.
+- **Reprodução vivípara:** só em tocas, com par presente, chance por tentativa, gestação de 1 dia e intervalo de 4 dias, sem passar da lotação da toca (3 na pequena, 4 nas outras). Filhote herda a pelagem de um dos pais com 90% (sem genética). Crescimento selvagem em 4 dias carregados. Filhote crescido dispersa e vira errante; jovem solitário residente fica com a toca como adulto. Errantes reivindicam tocas vagas próximas depois de metade do cooldown.
 - **Formação de par:** um residente adulto sem par (a mãe sozinha, quem perdeu o par ou o filho que herdou a toca) espera um parceiro do outro sexo. Errante adulto do sexo certo a até 64 blocos entra na toca como par, antes de procurar toca vaga. Se nenhum aparecer em metade do cooldown (1,5 dia), a própria toca traz um, com as mesmas regras da recolonização. Os pais da toca têm a vez antes dos filhos crescidos, e uma toca com solteiros dos dois sexos (viúva e filho) nunca forma par nem recebe ninguém, para não juntar pais e filhos. O relógio fica em memória: reiniciar o servidor só atrasa a chegada.
 - **Recolonização:** toca vaga só volta a ser ocupada após 3 dias, dentro da área carregada de um jogador entre 40 e 112 blocos, nunca com alguém perto, nunca a 48 blocos de um Hyde domado, toca íntegra e escura, uma rolagem (35%) por minuto no máximo. Não é spawner disfarçado: sem toca, sem jogador na faixa ou com perturbação, nada acontece.
 - **Perturbação e abandono:** cada bloco colocado por jogador no raio de 7 da toca conta; 6 abandonam a toca para sempre. Seis auditorias seguidas com a toca entupida, alagada, sem piso ou iluminada também abandonam.
@@ -94,7 +94,19 @@ Limites documentados e simples: errantes só nascem em superfícies naturais da 
 - JUnit puro (`./gradlew test --tests '*ecology*'`): 44 testes de territórios, registro espacial, persistência NBT, distribuição social e tamanho dos grupos, parentesco, regra de formação de par, parse do habitat, herança de pelagem, escolha de sítio em terrenos sintéticos, perfil da saia de terreno.
 - GameTests (`HydeEcologyGameTests`, `HydeDenProbeGameTests`): mãe e filhotes num território real, morte, domesticação, par reprodutor, mãe sozinha que ganha par de um errante e depois da própria toca, descarga e retorno sem duplicar, recolonização com cooldown, Hyde domado perto e toca bloqueada, recusa de spawn fora do habitat. A sonda roda o encaixe sobre o ruído real de Oblivion, confere que todo molde carrega e grava um relatório em `<gametest>/hyde_den_probe`. JUnit (`HydeDenSitesTest`, `HydeDenTemplatesTest`) cobre rotação, encaixe por categoria e a validade de cada molde. A sonda também exporta a primeira toca de cada categoria com o relevo real em volta para `<gametest>/hyde_den_probe/gallery/`.
 
-## Decisões provisórias (configuráveis)
+## Reprodução de Hydes domados
+
+`HydeBreeding`. Nada é dado na mão para isso: macho e fêmea adultos do mesmo dono formam par sozinhos.
+
+- **Condições:** os dois a até 8 blocos, em Stay ou Wander, com fome ≥ 70, 20 s sem luta, sem cavaleiro. Uma tentativa por minuto, com a `conceive_chance` do habitat (25%).
+- **Parentesco:** pai ou mãe com a cria, irmãos e meio-irmãos não formam par.
+- **Gestação e intervalo:** os mesmos das tocas (`gestation` de 1 dia, `birth_cooldown` de 4 dias), contados em ticks carregados. Sem espaço ao lado da mãe, o parto espera.
+- **Filhote:** nasce com idade 0, já do dono da mãe, com vínculo próprio a construir, pelagem pela regra selvagem (decidida na concepção) e os dois pais registrados.
+- **Aviso:** corações nos dois e mensagem na action bar do dono na concepção e no parto.
+- **Loot:** só Hydes a partir de Young Adult deixam loot (`loot_table/entities/hyde.json`): Devil Flesh, Monster Leather, Infernal Sinew, Demon Blood, Infernal Essence (50%) e Daedric Essence (25%).
+- Testes: `HydeBreedingTest` (JUnit) e `HydeBreedingGameTests`.
+
+## Decisões aprovadas (configuráveis)
 
 Pesos sociais e de tocas, taxa de tocas vagas, raios, tempos de crescimento, gestação e intervalo de nascimento, cooldown e chance de recolonização, limite de perturbação, herança de pelagem a 90%, pelagens com peso igual e sem relação com atributos, biomas (Oblivion Forest, Ashen Fields e Withered Hills, este adicionado pelas encostas). Biomas vanilla do Nether ficaram de fora para não povoar o Nether comum.
 

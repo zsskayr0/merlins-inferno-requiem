@@ -1,0 +1,17 @@
+{
+  "block\\briarwood_planks.png": {
+    "source_colors": 140,
+    "output_colors": 105,
+    "previous_colors": 110
+  },
+  "block\\stripped_briarwood_log.png": {
+    "source_colors": 225,
+    "output_colors": 78,
+    "previous_colors": 86
+  },
+  "block\\stripped_briarwood_log_top.png": {
+    "source_colors": 10,
+    "output_colors": 10,
+    "previous_colors": 10
+  }
+}

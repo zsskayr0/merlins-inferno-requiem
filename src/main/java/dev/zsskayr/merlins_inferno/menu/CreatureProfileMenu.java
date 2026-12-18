@@ -37,7 +37,10 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
         return entity instanceof HydeEntity h && uuid.equals(h.getUUID()) ? h : null;
     }
 
-    /** Personality and traits are read from the creature itself, which syncs them. */
+    /**
+     * Slot places are measured from the corner of the screen's right-hand sheet. Personality and traits are read from the
+     * creature itself, which syncs them.
+     */
     public CreatureProfileMenu(int id, Inventory inv, HydeEntity h) {
         super(ModMenuTypes.PROFILE.get(), id);
         creature = h;
@@ -52,13 +55,10 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
                 return result;
             }
         };
-        addSlot(new Slot(body,0,198,39) {
+        addSlot(new Slot(body,0,16,68) {
             @Override public int getMaxStackSize() { return 1; }
             @Override public boolean mayPlace(ItemStack stack) {
                 return creature != null && armorYouthSeconds() == 0 && creature.isBodyArmorItem(stack);
-            }
-            @Override public boolean mayPickup(Player player) {
-                return !hasItem() || player.getInventory().contains(new ItemStack(Items.SHEARS));
             }
         });
         SimpleContainer saddle = h == null || h.level().isClientSide ? new SimpleContainer(1) : new SimpleContainer(1) {
@@ -75,14 +75,14 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
             }
             @Override public boolean isEmpty() { return !h.hasSaddle(); }
         };
-        addSlot(new Slot(saddle, 0, 169, 39) {
+        addSlot(new Slot(saddle, 0, 16, 38) {
             @Override public int getMaxStackSize() { return 1; }
             @Override public boolean mayPlace(ItemStack stack) {
                 return creature != null && youthSeconds() == 0 && stack.is(ModItems.HYDE_SADDLE.get());
             }
         });
         for (int row=0; row<4; row++) for (int col=0; col<9; col++)
-            addSlot(new Slot(inv, (row==3?0:row+1)*9+col, 39+col*20, 180+row*20+(row==3?6:0)));
+            addSlot(new Slot(inv, (row==3?0:row+1)*9+col, 8+col*18, 112+row*18+(row==3?6:0)));
         youth = addDataSlot(DataSlot.standalone());
         armorYouth = addDataSlot(DataSlot.standalone());
         addDataSlot(female);

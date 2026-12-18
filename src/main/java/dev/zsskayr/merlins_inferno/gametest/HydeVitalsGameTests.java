@@ -7,6 +7,8 @@ import dev.zsskayr.merlins_inferno.entity.creature.individuality.Personality;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Trait;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeAge;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeDrinking;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeForaging;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeInputBuffer;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeMovementState;
@@ -156,7 +158,7 @@ public final class HydeVitalsGameTests {
     }
 
     @GameTest(template = "bench_empty")
-    public static void handFeedingFillsItAndDoesNotHeal(GameTestHelper h) {
+    public static void handFeedingFillsItAndHeals(GameTestHelper h) {
         pen(h);
         var mount = hyde(h, 4, 4, Personality.CALM);
         var owner = h.makeMockPlayer(GameType.SURVIVAL);
@@ -166,17 +168,105 @@ public final class HydeVitalsGameTests {
         mount.vitals().hunger(30);
         owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PORKCHOP, 8));
         mount.mobInteract(owner, InteractionHand.MAIN_HAND);
-        h.assertTrue(near(mount.vitals().hunger(), 50, 1e-6) && mount.getHealth() == 40, "pork: " + mount.vitals().hunger());
+        float pork = HydeBehaviour.mealHealing(20) * (float)mount.tuning().healing();
+        h.assertTrue(near(mount.vitals().hunger(), 50, 1e-6) && near(mount.getHealth(), 40 + pork, 1e-3),
+                "pork: hunger " + mount.vitals().hunger() + " health " + mount.getHealth());
+        mount.setHealth(mount.getMaxHealth());
         for (int i = 0; i < 4; i++) mount.mobInteract(owner, InteractionHand.MAIN_HAND);
-        // 50, 70, 90, 100: three more pieces, and the fourth is not taken at full (it mounts instead).
-        h.assertTrue(mount.vitals().full() && owner.getMainHandItem().getCount() == 4, "fed past 70 up to full: "
-                + mount.vitals().hunger() + " left " + owner.getMainHandItem().getCount());
-        owner.stopRiding();
+        // 50, 70, 90, 100: three more pieces; the fourth is turned down full and unhurt, and the click does not mount.
+        h.assertTrue(mount.vitals().full() && owner.getMainHandItem().getCount() == 4 && owner.getVehicle() != mount,
+                "fed past 70 up to full: " + mount.vitals().hunger() + " left " + owner.getMainHandItem().getCount()
+                + " riding " + (owner.getVehicle() == mount));
+        // Full but hurt: it still takes the meat, for the wound.
+        mount.setHealth(40);
+        mount.mobInteract(owner, InteractionHand.MAIN_HAND);
+        h.assertTrue(owner.getMainHandItem().getCount() == 3 && near(mount.getHealth(), 40 + pork, 1e-3) && mount.vitals().full(),
+                "full and hurt: health " + mount.getHealth() + " left " + owner.getMainHandItem().getCount());
         owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD, 2));
         mount.vitals().hunger(10);
         mount.mobInteract(owner, InteractionHand.MAIN_HAND);
         h.assertTrue(owner.getMainHandItem().getCount() == 2 && near(mount.vitals().hunger(), 10, 1e-6), "bread is not Hyde food");
         h.succeed();
+    }
+
+    @GameTest(template = "bench_empty", timeoutTicks = 100)
+    public static void meatTheOwnerDropsAtItsFeetIsEaten(GameTestHelper h) {
+        pen(h);
+        var mount = hyde(h, 4, 4, Personality.CALM);
+        var owner = h.makeMockPlayer(GameType.SURVIVAL);
+        mount.configureDevelopmentMount(owner);
+        mount.vitals().hunger(50);
+        Vec3 at = h.absoluteVec(new Vec3(5.5, 2, 4.5));
+        var mine = new ItemEntity(h.getLevel(), at.x, at.y, at.z, new ItemStack(Items.BEEF, 2));
+        mine.setThrower(owner);
+        mine.setPickUpDelay(10);
+        var stranger = new ItemEntity(h.getLevel(), at.x, at.y, at.z, new ItemStack(Items.MUTTON, 1));
+        stranger.setPickUpDelay(0);
+        h.getLevel().addFreshEntity(mine);
+        h.getLevel().addFreshEntity(stranger);
+        // 50 + 15 + 15 = 80, a piece every half second once it lands; nobody's mutton stays where it is.
+        h.succeedWhen(() -> {
+            h.assertTrue(!mine.isAlive() && near(mount.vitals().hunger(), 80, 1), "hunger " + mount.vitals().hunger()
+                    + " left " + (mine.isAlive() ? mine.getItem().getCount() : 0));
+            h.assertTrue(stranger.isAlive() && stranger.getItem().getCount() == 1, "ate meat nobody gave it");
+        });
+    }
+
+    // ---- drinking
+
+    /** A 2x2 pool sunk into the pen's floor, open above, with stone banks round it. */
+    private static void pool(GameTestHelper h, net.minecraft.world.level.block.Block fluid) {
+        for (int x = 7; x <= 8; x++) for (int z = 8; z <= 9; z++) h.setBlock(new BlockPos(x, 1, z), fluid);
+    }
+
+    private static void drinksFrom(GameTestHelper h, net.minecraft.world.level.block.Block fluid) {
+        pen(h);
+        pool(h, fluid);
+        var drinker = hyde(h, 2, 3, Personality.CALM);
+        drinker.drinking().thirsty();
+        h.succeedWhen(() -> h.assertTrue(drinker.drinking().drinks() >= 1, "no drink yet: " + drinker.drinking().phase()
+                + " pool " + drinker.drinking().pool() + " " + why(drinker)));
+    }
+
+    @GameTest(template = "bench_empty", timeoutTicks = 400)
+    public static void aThirstyHydeWalksToTheLavaAndDrinks(GameTestHelper h) { drinksFrom(h, Blocks.LAVA); }
+
+    @GameTest(template = "bench_empty", timeoutTicks = 400)
+    public static void soulLavaServesToo(GameTestHelper h) { drinksFrom(h, ModFluids.SOUL_LAVA_BLOCK.get()); }
+
+    @GameTest(template = "bench_empty")
+    public static void aMealMakesItThirstySoon(GameTestHelper h) {
+        pen(h);
+        var mount = hyde(h, 4, 4, Personality.CALM);
+        var owner = h.makeMockPlayer(GameType.SURVIVAL);
+        mount.configureDevelopmentMount(owner);
+        mount.drinking().tick(new HydeForaging.Host() {
+            public void attack(net.minecraft.world.entity.LivingEntity target, boolean strike) {}
+            public BlockPos range() { return mount.blockPosition(); }
+            public int leash() { return 8; }
+            public int chaseTicks() { return 0; }
+        });
+        h.assertTrue(mount.drinking().due() >= HydeDrinking.IDLE_MIN / 4 - 1, "starts unthirsty: " + mount.drinking().due());
+        mount.vitals().hunger(50);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BEEF, 1));
+        mount.mobInteract(owner, InteractionHand.MAIN_HAND);
+        h.assertTrue(mount.drinking().due() <= HydeDrinking.MEAL_MAX, "a meal should bring the drink closer: " + mount.drinking().due());
+        h.succeed();
+    }
+
+    @GameTest(template = "bench_empty", timeoutTicks = 200)
+    public static void aCompanionOnStayDoesNotGoForADrink(GameTestHelper h) {
+        pen(h);
+        pool(h, Blocks.LAVA);
+        var owner = h.makeMockPlayer(GameType.SURVIVAL);
+        var mount = hyde(h, 2, 3, Personality.CALM);
+        mount.configureDevelopmentMount(owner);
+        order(mount, owner, HydeBehaviour.Order.STAY);
+        mount.drinking().thirsty();
+        h.runAfterDelay(160, () -> {
+            h.assertTrue(mount.drinking().drinks() == 0 && !mount.drinking().active(), "it left its post to drink");
+            h.succeed();
+        });
     }
 
     @GameTest(template = "bench_empty")
@@ -226,8 +316,12 @@ public final class HydeVitalsGameTests {
         var meat = new ItemEntity(h.getLevel(), h.absoluteVec(new Vec3(5.5, 2, 5.5)).x, h.absoluteVec(new Vec3(5.5, 2, 5.5)).y,
                 h.absoluteVec(new Vec3(5.5, 2, 5.5)).z, new ItemStack(Items.BEEF, 3));
         h.getLevel().addFreshEntity(meat);
+        hunter.setHealth(60);
         h.succeedWhen(() -> {
             h.assertTrue(pig.isAlive() && pig.getHealth() == pig.getMaxHealth(), "it killed with meat lying there");
+            // Three pieces of beef eaten on its own: half the hand's healing each, plus at most a point of passive regen.
+            float healed = 3 * HydeBehaviour.forageHealing(15) * (float)hunter.tuning().healing();
+            h.assertTrue(hunter.getHealth() >= 60 + healed - .05 && hunter.getHealth() <= 60 + healed + 1.5, "health " + hunter.getHealth() + " expected " + (60 + healed));
             // 30 + 15 + 15 = 60, + 15 = 75 (less the little it burns walking over): the third piece carries it past 70.
             h.assertTrue(!meat.isAlive() && near(hunter.vitals().hunger(), 75, 1), "hunger " + hunter.vitals().hunger()
                     + " meat " + (meat.isAlive() ? meat.getItem().getCount() : 0) + " " + why(hunter));

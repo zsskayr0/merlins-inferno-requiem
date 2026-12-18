@@ -51,7 +51,8 @@ public final class HydeCommands {
                         .executes(ctx -> adjust(ctx.getSource(), h -> h.setHealth(Math.min(h.getMaxHealth(), Math.max(1, FloatArgumentType.getFloat(ctx, "value"))))))))
                 .then(Commands.literal("hunting").then(Commands.argument("allow", BoolArgumentType.bool())
                         .executes(ctx -> adjust(ctx.getSource(), h -> h.allowHunting(BoolArgumentType.getBool(ctx, "allow"))))))
-                .then(Commands.literal("calm").executes(ctx -> adjust(ctx.getSource(), h -> h.vitals().load(calmed(h)))));
+                .then(Commands.literal("calm").executes(ctx -> adjust(ctx.getSource(), h -> h.vitals().load(calmed(h)))))
+                .then(Commands.literal("thirsty").executes(ctx -> adjust(ctx.getSource(), h -> h.drinking().thirsty())));
         var animation = Commands.literal("animation").executes(ctx -> animation(ctx.getSource()))
                 .then(Commands.literal("play").then(Commands.argument("clip", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(HydeLibrary.clips(), b))
@@ -151,10 +152,10 @@ public final class HydeCommands {
         var ground = hyde.ground();
         double perMinute = HydeVitals.perSecond(ground, hyde.getMaxHealth()) * 60 * hyde.tuning().healing();
         source.sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT,
-                "hunger %.1f (%s) | hunting %s | HP %.1f/%.1f | calm %d/%d | %s: %.2f HP/min | forage %s",
+                "hunger %.1f (%s) | hunting %s | HP %.1f/%.1f | calm %d/%d | %s: %.2f HP/min | forage %s | drink %s (in %ds, %d drunk)",
                 v.hunger(), v.condition().name().toLowerCase(java.util.Locale.ROOT), hyde.owned() ? v.allowHunting() : "wild",
                 hyde.getHealth(), hyde.getMaxHealth(), v.calmTicks(), HydeVitals.REGEN_DELAY, ground.id(), perMinute,
-                hyde.foraging().phase())), false);
+                hyde.foraging().phase(), hyde.drinking().phase(), Math.max(0, hyde.drinking().due()) / 20, hyde.drinking().drinks())), false);
         return 1;
     }
 

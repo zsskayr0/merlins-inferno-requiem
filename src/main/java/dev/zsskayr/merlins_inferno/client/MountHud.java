@@ -2,6 +2,7 @@ package dev.zsskayr.merlins_inferno.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.client.inspection.InspectionRig;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour.Order;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePack;
@@ -79,6 +80,8 @@ public final class MountHud {
     static void layers(RegisterGuiLayersEvent event) {
         register(ModEntityTypes.HYDE.get(), HydeEntity.class,
                 hyde -> HYDE.get(hyde.phenotype()));
+        InspectionRig.register(ModEntityTypes.HYDE.get(), HydeEntity.class,
+                hyde -> new InspectionRig(1.7, 1.3, .6, 1.9, 1.15, 1.5));
         event.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "mount_hud"), MountHud::render);
     }
 

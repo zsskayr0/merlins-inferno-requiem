@@ -55,7 +55,7 @@ class HydeLifeTest {
                 if (ridden) tags.add("ridden");
                 if (equipped) tags.add("equipped");
                 for (String pool : new String[]{"stand", "lie", "sleep", "ambient_stand", "ambient_sit", "ambient_lie", "threat", "bite",
-                        "eat", "food_stand", "pet_stand", "greet_stand", "greet_sit", "greet_lie", "walk", "land", "gait"})
+                        "eat", "food_stand", "refuse_stand", "refuse_sit", "refuse_lie", "pet_stand", "greet_stand", "greet_sit", "greet_lie", "walk", "land", "gait"})
                     assertFalse(HydeLibrary.weights(pool, tags).isEmpty(), pool + " " + tags);
                 if (equipped) assertFalse(HydeLibrary.weights("sleep", tags).containsKey("sleep_side"));
             }
@@ -169,6 +169,24 @@ class HydeLifeTest {
         }
         assertEquals(Set.of("pet_refuse", "pet_tolerate"), answers.get("uneasy"));
         assertEquals(Set.of("pet_lean", "pet_bask", "nuzzle"), answers.get("bonded"));
+    }
+
+    /** Full, it will not have the meat: turned down wherever it happens to be, and never mistaken for a greeting. */
+    @Test void aFullOneTurnsTheMeatDown() {
+        Map<HydeMovementState, Set<String>> answers = new HashMap<>();
+        for (var state : new HydeMovementState[]{IDLE, SIT, LIE}) for (String bond : new String[]{"uneasy", "bonded"})
+            for (int seed = 1; seed < 60; seed++) {
+                var life = new HydeLife();
+                life.persona(who(seed, "calm", "adult", "tame", bond));
+                life.rest(state);
+                life.on(HydeLife.Event.REFUSED);
+                String clip = life.rest(state);
+                answers.computeIfAbsent(state, s -> new HashSet<>()).add(clip);
+                if (bond.equals("uneasy")) assertNotEquals("food_refuse_nudge", clip);
+            }
+        assertEquals(Set.of("food_refuse", "food_refuse_nudge"), answers.get(IDLE));
+        assertEquals(Set.of("food_refuse_sit"), answers.get(SIT));
+        assertEquals(Set.of("food_refuse_lie"), answers.get(LIE));
     }
 
     @Test void itNoticesItsOwnerComingBackOnce() {
