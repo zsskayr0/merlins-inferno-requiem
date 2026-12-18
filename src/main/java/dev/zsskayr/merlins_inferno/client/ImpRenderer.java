@@ -17,4 +17,10 @@ public class ImpRenderer extends GeoEntityRenderer<ImpEntity> {
         this.shadowRadius = 0.3F;
         this.addRenderLayer(new ImpHeldItemsLayer(this));
     }
+
+    /** The death clip lays the body down itself; vanilla's sideways tip would turn it twice. */
+    @Override
+    protected float getDeathMaxRotation(ImpEntity imp) {
+        return 0;
+    }
 }

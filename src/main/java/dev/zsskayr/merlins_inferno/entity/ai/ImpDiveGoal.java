@@ -156,8 +156,7 @@ public class ImpDiveGoal extends Goal {
         if (this.ticks >= 25 && (inPosition || this.ticks > 50) && this.imp.hasLineOfSight(this.target)) {
             this.phase = Phase.DIVE;
             this.ticks = 0;
-            this.imp.setState(ImpEntity.STATE_DIVING);
-            this.imp.playAttackAnimation();
+            this.imp.setState(ImpEntity.STATE_DIVING); // clients play the dive's wind-up from the state itself
         }
     }
 

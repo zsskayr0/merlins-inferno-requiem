@@ -254,7 +254,7 @@ public class ImpStealGoal extends Goal {
         if (this.ticks >= TELEGRAPH_TICKS) {
             this.phase = Phase.LUNGE;
             this.ticks = 0;
-            this.imp.playAttackAnimation();
+            this.imp.playSnatchAnimation();
         }
     }
 

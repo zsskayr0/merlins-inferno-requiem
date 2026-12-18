@@ -53,6 +53,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.EasingType;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -106,16 +107,16 @@ public class ImpEntity extends Monster implements GeoEntity {
     public static final int STATE_DIVING = 2;
     private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(ImpEntity.class, EntityDataSerializers.INT);
 
-    private static final RawAnimation IDLE_ANIMATION = RawAnimation.begin().thenLoop("animation.imp.idle");
-    private static final RawAnimation ATTACK_ANIMATION = RawAnimation.begin().thenPlay("animation.imp.attack");
-    private static final RawAnimation AIR_ATTACK_ANIMATION = RawAnimation.begin().thenPlay("animation.imp.air_attack");
+    /** Entity events telling clients a blow or a snatch has just been thrown (vanilla's own stop well below). */
+    private static final byte EVENT_STRIKE = 110;
+    private static final byte EVENT_SNATCH = 111;
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
 
-    // Client visual state. Debounce changes once per entity tick, not once per rendered frame.
-    private String movementAnimationState;
-    private String pendingMovementAnimationState;
-    private int pendingMovementAnimationTick;
-    private RawAnimation movementAnimation = IDLE_ANIMATION;
+    // Client visual state: ImpMotion picks the clip once per tick; the controller only follows it.
+    private final ImpMotion motion = new ImpMotion();
+    private String animationName = "";
+    private int animationSerial = -1;
+    private RawAnimation animation = RawAnimation.begin().thenPlay("animation.imp.idle");
 
     // --- server-side behaviour state ---
     private boolean courageous;
@@ -283,7 +284,8 @@ public class ImpEntity extends Monster implements GeoEntity {
         if (direction.horizontalDistanceSqr() > 1.0E-4) {
             float yaw = (float) (Mth.atan2(direction.z, direction.x) * Mth.RAD_TO_DEG) - 90.0F;
             this.setYRot(Mth.approachDegrees(this.getYRot(), yaw, 30.0F));
-            this.yHeadRot = this.getYRot();
+            // The head is left to the look control: snapping it to the flight direction every tick made it
+            // jump back and forth whenever the imp switched between flying somewhere and watching something.
         }
     }
 
@@ -337,6 +339,18 @@ public class ImpEntity extends Monster implements GeoEntity {
     // ------------------------------------------------------------------------------------------
     // Tick
     // ------------------------------------------------------------------------------------------
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide) {
+            this.motion.tick(this);
+        }
+    }
+
+    public ImpMotion motion() {
+        return this.motion;
+    }
 
     @Override
     protected void customServerAiStep() {
@@ -651,6 +665,28 @@ public class ImpEntity extends Monster implements GeoEntity {
     }
 
     @Override
+    public void handleDamageEvent(DamageSource source) {
+        super.handleDamageEvent(source);
+        this.motion.struck(this, source);
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        switch (id) {
+            case EVENT_STRIKE -> this.motion.on(this, ImpMotion.Event.STRIKE);
+            case EVENT_SNATCH -> this.motion.on(this, ImpMotion.Event.SNATCH);
+            default -> super.handleEntityEvent(id);
+        }
+    }
+
+    /** The body drops as it dies instead of hanging in the air; the death clip lands it on its side. */
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        this.setNoGravity(false);
+    }
+
+    @Override
     public boolean doHurtTarget(Entity target) {
         this.playAttackAnimation();
         float damage = this.isArmed() ? ARMED_DAMAGE : (float) this.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
@@ -697,51 +733,46 @@ public class ImpEntity extends Monster implements GeoEntity {
     }
 
     // ------------------------------------------------------------------------------------------
-    // One controller owns the whole pose, including attacks, so two controllers cannot fight
-    // over the wings/body. GeckoLib blends arbitrary phases into authored transition clips.
+    // One controller owns the whole pose; ImpMotion chooses the clip, the blend and the playback rate.
     // ------------------------------------------------------------------------------------------
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "move", 4, state -> {
-            boolean wasMoving = "walk".equals(this.movementAnimationState) || "fly".equals(this.movementAnimationState);
-            // Hysteresis keeps hovering jitter from repeatedly restarting flight transitions.
-            double threshold = wasMoving ? 0.0016 : 0.004;
-            boolean airborne = !this.onGround();
-            double speedSquared = airborne ? this.getDeltaMovement().lengthSqr()
-                    : this.getDeltaMovement().horizontalDistanceSqr();
-            double dx = this.getX() - this.xOld;
-            double dy = airborne ? this.getY() - this.yOld : 0;
-            double dz = this.getZ() - this.zOld;
-            boolean moving = Math.max(speedSquared, dx * dx + dy * dy + dz * dz) > threshold;
-            String desired = airborne ? (moving ? "fly" : "hover") : (moving ? "walk" : "idle");
-            RawAnimation previous = state.getController().getCurrentRawAnimation();
-            boolean recoveringFromAttack = ATTACK_ANIMATION.equals(previous) || AIR_ATTACK_ANIMATION.equals(previous);
-
-            if (this.movementAnimationState == null || recoveringFromAttack) {
-                // A new observer starts at the current pose; an attack returns to the actual
-                // movement state without replaying an old takeoff/landing sequence.
-                this.movementAnimationState = desired;
-                this.pendingMovementAnimationState = desired;
-                this.pendingMovementAnimationTick = this.tickCount;
-                this.movementAnimation = RawAnimation.begin().thenLoop("animation.imp." + desired);
-            } else if (!desired.equals(this.movementAnimationState)) {
-                if (!desired.equals(this.pendingMovementAnimationState)) {
-                    this.pendingMovementAnimationState = desired;
-                    this.pendingMovementAnimationTick = this.tickCount;
-                } else if (this.tickCount - this.pendingMovementAnimationTick >= 3) {
-                    this.movementAnimation = RawAnimation.begin()
-                            .thenPlay("animation.imp." + this.movementAnimationState + "_to_" + desired)
-                            .thenLoop("animation.imp." + desired);
-                    this.movementAnimationState = desired;
+        var body = new AnimationController<ImpEntity>(this, "move", 3, state -> {
+            String desired = this.motion.clip();
+            if (!desired.equals(this.animationName) || this.animationSerial != this.motion.serial()) {
+                if (desired.equals(this.animationName)) {
+                    state.getController().forceAnimationReset();
                 }
-            } else {
-                this.pendingMovementAnimationState = desired;
-                this.pendingMovementAnimationTick = this.tickCount;
+                this.animationName = desired;
+                this.animationSerial = this.motion.serial();
+                state.getController().transitionLength(this.motion.blend());
+                // Loop or hold as authored in the animation file.
+                this.animation = RawAnimation.begin().thenPlay("animation.imp." + desired);
             }
-            return state.setAndContinue(this.movementAnimation);
-        }).triggerableAnim("attack", ATTACK_ANIMATION)
-                .triggerableAnim("air_attack", AIR_ATTACK_ANIMATION));
+            return state.setAndContinue(this.animation);
+        }) {
+            private double previousTick;
+            private double phase;
+
+            @Override
+            protected double adjustTick(double tick) {
+                // Integrate the rate, so a change of wingbeat speed never jumps the clip forwards or back.
+                if (this.shouldResetTick || tick < this.previousTick) {
+                    super.adjustTick(tick);
+                    this.phase = 0;
+                } else {
+                    this.phase += (tick - this.previousTick)
+                            * (this.getAnimationState() == State.RUNNING ? ImpEntity.this.motion.rate() : 1);
+                }
+                this.previousTick = tick;
+                return this.phase;
+            }
+        };
+        // Short blends (strikes, blows) snap in; longer ones ease out so a change of mind reads as a quick turn of the body.
+        body.setOverrideEasingTypeFunction(imp -> body.getAnimationState() == AnimationController.State.TRANSITIONING
+                ? (imp.motion.blend() >= 3 ? EasingType.EASE_OUT_SINE : EasingType.LINEAR) : null);
+        controllers.add(body);
     }
 
     @Override
@@ -749,10 +780,17 @@ public class ImpEntity extends Monster implements GeoEntity {
         return this.animationCache;
     }
 
-    /** Server-side: plays the one-shot attack animation on every tracking client. */
+    /** Server-side: a blow is being thrown; every tracking client plays one of the strikes (contact two frames in). */
     public void playAttackAnimation() {
         if (!this.level().isClientSide) {
-            this.triggerAnim("move", this.onGround() ? "attack" : "air_attack");
+            this.level().broadcastEntityEvent(this, EVENT_STRIKE);
+        }
+    }
+
+    /** Server-side: the snatch lunge of a theft. */
+    public void playSnatchAnimation() {
+        if (!this.level().isClientSide) {
+            this.level().broadcastEntityEvent(this, EVENT_SNATCH);
         }
     }
 
