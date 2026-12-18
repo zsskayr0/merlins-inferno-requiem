@@ -12,4 +12,10 @@ public class StarvedRenderer extends GeoEntityRenderer<StarvedEntity> {
         super(context, new StarvedModel());
         this.shadowRadius = 1.0F;
     }
+
+    /** The death animation does the falling. */
+    @Override
+    protected float getDeathMaxRotation(StarvedEntity starved) {
+        return 0;
+    }
 }

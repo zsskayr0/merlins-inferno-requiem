@@ -23,7 +23,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -47,6 +46,7 @@ import dev.zsskayr.merlins_inferno.attachment.ProgressionHelper;
 import dev.zsskayr.merlins_inferno.entity.ai.FactionTargets;
 import dev.zsskayr.merlins_inferno.entity.ai.StarvedChargeGoal;
 import dev.zsskayr.merlins_inferno.entity.ai.StarvedSeekGoal;
+import dev.zsskayr.merlins_inferno.entity.ai.StarvedStrikeGoal;
 import dev.zsskayr.merlins_inferno.registry.ModSounds;
 
 /**
@@ -90,19 +90,33 @@ public class StarvedEntity extends Monster implements GeoEntity {
     public static final int STATE_CHARGING = 2;
     private static final EntityDataAccessor<Integer> DATA_HUNGER = SynchedEntityData.defineId(StarvedEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(StarvedEntity.class, EntityDataSerializers.INT);
+    /** Risen on its hind legs. Only how it carries itself: speed, reach and hitbox are the same either way. */
+    private static final EntityDataAccessor<Boolean> DATA_BIPED = SynchedEntityData.defineId(StarvedEntity.class, EntityDataSerializers.BOOLEAN);
 
-    private static final RawAnimation IDLE_ANIMATION = RawAnimation.begin().thenLoop("animation.starved.idle");
-    private static final RawAnimation WALK_ANIMATION = RawAnimation.begin().thenLoop("animation.starved.walk");
-    private static final RawAnimation RUN_ANIMATION = RawAnimation.begin().thenLoop("animation.starved.run");
-    // Windup and charge reuse "hungry" and "run" - the model has no dedicated clips for them.
-    private static final RawAnimation WINDUP_ANIMATION = RawAnimation.begin().thenLoop("animation.starved.hungry");
-    private static final RawAnimation CHARGE_ANIMATION = RawAnimation.begin().thenLoop("animation.starved.run");
-    private static final RawAnimation ATTACK_ANIMATION = RawAnimation.begin().thenPlay("animation.starved.attack");
-    private static final RawAnimation BITE_ANIMATION = RawAnimation.begin().thenPlay("animation.starved.bite");
+    /** Strikes, triggered from the server; each lands on the frame its claws or jaws arrive. */
+    private static final String[] STRIKES = {"attack", "attack_left", "bite", "attack_biped", "charge_hit"};
+    /**
+     * Ticks from the trigger to the impact frame: the controller's 3-tick blend into the clip plus the clip's own
+     * impact time (attack, attack_left and bite 0.30 s, attack_biped 0.34 s; see scripts/starved/starved_motion.py).
+     */
+    private static final int STRIKE_IMPACT = 9, STRIKE_IMPACT_BIPED = 10;
+    /** How long a strike keeps the body busy (no rising up meanwhile). */
+    private static final int STRIKE_BUSY = 20;
+    /** Leeway, in blocks, the target gets to slip out of reach between the windup and the impact. */
+    private static final double STRIKE_REACH_LEEWAY = 0.75;
+    /** Ticks the death animation needs before the body is removed. */
+    private static final int DEATH_TICKS = 46;
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
+    private final StarvedMotion motion = new StarvedMotion(this);
 
     private int hungerTicks;
     private int soundCooldown;
+    @Nullable
+    private net.minecraft.world.entity.LivingEntity strikeTarget;
+    private boolean strikeBite;
+    private int strikeTicks;
+    private int strikeBusy;
+    private int postureTicks = 200;
 
     public StarvedEntity(EntityType<? extends StarvedEntity> type, Level level) {
         super(type, level);
@@ -159,13 +173,14 @@ public class StarvedEntity extends Monster implements GeoEntity {
         super.defineSynchedData(builder);
         builder.define(DATA_HUNGER, 0);
         builder.define(DATA_STATE, STATE_IDLE);
+        builder.define(DATA_BIPED, false);
     }
 
     @Override
     protected void registerGoals() {
         // Lower number = higher priority. There is deliberately no flee goal.
         this.goalSelector.addGoal(1, new StarvedChargeGoal(this));
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, true));
+        this.goalSelector.addGoal(2, new StarvedStrikeGoal(this));
         this.goalSelector.addGoal(3, new StarvedSeekGoal(this));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
@@ -221,6 +236,8 @@ public class StarvedEntity extends Monster implements GeoEntity {
         if (this.level().isClientSide) {
             return;
         }
+        this.tickStrike();
+        this.tickPosture();
         this.soundCooldown = Math.max(0, this.soundCooldown - 1);
         if (this.getTarget() != null && this.getTarget().isAlive()) {
             if (++this.hungerTicks >= HUNGER_INTERVAL) {
@@ -247,14 +264,53 @@ public class StarvedEntity extends Monster implements GeoEntity {
         this.playSound(SoundEvents.GENERIC_EAT, 1.0F, 0.5F);
     }
 
+    /**
+     * The melee strike: the claw swipe (attack, either hand) or the heavier bite, which feeds it more. The animation
+     * starts now and the blow is dealt on its impact frame, if the target is still within reach.
+     */
+    public void beginStrike(net.minecraft.world.entity.LivingEntity target) {
+        this.strikeTarget = target;
+        this.strikeBite = this.random.nextFloat() < BITE_CHANCE;
+        boolean upright = this.isBiped();
+        String clip = upright ? "attack_biped" : this.strikeBite ? "bite" : this.random.nextBoolean() ? "attack" : "attack_left";
+        // From upright it falls onto its prey and stays on all fours.
+        this.setBiped(false);
+        this.postureTicks = Math.max(this.postureTicks, 120);
+        this.strikeTicks = upright ? STRIKE_IMPACT_BIPED : STRIKE_IMPACT;
+        this.strikeBusy = STRIKE_BUSY;
+        this.triggerAnim("move", clip);
+        this.playSound(ModSounds.STARVED_ATTACK.get(), 0.8F, (this.strikeBite ? 0.7F : 0.9F) + this.random.nextFloat() * 0.2F);
+    }
+
+    public boolean isStriking() {
+        return this.strikeTicks > 0;
+    }
+
+    private void tickStrike() {
+        this.strikeBusy = Math.max(0, this.strikeBusy - 1);
+        if (this.strikeTicks <= 0 || --this.strikeTicks > 0) {
+            return;
+        }
+        net.minecraft.world.entity.LivingEntity target = this.strikeTarget;
+        this.strikeTarget = null;
+        if (target != null && target.isAlive() && !this.isDeadOrDying()
+                && this.getAttackBoundingBox().inflate(STRIKE_REACH_LEEWAY).intersects(target.getHitbox())) {
+            this.hurtWith(target, this.strikeBite);
+        }
+    }
+
+    /** A charge that lands: dealt on contact, with its own slam animation. */
     @Override
     public boolean doHurtTarget(Entity target) {
-        // Two strikes: the claw swipe (attack) and the heavier bite, which feeds it more.
         boolean bite = !this.level().isClientSide && this.random.nextFloat() < BITE_CHANCE;
         if (!this.level().isClientSide) {
-            this.triggerAnim("move", bite ? "bite" : "attack");
+            this.triggerAnim("move", this.getState() == STATE_CHARGING ? "charge_hit" : bite ? "bite" : "attack");
             this.playSound(ModSounds.STARVED_ATTACK.get(), 0.8F, (bite ? 0.7F : 0.9F) + this.random.nextFloat() * 0.2F);
         }
+        return this.hurtWith(target, bite);
+    }
+
+    private boolean hurtWith(Entity target, boolean bite) {
         AttributeInstance damage = this.getAttribute(Attributes.ATTACK_DAMAGE);
         AttributeModifier biteBonus = new AttributeModifier(BITE_DAMAGE_ID, BITE_DAMAGE_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         if (bite && damage != null) {
@@ -286,6 +342,35 @@ public class StarvedEntity extends Monster implements GeoEntity {
         this.entityData.set(DATA_STATE, state);
     }
 
+    public boolean isBiped() {
+        return this.entityData.get(DATA_BIPED);
+    }
+
+    private void setBiped(boolean biped) {
+        this.entityData.set(DATA_BIPED, biped);
+    }
+
+    /**
+     * Now and then it rises onto its hind legs and walks upright for a while, then drops back to all fours. Only
+     * when it is calm or stalking: anything faster, a charge or a strike puts it back down at once.
+     */
+    private void tickPosture() {
+        boolean free = this.getState() == STATE_IDLE && this.strikeBusy == 0 && this.onGround() && !this.isInWater()
+                && this.getDeltaMovement().horizontalDistanceSqr() < 0.12 * 0.12;
+        if (!free) {
+            if (this.isBiped()) {
+                this.setBiped(false);
+                this.postureTicks = 120 + this.random.nextInt(160);
+            }
+            return;
+        }
+        if (--this.postureTicks <= 0) {
+            boolean rise = !this.isBiped();
+            this.setBiped(rise);
+            this.postureTicks = rise ? 80 + this.random.nextInt(180) : 180 + this.random.nextInt(320);
+        }
+    }
+
     /** Announces itself with a roar the moment it picks up a target - the "it has noticed you" cue. */
     @Override
     public void setTarget(@Nullable net.minecraft.world.entity.LivingEntity target) {
@@ -293,6 +378,11 @@ public class StarvedEntity extends Monster implements GeoEntity {
         super.setTarget(target);
         if (noticed) {
             this.roar(ModSounds.STARVED_NOTICE.get(), 1.0F);
+            // Sometimes it rears up to look at what it has found.
+            if (this.random.nextFloat() < 0.35F && this.getState() == STATE_IDLE) {
+                this.setBiped(true);
+                this.postureTicks = 40 + this.random.nextInt(60);
+            }
         }
     }
 
@@ -327,23 +417,71 @@ public class StarvedEntity extends Monster implements GeoEntity {
     // Animation: one controller owns the pose; attacks are triggered one-shots.
     // ------------------------------------------------------------------------------------------
 
+    public StarvedMotion motion() {
+        return this.motion;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide) {
+            this.motion.tick(this.moveController != null && this.moveController.isPlayingTriggeredAnimation());
+        }
+    }
+
+    @Override
+    protected void tickDeath() {
+        if (++this.deathTime >= DEATH_TICKS && !this.level().isClientSide() && !this.isRemoved()) {
+            this.level().broadcastEntityEvent(this, (byte) 60);
+            this.remove(Entity.RemovalReason.KILLED);
+        }
+    }
+
+    @Nullable
+    private AnimationController<StarvedEntity> moveController;
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "move", 4, state -> {
-            RawAnimation animation;
-            if (this.getState() == STATE_WINDUP) {
-                animation = WINDUP_ANIMATION;
-            } else if (this.getState() == STATE_CHARGING) {
-                animation = CHARGE_ANIMATION;
-            } else if (this.getDeltaMovement().horizontalDistanceSqr() > 2.5E-3) {
-                animation = this.getHunger() >= CHARGE_HUNGER / 2 ? RUN_ANIMATION : WALK_ANIMATION;
-            } else {
-                animation = IDLE_ANIMATION;
+        var move = new AnimationController<StarvedEntity>(this, "move", 3, state -> {
+            if (this.animationSerial != this.motion.serial()) {
+                if (this.motion.animation() == this.shownAnimation) {
+                    state.getController().forceAnimationReset();
+                }
+                this.animationSerial = this.motion.serial();
+                this.shownAnimation = this.motion.animation();
+                state.getController().transitionLength(this.motion.blend());
             }
-            return state.setAndContinue(animation);
-        }).triggerableAnim("attack", ATTACK_ANIMATION)
-                .triggerableAnim("bite", BITE_ANIMATION));
+            return state.setAndContinue(this.shownAnimation);
+        }) {
+            private double previousTick;
+            private double phase;
+
+            @Override
+            protected double adjustTick(double tick) {
+                // Integrate the rate, so a change of speed never jumps the stride phase or reverses a planted foot.
+                if (this.shouldResetTick || tick < this.previousTick) {
+                    super.adjustTick(tick);
+                    this.phase = 0;
+                } else {
+                    boolean authored = this.isPlayingTriggeredAnimation() || this.getAnimationState() != State.RUNNING;
+                    this.phase += (tick - this.previousTick) * (authored ? 1 : StarvedEntity.this.motion.rate());
+                }
+                this.previousTick = tick;
+                return this.phase;
+            }
+        };
+        for (String strike : STRIKES) {
+            move.triggerableAnim(strike, RawAnimation.begin().thenPlay("animation.starved." + strike));
+        }
+        // Idle variants and posture changes ease in and out; a change of gait stays crisp.
+        move.setOverrideEasingTypeFunction(starved -> move.getAnimationState() == AnimationController.State.TRANSITIONING
+                && starved.motion.blend() >= 4 ? software.bernie.geckolib.animation.EasingType.EASE_IN_OUT_SINE : null);
+        this.moveController = move;
+        controllers.add(move);
     }
+
+    private int animationSerial = -1;
+    private RawAnimation shownAnimation = RawAnimation.begin().thenLoop("animation.starved.idle");
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
