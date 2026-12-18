@@ -2,6 +2,9 @@ package dev.zsskayr.merlins_inferno.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -10,6 +13,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.Difficulty;
@@ -38,10 +42,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.AABB;
 
 import javax.annotation.Nullable;
 
 import dev.zsskayr.merlins_inferno.attachment.ProgressionHelper;
+import dev.zsskayr.merlins_inferno.entity.cain.CainMotion;
 import dev.zsskayr.merlins_inferno.registry.ModItems;
 
 /**
@@ -68,7 +74,13 @@ public class CainEntity extends Monster {
     private static final int WITHER_DURATION = 100;
     /** Ticks between two pacts once he is below half health. */
     private static final int PACT_INTERVAL = 500;
-    private static final int PACT_DURATION = 160;
+    private static final int PACT_DURATION = CainMotion.PACT_TICKS;
+    private static final EntityDataAccessor<Long> PACT_START =
+            SynchedEntityData.defineId(CainEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Boolean> ENGAGED =
+            SynchedEntityData.defineId(CainEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final byte RAISE_SWORD = 70, STRIKE = 71;
+    private final CainMotion motion = new CainMotion();
     /** A natural spawn attempt only goes through one time in this many - on top of the biome's own weight. */
     private static final int SPAWN_ATTEMPT_ODDS = 40;
 
@@ -83,6 +95,30 @@ public class CainEntity extends Monster {
         super(type, level);
         this.xpReward = 700;
         this.setDropChance(EquipmentSlot.MAINHAND, 0.0F); // the sword is his, not loot
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(PACT_START, -1L);
+        builder.define(ENGAGED, false);
+    }
+
+    public CainMotion motion() {
+        return motion;
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        // Include the extended primaries and sword, without changing collision or melee reach.
+        return super.getBoundingBoxForCulling().inflate(3.5, 1.5, 3.5);
+    }
+
+    @Override
+    public void handleEntityEvent(byte event) {
+        if (event == RAISE_SWORD) motion.anticipate(tickCount);
+        else if (event == STRIKE) motion.strike(tickCount);
+        else super.handleEntityEvent(event);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -132,7 +168,17 @@ public class CainEntity extends Monster {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false) {
+            @Override
+            protected void checkAndPerformAttack(LivingEntity target) {
+                // A cue only. Vanilla still checks reach, sight and cooldown on the actual attack tick.
+                if (getTicksUntilNextAttack() == CainMotion.LEAD && mob.isWithinMeleeAttackRange(target)
+                        && mob.hasLineOfSight(target)) {
+                    mob.level().broadcastEntityEvent(mob, RAISE_SWORD);
+                }
+                super.checkAndPerformAttack(target);
+            }
+        });
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 16.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -161,6 +207,7 @@ public class CainEntity extends Monster {
 
     @Override
     public boolean doHurtTarget(Entity target) {
+        if (!level().isClientSide) level().broadcastEntityEvent(this, STRIKE);
         boolean hit = super.doHurtTarget(target);
         if (hit && target instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(MobEffects.WITHER, WITHER_DURATION, 0), this);
@@ -186,8 +233,14 @@ public class CainEntity extends Monster {
     public void tick() {
         super.tick();
         if (!(this.level() instanceof ServerLevel serverLevel)) {
+            long start = entityData.get(PACT_START);
+            int elapsed = start < 0 ? -1 : (int) Math.clamp(level().getGameTime() - start, 0L, PACT_DURATION);
+            motion.tick(tickCount, Math.hypot(getX() - xo, getZ() - zo), Mth.wrapDegrees(yBodyRot - yBodyRotO),
+                    entityData.get(ENGAGED), elapsed < PACT_DURATION ? elapsed : -1);
             return;
         }
+        entityData.set(ENGAGED, getTarget() != null);
+        if (pactLeft == 0 && entityData.get(PACT_START) >= 0) entityData.set(PACT_START, -1L);
         this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
         if (this.isAlive() && this.getTarget() != null && this.getHealth() < this.getMaxHealth() * 0.5F && ++this.pactTimer >= PACT_INTERVAL) {
             this.pactTimer = 0;
@@ -196,6 +249,7 @@ public class CainEntity extends Monster {
             // The same invoking the players see, and the same aura while it lasts.
             dev.zsskayr.merlins_inferno.effect.DemonicPactAura.burst(serverLevel, this, dev.zsskayr.merlins_inferno.item.DarkCovenItem.MAX_STAGE);
             this.pactLeft = PACT_DURATION;
+            entityData.set(PACT_START, serverLevel.getGameTime());
         }
         if (this.pactLeft > 0) {
             this.pactLeft--;
