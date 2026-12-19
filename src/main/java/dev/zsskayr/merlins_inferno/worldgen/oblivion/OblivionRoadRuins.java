@@ -89,6 +89,7 @@ final class OblivionRoadRuins {
 
     static void place(ChunkAccess chunk, Heightmap floor, Heightmap surface) {
         RoadRuins roads = OblivionTerrain.core().roads();
+        long seed = OblivionTerrain.core().seed();
         ChunkPos pos = chunk.getPos();
         List<RoadRuins.Group> groups = new ArrayList<>(2);
         roads.near(pos.getMinBlockX(), pos.getMinBlockZ(), pos.getMaxBlockX(), pos.getMaxBlockZ(), groups);
@@ -108,7 +109,8 @@ final class OblivionRoadRuins {
                     for (int py = 0; py < piece.height; py++) {
                         int block = piece.blocks[py * layer + at] & 0xFF, y = base + py;
                         if (block != 0 && y >= low && y < high) {
-                            set(chunk, floor, surface, x, y, z, states[block]);
+                            BlockState state = py == RoadRuins.DECK ? RuinedTarmac.lay(states[block], x, z, seed) : states[block];
+                            set(chunk, floor, surface, x, y, z, state);
                         }
                     }
                     if (piece.blocks[at] != 0) {

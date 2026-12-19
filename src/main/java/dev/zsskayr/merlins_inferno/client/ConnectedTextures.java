@@ -36,6 +36,7 @@ public final class ConnectedTextures {
             var model = event.getModels().get(key);
             if (model != null) event.getModels().put(key, new PolishedTarmacModel(model, roadLines));
         }
+        wrapTarmacWear(event);
         var monaziteBlend = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "block/monazite_sand_blend")));
         for (BlockState state : ModBlocks.MONAZITE_SAND.get().getStateDefinition().getPossibleStates()) {
@@ -83,6 +84,29 @@ public final class ConnectedTextures {
         wrapGate(event, ModBlocks.FAERIC_GATE.get());
         vanillaTranslucentItem(event, ModBlocks.CRYPT_GLASS.getId());
         vanillaTranslucentItem(event, ModBlocks.HELLGLASS.getId());
+    }
+
+    /** The cracks and holes of worn tarmac, over the top face of the four tarmacs (after Polished Tarmac got its lines above). */
+    private static void wrapTarmacWear(ModelEvent.ModifyBakingResult event) {
+        String[] stages = {"worn", "cracked", "potholed"};
+        var sprites = new net.minecraft.client.renderer.texture.TextureAtlasSprite[stages.length][TarmacWearOverlayModel.VARIANTS];
+        for (int stage = 0; stage < stages.length; stage++) {
+            for (int variant = 0; variant < TarmacWearOverlayModel.VARIANTS; variant++) {
+                sprites[stage][variant] = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,
+                        ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID,
+                                "block/cement/wear/" + stages[stage] + "_" + variant)));
+            }
+        }
+        for (Block block : List.of(ModBlocks.TARMAC.get(), ModBlocks.TARMAC_SLAB.get(), ModBlocks.TARMAC_STAIRS.get(),
+                ModBlocks.POLISHED_TARMAC.get())) {
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                ModelResourceLocation key = BlockModelShaper.stateToModelLocation(state);
+                BakedModel model = event.getModels().get(key);
+                if (model != null) {
+                    event.getModels().put(key, new TarmacWearOverlayModel(model, sprites));
+                }
+            }
+        }
     }
 
     /**

@@ -984,16 +984,18 @@ public final class ModBlocks {
         }
         return java.util.Collections.unmodifiableMap(blocks);
     }
+    // The four tarmacs break up over time (block/tarmac/TarmacWear); the client draws the stage over the top face.
     public static final DeferredBlock<Block> TARMAC = BLOCKS.registerBlock("tarmac",
-            Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM)
+            dev.zsskayr.merlins_inferno.block.tarmac.WearingTarmacBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops().strength(1.8F, 6.0F));
     public static final DeferredBlock<SlabBlock> TARMAC_SLAB = BLOCKS.registerBlock("tarmac_slab",
-            SlabBlock::new, cementProperties(MapColor.COLOR_BLACK));
+            dev.zsskayr.merlins_inferno.block.tarmac.WearingTarmacSlabBlock::new, cementProperties(MapColor.COLOR_BLACK));
     public static final DeferredBlock<StairBlock> TARMAC_STAIRS = BLOCKS.registerBlock("tarmac_stairs",
-            props -> new StairBlock(TARMAC.get().defaultBlockState(), props), cementProperties(MapColor.COLOR_BLACK));
+            props -> new dev.zsskayr.merlins_inferno.block.tarmac.WearingTarmacStairBlock(TARMAC.get().defaultBlockState(), props),
+            cementProperties(MapColor.COLOR_BLACK));
     /** Tarmac with inlaid border lines, drawn by client/PolishedTarmacModel from the blocks around. */
     public static final DeferredBlock<Block> POLISHED_TARMAC = BLOCKS.registerBlock("polished_tarmac",
-            Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM)
+            dev.zsskayr.merlins_inferno.block.tarmac.WearingTarmacBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops().strength(1.8F, 6.0F));
     public static final DeferredBlock<Block> GRAVE_SANDSTONE = BLOCKS.registerBlock("grave_sandstone",
             Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM)

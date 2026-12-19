@@ -13,6 +13,16 @@
       ],
       "conditions": [
         {
+          "condition": "minecraft:block_state_property",
+          "block": "merlins_inferno:polished_tarmac",
+          "properties": {
+            "wear": {
+              "min": "0",
+              "max": "1"
+            }
+          }
+        },
+        {
           "condition": "minecraft:survives_explosion"
         }
       ]
