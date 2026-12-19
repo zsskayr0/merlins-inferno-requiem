@@ -68,6 +68,16 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> dev.zsskayr.merlins_inferno.client.GehennaHud.set(payload.fed(), payload.frenzyTicks())));
         event.registrar(PROTOCOL).playToClient(CirclePayload.TYPE, CirclePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> ProgressionHelper.setClientCircle(payload.circle())));
+        event.registrar(PROTOCOL).playToClient(CovenantScreenPayload.TYPE, CovenantScreenPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.zsskayr.merlins_inferno.client.covenant.CovenantClient.open(payload)));
+        event.registrar(PROTOCOL).playToServer(CovenantSwearPayload.TYPE, CovenantSwearPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) {
+                        dev.zsskayr.merlins_inferno.covenant.CovenantOaths.swear(player, payload.pos());
+                    }
+                }));
+        event.registrar(PROTOCOL).playToClient(CovenantSwornPayload.TYPE, CovenantSwornPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.zsskayr.merlins_inferno.client.covenant.CovenantClient.sworn(payload)));
         event.registrar(PROTOCOL).playToClient(ItemActivationPayload.TYPE, ItemActivationPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.zsskayr.merlins_inferno.client.ItemActivationClient.show(payload.stack())));
     }

@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -40,6 +39,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import dev.zsskayr.merlins_inferno.attachment.ProgressionHelper;
+import dev.zsskayr.merlins_inferno.covenant.CovenantOaths;
 import dev.zsskayr.merlins_inferno.covenant.CovenantRules;
 import dev.zsskayr.merlins_inferno.covenant.CovenantStoneIndex;
 import dev.zsskayr.merlins_inferno.covenant.Covenants;
@@ -141,20 +141,14 @@ public class CovenantStoneBlock extends Block {
         if (level.isClientSide || !(player instanceof ServerPlayer server)) return InteractionResult.SUCCESS;
         BlockPos at = middle(state, pos);
         BlockState stone = refresh((ServerLevel) level, at, level.getBlockState(at));
-        if (!stone.is(this)) return InteractionResult.CONSUME;
-        CovenantRules.Result result = evaluate(stone, level, server);
-        switch (result.verdict()) {
-            case DORMANT -> { player.displayClientMessage(Component.translatable("block.merlins_inferno.covenant_stone.dormant"), true); return InteractionResult.CONSUME; }
-            case WRONG_PLACE -> { player.displayClientMessage(Component.translatable("block.merlins_inferno.covenant_stone.wrong_place"), true); return InteractionResult.CONSUME; }
-            case ALREADY -> { player.displayClientMessage(Component.translatable("block.merlins_inferno.covenant_stone.already"), true); return InteractionResult.CONSUME; }
-            case BOUND -> { player.displayClientMessage(Component.translatable("block.merlins_inferno.covenant_stone.bound"), true); return InteractionResult.CONSUME; }
-            default -> { }
-        }
-        Covenants.swear(server, route, result.tier());
-        level.playSound(null, at, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0F, 0.7F);
-        ((ServerLevel) level).sendParticles(particle(), at.getX() + 0.5, at.getY() + 1.5, at.getZ() + 0.5, 40, 0.4, 0.6, 0.4, 0.05);
-        player.displayClientMessage(Component.translatable("block.merlins_inferno.covenant_stone.sworn." + route.id), true);
+        if (stone.is(this)) CovenantOaths.show(server, this, stone, at);
         return InteractionResult.CONSUME;
+    }
+
+    /** The oath was sworn (or deepened) here: the stone answers. Server side. */
+    public void onSworn(ServerLevel level, BlockPos middle, ServerPlayer player, boolean deepened) {
+        level.playSound(null, middle, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0F, deepened ? 0.55F : 0.7F);
+        level.sendParticles(particle(), middle.getX() + 0.5, middle.getY() + 1.5, middle.getZ() + 0.5, deepened ? 70 : 40, 0.4, 0.8, 0.4, 0.05);
     }
 
     /** What touching this stone would do for this player, all from server-side state. */
