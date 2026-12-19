@@ -1121,6 +1121,8 @@
   "item.merlins_inferno.scroll_of_forsaken_oath": "Pergaminho do Juramento Renegado",
   "item.merlins_inferno.scroll_of_forsaken_oath.none": "Você não jurou a nada.",
   "item.merlins_inferno.scroll_of_forsaken_oath.broken": "Seu juramento foi quebrado.",
+  "block.merlins_inferno.covenant_stone.wrong_place": "Esta pedra está longe de casa e não responde.",
+  "item.merlins_inferno.scroll_of_forsaken_oath.far": "O juramento só pode ser renegado diante das pedras.",
   "message.merlins_inferno.circle.opened.2": "O Segundo Círculo se abriu.",
   "message.merlins_inferno.circle.opened.3": "O Terceiro Círculo se abriu.",
   "advancements.merlins_inferno.second_circle.title": "O Segundo Círculo",

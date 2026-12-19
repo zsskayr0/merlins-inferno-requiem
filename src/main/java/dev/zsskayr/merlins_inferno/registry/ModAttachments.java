@@ -133,9 +133,14 @@ public final class ModAttachments {
     private ModAttachments() {
     }
 
-    /** The route a player swore at a Covenant Stone ("" = none); see covenant.Covenants. */
+    /** The route a player swore at a Covenant Stone ("" = none); see covenant.Covenants. Synced to its owner only. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<String>> COVENANT =
-            ATTACHMENT_TYPES.register("covenant", () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath().build());
+            ATTACHMENT_TYPES.register("covenant", () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath()
+                    .sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8).build());
+    /** The Circle of the stone the Covenant was last sworn at (2 or 3; 0 = unset, read as 2 for oaths from before tiers). Synced to its owner only. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> COVENANT_TIER =
+            ATTACHMENT_TYPES.register("covenant_tier", () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath()
+                    .sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
     /** On the Overworld: set when a new world picks its spawn, cleared once the spawn Covenant shrine is built. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> COVENANT_SHRINE_PENDING =

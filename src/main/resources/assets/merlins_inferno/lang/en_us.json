@@ -1121,6 +1121,8 @@
   "item.merlins_inferno.scroll_of_forsaken_oath": "Scroll of Forsaken Oath",
   "item.merlins_inferno.scroll_of_forsaken_oath.none": "You are sworn to nothing.",
   "item.merlins_inferno.scroll_of_forsaken_oath.broken": "Your oath is broken.",
+  "block.merlins_inferno.covenant_stone.wrong_place": "This stone has strayed from its home, and does not answer.",
+  "item.merlins_inferno.scroll_of_forsaken_oath.far": "The oath can only be forsaken before the stones.",
   "message.merlins_inferno.circle.opened.2": "The Second Circle has opened.",
   "message.merlins_inferno.circle.opened.3": "The Third Circle has opened.",
   "advancements.merlins_inferno.second_circle.title": "The Second Circle",
