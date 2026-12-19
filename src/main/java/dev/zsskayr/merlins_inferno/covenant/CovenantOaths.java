@@ -4,13 +4,16 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.block.CovenantStoneBlock;
 import dev.zsskayr.merlins_inferno.network.CovenantScreenPayload;
 import dev.zsskayr.merlins_inferno.network.CovenantSwornPayload;
@@ -27,6 +30,12 @@ public final class CovenantOaths {
     private static final Map<UUID, Long> LAST = new ConcurrentHashMap<>();
 
     private CovenantOaths() {
+    }
+
+    /** Grants one of the Covenant's advancements; granting one already held does nothing. */
+    public static void award(ServerPlayer player, String path) {
+        AdvancementHolder holder = player.server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, path));
+        if (holder != null) player.getAdvancements().award(holder, "done");
     }
 
     /** The stone at {@code middle} was touched: tells the player what it says (a line for a sleeping or strayed stone, else the screen). */
@@ -60,6 +69,8 @@ public final class CovenantOaths {
         boolean deepened = result.verdict() == CovenantRules.Verdict.REAPPLY;
         Covenants.swear(player, stone.route(), result.tier());
         stone.onSworn(level, middle, player, deepened);
+        award(player, "covenant_sworn");
+        if (result.tier() >= CovenantRules.TIER_III) award(player, "covenant_deepened");
         PacketDistributor.sendToPlayer(player, new CovenantSwornPayload(stone.route().ordinal(), result.tier(), deepened));
         return true;
     }

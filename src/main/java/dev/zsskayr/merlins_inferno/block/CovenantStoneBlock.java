@@ -2,6 +2,7 @@ package dev.zsskayr.merlins_inferno.block;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,7 +10,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -44,6 +44,7 @@ import dev.zsskayr.merlins_inferno.covenant.CovenantRules;
 import dev.zsskayr.merlins_inferno.covenant.CovenantStoneIndex;
 import dev.zsskayr.merlins_inferno.covenant.Covenants;
 import dev.zsskayr.merlins_inferno.event.RouteHome.Route;
+import dev.zsskayr.merlins_inferno.registry.ModSounds;
 
 /**
  * One of the three Covenant Stones: a monolith three blocks tall. The middle block draws the whole stone and holds its state; the
@@ -145,10 +146,14 @@ public class CovenantStoneBlock extends Block {
         return InteractionResult.CONSUME;
     }
 
-    /** The oath was sworn (or deepened) here: the stone answers. Server side. */
+    /** The oath was sworn (or deepened) here: the stone answers with its bell and a column of its light. Server side. */
     public void onSworn(ServerLevel level, BlockPos middle, ServerPlayer player, boolean deepened) {
-        level.playSound(null, middle, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0F, deepened ? 0.55F : 0.7F);
-        level.sendParticles(particle(), middle.getX() + 0.5, middle.getY() + 1.5, middle.getZ() + 0.5, deepened ? 70 : 40, 0.4, 0.8, 0.4, 0.05);
+        level.playSound(null, middle, (deepened ? ModSounds.COVENANT_DEEPEN : ModSounds.COVENANT_SWEAR).get(), SoundSource.BLOCKS, 1.2F, 1.0F);
+        double x = middle.getX() + 0.5, y = middle.getY() + 1.5, z = middle.getZ() + 0.5;
+        level.sendParticles(particle(), x, y, z, deepened ? 70 : 40, 0.4, 0.8, 0.4, 0.05);
+        for (int i = 0; i < (deepened ? 48 : 32); i++) {
+            level.sendParticles(particle(), x, y + 0.6 + i * 0.5, z, 2, 0.06, 0.2, 0.06, 0.0);
+        }
     }
 
     /** What touching this stone would do for this player, all from server-side state. */
@@ -172,6 +177,7 @@ public class CovenantStoneBlock extends Block {
         if (state.getValue(AWAKE) != awake) {
             state = state.setValue(AWAKE, awake);
             level.setBlock(pos, state, Block.UPDATE_ALL);
+            if (awake) level.playSound(null, pos, ModSounds.COVENANT_WAKE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         BlockPos above = pos.above();
         BlockState up = level.getBlockState(above);
@@ -264,11 +270,29 @@ public class CovenantStoneBlock extends Block {
 
     // ---------------- looks ----------------
 
+    /** The player of this client, set on the client only: a stone is "active" (drawn livelier) for the player sworn to its route. */
+    public static Supplier<Player> localPlayer = () -> null;
+
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (state.getValue(PART) != Part.MIDDLE || !state.getValue(AWAKE) || random.nextInt(3) != 0) return;
-        level.addParticle(particle(), pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.8, pos.getY() + 1.3 + random.nextDouble() * 1.2,
-                pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.3, 0, 0.02, 0);
+        if (state.getValue(PART) != Part.MIDDLE || !state.getValue(AWAKE)) return;
+        Player viewer = localPlayer.get();
+        boolean active = viewer != null && Covenants.get(viewer) == route;
+        if (random.nextInt(3) == 0) {
+            level.addParticle(particle(), pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.8, pos.getY() + 1.3 + random.nextDouble() * 1.2,
+                    pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.3, 0, 0.02, 0);
+        }
+        if (active) {
+            // the ring turns with motes of its route, circling its rim
+            Direction facing = state.getValue(FACING);
+            double a = (level.getGameTime() % 80) / 80.0 * Math.PI * 2 + random.nextDouble() * 0.4;
+            for (int k = 0; k < 2; k++) {
+                double ang = a + k * Math.PI;
+                double side = Math.cos(ang) * 0.5, up = Math.sin(ang) * 0.5;
+                double dx = facing.getAxis() == Direction.Axis.Z ? side : 0, dz = facing.getAxis() == Direction.Axis.X ? side : 0;
+                level.addParticle(particle(), pos.getX() + 0.5 + dx, pos.getY() + 1.4 + up, pos.getZ() + 0.5 + dz, 0, 0.005, 0);
+            }
+        }
     }
 
     private ParticleOptions particle() {

@@ -10,10 +10,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.block.CovenantStoneBlock;
 import dev.zsskayr.merlins_inferno.client.paper.Paper;
 import dev.zsskayr.merlins_inferno.client.paper.PaperArt;
 import dev.zsskayr.merlins_inferno.client.paper.PaperMotion;
@@ -42,6 +44,11 @@ public final class CovenantTitle {
         tier = newTier;
         deepened = deeper;
         shownAt = Util.getMillis();
+    }
+
+    @SubscribeEvent
+    static void onClientSetup(FMLClientSetupEvent event) {
+        CovenantStoneBlock.localPlayer = () -> Minecraft.getInstance().player;
     }
 
     @SubscribeEvent

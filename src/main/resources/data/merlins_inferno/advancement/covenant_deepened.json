@@ -1,0 +1,28 @@
+{
+  "parent": "merlins_inferno:covenant_sworn",
+  "display": {
+    "icon": {
+      "id": "merlins_inferno:angelic_covenant_stone"
+    },
+    "title": {
+      "translate": "advancements.merlins_inferno.covenant_deepened.title"
+    },
+    "description": {
+      "translate": "advancements.merlins_inferno.covenant_deepened.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

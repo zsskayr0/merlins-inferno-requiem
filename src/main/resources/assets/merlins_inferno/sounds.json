@@ -270,5 +270,29 @@
     "sounds": [
       { "name": "minecraft:entity.evoker.prepare_summon", "type": "event", "pitch": 0.6, "volume": 0.7 }
     ]
+  },
+  "block.covenant_stone.swear": {
+    "subtitle": "subtitles.merlins_inferno.block.covenant_stone.swear",
+    "sounds": [
+      { "name": "merlins_inferno:block/covenant_stone/swear" }
+    ]
+  },
+  "block.covenant_stone.deepen": {
+    "subtitle": "subtitles.merlins_inferno.block.covenant_stone.deepen",
+    "sounds": [
+      { "name": "merlins_inferno:block/covenant_stone/deepen" }
+    ]
+  },
+  "block.covenant_stone.wake": {
+    "subtitle": "subtitles.merlins_inferno.block.covenant_stone.wake",
+    "sounds": [
+      { "name": "merlins_inferno:block/covenant_stone/wake" }
+    ]
+  },
+  "item.scroll_of_forsaken_oath.forsake": {
+    "subtitle": "subtitles.merlins_inferno.item.scroll_of_forsaken_oath.forsake",
+    "sounds": [
+      { "name": "merlins_inferno:item/scroll_of_forsaken_oath/forsake" }
+    ]
   }
 }

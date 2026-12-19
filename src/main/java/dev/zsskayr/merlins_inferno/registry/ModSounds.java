@@ -26,6 +26,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> WINGS_READY = register("item.wings.ready");
     public static final DeferredHolder<SoundEvent, SoundEvent> WINGS_PULLOUT = register("item.wings.pullout");
 
+    // The Covenant Stones: an oath sworn, an oath deepened, a stone waking with the Circle, and an oath forsaken by the Scroll.
+    public static final DeferredHolder<SoundEvent, SoundEvent> COVENANT_SWEAR = register("block.covenant_stone.swear");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COVENANT_DEEPEN = register("block.covenant_stone.deepen");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COVENANT_WAKE = register("block.covenant_stone.wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COVENANT_FORSAKE = register("item.scroll_of_forsaken_oath.forsake");
+
     // Layered when a Circle opens (Pandora's Box awakening and every later Circle change).
     public static final DeferredHolder<SoundEvent, SoundEvent> CIRCLE_BOOM = register("event.circle.boom");
     public static final DeferredHolder<SoundEvent, SoundEvent> CIRCLE_MONSTER = register("event.circle.monster");
