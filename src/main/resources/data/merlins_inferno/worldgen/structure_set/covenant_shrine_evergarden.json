@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "merlins_inferno:covenant_shrine_evergarden",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 94,
+    "separation": 47,
+    "salt": 422981557
+  }
+}

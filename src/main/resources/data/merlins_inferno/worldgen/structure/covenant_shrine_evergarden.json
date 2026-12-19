@@ -1,0 +1,15 @@
+{
+  "type": "merlins_inferno:dungeon",
+  "biomes": "#merlins_inferno:has_structure/covenant_shrine_evergarden",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "surface": [
+    {
+      "data": "merlins_inferno:covenant/shrine_evergarden",
+      "weight": 1
+    }
+  ],
+  "max_unevenness": 4,
+  "rotate_surface": true
+}

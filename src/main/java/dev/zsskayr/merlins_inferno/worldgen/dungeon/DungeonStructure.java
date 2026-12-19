@@ -99,8 +99,8 @@ public class DungeonStructure extends Structure {
                 int x = ox + (size.getX() - 1) * i / 3, z = oz + (size.getZ() - 1) * j / 3;
                 int surfaceY = generator.getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, height, randomState);
                 int floor = generator.getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, height, randomState);
-                if (surfaceY - floor > 1) {
-                    return null;
+                if (surfaceY - floor > 1 || floor <= height.getMinBuildHeight() + 1) {
+                    return null;                     // over water, or over the void (sky islands)
                 }
                 min = Math.min(min, floor);
                 max = Math.max(max, floor);

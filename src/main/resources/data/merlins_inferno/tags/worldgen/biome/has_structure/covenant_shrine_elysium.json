@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "merlins_inferno:lark_meadows",
+    "merlins_inferno:windless_steppe",
+    "merlins_inferno:highpine_forest",
+    "merlins_inferno:mossy_weald",
+    "merlins_inferno:cascade_vale",
+    "merlins_inferno:rime_expanse"
+  ]
+}
