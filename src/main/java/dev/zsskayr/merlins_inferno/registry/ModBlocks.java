@@ -727,6 +727,12 @@ public final class ModBlocks {
     public static final DeferredBlock<SacredAltarPartBlock> VIRTUE_ALTAR_PART = BLOCKS.registerBlock("virtue_altar_part",
             SacredAltarPartBlock::new, virtueAltarProperties().noLootTable());
 
+    // The divine altar (final name open): a halo laid on it calls its angel again (see DivineAltarBlock). Mined like the Virtue Altar.
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.DivineAltarBlock> DIVINE_ALTAR = BLOCKS.registerBlock("divine_altar",
+            dev.zsskayr.merlins_inferno.block.DivineAltarBlock::new, virtueAltarProperties().lightLevel(state -> 3));
+    public static final DeferredBlock<SacredAltarPartBlock> DIVINE_ALTAR_PART = BLOCKS.registerBlock("divine_altar_part",
+            SacredAltarPartBlock::new, virtueAltarProperties().lightLevel(state -> 0).noLootTable());
+
     private static BlockBehaviour.Properties virtueAltarProperties() {
         return BlockBehaviour.Properties.ofFullCopy(Blocks.CHISELED_QUARTZ_BLOCK).strength(30.0F, 1200.0F).requiresCorrectToolForDrops()
                 .sound(SoundType.AMETHYST).lightLevel(state -> 10).pushReaction(PushReaction.BLOCK).noOcclusion();

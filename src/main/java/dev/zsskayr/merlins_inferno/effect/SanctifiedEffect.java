@@ -24,6 +24,9 @@ public class SanctifiedEffect extends MobEffect {
 
     @Override
     public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
+        if (dev.zsskayr.merlins_inferno.mark.prophet.ProphetMark.bears(livingEntity)) {
+            return true; // the Prophet's own light: their Fervor, never their harm
+        }
         boolean hardcore = livingEntity.level() instanceof ServerLevel serverLevel && serverLevel.getServer().isHardcore();
         if (!hardcore || livingEntity.getHealth() > 1.0F) {
             livingEntity.hurt(livingEntity.damageSources().magic(), 1.0F);

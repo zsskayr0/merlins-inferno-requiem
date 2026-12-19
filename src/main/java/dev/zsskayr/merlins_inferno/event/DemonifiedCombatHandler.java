@@ -16,6 +16,7 @@ public final class DemonifiedCombatHandler {
     @SubscribeEvent public void onIncomingDamage(LivingIncomingDamageEvent event) {
         Entity source = event.getSource().getEntity();
         if (!(source instanceof Player player)) return;
+        if (dev.zsskayr.merlins_inferno.mark.prophet.ProphetMark.isSmite(event.getSource())) return; // the Smite echoes blows that already carried this
         MobEffectInstance effect = player.getEffect(ModEffects.DEMONIFIED);
         if (effect == null) return;
         if (RedLyriumRadiance.isHuman(event.getEntity())) {

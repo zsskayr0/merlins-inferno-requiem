@@ -18,6 +18,7 @@ import dev.zsskayr.merlins_inferno.entity.SacredPriestEntity;
 import dev.zsskayr.merlins_inferno.entity.StarvedEntity;
 import dev.zsskayr.merlins_inferno.entity.SacredCultistEntity;
 import dev.zsskayr.merlins_inferno.entity.ImpEntity;
+import dev.zsskayr.merlins_inferno.entity.cain.CainMotion;
 
 /**
  * Central registry for every custom {@code EntityType} the mod adds (hostile mobs first,
@@ -151,11 +152,11 @@ public final class ModEntityTypes {
                     .clientTrackingRange(10)
                     .build(Merlins_inferno.MODID + ":ostara"));
 
-    // Circle 2 Infernal boss - see CainEntity. A player-shaped humanoid, drawn 1.2x as big (see CainRenderer).
+    // Scale the humanoid body and eye line together. Wings stay outside the hitbox.
     public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.CainEntity>> CAIN = ENTITY_TYPES.register("cain",
             () -> EntityType.Builder.of(dev.zsskayr.merlins_inferno.entity.CainEntity::new, MobCategory.MONSTER)
-                    .sized(0.72F, 2.34F)
-                    .eyeHeight(2.1F)
+                    .sized(0.6F * CainMotion.MODEL_SCALE, 1.95F * CainMotion.MODEL_SCALE)
+                    .eyeHeight(1.75F * CainMotion.MODEL_SCALE)
                     .fireImmune()
                     .clientTrackingRange(10)
                     .build(Merlins_inferno.MODID + ":cain"));

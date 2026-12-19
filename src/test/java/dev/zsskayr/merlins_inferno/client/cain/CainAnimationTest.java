@@ -70,6 +70,28 @@ class CainAnimationTest {
         return rig.matrices[rig.index(name)].transformPosition(new Vector3f(x, y, z));
     }
 
+    @Test
+    void covenGripStaysInTheHandAndTipFollowsTheStrike() {
+        var sprite = CainPose.darkCovenTransform();
+        // The generated item's origin is the center of the texture, with Y pointing up.
+        var grip = sprite.transformPosition(new Vector3f(-1F/3, -1F/3, 0));
+        var tip = sprite.transformPosition(new Vector3f(15F/36, 15F/36, 0));
+        var edge = sprite.transformPosition(new Vector3f(3F/36, -3F/36, 0));
+        assertEquals(0, grip.length(), .00001f);
+        assertTrue(edge.y > 0);
+        assertTrue(tip.z < -1.5f);
+        assertEquals(0, tip.y, .00001f);
+        assertEquals(0, tip.x, .00001f);
+        rig.sample("attack", .3f, rig.pose);
+        rig.updateMatrices();
+        var socket = rig.bones[rig.index("weapon_socket_R")].pivot();
+        var contact = tip.mul(16).add(socket[0], socket[1], socket[2]);
+        rig.matrices[rig.index("weapon_socket_R")].transformPosition(contact);
+        assertEquals(0, contact.x, .2f);
+        assertEquals(18.2f, contact.y, .1f);
+        assertTrue(contact.z < -38);
+    }
+
     // Reference coordinates measured independently in the approved BB preview.
     @Test
     void instantAndAnnouncedHitsBothReachTheOriginalContactFrame() {
@@ -175,7 +197,7 @@ class CainAnimationTest {
                 Vector3f to = point("foot_R", 2.22f, 0, 0);
                 assertEquals(0, from.y, .012);
                 assertEquals(0, to.y, .012);
-                assertEquals(distance, (to.z - from.z) * 1.2 / 16, .002);
+                assertEquals(distance, (to.z - from.z) * CainMotion.MODEL_SCALE / 16, .002);
                 checked++;
             }
             assertTrue(checked > 0);

@@ -5,6 +5,7 @@ import dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeSocial;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -128,6 +129,10 @@ public final class HydeGrowth {
     /** Space for the body at {@code scale}: where it stands, or close enough for vanilla to step it over. */
     public static boolean room(LivingEntity mob, double scale) {
         if (mob.level() == null) return true;
+        // World generation (a den's first residents) runs off the server thread: asking the live level for chunks from
+        // there waits on the server thread, which waits on the chunk being generated, and the whole world freezes.
+        // The den was cleared for them anyway; later growth is checked on the server thread as usual.
+        if (mob.level() instanceof ServerLevel server && !server.getServer().isSameThread()) return true;
         EntityDimensions now = mob.getDimensions(mob.getPose());
         EntityDimensions grown = mob.getType().getDimensions().scale((float) scale);
         if (grown.width() <= now.width() && grown.height() <= now.height()) return true;

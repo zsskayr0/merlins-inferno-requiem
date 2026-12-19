@@ -49,6 +49,19 @@ public final class SanctifiedTickHandler {
         if (player.level().isClientSide()) {
             return;
         }
+        if (dev.zsskayr.merlins_inferno.mark.prophet.ProphetMark.bears(player)) {
+            // The Prophet's Lyrium feeds their Fervor instead (ProphetHandler), which owns their Sanctified.
+            SanctifiedProgress progress = player.getData(ModAttachments.SANCTIFIED_PROGRESS);
+            if (progress.appliedByLyrium) {
+                player.removeEffect(ModEffects.SANCTIFIED);
+            }
+            progress.active = false;
+            progress.appliedByLyrium = false;
+            progress.ticksHeld = 0;
+            progress.ticksSinceContactGained = 0;
+            progress.ticksSinceContactLost = 0;
+            return;
+        }
 
         boolean inHand = player.getMainHandItem().is(ModItems.LYRIUM_RAW.get())
                 || player.getOffhandItem().is(ModItems.LYRIUM_RAW.get());

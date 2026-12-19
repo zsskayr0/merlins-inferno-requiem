@@ -29,6 +29,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
+import dev.zsskayr.merlins_inferno.celestial.AngelOrigin;
 import dev.zsskayr.merlins_inferno.celestial.CelestialPursuitHandler;
 import dev.zsskayr.merlins_inferno.celestial.CelestialStage;
 
@@ -48,6 +49,11 @@ import dev.zsskayr.merlins_inferno.celestial.CelestialStage;
  * The fight is provisional (a melee brute with a boss bar); the final models, animations and movesets come later. Hooks for
  * them: {@link #onMeleeHit}, {@link #hunterTick}, and the per-boss attribute builders. The renderer is a placeholder too
  * ({@code client.CelestialPlaceholderRenderer}).
+ * <p>
+ * An angel called at a divine altar ({@link AngelOrigin#ALTAR}) is the same angel with another purpose: it belongs to its
+ * altar ({@code blockentity.DivineAltarBlockEntity}), which keeps the encounter; it is never saved either, stays leashed to
+ * the altar, drops from its own tables ({@code entities/<angel>_altar}, {@code chests/boss/<angel>_altar}) and its fall never
+ * touches the world's pursuit.
  */
 public abstract class CelestialBossEntity extends Monster implements dev.zsskayr.merlins_inferno.event.BossRewardChestHandler.RewardAnchored {
     private static final int CHECK_INTERVAL = 20;
@@ -64,6 +70,12 @@ public abstract class CelestialBossEntity extends Monster implements dev.zsskayr
     /** The last block it stood on solid, dry ground: where its rewards go if it falls somewhere unsafe. */
     @Nullable
     private net.minecraft.core.BlockPos lastSafeGround;
+    private AngelOrigin origin = AngelOrigin.PERSECUTION;
+    /** An altar angel's altar, and the ground before it where it descended (its rewards go there). */
+    @Nullable
+    private net.minecraft.core.BlockPos altarPos;
+    @Nullable
+    private net.minecraft.core.BlockPos altarGround;
 
     protected CelestialBossEntity(EntityType<? extends CelestialBossEntity> type, Level level, BossEvent.BossBarColor barColor) {
         super(type, level);
@@ -103,6 +115,65 @@ public abstract class CelestialBossEntity extends Monster implements dev.zsskayr
 
     /** Every server tick while alive, for per-boss abilities (provisional). */
     protected void hunterTick(ServerLevel level) {
+    }
+
+    // --- origin: the pursuit's, or an altar's ---
+
+    public AngelOrigin origin() {
+        return this.origin;
+    }
+
+    /** Makes this an altar angel, bound to the altar at {@code altar}; {@code ground} is where it descends and its rewards go. */
+    public void bindToAltar(net.minecraft.core.BlockPos altar, net.minecraft.core.BlockPos ground) {
+        this.origin = AngelOrigin.ALTAR;
+        this.altarPos = altar.immutable();
+        this.altarGround = ground.immutable();
+        this.hunted = null;
+    }
+
+    @Nullable
+    public net.minecraft.core.BlockPos altarPos() {
+        return this.altarPos;
+    }
+
+    /** The loot table of this angel's origin: an altar angel drops from {@code entities/<angel>_altar}. */
+    @Override
+    protected net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> getDefaultLootTable() {
+        net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> base = super.getDefaultLootTable();
+        if (this.origin != AngelOrigin.ALTAR) {
+            return base;
+        }
+        net.minecraft.resources.ResourceLocation id = base.location();
+        return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_altar"));
+    }
+
+    @Override
+    @Nullable
+    public net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> rewardChestTable() {
+        if (this.origin != AngelOrigin.ALTAR) {
+            return null; // the usual chests/boss/<angel>
+        }
+        net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(this.getType());
+        return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "chests/boss/" + id.getPath() + "_altar"));
+    }
+
+    /** An altar angel that strays beyond the leash is brought back before its altar. */
+    private void keepToAltar() {
+        if (this.altarGround == null) {
+            return;
+        }
+        double radius = dev.zsskayr.merlins_inferno.Config.divineAltar.leashRadius();
+        if (this.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(this.altarPos)) > radius * radius) {
+            this.stopRiding();
+            this.teleportTo(this.altarGround.getX() + 0.5, this.altarGround.getY(), this.altarGround.getZ() + 0.5);
+            this.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            this.fallDistance = 0.0F;
+            if (this.level() instanceof ServerLevel level) {
+                level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 1.0, this.getZ(), 30, 0.4, 1.0, 0.4, 0.05);
+            }
+        }
     }
 
     // --- the hunt ---
@@ -149,6 +220,9 @@ public abstract class CelestialBossEntity extends Monster implements dev.zsskayr
         }
         if (this.hunted != null && this.tickCount % CHECK_INTERVAL == 0) {
             CelestialPursuitHandler.checkHunter(this);
+        }
+        if (this.origin == AngelOrigin.ALTAR && this.altarPos != null && this.tickCount % CHECK_INTERVAL == 0) {
+            this.keepToAltar();
         }
     }
 
@@ -198,6 +272,9 @@ public abstract class CelestialBossEntity extends Monster implements dev.zsskayr
     @Override
     @Nullable
     public net.minecraft.core.BlockPos rewardOrigin() {
+        if (this.origin == AngelOrigin.ALTAR && this.altarGround != null) {
+            return this.altarGround; // always beside its altar
+        }
         net.minecraft.core.BlockPos here = this.blockPosition();
         java.util.OptionalInt landing = dev.zsskayr.merlins_inferno.celestial.CelestialRewards.landingY(
                 y -> groundAt(here.atY(y)), here.getY(), this.level().getMinBuildHeight());
@@ -250,13 +327,16 @@ public abstract class CelestialBossEntity extends Monster implements dev.zsskayr
         if (!wasDead && this.level() instanceof ServerLevel && this.hunted != null) {
             CelestialPursuitHandler.onHunterFell(this);
         }
+        if (!wasDead && this.level() instanceof ServerLevel level && this.origin == AngelOrigin.ALTAR && this.altarPos != null) {
+            dev.zsskayr.merlins_inferno.blockentity.DivineAltarBlockEntity.onAngelDied(level, this.altarPos, this, this.rewardsEarned);
+        }
     }
 
     // --- persistence: a hunter lives only as long as its manifestation ---
 
     @Override
     public boolean shouldBeSaved() {
-        return this.hunted == null && super.shouldBeSaved();
+        return this.hunted == null && this.origin != AngelOrigin.ALTAR && super.shouldBeSaved();
     }
 
     @Override
@@ -288,6 +368,7 @@ public abstract class CelestialBossEntity extends Monster implements dev.zsskayr
         if (this.lastSafeGround != null) {
             tag.putLong("SafeGround", this.lastSafeGround.asLong());
         }
+        tag.putString("Origin", this.origin.id());
     }
 
     @Override
@@ -295,6 +376,8 @@ public abstract class CelestialBossEntity extends Monster implements dev.zsskayr
         super.readAdditionalSaveData(tag);
         this.hunted = tag.hasUUID("Hunted") ? tag.getUUID("Hunted") : null;
         this.lastSafeGround = tag.contains("SafeGround") ? net.minecraft.core.BlockPos.of(tag.getLong("SafeGround")) : null;
+        // an altar angel is never saved (its altar keeps the encounter), so any angel read back is a pursuit one
+        this.origin = AngelOrigin.PERSECUTION;
         if (this.hasCustomName()) {
             this.bossEvent.setName(this.getDisplayName());
         }

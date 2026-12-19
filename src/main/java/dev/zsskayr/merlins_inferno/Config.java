@@ -83,6 +83,41 @@ public class Config {
     public static volatile dev.zsskayr.merlins_inferno.celestial.PursuitSettings celestialPursuit =
             dev.zsskayr.merlins_inferno.celestial.PursuitSettings.DEFAULTS;
 
+    // --- The divine altar (calling a defeated Gevri'el or Mîkha'el again): see celestial.altar. All values are placeholders. ---
+    static {
+        BUILDER.comment("The divine altar: a halo laid on it calls its angel again, to be fought once more. It never touches the world's pursuit.")
+                .push("divineAltar");
+    }
+    private static final ModConfigSpec.ConfigValue<String> ALTAR_OFFERING_GEVRIEL = BUILDER
+            .comment("What calling Gevri'el consumes besides the halo, as \"namespace:item\" or \"namespace:item*count\". Empty: nothing.")
+            .define("gevrielOffering", "", o -> o instanceof String str && dev.zsskayr.merlins_inferno.celestial.altar.DivineAltarSettings.Offering.parse(str).isPresent());
+    private static final ModConfigSpec.ConfigValue<String> ALTAR_OFFERING_MIKHAEL = BUILDER
+            .comment("What calling Mîkha'el consumes besides the halo, as \"namespace:item\" or \"namespace:item*count\". Empty: nothing.")
+            .define("mikhaelOffering", "", o -> o instanceof String str && dev.zsskayr.merlins_inferno.celestial.altar.DivineAltarSettings.Offering.parse(str).isPresent());
+    private static final ModConfigSpec.IntValue ALTAR_DEFEAT_COOLDOWN = BUILDER
+            .comment("Ticks an altar rests after its angel is defeated.")
+            .defineInRange("defeatCooldownTicks", 24000, 0, 720000);
+    private static final ModConfigSpec.IntValue ALTAR_FAILURE_COOLDOWN = BUILDER
+            .comment("Ticks an altar rests after an encounter that failed (the halo and the offering are given back).")
+            .defineInRange("failureCooldownTicks", 1200, 0, 720000);
+    private static final ModConfigSpec.IntValue ALTAR_LEASH = BUILDER
+            .comment("An altar angel that strays farther than this (blocks) from its altar is brought back before it.")
+            .defineInRange("leashRadius", 32, 8, 128);
+    private static final ModConfigSpec.IntValue ALTAR_ABANDON = BUILDER
+            .comment("The encounter fails when no participant has been within the leash radius for this many ticks.")
+            .defineInRange("abandonTicks", 1200, 20, 72000);
+    private static final ModConfigSpec.IntValue ALTAR_CLEAR_WIDTH = BUILDER
+            .comment("Width (odd, centred on the altar) of the free space an invocation needs.")
+            .defineInRange("clearWidth", 9, 3, 33);
+    private static final ModConfigSpec.IntValue ALTAR_CLEAR_HEIGHT = BUILDER
+            .comment("Height, from the altar's base, of the free space an invocation needs.")
+            .defineInRange("clearHeight", 8, 2, 32);
+    static {
+        BUILDER.pop();
+    }
+    public static volatile dev.zsskayr.merlins_inferno.celestial.altar.DivineAltarSettings divineAltar =
+            dev.zsskayr.merlins_inferno.celestial.altar.DivineAltarSettings.DEFAULTS;
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent
@@ -96,5 +131,12 @@ public class Config {
                 CHANCE_CURVE.get().stream().map(Number::doubleValue).toList(), CHANCE_STEP.get(), CHANCE_MAX.get(),
                 MANIFEST_DISTANCE.get(), MANIFEST_JITTER.get(), CALM_TICKS.get(), ARRIVAL_GRACE.get(), LEASH.get(),
                 MAX_MANIFESTATION.get(), RETRY_COOLDOWN.get(), java.util.Set.copyOf(EXCLUDED_DIMENSIONS.get()));
+        divineAltar = new dev.zsskayr.merlins_inferno.celestial.altar.DivineAltarSettings(
+                dev.zsskayr.merlins_inferno.celestial.altar.DivineAltarSettings.Offering.parse(ALTAR_OFFERING_GEVRIEL.get())
+                        .orElse(dev.zsskayr.merlins_inferno.celestial.altar.DivineAltarSettings.Offering.NONE),
+                dev.zsskayr.merlins_inferno.celestial.altar.DivineAltarSettings.Offering.parse(ALTAR_OFFERING_MIKHAEL.get())
+                        .orElse(dev.zsskayr.merlins_inferno.celestial.altar.DivineAltarSettings.Offering.NONE),
+                ALTAR_DEFEAT_COOLDOWN.get(), ALTAR_FAILURE_COOLDOWN.get(), ALTAR_LEASH.get(), ALTAR_ABANDON.get(),
+                ALTAR_CLEAR_WIDTH.get(), ALTAR_CLEAR_HEIGHT.get());
     }
 }

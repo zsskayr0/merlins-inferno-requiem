@@ -515,6 +515,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SACRED_ALTAR_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SACRED_ALTAR);
     // --- Late Circle 3, Celestial route: the Virtue Altar and the Gracious Halo it feeds (no recipes yet: see the Ecos note). ---
     public static final DeferredItem<BlockItem> VIRTUE_ALTAR_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.VIRTUE_ALTAR);
+    public static final DeferredItem<BlockItem> DIVINE_ALTAR_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DIVINE_ALTAR);
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.GraciousHaloItem> GRACIOUS_HALO = ITEMS.registerItem("gracious_halo",
             props -> new dev.zsskayr.merlins_inferno.item.GraciousHaloItem(props
                     .component(ModDataComponents.HALO_CHARGE.get(), dev.zsskayr.merlins_inferno.item.GraciousHaloItem.MAX_CHARGE)));
@@ -845,6 +846,9 @@ public final class ModItems {
     /** 6% from Cain. What it does lives in the Mark handlers; it is cured only by a Scroll of Splitter. */
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.MarkItem> MARK_OF_THE_DAMNED = ITEMS.registerItem("mark_of_the_damned",
             props -> new dev.zsskayr.merlins_inferno.item.MarkItem(props.rarity(Rarity.EPIC)));
+    /** The Celestial route's Mark, a rare reward of Mikhael (mark.prophet). */
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.MarkItem> MARK_OF_THE_PROPHET = ITEMS.registerItem("mark_of_the_prophet",
+            props -> new dev.zsskayr.merlins_inferno.item.MarkItem(props.rarity(Rarity.EPIC)));
     /** The only cure for a Mark: a Cleric's expensive trade, or rarely the Sacred Priest's drop. */
     public static final DeferredItem<BlockItem> INFERNAL_COVENANT_STONE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.INFERNAL_COVENANT_STONE);
     public static final DeferredItem<BlockItem> MUNDANE_COVENANT_STONE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MUNDANE_COVENANT_STONE);
@@ -1091,7 +1095,7 @@ public final class ModItems {
             props -> new dev.zsskayr.merlins_inferno.item.ExcaliburSlotItem(props.stacksTo(1).rarity(Rarity.EPIC)));
 
     public static final DeferredItem<DeferredSpawnEggItem> CAIN_SPAWN_EGG = ITEMS.registerItem("cain_spawn_egg",
-            props -> new DeferredSpawnEggItem(ModEntityTypes.CAIN, 0x1A1420, 0x7A2BC9, props));
+            props -> new DeferredSpawnEggItem(ModEntityTypes.CAIN, 0x282732, 0xAE4955, props));
     public static final DeferredItem<DeferredSpawnEggItem> FLESH_GOLEM_SPAWN_EGG = ITEMS.registerItem("flesh_golem_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.FLESH_GOLEM, 0x6B2A2A, 0xC9A66B, props));
     public static final DeferredItem<DeferredSpawnEggItem> GEVRIEL_SPAWN_EGG = ITEMS.registerItem("gevriel_spawn_egg",

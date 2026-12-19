@@ -440,6 +440,9 @@ public final class OblivionWorld {
             return OblivionBiome.SOUL_SAND_VALLEY;
         }
         if (humidity > 0.16) {
+            if (c.volcano > 0) {
+                return OblivionBiome.BASALT_DELTAS; // no wood on a volcano's skirt: it would ring the basalt like a beach
+            }
             return heat > 0.15 ? OblivionBiome.CRIMSON_FOREST : OblivionBiome.HAUNTED_FOREST;
         }
         return heat > 0.2 && humidity < -0.02 ? OblivionBiome.NETHER_WASTES : OblivionBiome.ASHEN_FIELDS;

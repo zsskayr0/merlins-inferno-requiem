@@ -29,9 +29,10 @@ public class ImpDiveGoal extends Goal {
     private static final int STAGGER_TICKS = 15;
     private static final double SEARCH_RANGE = 24.0;
     private static final int SCAN_INTERVAL_TICKS = 4;
-    /** The pack dives on any player but a bearer of a Mark: the Marked are one of their own. */
+    /** The pack dives on any player but the Damned: they are one of their own. */
     private static final TargetingConditions TARGETING = TargetingConditions.forCombat().range(SEARCH_RANGE)
-            .selector(living -> !dev.zsskayr.merlins_inferno.mark.MarkHelper.hasMark(living));
+            .selector(living -> !dev.zsskayr.merlins_inferno.mark.MarkHelper.hasMark(living,
+                    dev.zsskayr.merlins_inferno.registry.ModItems.MARK_OF_THE_DAMNED.get()));
 
     private final ImpEntity imp;
     @Nullable

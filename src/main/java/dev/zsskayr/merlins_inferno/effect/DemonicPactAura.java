@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Vector3f;
 
+import dev.zsskayr.merlins_inferno.entity.CainEntity;
 import dev.zsskayr.merlins_inferno.item.DarkCovenItem;
 
 /**
@@ -31,7 +32,9 @@ public final class DemonicPactAura {
             level.sendParticles(dust, bearer.getX() + Math.cos(angle) * radius, bearer.getY() + 0.1 + rise * 1.8,
                     bearer.getZ() + Math.sin(angle) * radius, 1, 0.0, 0.0, 0.0, 0.0);
         }
-        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, bearer.getX(), bearer.getY() + 0.2, bearer.getZ(), 2 + 3 * stage, 0.5, 0.1, 0.5, 0.02);
+        if (!(bearer instanceof CainEntity)) {
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, bearer.getX(), bearer.getY() + 0.2, bearer.getZ(), 2 + 3 * stage, 0.5, 0.1, 0.5, 0.02);
+        }
         if (stage >= 3) {
             level.sendParticles(ParticleTypes.SOUL, bearer.getX(), bearer.getY() + 1.0, bearer.getZ(), stage * 2, 0.4, 0.8, 0.4, 0.04);
         }
@@ -56,7 +59,7 @@ public final class DemonicPactAura {
             level.sendParticles(dust, bearer.getX() + Math.cos(angle) * radius, bearer.getY() + 0.05 + random.nextDouble() * 0.5,
                     bearer.getZ() + Math.sin(angle) * radius, 0, 0.0, 0.0, 0.0, 0.0);
         }
-        if (random.nextInt(6 - Math.min(stage, 4)) == 0) {
+        if (!(bearer instanceof CainEntity) && random.nextInt(6 - Math.min(stage, 4)) == 0) {
             level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, bearer.getX() + (random.nextDouble() - 0.5) * 0.6, bearer.getY() + 0.1,
                     bearer.getZ() + (random.nextDouble() - 0.5) * 0.6, 0, 0.0, 0.03, 0.0, 1.0);
         }

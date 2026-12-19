@@ -54,6 +54,12 @@ public final class ModNetwork {
                         dev.zsskayr.merlins_inferno.forge.ForgeThermalData.receive(payload.json())));
         event.registrar(PROTOCOL).playToServer(WingsBoostPayload.TYPE, WingsBoostPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> WingsItem.tryBoost(context.player())));
+        event.registrar(PROTOCOL).playToServer(ProphetSmitePayload.TYPE, ProphetSmitePayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) {
+                        dev.zsskayr.merlins_inferno.mark.prophet.DivineSmite.tryCast(player, payload.rebuke());
+                    }
+                }));
         event.registrar(PROTOCOL).playToServer(ZaeldrisBarragePayload.TYPE, ZaeldrisBarragePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) {

@@ -21,9 +21,11 @@ public final class RoadRuins {
     static final int LINE = 1024, LINE_EDGE = 192, LINE_PLAY = 640;
     /** A line is cut into slots this long; a slot holds one group at most. */
     static final int SLOT = 256;
-    static final double CHANCE = 0.25, CHANCE_NORTH_SOUTH = 0.07;
+    static final double CHANCE = 0.55, CHANCE_NORTH_SOUTH = 0.2;
     /** No group of a north-south road this close to one of an east-west road. */
     static final int CLEAR = 150;
+    /** How many of the ruins still keep a chest on their road. */
+    static final double CHEST = 0.3;
     /** The road stands this far over the highest ground under its piers. */
     static final int LOW = 40, HIGH = 92;
     private static final int[] PIERS = {1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6};
@@ -33,8 +35,14 @@ public final class RoadRuins {
      * @param across the lowest coordinate the group takes across its road
      * @param start the lowest coordinate it takes along it
      * @param pick chooses the piece among those with as many piers
+     * @param chest decides whether a chest was left on the road and where; see {@link #hasChest()}
      */
-    public record Group(long id, boolean alongX, int across, int start, int piers, boolean turned, int pick, int lift) {
+    public record Group(long id, boolean alongX, int across, int start, int piers, boolean turned, int pick, int lift, long chest) {
+        /** Whether somebody left a chest on this stretch of road. */
+        public boolean hasChest() {
+            return (chest >>> 11) * 0x1.0p-53 < CHEST;
+        }
+
         public int length() {
             return piers * SPAN;
         }
@@ -134,7 +142,7 @@ public final class RoadRuins {
         }
         long id = ((long) stretch << 33 ^ (long) slot << 1 & 0x1FFFFFFFEL) ^ (alongX ? 1 : 0);
         return new Group(id, alongX, line(alongX, stretch), start, piers, (g >>> 20 & 1) == 0, (int) (g >>> 24 & 0xFFFF),
-                LOW + (int) Math.floorMod(g >>> 40, (long) (HIGH - LOW + 1)));
+                LOW + (int) Math.floorMod(g >>> 40, (long) (HIGH - LOW + 1)), hash(stretch, slot, alongX ? 6 : 7));
     }
 
     /** Adds the groups whose blocks may fall in a rectangle of the world. */

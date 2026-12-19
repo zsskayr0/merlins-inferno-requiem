@@ -23,6 +23,16 @@ class RoadRuinsTest {
     }
 
     @Test
+    void aboutAThirdOfTheRuinsKeepAChest() {
+        for (long seed : SEEDS) {
+            RoadRuins roads = new RoadRuins(new OblivionWorld(seed), seed, OblivionWorld.WORLD_TOP);
+            List<RoadRuins.Group> all = standing(roads);
+            long chests = all.stream().filter(RoadRuins.Group::hasChest).count();
+            assertTrue(chests > all.size() * 0.22 && chests < all.size() * 0.38, "chests: " + chests + " of " + all.size());
+        }
+    }
+
+    @Test
     void ruinsNeverStandBesideEachOther() {
         for (long seed : SEEDS) {
             RoadRuins roads = new RoadRuins(new OblivionWorld(seed), seed, OblivionWorld.WORLD_TOP);

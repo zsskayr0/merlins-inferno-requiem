@@ -38,10 +38,10 @@ public final class MarkHungerTint {
     private MarkHungerTint() {
     }
 
-    /** Marked, and nothing else is standing in for the food bar (a mount's hearts take its place in vanilla). */
+    /** Bears the Mark of the Damned, and nothing else is standing in for the food bar (a mount's hearts take its place in vanilla). */
     private static boolean marked(Minecraft minecraft) {
         var player = minecraft.player;
-        return player != null && MarkHelper.hasMark(player) && !minecraft.options.hideGui && minecraft.gameMode != null
+        return player != null && MarkHelper.hasMark(player, dev.zsskayr.merlins_inferno.registry.ModItems.MARK_OF_THE_DAMNED.get()) && !minecraft.options.hideGui && minecraft.gameMode != null
                 && minecraft.gameMode.canHurtPlayer() && !(player.getVehicle() instanceof LivingEntity);
     }
 

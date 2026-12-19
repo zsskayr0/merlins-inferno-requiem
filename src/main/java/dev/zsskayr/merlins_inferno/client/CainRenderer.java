@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.client.cain.CainModel;
 import dev.zsskayr.merlins_inferno.entity.CainEntity;
+import dev.zsskayr.merlins_inferno.entity.cain.CainMotion;
 import dev.zsskayr.merlins_inferno.registry.ModItems;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -33,15 +34,10 @@ public final class CainRenderer extends MobRenderer<CainEntity, CainModel> {
                               PoseStack stack, MultiBufferSource buffers, int light) {
                 if (item.isEmpty()) return;
                 stack.pushPose();
-                getParentModel().toSocket(stack, offHand);
+                boolean darkCoven = item.is(ModItems.DARK_COVEN_VII.get());
+                getParentModel().toSocket(stack, offHand, darkCoven);
                 ItemDisplayContext display;
-                if (item.is(ModItems.DARK_COVEN_VII.get())) {
-                    // The BB socket already animates the blade. Align the 36px sprite's grip (6,30)
-                    // and diagonal blade with local -Z, without adding the player hand transform.
-                    stack.translate(0, 0, -Math.sqrt(.5));
-                    stack.mulPose(Axis.YP.rotationDegrees(90));
-                    stack.mulPose(Axis.ZP.rotationDegrees(-45));
-                    stack.scale(1.5f, 1.5f, 2f/3);
+                if (darkCoven) {
                     display = ItemDisplayContext.NONE;
                 } else {
                     display = offHand ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
@@ -69,7 +65,7 @@ public final class CainRenderer extends MobRenderer<CainEntity, CainModel> {
 
     @Override
     protected void scale(CainEntity entity, PoseStack stack, float partial) {
-        stack.scale(1.2F, 1.2F, 1.2F);
+        stack.scale(CainMotion.MODEL_SCALE, CainMotion.MODEL_SCALE, CainMotion.MODEL_SCALE);
     }
 
     @Override

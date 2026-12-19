@@ -1370,5 +1370,19 @@
   "message.merlins_inferno.celestial.gevriel.fallen": "The Messenger has fallen. The heavens remain silent.",
   "message.merlins_inferno.celestial.mikhael.descended": "Mîkha'el, the Unanswered, has descended.",
   "message.merlins_inferno.celestial.mikhael.fallen": "Your prayers will no longer be answered.",
-  "message.merlins_inferno.celestial.rewards_recovered": "What the heavens left behind has found its way to you."
+  "message.merlins_inferno.celestial.rewards_recovered": "What the heavens left behind has found its way to you.",
+  "item.merlins_inferno.mark_of_the_prophet": "Mark of the Prophet",
+  "key.merlins_inferno.divine_smite": "Divine Smite",
+  "death.attack.merlins_inferno.divine_smite": "%1$s was struck down from on high",
+  "death.attack.merlins_inferno.divine_smite.player": "%1$s was struck down by the judgment %2$s called",
+  "message.merlins_inferno.prophet.silenced": "El is silent.",
+  "block.merlins_inferno.divine_altar": "Divine Altar",
+  "message.merlins_inferno.divine_altar.hint": "A halo may call its angel back.",
+  "message.merlins_inferno.divine_altar.unheard": "This angel has not yet fallen in this world.",
+  "message.merlins_inferno.divine_altar.busy": "The altar is already calling.",
+  "message.merlins_inferno.divine_altar.cooldown": "The altar rests. (%s min)",
+  "message.merlins_inferno.divine_altar.offering": "The altar asks for %s × %s.",
+  "message.merlins_inferno.divine_altar.no_room": "The altar needs open space around it.",
+  "message.merlins_inferno.divine_altar.invoked": "The halo rises.",
+  "message.merlins_inferno.boss_chest.not_participant": "You did not fight for this."
 }

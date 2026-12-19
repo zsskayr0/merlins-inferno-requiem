@@ -350,7 +350,10 @@ public class MarkOfCainHandler {
             changed = true;
         }
         if (victim instanceof Player player && bearsCain(player)) {
-            amount *= TAKEN_FACTOR;
+            // The Prophet's Smite echoes blows the Damned already took at this rate: it is not counted twice.
+            if (!dev.zsskayr.merlins_inferno.mark.prophet.ProphetMark.isSmite(event.getSource())) {
+                amount *= TAKEN_FACTOR;
+            }
             changed = true;
             if (source instanceof LivingEntity attacker) {
                 ItemStack weapon = CombatWeapon.of(event.getSource());

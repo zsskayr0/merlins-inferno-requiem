@@ -33,6 +33,9 @@ import dev.zsskayr.merlins_inferno.registry.ModTags;
  * can be added). The chest's table is {@code <entity namespace>:chests/boss/<entity>}; ours simply reference the
  * boss's own entity table, so its loot is defined once. If Lootr is missing, the boss has no such table, or there is no
  * room for a chest, the drops fall as usual - the loot is never lost.
+ * <p>
+ * Only the players who fought the boss may open its chest ({@link BossChestAccess}): with Lootr each of them rolls the loot
+ * for themselves, so letting anyone open it would let a group farm a boss's chances by bringing friends along to open it.
  */
 public class BossRewardChestHandler {
     private static final int SEARCH_RADIUS = 3;
@@ -44,6 +47,12 @@ public class BossRewardChestHandler {
     public interface RewardAnchored {
         @javax.annotation.Nullable
         BlockPos rewardOrigin();
+
+        /** The chest's loot table, or {@code null} for the usual {@code chests/boss/<entity>} (an altar angel has its own). */
+        @javax.annotation.Nullable
+        default ResourceKey<LootTable> rewardChestTable() {
+            return null;
+        }
     }
 
     @SubscribeEvent
@@ -52,15 +61,18 @@ public class BossRewardChestHandler {
         if (!(boss.level() instanceof ServerLevel level) || !boss.getType().is(ModTags.EntityTypes.REWARD_CHEST_BOSSES)) {
             return;
         }
-        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType());
-        ResourceKey<LootTable> table = ResourceKey.create(Registries.LOOT_TABLE,
-                ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "chests/boss/" + id.getPath()));
+        ResourceKey<LootTable> table = boss instanceof RewardAnchored anchored && anchored.rewardChestTable() != null
+                ? anchored.rewardChestTable() : defaultTable(boss);
         if (level.getServer().reloadableRegistries().getLootTable(table) == LootTable.EMPTY) {
             return;
         }
         Optional<Block> lootrChest = LootrCompat.rewardChest();
         if (lootrChest.isEmpty()) {
             return; // no Lootr: the loot drops as usual
+        }
+        java.util.Set<java.util.UUID> participants = BossChestAccess.participants(boss);
+        if (participants.isEmpty()) {
+            return; // nobody fought it, so nobody could open the chest: the drops fall as usual
         }
         BlockPos origin = boss instanceof RewardAnchored anchored ? anchored.rewardOrigin() : boss.blockPosition();
         if (origin == null) {
@@ -77,9 +89,15 @@ public class BossRewardChestHandler {
         }
         level.setBlock(spot, chest, Block.UPDATE_ALL);
         RandomizableContainer.setBlockEntityLootTable(level, level.random, spot, table);
+        BossChestAccess.record(level, spot, participants);
         level.sendParticles(ParticleTypes.END_ROD, spot.getX() + 0.5, spot.getY() + 0.8, spot.getZ() + 0.5, 24, 0.3, 0.3, 0.3, 0.05);
         level.playSound(null, spot, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.8F);
         event.setCanceled(true); // the chest holds the loot now
+    }
+
+    private static ResourceKey<LootTable> defaultTable(LivingEntity boss) {
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType());
+        return ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "chests/boss/" + id.getPath()));
     }
 
     /** The free spot nearest the death (same layer first, then one up/down), or {@code null} if there is none. */

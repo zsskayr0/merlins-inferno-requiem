@@ -30,6 +30,22 @@
           "name": "merlins_inferno:celestial_key_fragment"
         }
       ]
+    },
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "merlins_inferno:mark_of_the_prophet"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "merlins_inferno:config_chance",
+          "key": "prophet_mark_pursuit"
+        }
+      ]
     }
   ],
   "random_sequence": "merlins_inferno:entities/mikhael"

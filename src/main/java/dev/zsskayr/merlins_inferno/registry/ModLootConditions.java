@@ -15,6 +15,8 @@ public final class ModLootConditions {
 
     public static final DeferredHolder<LootItemConditionType, LootItemConditionType> TABLE_MATCHES =
             CONDITIONS.register("loot_table_matches", () -> new LootItemConditionType(LootTableMatchesCondition.CODEC));
+    public static final DeferredHolder<LootItemConditionType, LootItemConditionType> CONFIG_CHANCE =
+            CONDITIONS.register("config_chance", () -> new LootItemConditionType(dev.zsskayr.merlins_inferno.loot.ConfigChanceCondition.CODEC));
 
     private ModLootConditions() {
     }

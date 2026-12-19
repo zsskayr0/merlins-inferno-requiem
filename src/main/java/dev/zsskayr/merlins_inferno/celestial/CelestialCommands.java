@@ -50,6 +50,9 @@ public final class CelestialCommands {
                                 .executes(context -> evaluate(context, IntegerArgumentType.getInteger(context, "days")))))
                 .then(Commands.literal("manifest").then(Commands.argument("player", EntityArgument.player()).executes(CelestialCommands::manifest)))
                 .then(Commands.literal("end").executes(CelestialCommands::end))
+                .then(Commands.literal("defeat")
+                        .then(Commands.literal("gevriel").executes(context -> defeat(context, CelestialStage.GEVRIEL)))
+                        .then(Commands.literal("mikhael").executes(context -> defeat(context, CelestialStage.MIKHAEL))))
                 .then(Commands.literal("reset").executes(CelestialCommands::reset)));
     }
 
@@ -160,6 +163,20 @@ public final class CelestialCommands {
             return 0;
         }
         say(context, angel.getName().getString() + " descended at " + angel.blockPosition().toShortString() + ".");
+        return 1;
+    }
+
+    /** Playtesting aid: records the angel's defeat as if the pursuit had won it (unlocking its halo at the divine altar). */
+    private static int defeat(CommandContext<CommandSourceStack> context, CelestialStage which) {
+        MinecraftServer server = context.getSource().getServer();
+        SinCounterData data = SinCounterData.get(server);
+        if (data.pursuit().hunter().isPresent()) {
+            context.getSource().sendFailure(Component.literal("An angel is already out; /celestial end first."));
+            return 0;
+        }
+        data.pursuit().onDefeated(which);
+        data.changed();
+        say(context, which.name() + " recorded as defeated. Stage now: " + data.pursuit().stage());
         return 1;
     }
 

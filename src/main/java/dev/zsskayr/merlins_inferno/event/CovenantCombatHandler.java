@@ -14,6 +14,8 @@ public class CovenantCombatHandler {
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
         Entity attacker = event.getSource().getEntity();
         if (attacker == null || attacker == event.getEntity()) return;
+        // The Smite echoes blows that already carried the Covenant, both ways: it is not counted twice.
+        if (dev.zsskayr.merlins_inferno.mark.prophet.ProphetMark.isSmite(event.getSource())) return;
         float amount = event.getAmount();
 
         if (attacker instanceof Player player) {

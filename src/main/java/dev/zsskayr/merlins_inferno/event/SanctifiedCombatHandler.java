@@ -39,18 +39,25 @@ public final class SanctifiedCombatHandler {
             return;
         }
 
+        if (dev.zsskayr.merlins_inferno.mark.prophet.ProphetMark.isSmite(event.getSource())) {
+            return; // the Smite echoes blows that already carried the bonus
+        }
+        // A Prophet's Sanctified is their Fervor: the bonus reads the Fervor itself, so neither milk nor another source moves it.
+        boolean prophet = attacker instanceof net.minecraft.world.entity.player.Player player && dev.zsskayr.merlins_inferno.mark.prophet.ProphetMark.bears(player);
         MobEffectInstance sanctified = attacker.getEffect(ModEffects.SANCTIFIED);
+        int level = prophet ? dev.zsskayr.merlins_inferno.mark.prophet.ProphetMark.fervorLevel((net.minecraft.world.entity.player.Player) attacker)
+                : sanctified == null ? 0 : sanctified.getAmplifier() + 1;
+        if (level > 0 && event.getEntity().getType().is(EntityTypeTags.UNDEAD)) {
+            event.setAmount(event.getAmount() * (1.0F + UNDEAD_BONUS_PER_LEVEL * level));
+        }
         if (sanctified == null) {
             return;
         }
 
-        if (event.getEntity().getType().is(EntityTypeTags.UNDEAD)) {
-            int level = sanctified.getAmplifier() + 1;
-            event.setAmount(event.getAmount() * (1.0F + UNDEAD_BONUS_PER_LEVEL * level));
-        }
-
         // Melee only: a projectile/indirect hit has a direct entity different from the causing one.
-        if (event.getSource().getDirectEntity() == sourceEntity) {
+        // A Prophet's Sanctified is their Fervor: their blows consecrate one level at a time instead (ProphetHandler).
+        if (event.getSource().getDirectEntity() == sourceEntity
+                && !dev.zsskayr.merlins_inferno.mark.prophet.ProphetMark.bears(attacker)) {
             event.getEntity().addEffect(new MobEffectInstance(sanctified));
         }
     }

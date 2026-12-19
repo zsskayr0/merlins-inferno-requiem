@@ -195,11 +195,13 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.FALLEN_WINGS.get());
                         output.accept(ModItems.GRACIOUS_HALO.get());
                         output.accept(ModItems.VIRTUE_ALTAR_ITEM.get());
+                        output.accept(ModItems.DIVINE_ALTAR_ITEM.get());
                         output.accept(ModItems.SACRED_PRIEST_SPAWN_EGG.get());
                         output.accept(ModItems.ANDRAS_SPAWN_EGG.get());
                         output.accept(ModItems.OSTARA_SPAWN_EGG.get());
                         output.accept(ModItems.HOLLOW_RELIC.get());
                         output.accept(ModItems.MARK_OF_THE_DAMNED.get());
+                        output.accept(ModItems.MARK_OF_THE_PROPHET.get());
                         output.accept(ModItems.SCROLL_OF_SPLITTER.get());
                         output.accept(ModItems.SCROLL_OF_FORSAKEN_OATH.get());
                         output.accept(ModItems.INFERNAL_COVENANT_STONE_ITEM.get());

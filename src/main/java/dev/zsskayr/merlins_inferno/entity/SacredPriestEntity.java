@@ -199,7 +199,16 @@ public class SacredPriestEntity extends PathfinderMob implements GeoEntity, Chur
         // Retaliation only, like his flock.
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, SacredCultistEntity.class));
         this.targetSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                living -> this.starGuardian));
+                living -> this.starGuardian && !(living instanceof Player player && dev.zsskayr.merlins_inferno.mark.prophet.ProphetMark.bears(player))));
+    }
+
+    /**
+     * Whether this Priest still keeps his church's Sacred Altar asleep - the altar waits for his death. Read before
+     * {@link #die} wakes it, so a Prophet who kills him for the road is not silenced.
+     */
+    public boolean guardsSleepingAltar() {
+        return this.altarPos != null && this.level() instanceof ServerLevel serverLevel
+                && serverLevel.getBlockEntity(this.altarPos) instanceof SacredAltarBlockEntity altar && altar.isPriestPending();
     }
 
     @Override

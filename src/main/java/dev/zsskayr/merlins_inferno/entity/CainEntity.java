@@ -5,6 +5,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -28,6 +29,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -46,6 +49,7 @@ import net.minecraft.world.phys.AABB;
 
 import javax.annotation.Nullable;
 
+import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.attachment.ProgressionHelper;
 import dev.zsskayr.merlins_inferno.entity.cain.CainMotion;
 import dev.zsskayr.merlins_inferno.registry.ModItems;
@@ -54,7 +58,7 @@ import dev.zsskayr.merlins_inferno.registry.ModItems;
  * Cain, the First Immortal - a Circle 2 boss of the Infernal route, brought over from the original Merlin's Oblivion.
  * He walks Oblivion carrying the last, fully awakened {@code Dark Coven}.
  * <ul>
- *     <li><b>Stats (from the original):</b> 800 health, 20 armor, 30 damage; fire-immune, undead; immune to drowning,
+ *     <li><b>Stats:</b> 800 health, 20 armor, 11.55 damage with Dark Coven VII; fire-immune, undead; immune to drowning,
  *     explosions and the Wither itself.</li>
  *     <li><b>Withering blows:</b> every blow he lands withers its target for a few seconds.</li>
  *     <li><b>Demonic Pact:</b> below half health he invokes the same pact as his sword every {@link #PACT_INTERVAL}
@@ -70,6 +74,12 @@ public class CainEntity extends Monster {
     public static final double ATTACK_DAMAGE = 30.0;
     public static final double ARMOR = 20.0;
     public static final double MOVEMENT_SPEED = 0.28;
+
+    // 15% of the equipped attack (30 + 47) gives 2.31 HP per hit through full Ebony on Normal.
+    public static final double MELEE_DAMAGE_SCALE = 0.15;
+    private static final AttributeModifier MELEE_BALANCE = new AttributeModifier(
+            ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "cain_melee"),
+            MELEE_DAMAGE_SCALE - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     private static final int WITHER_DURATION = 100;
     /** Ticks between two pacts once he is below half health. */
@@ -208,7 +218,16 @@ public class CainEntity extends Monster {
     @Override
     public boolean doHurtTarget(Entity target) {
         if (!level().isClientSide) level().broadcastEntityEvent(this, STRIKE);
-        boolean hit = super.doHurtTarget(target);
+        // Apply only to Cain's own swing, including already-spawned bosses. Never edit the sword stack.
+        AttributeInstance attack = getAttribute(Attributes.ATTACK_DAMAGE);
+        boolean adjust = attack != null && !attack.hasModifier(MELEE_BALANCE.id());
+        if (adjust) attack.addTransientModifier(MELEE_BALANCE);
+        boolean hit;
+        try {
+            hit = super.doHurtTarget(target);
+        } finally {
+            if (adjust) attack.removeModifier(MELEE_BALANCE.id());
+        }
         if (hit && target instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(MobEffects.WITHER, WITHER_DURATION, 0), this);
         }
@@ -246,7 +265,6 @@ public class CainEntity extends Monster {
             this.pactTimer = 0;
             this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, PACT_DURATION, 1));
             this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, PACT_DURATION, 1));
-            // The same invoking the players see, and the same aura while it lasts.
             dev.zsskayr.merlins_inferno.effect.DemonicPactAura.burst(serverLevel, this, dev.zsskayr.merlins_inferno.item.DarkCovenItem.MAX_STAGE);
             this.pactLeft = PACT_DURATION;
             entityData.set(PACT_START, serverLevel.getGameTime());
@@ -259,15 +277,13 @@ public class CainEntity extends Monster {
         }
     }
 
-    /** The old Cain trailed ash and flame behind him. */
+    /** A light trail of ash. */
     @Override
     public void aiStep() {
         super.aiStep();
         if (this.level().isClientSide) {
-            for (int i = 0; i < 2; i++) {
-                this.level().addParticle(i == 0 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.ASH,
-                        this.getRandomX(0.6), this.getRandomY(), this.getRandomZ(0.6), 0.0, 0.02, 0.0);
-            }
+            this.level().addParticle(ParticleTypes.ASH,
+                    this.getRandomX(0.6), this.getRandomY(), this.getRandomZ(0.6), 0.0, 0.02, 0.0);
         }
     }
 

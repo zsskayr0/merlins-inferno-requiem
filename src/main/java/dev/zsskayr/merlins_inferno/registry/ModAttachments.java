@@ -150,6 +150,12 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> CELESTIAL_WOKE_AT =
             ATTACHMENT_TYPES.register("celestial_woke_at", () -> AttachmentType.builder(() -> Long.MIN_VALUE).build());
 
+    /** The players who hurt a boss of the reward_chest_bosses tag: only they may open its reward chest (see event.BossChestAccess). Saved with the boss. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<java.util.Set<java.util.UUID>>> BOSS_PARTICIPANTS =
+            ATTACHMENT_TYPES.register("boss_participants", () -> AttachmentType.<java.util.Set<java.util.UUID>>builder(() -> new java.util.HashSet<>())
+                    .serialize(net.minecraft.core.UUIDUtil.STRING_CODEC.listOf()
+                            .<java.util.Set<java.util.UUID>>xmap(java.util.HashSet::new, java.util.ArrayList::new)).build());
+
     public static void register(IEventBus modEventBus) {
         ATTACHMENT_TYPES.register(modEventBus);
     }

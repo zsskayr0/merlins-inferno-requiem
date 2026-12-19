@@ -1,12 +1,24 @@
 package dev.zsskayr.merlins_inferno.client.cain;
 
 import dev.zsskayr.merlins_inferno.entity.cain.CainMotion;
+import org.joml.Matrix4f;
 
 /** Evaluates a fresh pose for each render. The renderer and rig are shared by all Cains. */
 final class CainPose {
     private final CainRig rig;
     private final int head, socket, root;
     private final float[] lowered;
+
+    /** Center the grip at pixel (6,30) of the 36px sprite, align the tip with -Z,
+     * then roll the cutting edge half a turn around the blade, not around the wrist. */
+    static Matrix4f darkCovenTransform() {
+        return new Matrix4f()
+                .rotateZ((float)Math.PI)
+                .rotateY((float)(Math.PI / 2))
+                .rotateZ((float)(-Math.PI / 4))
+                .scale(1.5F, 1.5F, 2F / 3)
+                .translate(1F / 3, 1F / 3, 0);
+    }
 
     CainPose(CainRig rig) {
         this.rig = rig;

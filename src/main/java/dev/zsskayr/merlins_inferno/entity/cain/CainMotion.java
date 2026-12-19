@@ -5,9 +5,10 @@ public final class CainMotion {
     public static final int LEAD = 6;
     public static final int PACT_TICKS = 160;
     private static final int NEVER = -100000;
-    // One complete stride in model pixels, divided by 16 pixels/block at 1.2x scale.
-    private static final double WALK = 28.88251395 * 1.2 / 16;
-    private static final double RUN = 38.99139383 * 1.2 / 16;
+    public static final float MODEL_SCALE = 1.32F;
+    // One complete stride in model pixels, converted to blocks at the rendered scale.
+    private static final double WALK = 28.88251395 * MODEL_SCALE / 16;
+    private static final double RUN = 38.99139383 * MODEL_SCALE / 16;
     private static final double FAST = RUN * 1.4 * 1.4 * .5 / .6;
 
     private int windup = NEVER, impact = NEVER, stanceChange = NEVER, release = NEVER;

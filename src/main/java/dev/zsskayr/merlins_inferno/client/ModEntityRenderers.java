@@ -74,6 +74,8 @@ public final class ModEntityRenderers {
         event.registerBlockEntityRenderer(ModBlockEntityTypes.PANDORA_BOX.get(), context -> new PandoraBoxRenderer());
         event.registerBlockEntityRenderer(ModBlockEntityTypes.SACRED_ALTAR.get(), context -> new CelestialAltarRenderer<>("celestial_altar"));
         event.registerBlockEntityRenderer(ModBlockEntityTypes.VIRTUE_ALTAR.get(), context -> new CelestialAltarRenderer<>("virtue_altar"));
+        // placeholder look: the church altar's own texture (the cracked, dimmed art is still to be made)
+        event.registerBlockEntityRenderer(ModBlockEntityTypes.DIVINE_ALTAR.get(), context -> new DivineAltarRenderer(context, "celestial_altar"));
         event.registerBlockEntityRenderer(ModBlockEntityTypes.GREAT_DOOR.get(), context -> new GreatDoorRenderer());
     }
 

@@ -29,10 +29,13 @@ public final class ModBlockEntityTypes {
             () -> BlockEntityType.Builder.of(SacredAltarBlockEntity::new, ModBlocks.SACRED_ALTAR.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SacredAltarPartBlockEntity>> SACRED_ALTAR_PART = BLOCK_ENTITY_TYPES.register("sacred_altar_part",
-            () -> BlockEntityType.Builder.of(SacredAltarPartBlockEntity::new, ModBlocks.SACRED_ALTAR_PART.get(), ModBlocks.VIRTUE_ALTAR_PART.get()).build(null));
+            () -> BlockEntityType.Builder.of(SacredAltarPartBlockEntity::new, ModBlocks.SACRED_ALTAR_PART.get(), ModBlocks.VIRTUE_ALTAR_PART.get(),
+                    ModBlocks.DIVINE_ALTAR_PART.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VirtueAltarBlockEntity>> VIRTUE_ALTAR = BLOCK_ENTITY_TYPES.register("virtue_altar",
             () -> BlockEntityType.Builder.of(VirtueAltarBlockEntity::new, ModBlocks.VIRTUE_ALTAR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.zsskayr.merlins_inferno.blockentity.DivineAltarBlockEntity>> DIVINE_ALTAR = BLOCK_ENTITY_TYPES.register("divine_altar",
+            () -> BlockEntityType.Builder.of(dev.zsskayr.merlins_inferno.blockentity.DivineAltarBlockEntity::new, ModBlocks.DIVINE_ALTAR.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingRackBlockEntity>> DRYING_RACK = BLOCK_ENTITY_TYPES.register("drying_rack",
             () -> BlockEntityType.Builder.of(DryingRackBlockEntity::new, ModBlocks.DRYING_RACK.get()).build(null));

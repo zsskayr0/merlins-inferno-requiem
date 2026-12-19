@@ -1370,5 +1370,19 @@
   "message.merlins_inferno.celestial.gevriel.fallen": "O Mensageiro caiu. Os céus permanecem em silêncio.",
   "message.merlins_inferno.celestial.mikhael.descended": "Mîkha'el, o Sem Resposta, desceu.",
   "message.merlins_inferno.celestial.mikhael.fallen": "Suas preces não serão mais atendidas.",
-  "message.merlins_inferno.celestial.rewards_recovered": "O que os céus deixaram para trás encontrou o caminho até você."
+  "message.merlins_inferno.celestial.rewards_recovered": "O que os céus deixaram para trás encontrou o caminho até você.",
+  "item.merlins_inferno.mark_of_the_prophet": "Marca do Profeta",
+  "key.merlins_inferno.divine_smite": "Castigo Divino",
+  "death.attack.merlins_inferno.divine_smite": "%1$s foi fulminado do alto",
+  "death.attack.merlins_inferno.divine_smite.player": "%1$s foi fulminado pelo juízo que %2$s invocou",
+  "message.merlins_inferno.prophet.silenced": "El se cala.",
+  "block.merlins_inferno.divine_altar": "Altar Divino",
+  "message.merlins_inferno.divine_altar.hint": "Uma auréola pode chamar seu anjo de volta.",
+  "message.merlins_inferno.divine_altar.unheard": "Este anjo ainda não caiu neste mundo.",
+  "message.merlins_inferno.divine_altar.busy": "O altar já está chamando.",
+  "message.merlins_inferno.divine_altar.cooldown": "O altar repousa. (%s min)",
+  "message.merlins_inferno.divine_altar.offering": "O altar pede %s × %s.",
+  "message.merlins_inferno.divine_altar.no_room": "O altar precisa de espaço livre ao redor.",
+  "message.merlins_inferno.divine_altar.invoked": "A auréola se ergue.",
+  "message.merlins_inferno.boss_chest.not_participant": "Você não lutou por isso."
 }

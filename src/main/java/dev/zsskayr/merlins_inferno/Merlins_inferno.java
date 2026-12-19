@@ -75,8 +75,11 @@ public class Merlins_inferno {
         dev.zsskayr.merlins_inferno.registry.ModPotions.register(modEventBus);
         dev.zsskayr.merlins_inferno.registry.ModDataComponents.register(modEventBus);
         ModAttachments.register(modEventBus);
+        dev.zsskayr.merlins_inferno.mark.prophet.ProphetAttachments.register(modEventBus);
+        modEventBus.addListener(dev.zsskayr.merlins_inferno.mark.prophet.ProphetConfig::onConfig);
         dev.zsskayr.merlins_inferno.registry.ModLootModifiers.register(modEventBus);
         dev.zsskayr.merlins_inferno.registry.ModLootConditions.register(modEventBus);
+        dev.zsskayr.merlins_inferno.registry.ModLootEntries.register(modEventBus);
         ModRecipeTypes.register(modEventBus);
         ModRecipeSerializers.register(modEventBus);
         dev.zsskayr.merlins_inferno.registry.SporebloomFlora.register();
@@ -143,11 +146,14 @@ public class Merlins_inferno {
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.OstaraSpawnHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.CinderSpawnHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.EdenweedHandler());
+        NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.mark.prophet.ProphetHandler());
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, dev.zsskayr.merlins_inferno.forge.ForgeClientConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, dev.zsskayr.merlins_inferno.client.MountHudConfig.SPEC,
                 dev.zsskayr.merlins_inferno.client.MountHudConfig.FILE);
+        modContainer.registerConfig(ModConfig.Type.COMMON, dev.zsskayr.merlins_inferno.mark.prophet.ProphetConfig.SPEC,
+                dev.zsskayr.merlins_inferno.mark.prophet.ProphetConfig.FILE);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

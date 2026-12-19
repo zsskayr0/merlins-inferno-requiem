@@ -207,6 +207,11 @@
     {
       "type": "minecraft:single",
       "resource": "merlins_inferno:block/quicksilt_overlay"
+    },
+    {
+      "type": "minecraft:directory",
+      "source": "block/cement/wear",
+      "prefix": "block/cement/wear/"
     }
   ]
 }
