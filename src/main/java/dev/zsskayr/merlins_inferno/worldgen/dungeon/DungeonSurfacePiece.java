@@ -249,7 +249,9 @@ public class DungeonSurfacePiece extends TemplateStructurePiece {
         if (t >= 1) {
             return;
         }
-        int g = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
+        // worldgen chunks carry the _WG heightmaps; a piece laid in a live level (the spawn Covenant shrine) has only the final ones
+        Heightmap.Types surface = level instanceof net.minecraft.server.level.ServerLevel ? Heightmap.Types.WORLD_SURFACE : Heightmap.Types.WORLD_SURFACE_WG;
+        int g = level.getHeight(surface, x, z) - 1;
         while (g > surfaceY - 2 * BLEND && !ground(level.getBlockState(m.set(x, g, z)))) {
             g--;
         }
