@@ -23,6 +23,11 @@ public class Config {
     public static volatile int monaziteDepositAttempts = 4;
     public static volatile int monaziteDepositSize = 18;
 
+    private static final ModConfigSpec.DoubleValue TARMAC_WEAR_CHANCE = BUILDER
+            .comment("Chance that a random tick moves a block of tarmac one stage on (worn, cracked, potholed), before the patchy pace of the road scales it by 0.25 to 1.75. At the default random tick speed a block is ticked about once a minute, so 0.04 is about half an hour a stage; 0 stops all wear.")
+            .defineInRange("tarmacWearChance", 0.04, 0.0, 1.0);
+    public static volatile double tarmacWearChance = 0.04;
+
     // --- Sin Counter and celestial pursuit (Gevri'el, Mîkha'el): see celestial.CelestialPursuit. All values are provisional. ---
     static {
         BUILDER.comment("The Sin Counter (world-wide, from Circle II on): killing the faithful of El wakes the celestial pursuit.")
@@ -85,6 +90,7 @@ public class Config {
         if (event.getConfig().getSpec() != SPEC) return;
         monaziteDepositAttempts = MONAZITE_ATTEMPTS.get();
         monaziteDepositSize = MONAZITE_SIZE.get();
+        tarmacWearChance = TARMAC_WEAR_CHANCE.get();
         celestialPursuit = new dev.zsskayr.merlins_inferno.celestial.PursuitSettings(SIN_THRESHOLD.get(),
                 dev.zsskayr.merlins_inferno.celestial.PursuitSettings.parseWeights(SIN_WEIGHTS.get()), DEFAULT_SIN_WEIGHT.get(),
                 CHANCE_CURVE.get().stream().map(Number::doubleValue).toList(), CHANCE_STEP.get(), CHANCE_MAX.get(),
