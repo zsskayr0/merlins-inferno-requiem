@@ -174,6 +174,7 @@ public final class OblivionChunkGenerator extends NoiseBasedChunkGenerator {
                 }
             }
         }
+        OblivionRoadRuins.place(chunk, floor, surface);
     }
 
     /** Blocks into the rock (positive) or out in the open (negative), straight up or down. */
