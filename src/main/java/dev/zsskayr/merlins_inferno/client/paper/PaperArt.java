@@ -18,7 +18,8 @@ public class PaperArt {
     public static final ResourceLocation ROMAN = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "fell_rm");
     public static final ResourceLocation ITALIC = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "fell_it");
     /** The face stands high in its line; let down this share of its size, a text's y is the top of its capitals. */
-    private static final float SINK = .16F;
+    /** How far the Fell fonts sit below their line, in parts of their size. */
+    public static final float SINK = .16F;
     public final GuiGraphics g;
     public final Font font;
     public final double mx, my;

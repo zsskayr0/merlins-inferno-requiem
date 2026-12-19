@@ -5,6 +5,9 @@ import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.covenant.CovenantRules;
 import static dev.zsskayr.merlins_inferno.client.paper.PaperArt.*;
 
+import dev.zsskayr.merlins_inferno.client.LoreFragmentScreen;
+import dev.zsskayr.merlins_inferno.grimmorium.LoreReading;
+import net.minecraft.world.item.ItemStack;
 import dev.zsskayr.merlins_inferno.client.paper.Paper;
 import dev.zsskayr.merlins_inferno.client.paper.PaperArt;
 import dev.zsskayr.merlins_inferno.client.paper.PaperMotion;
@@ -45,6 +48,8 @@ public final class GrimmoriumScreen extends Screen {
     private static final int TAB_Y = 80, TAB_STEP = 25, TAB_H = 21;
     /** How many chapters hang from the left edge; the rest hang from the right. */
     private static final int ON_LEFT = 4;
+    /** The Lore chapter, and the height of each fragment in its list. */
+    private static final int LORE = 5, LORE_STEP = 22;
     /** Asks for a fresh sheet this often, in ticks, while open. */
     private static final int REFRESH_TICKS = 40;
     private static final String[] CHAPTERS = {"Self", "Circles", "Roads", "Bestiary", "Codex", "Lore", "Primer"};
@@ -65,6 +70,8 @@ public final class GrimmoriumScreen extends Screen {
     private final float[] tabs = new float[CHAPTERS.length];
     private int page, next;
     private String tip;
+    /** The fragment under the pointer in the Lore chapter, opened by a click. */
+    private ItemStack reading;
     /** The reader's name and the Mark's, read once. */
     private final String reader;
     private String markName = "";
@@ -158,7 +165,9 @@ public final class GrimmoriumScreen extends Screen {
         g.pose().scale(scale, scale, 1);
         tabs(left);
         PaperPiece.SHEET.draw(g, 0, 0, 0, 1);
+        reading = null;
         if (page == 0) self(left);
+        else if (page == LORE) lore(left);
         else chapter(left);
         g.pose().popPose();
 
@@ -256,14 +265,16 @@ public final class GrimmoriumScreen extends Screen {
             return y + 10 * a.lines("No oath can be sworn before the Second Circle.", IN, y, OUT - IN, MUTED) + 9;
         }
         if (!sheet.sworn()) {
-            a.text("Unsworn", IN, y, 13, INK, false, 100);
+            a.icon(emblem("none"), IN + 7, y + 6, 16, MUTED);
+            a.text("Unsworn", IN + 18, y, 13, INK, false, 82);
             a.right("Covenant", OUT, y + 3, 10, MUTED, true, 48);
             y += 15;
             return y + 10 * a.lines("Covenant Stones keep the three oaths. One may be sworn.", IN, y, OUT - IN, MUTED) + 9;
         }
         String road = road(sheet.covenant());
         int share = Math.round(sheet.strength() * 100);
-        a.text(road, IN, y, 13, RED, false, 84);
+        a.icon(emblem(sheet.covenant()), IN + 7, y + 6, 16, RED);
+        a.text(road, IN + 18, y, 13, RED, false, 70);
         a.right("Covenant", OUT, y + 3, 10, MUTED, true, 48);
         y += 16;
         String others = switch (sheet.covenant()) {
@@ -282,6 +293,11 @@ public final class GrimmoriumScreen extends Screen {
         }
         if (a.over(IN, top - 16, OUT - IN, y - top + 16)) tip = "A Scroll of Forsaken Oath breaks it";
         return y + 6;
+    }
+
+    /** The Covenant session's 16px silhouette for a road, or for none; drawn tinted. */
+    private static ResourceLocation emblem(String id) {
+        return ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "textures/gui/covenant/emblem_" + id + ".png");
     }
 
     private static String road(String id) {
@@ -442,6 +458,34 @@ public final class GrimmoriumScreen extends Screen {
 
     // ---- the chapters still to be bound
 
+    // ---- VI. Lore: the fragments read so far, in the order read; one opens over the book
+
+    private void lore(PaperArt a) {
+        int center = PAGE_W / 2;
+        a.centered(CHAPTERS[LORE], center, 14, 17, INK, false, 200);
+        a.centered("Chapter " + NUMERALS[LORE], center, 31, 11, MUTED, true, 160);
+        a.rule(IN, 44, PAGE_W - 2 * IN, 0xff8f7a64);
+        var player = Minecraft.getInstance().player;
+        var read = player == null ? java.util.List.<String>of() : LoreReading.read(player);
+        if (read.isEmpty()) {
+            a.centered("No fragment has been read.", center, 150, 11, MUTED, true, 200);
+            return;
+        }
+        a.text("Fragments", IN, BODY, 13, INK, false, 100);
+        a.right(read.size() == 1 ? "1 read" : read.size() + " read", PAGE_W - IN, BODY + 3, 10, MUTED, true, 60);
+        int rows = (PAGE_H - 30 - (BODY + 22)) / LORE_STEP;
+        for (int i = 0; i < read.size() && i < 2 * rows; i++) {
+            var key = ResourceLocation.tryParse(read.get(i));
+            if (key == null || !BuiltInRegistries.ITEM.containsKey(key)) continue;
+            var stack = new ItemStack(BuiltInRegistries.ITEM.get(key));
+            int x = IN + (i / rows) * HALF, y = BODY + 22 + (i % rows) * LORE_STEP;
+            boolean over = a.over(x, y - 2, OUT - IN, LORE_STEP - 2);
+            if (over) reading = stack;
+            a.g.renderItem(stack, x, y - 1);
+            a.text(stack.getHoverName().getString(), x + 21, y + 2, 12, over ? RED : INK, false, OUT - IN - 21);
+        }
+    }
+
     private void chapter(PaperArt a) {
         int center = PAGE_W / 2;
         a.centered(CHAPTERS[page], center, 14, 17, INK, false, 200);
@@ -460,6 +504,10 @@ public final class GrimmoriumScreen extends Screen {
 
     @Override public boolean mouseClicked(double x, double y, int button) {
         if (closing != 0) return true;
+        if (reading != null && button == 0 && page == LORE) {
+            LoreFragmentScreen.open(reading, this);
+            return true;
+        }
         int tab = tab(art(null, leftX, x, y));
         if (tab >= 0 && button == 0) {
             navigate(tab);

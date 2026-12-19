@@ -60,6 +60,36 @@ public enum PaperPiece {
         RenderSystem.setShaderColor(1, 1, 1, 1);
     }
 
+    /** How much of a sheet's top and bottom stay whole when it is made shorter or taller: the corner flourishes. */
+    private static final int CAP = 72;
+
+    /**
+     * A single-frame piece at its own width but any height: its top and bottom whole, and as much of its plain middle as
+     * the height leaves room for, repeated when it runs taller than the piece.
+     */
+    public void drawTall(GuiGraphics g, int x, int y, int h, float opacity) { drawTall(g, x, y, h, 1, opacity); }
+
+    /** The same, its colours darkened by a share (1 leaves them), as the sheet lying under another. */
+    public void drawTall(GuiGraphics g, int x, int y, int h, float light, float opacity) {
+        if (opacity <= .01F || h <= 0) return;
+        if (!present()) {
+            fallback(g, x, y, width, h, 0, opacity);
+            if (light < 1) g.fill(x, y, x + width, y + h, Math.round(255 * opacity * (1 - light)) << 24);
+            return;
+        }
+        int cap = Math.min(CAP, h / 2), middle = height - 2 * CAP;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(light, light * .97F, light * .93F, opacity);
+        g.blit(texture, x, y, 0, 0, width, cap, width, height);
+        for (int at = cap; at < h - cap; at += middle) {
+            int rows = Math.min(middle, h - cap - at);
+            g.blit(texture, x, y + at, 0, CAP, width, rows, width, height);
+        }
+        g.blit(texture, x, y + h - cap, 0, height - cap, width, cap, width, height);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
     private void fallback(GuiGraphics g, int x, int y, int w, int h, int frame, float opacity) {
         int alpha = Math.round(255 * opacity) << 24;
         switch (this) {
