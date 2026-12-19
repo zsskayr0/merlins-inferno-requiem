@@ -35,6 +35,19 @@ public enum Paper {
 
     public void draw(GuiGraphics g, int x, int y, float opacity) { draw(g, x, y, 0, width, opacity); }
 
+    /** The whole piece with its colours darkened by a share (1 leaves them), as a sheet lying under another. */
+    public void drawLit(GuiGraphics g, int x, int y, float light) {
+        if (!PaperTextures.present(texture) || light >= 1) {
+            draw(g, x, y, 1);
+            if (light < 1) g.fill(x, y, x + width, y + height, Math.round(255 * (1 - light)) << 24);
+            return;
+        }
+        RenderSystem.enableBlend();
+        RenderSystem.setShaderColor(light, light * .97F, light * .93F, 1);
+        g.blit(texture, x, y, 0, 0, width, height, width, height);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
     /** A vertical strip of the piece, from one column up to another, in its usual place. */
     public void draw(GuiGraphics g, int x, int y, int from, int to, float opacity) {
         if (to <= from || opacity <= .01F) return;

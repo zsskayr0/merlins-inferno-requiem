@@ -1,5 +1,6 @@
 package dev.zsskayr.merlins_inferno.client.grimmorium;
 
+import com.mojang.math.Axis;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.covenant.CovenantRules;
@@ -9,6 +10,8 @@ import static dev.zsskayr.merlins_inferno.client.paper.PaperArt.*;
 
 import dev.zsskayr.merlins_inferno.client.LoreFragmentScreen;
 import dev.zsskayr.merlins_inferno.grimmorium.LoreReading;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.world.item.ItemStack;
 import dev.zsskayr.merlins_inferno.client.paper.Paper;
 import dev.zsskayr.merlins_inferno.client.paper.PaperArt;
@@ -42,8 +45,10 @@ public final class GrimmoriumScreen extends Screen {
     private static final int IN = 13, OUT = 139, HALF = 144, COLUMN = (IN + OUT) / 2;
     /** Where the two columns begin, under the heading that spans the sheet. */
     private static final int BODY = 54;
-    private static final float SHEETS_AT = 120, SHEET_MS = 420, TAGS_AT = 540, TAG_MS = 220, CLOSE_MS = 200,
-            AWAY_MS = 150, BACK_MS = 260, DIM_MS = 300;
+    /** The sheets rise together, then are squared up; on closing they are gathered into one pile, then dropped. */
+    private static final float SHEETS_AT = 120, SHEET_MS = 460, SETTLE_AT = 430, SETTLE_MS = 300, GATHER_MS = 200, FALL_MS = 260;
+    private static final float TAGS_AT = 760, TAG_MS = 320, CLOSE_MS = GATHER_MS + FALL_MS,
+            TURN_MS = 640, AWAY_MS = TURN_MS / 2, DIM_MS = 300;
     /** The stamp comes down once the sheets have settled, one frame every so often. */
     private static final float STAMP_AT = 900, STAMP_FRAME_MS = 55;
     private static final int CREAM = 0xfff3e6c8;
@@ -67,10 +72,13 @@ public final class GrimmoriumScreen extends Screen {
     private final boolean stamping;
     private final long opened = Util.getMillis();
     private long turned, closing, lastFrame;
+    private boolean rustled;
     private int ticks;
     private float scale, leftX, topY;
     private final float[] tabs = new float[CHAPTERS.length];
-    private int page, next;
+    private int page, next, from;
+    /** The side the chapter turned to is drawn out from: -1 left, 1 right, by where its bookmark is. */
+    private int side = -1;
     private String tip;
     /** The fragment under the pointer in the Lore chapter, opened by a click. */
     private ItemStack reading;
@@ -102,7 +110,16 @@ public final class GrimmoriumScreen extends Screen {
 
     @Override public boolean isPauseScreen() { return false; }
 
+    /** A sound of the sheets being handled, as a book's page is turned, a little lower when they are put away. */
+    private static void rustle(float pitch) {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, pitch, 0.9F));
+    }
+
     @Override public void tick() {
+        if (!rustled) {
+            rustled = true;
+            rustle(1.0F);
+        }
         if (closing != 0 && Util.getMillis() - closing >= CLOSE_MS) {
             super.onClose();
             return;
@@ -111,6 +128,7 @@ public final class GrimmoriumScreen extends Screen {
     }
 
     @Override public void onClose() {
+        if (closing == 0) rustle(0.8F);
         if (PaperMotion.weight() == 0) super.onClose();
         else if (closing == 0) closing = Util.getMillis();
     }
@@ -119,17 +137,58 @@ public final class GrimmoriumScreen extends Screen {
 
     private float since(float at, float span) { return PaperMotion.since(Util.getMillis(), opened, at, span); }
 
-    private float away(float delay) {
-        float leaving = closing == 0 ? 0 : PaperMotion.unit((Util.getMillis() - closing) / CLOSE_MS);
-        return Math.max(1 - PaperMotion.out(since(SHEETS_AT + delay, SHEET_MS)), leaving * leaving);
+    /** How far the closing sheets have been gathered together, 0 to 1. */
+    private float gathered() {
+        return closing == 0 ? 0 : PaperMotion.out(PaperMotion.unit((Util.getMillis() - closing) / GATHER_MS));
     }
 
-    private float turning(float delay) {
+    /** How far the gathered pile has dropped out of sight, 0 to 1. */
+    private float fallen() {
+        if (closing == 0) return 0;
+        float t = PaperMotion.unit((Util.getMillis() - closing - GATHER_MS) / FALL_MS);
+        return t * t;
+    }
+
+    /** Places a sheet: moved by (dx, dy) on screen and turned by {@code degrees} about its middle. */
+    private void place(GuiGraphics g, float dx, float dy, float degrees) {
+        g.pose().translate(leftX + dx, topY + dy, 0);
+        g.pose().scale(scale, scale, 1);
+        g.pose().translate(PAGE_W / 2F, PAGE_H / 2F, 0);
+        g.pose().mulPose(Axis.ZP.rotationDegrees(degrees));
+        g.pose().translate(-PAGE_W / 2F, -PAGE_H / 2F, 0);
+    }
+
+    /** How much darker the sheet beneath is, in place of a darker paper. */
+    private static final float BENEATH = .8F;
+
+    /**
+     * Draws one of the two sheets, both the same paper: {@code k} is where it lies between on top (0) and beneath (1),
+     * which also sets how dark it is; {@code arc} draws it out sideways, in sheet widths, turned by {@code degrees}.
+     * It is written with {@code chapter}, or left bare when that is -1.
+     */
+    private void sheet(GuiGraphics g, float k, float arc, float degrees, int chapter, PaperArt a, float askew, float gather, float lift) {
+        float dx = Mth.lerp(k, 11 * askew, -14 * askew + 6 * gather - 4), dy = Mth.lerp(k, 9 * askew, 3 * gather + 3);
+        float turn = Mth.lerp(k, 2.4F * askew + 0.8F * gather, -3.2F * askew - 1.4F * gather - 2.2F);
+        g.pose().pushPose();
+        place(g, dx * scale + arc * PAGE_W * .34F * scale, lift + dy * scale + Math.abs(arc) * 6 * scale, turn + degrees);
+        PaperPiece.SHEET.drawTall(g, 0, 0, PAGE_H, Mth.lerp(k, 1, BENEATH), 1);
+        if (chapter >= 0) {
+            int shown = page;
+            page = chapter;
+            if (page == 0) self(a);
+            else if (page == LORE) lore(a);
+            else chapter(a);
+            page = shown;
+        }
+        g.pose().popPose();
+    }
+
+    /** How far a page turn has gone, 0 to 1, or -1 when none is under way. */
+    private float turning() {
         float weight = PaperMotion.weight();
-        if (turned == 0 || weight == 0) return 0;
-        float t = (Util.getMillis() - turned) / weight - delay;
-        return t < AWAY_MS ? (float) Math.pow(Math.max(0, t) / AWAY_MS, 2)
-                : 1 - PaperMotion.out(PaperMotion.unit((t - AWAY_MS) / BACK_MS));
+        if (turned == 0 || weight == 0) return -1;
+        float t = (Util.getMillis() - turned) / (TURN_MS * weight);
+        return t >= 1 ? -1 : Math.max(0, t);
     }
 
     // ---- drawing
@@ -147,7 +206,8 @@ public final class GrimmoriumScreen extends Screen {
         var left = art(g, leftX, x, y);
         for (int i = 0; i < tabs.length; i++) {
             int length = page == i ? 84 : tab(left) == i ? 44 : 38;
-            float shown = PaperMotion.out(since(TAGS_AT + 40 * i, TAG_MS));
+            float shown = PaperMotion.out(since(TAGS_AT + 60 * (onLeft(i) ? i : i - ON_LEFT), TAG_MS)) * (1 - gathered())
+                    * (1 - (turning() < 0 ? 0 : (float) Math.sin(Math.PI * turning())));
             tabs[i] = weight == 0 ? length : Mth.lerp(1 - (float) Math.exp(-ms / 55), tabs[i], length * shown);
         }
         if (page != next && (weight == 0 || now - turned >= AWAY_MS * weight)) {
@@ -155,23 +215,38 @@ public final class GrimmoriumScreen extends Screen {
             for (int i = 0; i < tabs.length; i++) tabs[i] = page == i ? 84 : 38;
         }
 
-        // The sheet goes out to the left and comes back when the page turns.
-        float slide = -(leftX + (PAGE_W + 100) * scale), leave = Math.max(away(0), turning(0));
+        // Both sheets rise together from below, a little askew, and are squared up as by a hand once they are in place.
+        // On closing they are pushed together into one pile, which then drops away. Turning to another chapter draws
+        // the two apart, the written one to the right and the one beneath to the left, and puts them back the other
+        // way round: the sheet that was beneath comes up on top with the new chapter on it.
+        float rise = weight == 0 ? 1 : PaperMotion.out(since(SHEETS_AT, SHEET_MS));
+        float askew = weight == 0 ? 0 : 1 - PaperMotion.out(since(SETTLE_AT, SETTLE_MS));
+        float gather = gathered(), below = height - topY + 24 * scale;
+        float lift = below * (1 - rise) + below * fallen();
+        // The bookmarks lie under both sheets, out from the pile once it has settled; they are drawn in while the sheets
+        // trade places and come out again when they are put back.
         g.pose().pushPose();
-        g.pose().translate(leftX + slide * Math.max(away(70), turning(30)), topY, 0);
-        g.pose().scale(scale, scale, 1);
-        PaperPiece.SHEET_BACK.draw(g, -9, -4, 0, 1);
-        g.pose().popPose();
-        g.pose().pushPose();
-        g.pose().translate(leftX + slide * leave, topY, 0);
-        g.pose().scale(scale, scale, 1);
+        place(g, 11 * askew * scale, lift + 9 * askew * scale, 2.4F * askew + 0.8F * gather);
         tabs(left);
-        PaperPiece.SHEET.draw(g, 0, 0, 0, 1);
-        reading = null;
-        if (page == 0) self(left);
-        else if (page == LORE) lore(left);
-        else chapter(left);
         g.pose().popPose();
+        reading = null;
+        float turn = turning();
+        if (turn < 0) {
+            sheet(g, 1, 0, 0, -1, null, askew, gather, lift);
+            sheet(g, 0, 0, 0, page, left, askew, gather, lift);
+        } else {
+            // A real swap: the sheet beneath, already written with the chapter turned to, is drawn out on its bookmark's
+            // side and laid on top, brightening as it comes; the one on top goes out the other way and settles beneath.
+            float e = turn * turn * (3 - 2 * turn), arc = (float) Math.sin(Math.PI * turn);
+            var dead = art(g, leftX, -1e4, -1e4);
+            if (turn < .5F) {
+                sheet(g, 1 - e, side * arc, side * 2.4F * arc, next, dead, askew, gather, lift);
+                sheet(g, e, -side * arc, -side * 2.4F * arc, from, dead, askew, gather, lift);
+            } else {
+                sheet(g, e, -side * arc, -side * 2.4F * arc, from, dead, askew, gather, lift);
+                sheet(g, 1 - e, side * arc, side * 2.4F * arc, next, dead, askew, gather, lift);
+            }
+        }
 
         if (closing == 0 && tip != null) g.renderTooltip(font, Component.literal(tip), x, y);
     }
@@ -278,10 +353,7 @@ public final class GrimmoriumScreen extends Screen {
         // Each road writes in its own ink, the one its oath was sworn in.
         int ink = ink(sheet.covenant());
         a.icon(emblem(sheet.covenant()), IN + 7, y + 6, 16, ink);
-        a.text(road, IN + 18, y, 13, ink, false, 70);
-        // The oath's tier as it holds in this world: a Circle lowered beneath it leaves it without one.
-        int tier = sheet.strength() >= CovenantRules.STRENGTH_III - 1e-4F ? 3 : sheet.strength() > 0 ? 2 : 0;
-        a.right(tier == 0 ? "Covenant" : Component.translatable("screen.merlins_inferno.covenant.oath." + tier).getString(), OUT, y + 3, 10, MUTED, true, 48);
+        a.text(road, IN + 18, y, 13, ink, false, OUT - IN - 18);
         y += 16;
         String others = switch (sheet.covenant()) {
             case "infernal" -> "Mundane and Angelic";
@@ -397,8 +469,7 @@ public final class GrimmoriumScreen extends Screen {
             a.lines("These pages are still sealed.", IN, BODY + 15, OUT - IN, MUTED);
             return;
         }
-        a.text("Ledger", IN, BODY, 13, INK, false, 70);
-        a.right("Sins", OUT, BODY + 3, 10, MUTED, true, 40);
+        a.text("Ledger", IN, BODY, 13, INK, false, 100);
         int y = BODY + 17;
         if (sheet.watched()) {
             a.text("Heaven has taken notice.", IN, y, 11, RED, true, OUT - IN);
@@ -494,7 +565,12 @@ public final class GrimmoriumScreen extends Screen {
 
     private void navigate(int chapter) {
         if (chapter == next || chapter < 0 || chapter >= CHAPTERS.length) return;
-        if (page == next) turned = Util.getMillis() - Math.round(AWAY_MS * PaperMotion.weight() * Math.sqrt(turning(0)));
+        if (page == next && turning() < 0) {
+            turned = Util.getMillis();
+            from = page;
+            side = onLeft(chapter) ? -1 : 1;
+            rustle(1.1F);
+        }
         next = chapter;
     }
 

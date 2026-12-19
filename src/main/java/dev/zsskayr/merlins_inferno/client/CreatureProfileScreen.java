@@ -52,7 +52,8 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     private static final float SHEETS_AT = 220, SHEET_MS = 420, TAGS_AT = 640, TAG_MS = 220,
             CLOSE_MS = 200;
     /** Changing pages: the sheet is drawn out of the window and another comes back. */
-    private static final float AWAY_MS = 150, BACK_MS = 260;
+    /** A page turn: the two left-hand sheets trade places, the one beneath already written with the page turned to. */
+    private static final float TURN_MS = 640, AWAY_MS = TURN_MS / 2, BENEATH = .8F;
     private static final String[] TABS = {"Profile", "Attributes", "Behavior"};
     /** Written on the bookmarks: the page's own colour. */
     private static final int CREAM = 0xfff3e6c8;
@@ -62,6 +63,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     private final MountMotion motion = new MountMotion();
     private final long opened = Util.getMillis();
     private long turned, closing;
+    private int from;
     private boolean inspecting;
     /** Size of the sheets, where each one's corner is on the window, and their shared top lines. */
     private float scale, leftX, leftY, rightX, rightY;
@@ -137,11 +139,37 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         return Math.max(1 - out(since(SHEETS_AT + delay, SHEET_MS)), leaving * leaving);
     }
 
-    /** The same for the left-hand sheet between two pages. */
-    private float turning(float delay) {
-        if (turned == 0 || weight() == 0) return 0;
-        float t = (Util.getMillis() - turned) / weight() - delay;
-        return t < AWAY_MS ? (float) Math.pow(Math.max(0, t) / AWAY_MS, 2) : 1 - out(MountMotion.unit((t - AWAY_MS) / BACK_MS));
+    /** How far a page turn has gone, 0 to 1, or -1 when none is under way. */
+    private float turning() {
+        if (turned == 0 || weight() == 0) return -1;
+        float t = (Util.getMillis() - turned) / (TURN_MS * weight());
+        return t >= 1 ? -1 : Math.max(0, t);
+    }
+
+    /**
+     * One of the two left-hand sheets, both the same paper: {@code k} is where it lies between on top (0) and beneath
+     * (1), which also sets how dark it is; {@code arc} draws it out sideways, in sheet widths. It is written with
+     * {@code chapter}, or left bare when that is -1.
+     */
+    private void leftSheet(GuiGraphics g, float k, float arc, int chapter, ProfileArt a, HydeEntity h, float slide) {
+        g.pose().pushPose();
+        g.pose().translate(leftX + slide + Mth.lerp(k, 0, -3) * scale + arc * LEFT_W * .34F * scale,
+                leftY + Mth.lerp(k, 0, 3) * scale + Math.abs(arc) * 6 * scale, 0);
+        g.pose().scale(scale, scale, 1);
+        g.pose().translate(LEFT_W / 2F, LEFT_H / 2F, 0);
+        g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(Mth.lerp(k, 0, -2.2F) + 2.4F * arc));
+        g.pose().translate(-LEFT_W / 2F, -LEFT_H / 2F, 0);
+        Paper.LEFT_FRONT.drawLit(g, 0, 0, Mth.lerp(k, 1, BENEATH));
+        if (chapter >= 0) {
+            int shown = page;
+            page = chapter;
+            identity(a, h);
+            if (page == 0) profile(a, h);
+            else if (page == 1) attributes(a, h);
+            else behavior(a, h);
+            page = shown;
+        }
+        g.pose().popPose();
     }
 
     // ---- drawing
@@ -164,7 +192,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         var left = art(g, leftX, leftY, x, y);
         for (int i = 0; i < TABS.length; i++) {
             int length = page == i ? 84 : tab(left) == i ? 44 : 38;
-            float shown = out(since(TAGS_AT + 60 * i, TAG_MS));
+            float shown = out(since(TAGS_AT + 60 * i, TAG_MS)) * (1 - (turning() < 0 ? 0 : (float) Math.sin(Math.PI * turning())));
             tabs[i] = weight == 0 ? length : Mth.lerp(1 - (float) Math.exp(-ms / 55), tabs[i], length * shown);
         }
 
@@ -172,18 +200,30 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
             page = next;
             for (int i = 0; i < TABS.length; i++) tabs[i] = page == i ? 84 : 38;
         }
-        float slide = (leftX + (LEFT_W + 100) * scale) * -1, leave = Math.max(away(0), turning(0));
-        under(g, Paper.LEFT_BACK, leftX, leftY, -9, -3, slide * Math.max(away(70), turning(30)));
+        // The bookmarks lie under both left-hand sheets; they are drawn in while the sheets trade places. Turning a page
+        // is a real swap: the sheet beneath, already written with the page turned to, comes out towards the bookmarks
+        // and is laid on top, brightening; the one on top goes the other way and settles beneath, dimming.
+        float slide = (leftX + (LEFT_W + 100) * scale) * -1;
         g.pose().pushPose();
-        g.pose().translate(leftX + slide * leave, leftY, 0);
+        g.pose().translate(leftX + slide * away(0), leftY, 0);
         g.pose().scale(scale, scale, 1);
         tabs(left);
-        Paper.LEFT_FRONT.draw(g, 0, 0, 1);
-        identity(left, h);
-        if (page == 0) profile(left, h);
-        else if (page == 1) attributes(left, h);
-        else behavior(left, h);
         g.pose().popPose();
+        float turn = turning();
+        if (turn < 0) {
+            leftSheet(g, 1, 0, -1, left, h, slide * away(70));
+            leftSheet(g, 0, 0, page, left, h, slide * away(0));
+        } else {
+            float e = turn * turn * (3 - 2 * turn), arc = (float) Math.sin(Math.PI * turn);
+            var dead = art(g, leftX, leftY, -1e4, -1e4);
+            if (turn < .5F) {
+                leftSheet(g, 1 - e, arc, next, dead, h, 0);
+                leftSheet(g, e, -arc, from, dead, h, 0);
+            } else {
+                leftSheet(g, e, -arc, from, dead, h, 0);
+                leftSheet(g, 1 - e, arc, next, dead, h, 0);
+            }
+        }
 
         slide = width - rightX + 30 * scale;
         under(g, Paper.RIGHT_BACK, rightX, rightY, -8, -5, slide * away(70));
@@ -548,7 +588,10 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     private void navigate(int tab) {
         if (!menu.getCarried().isEmpty() || tab == next) return;
         // Already on its way out, it simply comes back with the newer choice; on its way in, it turns round where it is.
-        if (page == next) turned = Util.getMillis() - Math.round(AWAY_MS * weight() * Math.sqrt(turning(0)));
+        if (page == next && turning() < 0) {
+            turned = Util.getMillis();
+            from = page;
+        }
         next = tab;
     }
 
@@ -612,7 +655,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
             rotating = true;
             return true;
         }
-        if (page == 2 && button == 0 && turning(0) == 0) {
+        if (page == 2 && button == 0 && turning() < 0) {
             for (int i = 0; i < 4; i++) {
                 var order = HydeOrderWheel.SECTORS[i];
                 if (left.over(10, orderY(i), 144, 40) && order.available(menu.creature.friendship()))

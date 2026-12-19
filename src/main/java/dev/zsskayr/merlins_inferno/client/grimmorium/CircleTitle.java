@@ -26,7 +26,7 @@ public final class CircleTitle {
     private static final int W = PaperPiece.BANNER.width, H = PaperPiece.BANNER.height;
     /** The seal's centre on the banner, and where the name is written beside it. */
     private static final int SEAL_X = 48, SEAL_Y = 39, TEXT_X = 84;
-    private static final float WAIT_MS = 1200, DROP_MS = 380, APPEAR_AT = 250, APPEAR_MS = 1000, STAMP_AT = 1000,
+    private static final float WAIT_MS = 1200, DROP_MS = 650, APPEAR_AT = 250, APPEAR_MS = 1000, STAMP_AT = 1000,
             STAMP_FRAME_MS = 55, HOLD_MS = 4200, FADE_MS = 900;
 
     private static int circle;
