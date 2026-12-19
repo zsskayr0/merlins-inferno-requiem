@@ -1,7 +1,160 @@
 {
   "variants": {
-    "": {
-      "model": "merlins_inferno:block/angelic_covenant_stone"
+    "awake=false,circle=2,facing=north,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=2,facing=north,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=3,facing=north,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=3,facing=north,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=2,facing=north,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_dormant"
+    },
+    "awake=true,circle=2,facing=north,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_c2"
+    },
+    "awake=false,circle=3,facing=north,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_dormant"
+    },
+    "awake=true,circle=3,facing=north,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_c3"
+    },
+    "awake=false,circle=2,facing=north,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=2,facing=north,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=3,facing=north,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=3,facing=north,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=2,facing=east,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=2,facing=east,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=3,facing=east,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=3,facing=east,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=2,facing=east,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_dormant",
+      "y": 90
+    },
+    "awake=true,circle=2,facing=east,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_c2",
+      "y": 90
+    },
+    "awake=false,circle=3,facing=east,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_dormant",
+      "y": 90
+    },
+    "awake=true,circle=3,facing=east,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_c3",
+      "y": 90
+    },
+    "awake=false,circle=2,facing=east,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=2,facing=east,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=3,facing=east,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=3,facing=east,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=2,facing=south,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=2,facing=south,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=3,facing=south,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=3,facing=south,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=2,facing=south,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_dormant",
+      "y": 180
+    },
+    "awake=true,circle=2,facing=south,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_c2",
+      "y": 180
+    },
+    "awake=false,circle=3,facing=south,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_dormant",
+      "y": 180
+    },
+    "awake=true,circle=3,facing=south,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_c3",
+      "y": 180
+    },
+    "awake=false,circle=2,facing=south,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=2,facing=south,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=3,facing=south,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=3,facing=south,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=2,facing=west,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=2,facing=west,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=3,facing=west,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=3,facing=west,part=lower": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=2,facing=west,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_dormant",
+      "y": 270
+    },
+    "awake=true,circle=2,facing=west,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_c2",
+      "y": 270
+    },
+    "awake=false,circle=3,facing=west,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_dormant",
+      "y": 270
+    },
+    "awake=true,circle=3,facing=west,part=middle": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_c3",
+      "y": 270
+    },
+    "awake=false,circle=2,facing=west,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=2,facing=west,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=false,circle=3,facing=west,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
+    },
+    "awake=true,circle=3,facing=west,part=upper": {
+      "model": "merlins_inferno:block/angelic_covenant_stone_part"
     }
   }
 }

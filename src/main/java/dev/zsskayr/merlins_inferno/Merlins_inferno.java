@@ -106,6 +106,7 @@ public class Merlins_inferno {
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.KeyRepairHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.DraconicHeartHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.covenant.CovenantShrine());
+        NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.covenant.CovenantStoneIndex.Waker());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.RedLyriumSpikeRetrogen());
         NeoForge.EVENT_BUS.register(new DemonbloodCombatHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.OblivionSpawnBias());
