@@ -275,7 +275,9 @@ public final class GrimmoriumScreen extends Screen {
         int share = Math.round(sheet.strength() * 100);
         a.icon(emblem(sheet.covenant()), IN + 7, y + 6, 16, RED);
         a.text(road, IN + 18, y, 13, RED, false, 70);
-        a.right("Covenant", OUT, y + 3, 10, MUTED, true, 48);
+        // The oath's tier as it holds in this world: a Circle lowered beneath it leaves it without one.
+        int tier = sheet.strength() >= CovenantRules.STRENGTH_III - 1e-4F ? 3 : sheet.strength() > 0 ? 2 : 0;
+        a.right(tier == 0 ? "Covenant" : Component.translatable("screen.merlins_inferno.covenant.oath." + tier).getString(), OUT, y + 3, 10, MUTED, true, 48);
         y += 16;
         String others = switch (sheet.covenant()) {
             case "infernal" -> "Mundane and Angelic";
