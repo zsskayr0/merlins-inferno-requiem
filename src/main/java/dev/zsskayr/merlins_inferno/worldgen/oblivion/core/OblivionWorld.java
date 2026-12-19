@@ -199,6 +199,7 @@ public final class OblivionWorld {
         LavaRivers.RiverHit hit = HIT.get();
         rivers.river(x, z, hit);
         double soul = 0, heap = 0, reef = 0;
+        double shore = shore(x, z, e, c.cliff, volcanism, belt);
         double h;
         if (e < 0) {
             h = Math.min(SEA_TOP - 0.4, floor + (0.5 + 2.0 * Noise.smoothstep(0.0, 0.08, -e)) * nDetail.fbm(x / 95.0, z / 95.0, 2));
@@ -217,7 +218,7 @@ public final class OblivionWorld {
             soul = Noise.smoothstep(0.83, 0.92, trunk(wx, wz)) * (1.0 - Noise.smoothstep(-0.05, 0.25, c.humidity))
                     * Noise.smoothstep(0.02, 0.07, e) * (1.0 - Noise.smoothstep(0.05, 0.3, belt));
             heap = e > 0.05 ? heap(x, z) : 0;
-            h = land(x, z, e, floor, belt * Noise.smoothstep(-0.02, 0.16, mainland), volcanism, soul, heap, hit, c);
+            h = land(x, z, e, floor, belt * Noise.smoothstep(-0.02, 0.16, mainland), volcanism, soul, heap, shore, hit, c);
         }
         h = volcano(x, z, h, c);
         c.height = h;
@@ -227,7 +228,7 @@ public final class OblivionWorld {
             c.lava = OblivionColumn.LAVA_NONE;
             c.riverWidth = 0;
         }
-        c.biome = reef > 0.3 ? OblivionBiome.BASALT_DELTAS : biome(x, z, c, volcanism, soul, heap, hit);
+        c.biome = reef > 0.3 ? OblivionBiome.BASALT_DELTAS : biome(x, z, c, volcanism, soul, heap, shore, hit);
     }
 
     /**
@@ -247,6 +248,37 @@ public final class OblivionWorld {
         // broken along its length into shoals with lava to sail through between them
         double broken = 0.5 + 0.5 * nGround.fbm(x / 130.0 + 33.0, z / 130.0 + 407.0, 2);
         return off * where * Noise.smoothstep(0.9, 0.98, vein + 0.1 * (broken - 0.5)) * Noise.smoothstep(0.25, 0.5, broken);
+    }
+
+    /** The continental field past which no Ashen Shore is looked for, and the blocks of sand of the narrowest and the widest. */
+    private static final double SHORE_REACH = 0.05;
+    private static final double SHORE_NARROW = 15.0, SHORE_WIDE = 60.0;
+
+    /**
+     * 0..1: the Ashen Shores, beaches of grave sand along some stretches of the gentle coasts and a little way out under the
+     * lava. Never under a cliff, on a volcanic coast or at the foot of a range; long stretches of coast have none.
+     */
+    private double shore(int x, int z, double e, double cliff, double volcanism, double belt) {
+        if (e > SHORE_REACH || e < -0.02) {
+            return 0;
+        }
+        double where = Noise.smoothstep(-0.7, -0.5, nGround.fbm(x / 1500.0 - 811.0, z / 1500.0 + 367.0, 2))
+                * (1.0 - Noise.smoothstep(0.25, 0.5, cliff)) * (1.0 - Noise.smoothstep(0.03, 0.11, volcanism)) * (1.0 - Noise.smoothstep(0.0, 0.15, belt));
+        if (where <= 0) {
+            return 0;
+        }
+        // blocks to the lava, from how fast the field climbs here
+        double dx = elevation(x + 6, z) - elevation(x - 6, z), dz = elevation(x, z + 6) - elevation(x, z - 6);
+        double far = e * 12.0 / Math.max(1.0e-5, Math.sqrt(dx * dx + dz * dz));
+        // a beach thins out to nothing toward its ends
+        double out = 14.0 * where;
+        if (far < 0) {
+            return 1.0 - Noise.smoothstep(0.4 * out, out, -far);
+        }
+        // narrow in places and wide in the bays, with a ragged inland edge
+        double wide = Noise.smoothstep(-0.35, 0.35, nGround.fbm(x / 330.0 + 149.0, z / 330.0 - 523.0, 2));
+        double reach = where * Noise.lerp(SHORE_NARROW, SHORE_WIDE, wide) * (1.0 + 0.18 * nDetail.fbm(x / 41.0 + 615.0, z / 41.0 - 88.0, 2));
+        return (1.0 - Noise.smoothstep(0.75 * reach, reach, far)) * (1.0 - Noise.smoothstep(0.7 * SHORE_REACH, SHORE_REACH, e));
     }
 
     /** Depth of a channel below its lip: a rounded bed, deeper the wider the river. */
@@ -278,7 +310,7 @@ public final class OblivionWorld {
         return belt * Math.max(0.0, 14.0 + 138.0 * ridge * ridge * tall + spur);
     }
 
-    private double land(int x, int z, double e, double floor, double belt, double volcanism, double soul, double heap,
+    private double land(int x, int z, double e, double floor, double belt, double volcanism, double soul, double heap, double shore,
             LavaRivers.RiverHit hit, OblivionColumn c) {
         // relief grows in over a wide strip behind the shore; only the rarer cliff coasts keep it close
         double coast = coast(e, c.cliff);
@@ -306,6 +338,12 @@ public final class OblivionWorld {
         double h = floor + coast * (hills * (0.3 + 0.7 * hit.open) + mountains * hit.open + lift);
         // a little unevenness, a block or so, so long gentle slopes do not read as perfect stairs
         h += 1.1 * nDetail.fbm(x / 19.0 + 301.0, z / 19.0 - 77.0, 2) * Noise.smoothstep(0.004, 0.03, e);
+        if (shore > 0) {
+            // a beach: the sand climbs a few blocks from the lava in low ripples that lie along the shore
+            double ripple = 1.0 - Math.abs(nGround.fbm(x / 26.0 + 77.0, z / 26.0 - 431.0, 2));
+            double beach = SEA_TOP + 0.3 + 2.7 * Noise.smoothstep(0.0, 0.036, e) + 2.2 * Noise.smoothstep(0.0, 0.012, e) + 0.9 * ripple * ripple;
+            h = Noise.lerp(h, Math.min(h, beach), Noise.smoothstep(0.0, 0.5, shore));
+        }
         h = Math.max(h, SEA_TOP + 0.05);
         if (h > PEAK_KNEE) {
             h = PEAK_KNEE + (PEAK_LIMIT - PEAK_KNEE) * (1.0 - Math.exp(-(h - PEAK_KNEE) / (PEAK_LIMIT - PEAK_KNEE)));
@@ -376,7 +414,7 @@ public final class OblivionWorld {
 
     // --------------------------------------------------------------------------------------------------------- biomes
 
-    private OblivionBiome biome(int x, int z, OblivionColumn c, double volcanism, double soul, double heap, LavaRivers.RiverHit hit) {
+    private OblivionBiome biome(int x, int z, OblivionColumn c, double volcanism, double soul, double heap, double shore, LavaRivers.RiverHit hit) {
         // the borders are ragged: the same fields that shape the ground, shaken a little
         double ragged = nDetail.fbm(x / 47.0 - 377.0, z / 47.0 + 812.0, 3);
         double humidity = c.humidity + 0.07 * ragged, heat = c.heat + 0.07 * ragged;
@@ -394,6 +432,9 @@ public final class OblivionWorld {
         if (volcanism + 0.1 * ragged > 0.11 && e < 0.085 + 0.02 * ragged
                 || hit.width > 22.0 && hit.edge < 150.0 + 60.0 * ragged && Math.abs(e) < 0.05 && volcanism > -0.3) {
             return OblivionBiome.BASALT_DELTAS;
+        }
+        if (shore > 0.5 && c.volcano <= 0) {
+            return OblivionBiome.ASHEN_SHORE;
         }
         if (soul + 0.2 * ragged > 0.5) {
             return OblivionBiome.SOUL_SAND_VALLEY;

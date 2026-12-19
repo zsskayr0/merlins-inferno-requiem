@@ -9,7 +9,8 @@ public enum OblivionBiome {
     SOUL_SAND_VALLEY("minecraft:soul_sand_valley"),
     BASALT_DELTAS("minecraft:basalt_deltas"),
     WITHERED_HILLS("merlins_inferno:withered_hills"),
-    CARNAL_HEAP("merlins_inferno:carnal_heap");
+    CARNAL_HEAP("merlins_inferno:carnal_heap"),
+    ASHEN_SHORE("merlins_inferno:ashen_shore");
 
     public final String id;
 

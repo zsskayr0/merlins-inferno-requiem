@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.CaveColumn;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.CaveSystem;
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionBiome;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionCaves;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionColumn;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionRock;
@@ -191,6 +192,33 @@ class OblivionStrataTest {
                 assertTrue(stood > 2000, "hardly a floor to stand on, seed " + seed);
                 assertTrue(shut < 0.002 * stood, shut + " of " + stood + " places with nothing to dig, seed " + seed);
             }
+        }
+    }
+
+    @Test
+    void ashenShoresAreSandThatNeverHangs() {
+        for (long seed : SEEDS) {
+            Probe probe = new Probe(seed);
+            CaveColumn hollow = new CaveColumn();
+            int shores = 0, sanded = 0;
+            for (int k = 0; k < 1500 * 1500; k++) {
+                int x = (k % 1500 - 750) * 8, z = (k / 1500 - 750) * 8;
+                OblivionColumn c = probe.column.get();
+                probe.world.sample(x, z, c);
+                if (c.biome != OblivionBiome.ASHEN_SHORE) {
+                    continue;
+                }
+                assertTrue(c.top <= OblivionWorld.SEA_TOP + 12, "a shore " + (c.top - OblivionWorld.SEA_TOP) + " blocks over the lava at " + x + " " + z + ", seed " + seed);
+                OblivionRock[] rock = probe.rock(x, z, hollow);
+                int top = probe.column.get().top - BOTTOM;
+                shores++;
+                sanded += rock[top] == OblivionRock.GRAVE_SAND ? 1 : 0;
+                for (int i = 1; i <= top; i++) {
+                    assertTrue(rock[i] != OblivionRock.GRAVE_SAND || rock[i - 1].solid(), "sand over nothing at " + x + " " + (i + BOTTOM) + " " + z + ", seed " + seed);
+                }
+            }
+            assertTrue(shores > 200, "only " + shores + " columns of Ashen Shore, seed " + seed);
+            assertTrue(sanded > 0.9 * shores, sanded + " of " + shores + " shore columns end in sand, seed " + seed);
         }
     }
 }

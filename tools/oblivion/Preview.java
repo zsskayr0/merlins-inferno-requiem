@@ -78,9 +78,9 @@ public final class Preview {
         RELIEF, LOCAL, BIOMES, RIVERS
     }
 
-    private static final int[] BIOME_RGB = {0x8b878f, 0x4a6f8f, 0xa3202e, 0x8f4a3e, 0x9a7a52, 0x3d3b52, 0xd9d4c8, 0xd86f9a};
+    private static final int[] BIOME_RGB = {0x8b878f, 0x4a6f8f, 0xa3202e, 0x8f4a3e, 0x9a7a52, 0x3d3b52, 0xd9d4c8, 0xd86f9a, 0xf2e08a};
     private static final String[] BIOME_NAME = {"Ashen Fields", "Haunted Forest", "Crimson Forest", "Nether Wastes", "Soul Sand Valley", "Basalt Deltas",
-            "Withered Hills", "Carnal Heap"};
+            "Withered Hills", "Carnal Heap", "Ashen Shore"};
 
     // ---------------------------------------------------------------------------------------------------------- pictures
 

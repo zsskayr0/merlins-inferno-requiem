@@ -105,6 +105,8 @@ public final class OblivionChunkGenerator extends NoiseBasedChunkGenerator {
                     case MAGMA -> Blocks.MAGMA_BLOCK.defaultBlockState();
                     case FLESH -> ModBlocks.FLESH_BLOCK.get().defaultBlockState();
                     case POROUS_FLESH -> ModBlocks.POROUS_FLESH.get().defaultBlockState();
+                    case GRAVE_SAND -> ModBlocks.GRAVE_SAND.get().defaultBlockState();
+                    case GRAVE_SANDSTONE -> ModBlocks.GRAVE_SANDSTONE.get().defaultBlockState();
                 };
             }
         }

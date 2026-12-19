@@ -24,7 +24,7 @@ public final class HauntedTrees {
             case WITHERED_HILLS -> 0.022;
             case SOUL_SAND_VALLEY -> 0.018;
             case NETHER_WASTES -> 0.009;
-            case CRIMSON_FOREST, BASALT_DELTAS, CARNAL_HEAP -> 0.0;
+            case CRIMSON_FOREST, BASALT_DELTAS, CARNAL_HEAP, ASHEN_SHORE -> 0.0;
         };
     }
 

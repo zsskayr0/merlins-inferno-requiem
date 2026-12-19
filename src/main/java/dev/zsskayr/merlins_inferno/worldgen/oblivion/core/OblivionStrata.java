@@ -239,7 +239,9 @@ public final class OblivionStrata {
                 under--;
             }
             OblivionRock above = i + 1 < out.length ? out[i + 1] : OblivionRock.AIR;
-            if (above == OblivionRock.LAVA) {
+            if (above == OblivionRock.LAVA && land && c.biome == OblivionBiome.ASHEN_SHORE && y >= OblivionWorld.SEA_TOP - 5) {
+                sand(deep, out, i, under);
+            } else if (above == OblivionRock.LAVA) {
                 bed(patch, fine, deep, out, i, under);
             } else if (land && y > c.top - UNDERGROUND) {
                 land(y, c, patch, fine, state, deep, out, i, under);
@@ -257,6 +259,13 @@ public final class OblivionStrata {
         for (int k = from; k < from + count && i - k >= under; k++) {
             out[i - k] = rock;
         }
+    }
+
+    /** Grave sand over its own sandstone; the lowest block is always stone, so the sand never hangs over a cave. */
+    private static void sand(double deep, OblivionRock[] out, int i, int under) {
+        int skin = 3 + (int) (1.5 + 1.5 * deep);
+        lay(out, i, under, 0, skin + 4, OblivionRock.GRAVE_SANDSTONE);
+        lay(out, i, under, 0, Math.min(skin, i - under), OblivionRock.GRAVE_SAND);
     }
 
     /** The bed under standing lava. */
@@ -322,6 +331,7 @@ public final class OblivionStrata {
                 lay(out, i, under, 0, 30 + (int) (12 * patch), OblivionRock.NETHERRACK);
                 lay(out, i, under, 0, skin, patch > 0.15 ? OblivionRock.POROUS_FLESH : OblivionRock.FLESH);
             }
+            case ASHEN_SHORE -> sand(deep, out, i, under);
         }
     }
 
