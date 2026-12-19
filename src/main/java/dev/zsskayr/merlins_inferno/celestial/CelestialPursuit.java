@@ -1,8 +1,11 @@
 package dev.zsskayr.merlins_inferno.celestial;
 
+import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import com.mojang.serialization.Codec;
@@ -48,7 +51,8 @@ public final class CelestialPursuit {
             UUIDUtil.CODEC.optionalFieldOf("hunted").forGetter(p -> Optional.ofNullable(p.hunted)),
             Codec.LONG.optionalFieldOf("manifested_at", 0L).forGetter(p -> p.manifestedAt),
             Codec.BOOL.optionalFieldOf("gevriel_defeated", false).forGetter(p -> p.gevrielDefeated),
-            Codec.BOOL.optionalFieldOf("mikhael_defeated", false).forGetter(p -> p.mikhaelDefeated)
+            Codec.BOOL.optionalFieldOf("mikhael_defeated", false).forGetter(p -> p.mikhaelDefeated),
+            CelestialStage.CODEC.listOf().optionalFieldOf("descended", List.of()).forGetter(p -> List.copyOf(p.descended))
     ).apply(instance, CelestialPursuit::new));
 
     /** What one daily evaluation did. Never shown to players. */
@@ -84,14 +88,16 @@ public final class CelestialPursuit {
     private long manifestedAt;
     private boolean gevrielDefeated;
     private boolean mikhaelDefeated;
+    /** The angels that have come down at least once: until then the Grimmorium does not write their names. */
+    private final Set<CelestialStage> descended;
 
     public CelestialPursuit() {
-        this(0, Map.of(), false, CelestialStage.GEVRIEL, 0, NEVER, false, 0L, 0L, Optional.empty(), Optional.empty(), 0L, false, false);
+        this(0, Map.of(), false, CelestialStage.GEVRIEL, 0, NEVER, false, 0L, 0L, Optional.empty(), Optional.empty(), 0L, false, false, List.of());
     }
 
     private CelestialPursuit(int sins, Map<UUID, Integer> contributions, boolean enabled, CelestialStage stage, int quietDays,
             long lastEvaluatedDay, boolean pending, long pendingSince, long retryAfter, Optional<UUID> hunter, Optional<UUID> hunted, long manifestedAt,
-            boolean gevrielDefeated, boolean mikhaelDefeated) {
+            boolean gevrielDefeated, boolean mikhaelDefeated, List<CelestialStage> descended) {
         this.sins = Math.max(0, sins);
         this.contributions = new HashMap<>(contributions);
         this.enabled = enabled;
@@ -106,6 +112,11 @@ public final class CelestialPursuit {
         this.manifestedAt = manifestedAt;
         this.gevrielDefeated = gevrielDefeated;
         this.mikhaelDefeated = mikhaelDefeated;
+        this.descended = EnumSet.noneOf(CelestialStage.class);
+        this.descended.addAll(descended);
+        // a fallen angel had come down (saves from before this was recorded)
+        if (gevrielDefeated) this.descended.add(CelestialStage.GEVRIEL);
+        if (mikhaelDefeated) this.descended.add(CelestialStage.MIKHAEL);
         // the stage can only be as far as the defeats say (guards against a hand-edited save)
         if (mikhaelDefeated) {
             this.stage = CelestialStage.DONE;
@@ -120,7 +131,7 @@ public final class CelestialPursuit {
     public CelestialPursuit copy() {
         return new CelestialPursuit(this.sins, this.contributions, this.enabled, this.stage, this.quietDays, this.lastEvaluatedDay,
                 this.pending, this.pendingSince, this.retryAfter, Optional.ofNullable(this.hunter), Optional.ofNullable(this.hunted), this.manifestedAt,
-                this.gevrielDefeated, this.mikhaelDefeated);
+                this.gevrielDefeated, this.mikhaelDefeated, List.copyOf(this.descended));
     }
 
     // --- sins ---
@@ -223,6 +234,7 @@ public final class CelestialPursuit {
         this.hunter = hunterId;
         this.hunted = prey;
         this.manifestedAt = gameTime;
+        this.descended.add(this.stage);
     }
 
     /**
@@ -291,6 +303,7 @@ public final class CelestialPursuit {
         this.manifestedAt = 0L;
         this.gevrielDefeated = false;
         this.mikhaelDefeated = false;
+        this.descended.clear();
     }
 
     // --- reads ---
@@ -309,5 +322,7 @@ public final class CelestialPursuit {
     public long manifestedAt() { return this.manifestedAt; }
     public boolean gevrielDefeated() { return this.gevrielDefeated; }
     public boolean mikhaelDefeated() { return this.mikhaelDefeated; }
+    /** Whether {@code which} has come down at least once in this world. */
+    public boolean hasDescended(CelestialStage which) { return this.descended.contains(which); }
     public boolean isHunter(UUID id) { return id != null && id.equals(this.hunter); }
 }

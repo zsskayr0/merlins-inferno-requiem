@@ -71,3 +71,5 @@ docs/**/*.webp
 # Cut from Humble Pixel's Paper UI pack, whose licence forbids redistribution. Built locally by
 # scripts/import_paper_ui.py; it still ships inside the mod's jar.
 src/main/resources/assets/merlins_inferno/textures/gui/creature_profile/paper/
+# The Grimmorium's cuttings of the same pack, made by the same script for the same reason.
+src/main/resources/assets/merlins_inferno/textures/gui/grimmorium/paper/

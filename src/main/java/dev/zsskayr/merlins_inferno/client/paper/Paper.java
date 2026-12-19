@@ -1,8 +1,7 @@
-package dev.zsskayr.merlins_inferno.client;
+package dev.zsskayr.merlins_inferno.client.paper;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
@@ -13,14 +12,14 @@ import net.minecraft.resources.ResourceLocation;
  * <p>The pack may be used but not redistributed, so its cuttings are not in the repository (scripts/import_paper_ui.py
  * makes them). A build without them draws the same shapes as plain parchment.
  */
-enum Paper {
+public enum Paper {
     LEFT_FRONT(164, 320), LEFT_BACK(182, 330), RIGHT_FRONT(178, 217), RIGHT_BACK(192, 229),
     BOOKMARK(104, 21), BOOKMARK_OPEN(104, 21);
 
-    static final int SHEET = 0xffecddc0, UNDER = 0xffceb990, LINE = 0xffb4a794;
+    public static final int SHEET = 0xffecddc0, UNDER = 0xffceb990, LINE = 0xffb4a794;
     private static final ResourceLocation VIGNETTE = at("vignette.png");
 
-    final int width, height;
+    public final int width, height;
     private final ResourceLocation texture;
 
     Paper(int width, int height) {
@@ -34,14 +33,12 @@ enum Paper {
         return ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "textures/gui/creature_profile/" + path);
     }
 
-    private boolean present() { return Minecraft.getInstance().getResourceManager().getResource(texture).isPresent(); }
-
-    void draw(GuiGraphics g, int x, int y, float opacity) { draw(g, x, y, 0, width, opacity); }
+    public void draw(GuiGraphics g, int x, int y, float opacity) { draw(g, x, y, 0, width, opacity); }
 
     /** A vertical strip of the piece, from one column up to another, in its usual place. */
-    void draw(GuiGraphics g, int x, int y, int from, int to, float opacity) {
+    public void draw(GuiGraphics g, int x, int y, int from, int to, float opacity) {
         if (to <= from || opacity <= .01F) return;
-        if (!present()) {
+        if (!PaperTextures.present(texture)) {
             int alpha = Math.round(255 * opacity) << 24;
             g.fill(x + from, y, x + to, y + height, alpha | LINE & 0xffffff);
             g.fill(x + from, y + 1, x + to, y + height - 1, alpha | (name().endsWith("BACK") ? UNDER : SHEET) & 0xffffff);
@@ -54,7 +51,7 @@ enum Paper {
     }
 
     /** Darkens the world towards the edges of the window and leaves the creature in the light. */
-    static void vignette(GuiGraphics g, int width, int height, float strength) {
+    public static void vignette(GuiGraphics g, int width, int height, float strength) {
         if (strength <= .01F) return;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();

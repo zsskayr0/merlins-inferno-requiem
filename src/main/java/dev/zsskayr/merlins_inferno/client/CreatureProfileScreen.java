@@ -3,6 +3,8 @@ package dev.zsskayr.merlins_inferno.client;
 import static dev.zsskayr.merlins_inferno.client.ProfileArt.*;
 
 import dev.zsskayr.merlins_inferno.client.inspection.InspectionCamera;
+import dev.zsskayr.merlins_inferno.client.paper.Paper;
+import dev.zsskayr.merlins_inferno.client.paper.PaperMotion;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureStat;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Trait;
@@ -127,7 +129,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         return weight() == 0 ? 1 : MountMotion.unit((Util.getMillis() - opened - at * weight()) / (span * weight()));
     }
 
-    private static float out(float t) { return 1 - (1 - t) * (1 - t) * (1 - t); }
+    private static float out(float t) { return PaperMotion.out(t); }
 
     /** How far off its place a sheet still is, 1 being out of the window. */
     private float away(float delay) {

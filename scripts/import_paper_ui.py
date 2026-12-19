@@ -1,12 +1,13 @@
-"""Builds the creature profile's paper textures from a local copy of Humble Pixel's "Paper UI System" pack.
+"""Builds the creature profile's and the Grimmorium's paper textures from a local copy of Humble Pixel's "Paper UI System" pack.
 
     python scripts/import_paper_ui.py "<...>/Humble Gift - Paper UI System v1.1"
 
 The pack's licence allows using and modifying the art in a project but not redistributing it, so neither the pack nor
 what this writes belongs in the (public) repository: the output folder is git-ignored and every checkout that wants the
-paper look runs this once. Without it the screen falls back to plain parchment fills (see Paper.java).
+paper look runs this once. Without it the screens fall back to plain parchment fills (see Paper.java and PaperPiece.java).
 
 Only cutting, joining and turning: no pixel is repainted. The bookmarks are the mod's own art and are not made here.
+Nothing green is taken: the pack's accent is green, the mod's is the rubricator's red, so pieces striped in green are left out.
 """
 import glob
 import sys
@@ -15,7 +16,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-OUT = Path(__file__).resolve().parent.parent / "src/main/resources/assets/merlins_inferno/textures/gui/creature_profile/paper"
+TEXTURES = Path(__file__).resolve().parent.parent / "src/main/resources/assets/merlins_inferno/textures/gui"
+OUT = TEXTURES / "creature_profile/paper"
+GRIMMORIUM = TEXTURES / "grimmorium/paper"
 PAPER, BACK, LINE = (236, 221, 192), (206, 185, 144), (180, 167, 148)
 CLEAR = (0, 0, 0, 0)
 
@@ -115,6 +118,53 @@ def main(pack):
         back.save(OUT / f"{name}_back.png")
         print(name, sheet.size, back.size)
 
+    # The Grimmorium is one wide sheet, cut the same way: the margins close up, the ruled frame and flourishes stay whole.
+    GRIMMORIUM.mkdir(parents=True, exist_ok=True)
+    sheet = sized(296, 320, 150, False, 7)
+    sheet.save(GRIMMORIUM / "sheet.png")
+    back = back_sheet(sheet, 2.2)
+    back.save(GRIMMORIUM / "sheet_back.png")
+    print("grimmorium sheet", sheet.size, back.size)
+
+
+def strip(frames):
+    """Frames of one size stacked top to bottom, as PaperPiece reads them."""
+    w, h = frames[0].size
+    out = Image.new("RGBA", (w, h * len(frames)))
+    for i, frame in enumerate(frames):
+        assert frame.size == (w, h), frame.size
+        out.paste(frame, (0, i * h))
+    return out
+
+
+def green(im):
+    """Pixels of the pack's green accent, which must never reach the mod."""
+    pixels = im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata()
+    return sum(1 for r, g, b, a in pixels if a and g > r + 40 and g > b + 10)
+
+
+def grimmorium(root):
+    """The Grimmorium's pieces (see PaperPiece.java): stamp, highlighter corners and the appearing cover."""
+    GRIMMORIUM.mkdir(parents=True, exist_ok=True)
+
+    def frames(sub):
+        files = sorted(glob.glob(glob.escape(str(root / sub)) + "/*.png"), key=lambda p: int(Path(p).stem))
+        return [Image.open(p).convert("RGBA") for p in files]
+
+    pieces = {
+        # At rest, then the twenty frames of the stroke.
+        "stamp": strip(frames("Content/9 Stamp/Stamp/idle") + frames("Content/9 Stamp/Stamp/Stamped")),
+        # The four single red corners; the others are a full frame, a cross and hearts.
+        "highlight": strip(frames("Content/6 Highlighter")[:4]),
+        # The flat header's cover, burning away; it is paper-coloured only, so it lies over any writing.
+        "appear": strip(frames("Content Appear Animation/Plain/1 Headers/4")),
+    }
+    for name, im in pieces.items():
+        assert not green(im), name
+        im.save(GRIMMORIUM / f"{name}.png")
+        print(name, im.size)
+
 
 if __name__ == "__main__":
     main(sys.argv[1])
+    grimmorium(Path(sys.argv[1]) / "Sprites")
