@@ -73,3 +73,13 @@ docs/**/*.webp
 src/main/resources/assets/merlins_inferno/textures/gui/creature_profile/paper/
 # The Grimmorium's cuttings of the same pack, made by the same script for the same reason.
 src/main/resources/assets/merlins_inferno/textures/gui/grimmorium/paper/
+
+# Instructions for coding agents: kept on this machine only, not in the repository.
+AGENTS.md
+
+# Working material that is not part of the mod: design docs, generated output, helper scripts, scratch files.
+docs/
+output/
+scripts/
+tmp/
+*.db
