@@ -55,6 +55,14 @@ public record GrimmoriumSheet(int circle, String covenant, float strength, int s
                 buf.readVarInt(), buf.readBoolean());
     });
 
+    /** The part of a player's own data that outlives death, where the book keeps what it has already shown them. */
+    static net.minecraft.nbt.CompoundTag kept(ServerPlayer player) {
+        var all = player.getPersistentData();
+        if (!all.contains(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG))
+            all.put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, new net.minecraft.nbt.CompoundTag());
+        return all.getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+    }
+
     public boolean sworn() { return !covenant.isEmpty(); }
     public boolean hasDescended(int stage) { return (descended >> stage & 1) != 0; }
     public boolean hasFallen(int stage) { return (fallen >> stage & 1) != 0; }
@@ -87,7 +95,7 @@ public record GrimmoriumSheet(int circle, String covenant, float strength, int s
         }
         var sanctified = player.getEffect(ModEffects.SANCTIFIED);
 
-        var data = player.getPersistentData();
+        var data = kept(player);
         int seen = data.contains(SEEN) ? data.getInt(SEEN) : ProgressionHelper.FIRST_CIRCLE;
         boolean fresh = circle > seen;
         if (opening && circle != seen) data.putInt(SEEN, circle);

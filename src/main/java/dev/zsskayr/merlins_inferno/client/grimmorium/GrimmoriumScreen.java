@@ -3,6 +3,8 @@ package dev.zsskayr.merlins_inferno.client.grimmorium;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.covenant.CovenantRules;
+import dev.zsskayr.merlins_inferno.client.covenant.CovenantScreen;
+import dev.zsskayr.merlins_inferno.event.RouteHome.Route;
 import static dev.zsskayr.merlins_inferno.client.paper.PaperArt.*;
 
 import dev.zsskayr.merlins_inferno.client.LoreFragmentScreen;
@@ -273,8 +275,10 @@ public final class GrimmoriumScreen extends Screen {
         }
         String road = road(sheet.covenant());
         int share = Math.round(sheet.strength() * 100);
-        a.icon(emblem(sheet.covenant()), IN + 7, y + 6, 16, RED);
-        a.text(road, IN + 18, y, 13, RED, false, 70);
+        // Each road writes in its own ink, the one its oath was sworn in.
+        int ink = ink(sheet.covenant());
+        a.icon(emblem(sheet.covenant()), IN + 7, y + 6, 16, ink);
+        a.text(road, IN + 18, y, 13, ink, false, 70);
         // The oath's tier as it holds in this world: a Circle lowered beneath it leaves it without one.
         int tier = sheet.strength() >= CovenantRules.STRENGTH_III - 1e-4F ? 3 : sheet.strength() > 0 ? 2 : 0;
         a.right(tier == 0 ? "Covenant" : Component.translatable("screen.merlins_inferno.covenant.oath." + tier).getString(), OUT, y + 3, 10, MUTED, true, 48);
@@ -300,6 +304,11 @@ public final class GrimmoriumScreen extends Screen {
     /** The Covenant session's 16px silhouette for a road, or for none; drawn tinted. */
     private static ResourceLocation emblem(String id) {
         return ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "textures/gui/covenant/emblem_" + id + ".png");
+    }
+
+    private static int ink(String id) {
+        for (var route : Route.values()) if (route.id.equals(id)) return CovenantScreen.ink(route);
+        return RED;
     }
 
     private static String road(String id) {
@@ -368,28 +377,13 @@ public final class GrimmoriumScreen extends Screen {
             // A fresh impression is darker for a moment.
             float wet = stamping ? 1 - PaperMotion.unit((frame - PaperPiece.STAMP_STRIKE) / 10F) : 0;
             int ink = FastColor.ARGB32.lerp(wet * .7F, RED, 0xff6e1512);
-            ring(a, cx, cy, 21, 2, ink);
-            ring(a, cx, cy, 16, 1, ink);
-            a.centered(NUMERALS[circle - 1], cx, cy - 7, 17, ink, false, 30);
+            CircleSeal.draw(a, cx, cy, circle, ink);
         }
         if (stamping && frame >= 0 && frame < PaperPiece.STAMP.frames) {
             // The stamp's face is high on the right of its frame.
             PaperPiece.STAMP.draw(a.g, cx - 62, cy - 30, frame, 1);
         }
         if (a.over(cx - 22, cy - 22, 44, 44)) tip = CIRCLES[circle - 1];
-    }
-
-    private static void ring(PaperArt a, int cx, int cy, int r, int thick, int color) {
-        int ink = a.tint(color);
-        for (int dy = -r; dy <= r; dy++) {
-            int outer = (int) Math.round(Math.sqrt(r * r - dy * dy));
-            int inner = Math.abs(dy) > r - thick ? -1 : (int) Math.round(Math.sqrt(Math.pow(r - thick, 2) - dy * dy));
-            if (inner < 0) a.g.fill(cx - outer, cy + dy, cx + outer + 1, cy + dy + 1, ink);
-            else {
-                a.g.fill(cx - outer, cy + dy, cx - inner, cy + dy + 1, ink);
-                a.g.fill(cx + inner + 1, cy + dy, cx + outer + 1, cy + dy + 1, ink);
-            }
-        }
     }
 
     // ---- I. Self: the right-hand sheet, the ledger of sins

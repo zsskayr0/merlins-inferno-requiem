@@ -20,7 +20,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * The Lore Fragments a player has read, in the order read. Written by the server when a fragment is opened, kept through
  * death, and synced to its owner alone so the Grimmorium's Lore chapter and the item's tooltip can read it.
  */
-@EventBusSubscriber(modid = Merlins_inferno.MODID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Merlins_inferno.MODID)
 public final class LoreReading {
     public static final AttachmentType<List<String>> READ = AttachmentType.<List<String>>builder(() -> List.of())
             .serialize(Codec.STRING.listOf())

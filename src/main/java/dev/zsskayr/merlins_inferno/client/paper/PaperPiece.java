@@ -17,6 +17,8 @@ import net.minecraft.resources.ResourceLocation;
 public enum PaperPiece {
     /** The Grimmorium's one wide sheet, and the darker one under it, turned a little. */
     SHEET(296, 320, 1), SHEET_BACK(310, 332, 1),
+    /** A low banner of the same paper, for titles over the game, and the darker one under it. */
+    BANNER(300, 78, 1), BANNER_BACK(302, 86, 1),
     /** The stamp at rest, then coming down, striking (frames 7-9) and lifting away. */
     STAMP(96, 96, 21),
     /** The highlighter's four red corners: top left, top right, bottom right, bottom left. */
@@ -93,9 +95,9 @@ public enum PaperPiece {
     private void fallback(GuiGraphics g, int x, int y, int w, int h, int frame, float opacity) {
         int alpha = Math.round(255 * opacity) << 24;
         switch (this) {
-            case SHEET, SHEET_BACK -> {
+            case SHEET, SHEET_BACK, BANNER, BANNER_BACK -> {
                 g.fill(x, y, x + w, y + h, alpha | Paper.LINE & 0xffffff);
-                g.fill(x + 1, y + 1, x + w - 1, y + h - 1, alpha | (this == SHEET ? Paper.SHEET : Paper.UNDER) & 0xffffff);
+                g.fill(x + 1, y + 1, x + w - 1, y + h - 1, alpha | (this == SHEET || this == BANNER ? Paper.SHEET : Paper.UNDER) & 0xffffff);
             }
             case HIGHLIGHT -> {
                 int red = alpha | PaperArt.RED & 0xffffff, l = Math.min(w, h) * 7 / 16;

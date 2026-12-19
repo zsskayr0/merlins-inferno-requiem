@@ -141,10 +141,6 @@ public class CovenantScreen extends Screen {
         a.text(t("against", routeName(others[0]), routeName(others[1])), 92, 171, 12, PaperArt.INK, false, W - 92 - 30);
         a.right("-" + percent(shownTier), 84, 190, 13, PaperArt.RED, false, 40);
         a.text(t("from", routeName(route)), 92, 191, 12, PaperArt.INK, false, W - 92 - 30);
-        a.centered(shownTier >= CovenantRules.TIER_III ? t("deepest") : t("deepens", percent(CovenantRules.TIER_III)), CX, 212, 10, PaperArt.MUTED, true, W - 60);
-
-        a.centered(t("oath." + shownTier), CX, 230, 24, PaperArt.RED, false, W - 60);
-        a.centered(t("warning"), CX, 264, 9, PaperArt.RED, true, W - 50);
         if (verdict == Verdict.BOUND) a.centered(t("bound"), CX, 278, 10, PaperArt.RED, true, W - 60);
         if (verdict == Verdict.ALREADY) a.centered(t("already"), CX, 278, 10, PaperArt.MUTED, true, W - 60);
 

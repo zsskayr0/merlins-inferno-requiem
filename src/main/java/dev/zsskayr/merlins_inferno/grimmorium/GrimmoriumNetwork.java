@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
- * The Grimmorium's two messages. Using the book makes the server send the reader's sheet, which opens it; while it is
+ * The Grimmorium's messages, and the Circle's title, which shares its paper. Using the book makes the server send the reader's sheet, which opens it; while it is
  * open the book asks again now and then, so the sheet follows the world (a sin, the Circle rising, an oath).
  */
 @EventBusSubscriber(modid = Merlins_inferno.MODID)
@@ -41,6 +41,13 @@ public final class GrimmoriumNetwork {
         @Override public Type<Refresh> type() { return TYPE; }
     }
 
+    /** Server to client: a Circle has opened for this player; its title goes up on their screen. */
+    public record CircleOpened(int circle) implements CustomPacketPayload {
+        public static final Type<CircleOpened> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "circle_opened"));
+        public static final StreamCodec<ByteBuf, CircleOpened> CODEC = ByteBufCodecs.VAR_INT.map(CircleOpened::new, CircleOpened::circle);
+        @Override public Type<CircleOpened> type() { return TYPE; }
+    }
+
     /** Opens the book for {@code player} with their sheet. */
     public static void open(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, new Sheet(GrimmoriumSheet.of(player, true), true));
@@ -50,6 +57,8 @@ public final class GrimmoriumNetwork {
         var registrar = event.registrar(PROTOCOL);
         registrar.playToClient(Sheet.TYPE, Sheet.CODEC, (payload, context) -> context.enqueueWork(() ->
                 dev.zsskayr.merlins_inferno.client.grimmorium.GrimmoriumScreen.receive(payload.sheet(), payload.open())));
+        registrar.playToClient(CircleOpened.TYPE, CircleOpened.CODEC, (payload, context) -> context.enqueueWork(() ->
+                dev.zsskayr.merlins_inferno.client.grimmorium.CircleTitle.show(payload.circle())));
         registrar.playToServer(Refresh.TYPE, Refresh.CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
             int now = player.server.getTickCount();

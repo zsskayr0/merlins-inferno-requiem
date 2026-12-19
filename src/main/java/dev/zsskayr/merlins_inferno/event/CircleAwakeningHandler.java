@@ -1,9 +1,6 @@
 package dev.zsskayr.merlins_inferno.event;
 
-import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,19 +11,16 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.attachment.CircleChangedEvent;
-import dev.zsskayr.merlins_inferno.attachment.ProgressionHelper;
 import dev.zsskayr.merlins_inferno.registry.ModSounds;
 
 /**
- * When the world's Circle rises, everyone hears it: a message to the whole server, a sequence of sounds, and the Overworld sky breaks into a
+ * When the world's Circle rises, everyone hears it: the Circle's title on every screen (grimmorium.CircleHerald), a sequence of sounds, and the Overworld sky breaks into a
  * thunderstorm. For the first 13 seconds harmless lightning (visual only: no fire, no damage) falls around every
- * player, in whatever open-sky dimension they stand; after that the storm carries on as ordinary vanilla weather. Every player - online when the bolts stop, or the next time
- * they log in - earns the Circle's advancement, so a late joiner is never left out and nothing is ever handed out twice.
+ * player, in whatever open-sky dimension they stand; after that the storm carries on as ordinary vanilla weather. A Circle
+ * opening is only seen and heard: it grants no advancement.
  */
 public class CircleAwakeningHandler {
     private static final int BARRAGE_TICKS = 13 * 20;
@@ -42,7 +36,6 @@ public class CircleAwakeningHandler {
         if (!event.isIncrease()) return;
         MinecraftServer server = event.getServer();
         int circle = event.getNewCircle();
-        server.getPlayerList().broadcastSystemMessage(Component.translatable("message.merlins_inferno.circle.opened." + circle), false);
         // Boom at once, the monster 1.6 s later, the scream 1.5 s after the monster starts.
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             queueSound(player, 0, ModSounds.CIRCLE_BOOM.get());
@@ -76,11 +69,7 @@ public class CircleAwakeningHandler {
     public void onServerTick(ServerTickEvent.Post event) {
         if (!pending.isEmpty()) tickSounds(event.getServer());
         if (barrageLeft <= 0) return;
-        if (--barrageLeft == 0) {
-            // The advancement comes once the sky calms down.
-            for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) awardCircles(player);
-            return;
-        }
+        if (--barrageLeft == 0) return;
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             ServerLevel level = player.serverLevel();
             if (level.dimensionType().hasCeiling()) continue;
@@ -99,23 +88,5 @@ public class CircleAwakeningHandler {
                 level.addFreshEntity(bolt);
             }
         }
-    }
-
-    @SubscribeEvent
-    public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        // During the barrage the end of it hands the advancement out.
-        if (barrageLeft <= 0 && event.getEntity() instanceof ServerPlayer player) awardCircles(player);
-    }
-
-    /** Grants the advancement of every Circle the world has reached; granting one already held does nothing. */
-    private static void awardCircles(ServerPlayer player) {
-        int circle = ProgressionHelper.circle(player.server);
-        if (circle >= ProgressionHelper.SECOND_CIRCLE) award(player, "second_circle");
-        if (circle >= ProgressionHelper.THIRD_CIRCLE) award(player, "third_circle");
-    }
-
-    private static void award(ServerPlayer player, String path) {
-        AdvancementHolder holder = player.server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, path));
-        if (holder != null) player.getAdvancements().award(holder, "reached");
     }
 }

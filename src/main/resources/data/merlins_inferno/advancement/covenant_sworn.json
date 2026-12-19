@@ -1,5 +1,5 @@
 {
-  "parent": "merlins_inferno:second_circle",
+  "parent": "merlins_inferno:root",
   "display": {
     "icon": {
       "id": "merlins_inferno:infernal_covenant_stone"

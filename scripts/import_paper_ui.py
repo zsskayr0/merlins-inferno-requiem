@@ -126,6 +126,16 @@ def main(pack):
     back.save(GRIMMORIUM / "sheet_back.png")
     print("grimmorium sheet", sheet.size, back.size)
 
+    # A low banner of the same paper, for titles laid over the game: the Circle's opening, the oath's name.
+    banner = sized(300, 78, 39, False, 7)
+    # The cut leaves its right end straight, where the bestiary's sheet met the spine; the torn left end is mirrored over it.
+    half = banner.width // 2
+    banner.paste(banner.crop((0, 0, half, banner.height)).transpose(Image.FLIP_LEFT_RIGHT), (banner.width - half, 0))
+    banner.save(GRIMMORIUM / "banner.png")
+    back = back_sheet(banner, 1.2)
+    back.save(GRIMMORIUM / "banner_back.png")
+    print("grimmorium banner", banner.size, back.size)
+
 
 def strip(frames):
     """Frames of one size stacked top to bottom, as PaperPiece reads them."""
