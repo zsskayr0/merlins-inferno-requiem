@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "merlins_inferno:covenant_shrine_oblivion",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 94,
+    "separation": 47,
+    "salt": 561208943
+  }
+}
