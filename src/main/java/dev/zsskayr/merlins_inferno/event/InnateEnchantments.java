@@ -6,6 +6,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 
 import dev.zsskayr.merlins_inferno.item.DarkCovenItem;
+import dev.zsskayr.merlins_inferno.registry.ModItems;
 import dev.zsskayr.merlins_inferno.registry.ModTags;
 
 /**
@@ -17,7 +18,7 @@ import dev.zsskayr.merlins_inferno.registry.ModTags;
  * weapon, the strength or the mods around it.
  * <p>
  * Evil: Demonblood I, Ebony II (plus its own corruption, {@link #ebonyBonus}), the Dark Coven III (stages I-III), IV (IV-VI) and V (VII).
- * Holy: Seraphium I, Luminite II. (The Debt Collector and Vigil's Sorrow carry theirs in their own handlers.)
+ * Holy: Seraphium I, Vigil's Sorrow I, Luminite II. (The Debt Collector carries its Evil in its own handler.)
  */
 public final class InnateEnchantments {
     /** Ebony's corruption: what its blade adds against any target that is not a demon, when Evil and the Bane have nothing larger to say. */
@@ -46,7 +47,7 @@ public final class InnateEnchantments {
         if (stack.is(ModTags.Items.LUMINITE_TOOLS)) {
             return 2;
         }
-        if (stack.is(ModTags.Items.SERAPHIUM_TOOLS)) {
+        if (stack.is(ModTags.Items.SERAPHIUM_TOOLS) || stack.is(ModItems.VIGILS_SORROW.get())) {
             return 1;
         }
         return 0;

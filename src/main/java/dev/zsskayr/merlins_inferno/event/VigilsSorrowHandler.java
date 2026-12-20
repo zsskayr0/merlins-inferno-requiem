@@ -1,33 +1,28 @@
 package dev.zsskayr.merlins_inferno.event;
 
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Monster;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import dev.zsskayr.merlins_inferno.registry.ModEffects;
 import dev.zsskayr.merlins_inferno.registry.ModItems;
-import dev.zsskayr.merlins_inferno.registry.ModTags;
 
 /**
- * Vigil's Sorrow's traits (Angelical legendary sword). Every hit, player wielders only (see
+ * Vigil's Sorrow's own traits (Angelical legendary sword). Every hit, player wielders only (see
  * {@link SanctifiedCombatHandler#canUseSanctified}):
  * <ul>
  *   <li><b>Sanctified II:</b> inflicted on the victim outright, whatever it is.</li>
- *   <li><b>Holy I, built in:</b> the effect of the Holy enchantment at level 1 without the enchantment - +15% vs
- *       {@link ModTags.EntityTypes#DEMON}, +10% vs the Undead, -5% vs {@link ModTags.EntityTypes#NEUTRAL_MOBS}, -10% vs
- *       {@link ModTags.EntityTypes#PASSIVE_MOBS}, +5% vs any other {@link Monster} (the numbers of
- *       {@code data/merlins_inferno/enchantment/holy.json} and {@link HolyCombatHandler}).</li>
  *   <li><b>Giant-slayer:</b> {@link #STRONGER_MULTIPLIER}x damage to anything with more maximum health than the wielder.</li>
  * </ul>
+ * Its built-in Holy I is not here: it is {@link InnateEnchantments#holyLevel}, applied by {@link InnateEnchantmentHandler} like every other
+ * route weapon's, so a Holy book on the blade raises it instead of stacking on top of it.
  */
 public final class VigilsSorrowHandler {
     private static final int SANCTIFIED_DURATION = 200; // 10s, like Seraphium's on-hit application
     private static final int SANCTIFIED_AMPLIFIER = 1;  // level II
-    private static final float STRONGER_MULTIPLIER = 1.5F;
+    public static final float STRONGER_MULTIPLIER = 1.5F;
 
     @SubscribeEvent
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -38,22 +33,8 @@ public final class VigilsSorrowHandler {
         }
         LivingEntity victim = event.getEntity();
         victim.addEffect(new MobEffectInstance(ModEffects.SANCTIFIED, SANCTIFIED_DURATION, SANCTIFIED_AMPLIFIER));
-
-        float amount = event.getAmount();
-        if (victim.getType().is(ModTags.EntityTypes.DEMON)) {
-            amount *= 1.15F;
-        } else if (victim.getType().is(EntityTypeTags.UNDEAD)) {
-            amount *= 1.10F;
-        } else if (victim.getType().is(ModTags.EntityTypes.NEUTRAL_MOBS)) {
-            amount *= 0.95F;
-        } else if (victim.getType().is(ModTags.EntityTypes.PASSIVE_MOBS)) {
-            amount *= 0.90F;
-        } else if (victim instanceof Monster) {
-            amount *= 1.05F;
-        }
         if (victim.getMaxHealth() > attacker.getMaxHealth()) {
-            amount *= STRONGER_MULTIPLIER;
+            event.setAmount(event.getAmount() * STRONGER_MULTIPLIER);
         }
-        event.setAmount(amount);
     }
 }

@@ -101,6 +101,15 @@ versionRange = "[9,)"
 ordering = "AFTER"
 side = "BOTH"
 
+# Optional Epic Fight: Vigil's Sorrow's moveset and the other compat.epicfight hooks. They are built against 21.17.3's
+# API (ItemPresetRegister, ex_cap movesets), so an older Epic Fight must not load alongside.
+[[dependencies."${mod_id}"]]
+modId = "epicfight"
+type = "optional"
+versionRange = "[21.17.3,)"
+ordering = "AFTER"
+side = "BOTH"
+
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
 # stop your mod loading on the server for example.

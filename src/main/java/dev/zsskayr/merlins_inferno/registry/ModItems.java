@@ -909,14 +909,13 @@ public final class ModItems {
                     tooltip.add(Component.translatable("item.merlins_inferno.edens_thorn.tooltip").withStyle(ChatFormatting.DARK_GREEN));
                 }
             });
-    /** Sanctified II on every hit, Holy I built in, and 1.5x damage to anything stronger than the wielder - see VigilsSorrowHandler. */
+    /** Sanctified II on every hit and 1.5x damage to anything stronger than the wielder (VigilsSorrowHandler); Holy I built in (InnateEnchantments). */
     public static final DeferredItem<SwordItem> VIGILS_SORROW = ITEMS.registerItem("vigils_sorrow",
             props -> new SwordItem(ModTiers.LEGENDARY, props.rarity(Rarity.EPIC).attributes(SwordItem.createAttributes(ModTiers.LEGENDARY, 3, -2.4F))) {
                 @Override
                 public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
                     super.appendHoverText(stack, context, tooltip, flag);
                     tooltip.add(Component.translatable("item.merlins_inferno.vigils_sorrow.tooltip.sanctified").withStyle(ChatFormatting.GOLD));
-                    tooltip.add(Component.translatable("item.merlins_inferno.vigils_sorrow.tooltip.holy").withStyle(ChatFormatting.YELLOW));
                     tooltip.add(Component.translatable("item.merlins_inferno.vigils_sorrow.tooltip.strong").withStyle(ChatFormatting.YELLOW));
                 }
             });
