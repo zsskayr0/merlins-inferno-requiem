@@ -65,6 +65,9 @@ public class Merlins_inferno {
                 modEventBus.addListener(dev.zsskayr.merlins_inferno.compat.curios.CuriosLanternRenderer::onClientSetup);
             }
         }
+        if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
+            dev.zsskayr.merlins_inferno.compat.epicfight.VigilsSorrowEpicFight.register(modEventBus);
+        }
 
         // Each registry class owns its DeferredRegister(s) and hooks itself onto the mod event bus.
         // ArmorMaterials go first since ModItems' armor pieces reference them.

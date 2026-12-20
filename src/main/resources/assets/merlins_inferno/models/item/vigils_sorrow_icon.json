@@ -1,6 +1,14 @@
 {
-  "parent": "item/handheld",
-  "textures": {
-    "layer0": "merlins_inferno:item/vigils_sorrow_icon"
+  "parent": "merlins_inferno:item/vigils_sorrow_blade",
+  "display": {
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 2, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "fixed": {
+      "rotation": [0, 180, 0],
+      "scale": [1, 1, 1]
+    }
   }
 }

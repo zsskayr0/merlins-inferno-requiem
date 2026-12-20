@@ -1,0 +1,10 @@
+{
+  "attributes": {
+    "common": {
+      "armor_negation": 23.0,
+      "impact": 4.25,
+      "max_strikes": 2
+    }
+  },
+  "type": "merlins_inferno:vigils_sorrow"
+}
