@@ -8,7 +8,6 @@ import yesman.epicfight.api.collider.MultiOBBCollider;
 import yesman.epicfight.api.ex_cap.provider.ProviderConditional;
 import yesman.epicfight.registry.deferred.ItemPresetRegister;
 import yesman.epicfight.registry.deferred.holders.DeferredWeapon;
-import yesman.epicfight.registry.entries.EpicFightMovesets;
 import yesman.epicfight.registry.entries.EpicFightProviderConditionals;
 import yesman.epicfight.registry.entries.EpicFightSounds;
 import yesman.epicfight.world.capabilities.item.CapabilityItem;
@@ -60,7 +59,7 @@ public final class VigilsSorrowEpicFight {
                 .setTierValues(0, 0, 0, 0)
                 .addMoveset(CapabilityItem.Styles.ONE_HAND, VigilMoveset.ONE_HAND)
                 .addMoveset(CapabilityItem.Styles.TWO_HAND, VigilMoveset.TWO_HAND)
-                .addMoveset(VigilStyles.TWIN, EpicFightMovesets.SWORD_DUAL)
+                .addMoveset(VigilStyles.TWIN, VigilMoveset.TWIN)
                 // Custom conditionals rank above every other kind, so the pair always wins while it is held.
                 .addConditionals(ProviderConditional.createCustom(VigilStyles.TWIN, VigilsSorrowEpicFight::holdsTwin, true))
                 .addConditionals(

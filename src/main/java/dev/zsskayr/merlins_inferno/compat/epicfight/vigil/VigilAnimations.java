@@ -2,7 +2,9 @@ package dev.zsskayr.merlins_inferno.compat.epicfight.vigil;
 
 import java.util.Set;
 
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
 
 import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
@@ -41,6 +43,7 @@ public final class VigilAnimations {
     private VigilAnimations() {}
 
     private static final String DIR = "biped/vigils_sorrow/";
+    private static final String TWIN = DIR + "twin/";
     /** The sword's attack speed: the speed the clips were authored at. */
     public static final float BASIS_SPEED = 1.4F;
     /** The tip of the blade in Tool_R's space, for ground fractures. */
@@ -54,12 +57,39 @@ public final class VigilAnimations {
     public static AnimationAccessor<AttackAnimation> GRAVE_SWEEP, ABSOLUTION, LAST_VIGIL;
     public static AnimationAccessor<GuardAnimation> GUARD_HIT, PARRY_RIGHT, PARRY_LEFT;
 
+    // The twin style: a Vigil in each hand.
+    public static AnimationAccessor<StaticAnimation> TWIN_IDLE, TWIN_KNEEL, TWIN_JUMP, TWIN_FALL, TWIN_GUARD, TWIN_CHARGE;
+    public static AnimationAccessor<MovementAnimation> TWIN_WALK, TWIN_RUN, TWIN_SNEAK;
+    public static AnimationAccessor<ComboAttackAnimation> KNELL, ECHO, CROSS, VESPERS, TWIN_REQUIEM;
+    public static AnimationAccessor<DashAttackAnimation> PROCESSION;
+    public static AnimationAccessor<AirSlashAnimation> NIGHTFALL;
+    public static AnimationAccessor<AttackAnimation> TWIN_LAST_VIGIL;
+    public static AnimationAccessor<GuardAnimation> TWIN_GUARD_HIT, TWIN_PARRY_RIGHT, TWIN_PARRY_LEFT;
+
     public static void register(AnimationManager.AnimationRegistryEvent event) {
         event.newBuilder(Merlins_inferno.MODID, VigilAnimations::build);
     }
 
     private static Joint toolR() {
         return ((HumanoidArmature) Armatures.BIPED.get()).toolR;
+    }
+
+    private static Joint toolL() {
+        return ((HumanoidArmature) Armatures.BIPED.get()).toolL;
+    }
+
+    /** A hit window carried by both blades at once. */
+    private static AttackAnimation.Phase both(float start, float antic, float preDelay, float contact, float recovery, float end) {
+        return new AttackAnimation.Phase(start, antic, preDelay, contact, recovery, end, InteractionHand.MAIN_HAND,
+                AttackAnimation.JointColliderPair.of(toolR(), null), AttackAnimation.JointColliderPair.of(toolL(), null));
+    }
+
+    private static AttackAnimation.Phase right(float start, float antic, float preDelay, float contact, float recovery, float end) {
+        return new AttackAnimation.Phase(start, antic, preDelay, contact, recovery, end, InteractionHand.MAIN_HAND, toolR(), null);
+    }
+
+    private static AttackAnimation.Phase left(float start, float antic, float preDelay, float contact, float recovery, float end) {
+        return new AttackAnimation.Phase(start, antic, preDelay, contact, recovery, end, InteractionHand.OFF_HAND, toolL(), null);
     }
 
     private static void build(AnimationManager.AnimationBuilder b) {
@@ -170,10 +200,115 @@ public final class VigilAnimations {
                     AnimationEvent.InTimeEvent.create(0.93F, LastVigilSkill.SHOCKWAVE, AnimationEvent.Side.SERVER));
             return anim;
         });
+
+        buildTwin(b);
+    }
+
+    /** The twin clips, in biped/vigils_sorrow/twin/. */
+    private static void buildTwin(AnimationManager.AnimationBuilder b) {
+        TWIN_IDLE = b.nextAccessor(TWIN + "idle", a -> new StaticAnimation(true, a, Armatures.BIPED));
+        TWIN_KNEEL = b.nextAccessor(TWIN + "kneel", a -> new StaticAnimation(true, a, Armatures.BIPED));
+        TWIN_JUMP = b.nextAccessor(TWIN + "jump", a -> new StaticAnimation(0.083F, false, a, Armatures.BIPED));
+        TWIN_FALL = b.nextAccessor(TWIN + "fall", a -> new StaticAnimation(true, a, Armatures.BIPED));
+        TWIN_WALK = b.nextAccessor(TWIN + "walk", a -> new MovementAnimation(true, a, Armatures.BIPED));
+        TWIN_RUN = b.nextAccessor(TWIN + "run", a -> new MovementAnimation(true, a, Armatures.BIPED));
+        TWIN_SNEAK = b.nextAccessor(TWIN + "sneak", a -> new MovementAnimation(true, a, Armatures.BIPED));
+        TWIN_GUARD = b.nextAccessor(TWIN + "guard", a -> new StaticAnimation(0.2F, true, a, Armatures.BIPED));
+
+        // Knell: the right bell rises. Echo: the left answers. Cross: both close like shears.
+        KNELL = b.nextAccessor(TWIN + "auto1", a -> twinCombo(new ComboAttackAnimation(0.08F, a, Armatures.BIPED,
+                right(0.0F, 0.12F, 0.18F, 0.36F, 0.55F, Float.MAX_VALUE)), 0.85F, 1.0F, EpicFightSounds.WHOOSH.get()));
+        ECHO = b.nextAccessor(TWIN + "auto2", a -> twinCombo(new ComboAttackAnimation(0.06F, a, Armatures.BIPED,
+                left(0.0F, 0.12F, 0.17F, 0.36F, 0.58F, Float.MAX_VALUE)), 0.85F, 1.0F, EpicFightSounds.WHOOSH.get()));
+        CROSS = b.nextAccessor(TWIN + "auto3", a -> {
+            ComboAttackAnimation anim = twinCombo(new ComboAttackAnimation(0.06F, a, Armatures.BIPED,
+                    both(0.0F, 0.32F, 0.38F, 0.52F, 0.80F, Float.MAX_VALUE)), 1.25F, 1.5F, EpicFightSounds.WHOOSH_BIG.get());
+            anim.addProperty(AttackPhaseProperty.MAX_STRIKES_MODIFIER, ValueModifier.adder(1.0F));
+            anim.addProperty(AttackPhaseProperty.STUN_TYPE, StunType.LONG);
+            return anim;
+        });
+        // Vespers: a full turn; the right blade sweeps the front, then the left through the same line.
+        VESPERS = b.nextAccessor(TWIN + "auto4", a -> {
+            ComboAttackAnimation anim = new ComboAttackAnimation(0.06F, a, Armatures.BIPED,
+                    right(0.0F, 0.20F, 0.24F, 0.44F, 0.46F, 0.46F),
+                    left(0.46F, 0.50F, 0.52F, 0.70F, 0.92F, Float.MAX_VALUE));
+            anim.addProperty(AttackAnimationProperty.BASIS_ATTACK_SPEED, BASIS_SPEED);
+            for (int i = 0; i < 2; i++) {
+                anim.addProperty(AttackPhaseProperty.DAMAGE_MODIFIER, ValueModifier.multiplier(0.9F), i);
+                anim.addProperty(AttackPhaseProperty.MAX_STRIKES_MODIFIER, ValueModifier.adder(2.0F), i);
+                anim.addProperty(AttackPhaseProperty.SWING_SOUND, EpicFightSounds.WHOOSH.get(), i);
+            }
+            return anim;
+        });
+        // Twin Requiem: a short leap and both blades down into the ground together.
+        TWIN_REQUIEM = b.nextAccessor(TWIN + "auto5", a -> {
+            ComboAttackAnimation anim = twinCombo(new ComboAttackAnimation(0.06F, a, Armatures.BIPED,
+                    both(0.0F, 0.44F, 0.46F, 0.57F, 0.98F, Float.MAX_VALUE)), 1.6F, 2.2F, EpicFightSounds.WHOOSH_BIG.get());
+            anim.addProperty(AttackPhaseProperty.MAX_STRIKES_MODIFIER, ValueModifier.adder(3.0F));
+            anim.addProperty(AttackPhaseProperty.STUN_TYPE, StunType.KNOCKDOWN);
+            anim.addProperty(AttackPhaseProperty.HIT_SOUND, EpicFightSounds.BLUNT_HIT_HARD.get());
+            anim.addProperty(AttackPhaseProperty.SOURCE_TAG, Set.of(EpicFightDamageTypeTags.FINISHER));
+            anim.addEvents(
+                    AnimationEvent.InTimeEvent.create(0.53F, Animations.ReusableSources.FRACTURE_GROUND_SIMPLE, AnimationEvent.Side.CLIENT)
+                            .params(TIP, toolR(), 1.1D, 0.53F),
+                    AnimationEvent.InTimeEvent.create(0.53F, Animations.ReusableSources.FRACTURE_GROUND_SIMPLE, AnimationEvent.Side.CLIENT)
+                            .params(TIP, toolL(), 1.1D, 0.53F),
+                    AnimationEvent.InTimeEvent.create(0.53F, Animations.ReusableSources.PLAY_SOUND, AnimationEvent.Side.CLIENT)
+                            .params(SoundEvents.BELL_BLOCK));
+            return anim;
+        });
+        PROCESSION = b.nextAccessor(TWIN + "dash", a -> {
+            DashAttackAnimation anim = new DashAttackAnimation(0.1F, a, Armatures.BIPED, both(0.0F, 0.14F, 0.18F, 0.32F, 0.62F, Float.MAX_VALUE));
+            anim.addProperty(AttackAnimationProperty.BASIS_ATTACK_SPEED, BASIS_SPEED);
+            anim.addProperty(AttackPhaseProperty.DAMAGE_MODIFIER, ValueModifier.multiplier(1.3F));
+            anim.addProperty(AttackPhaseProperty.ARMOR_NEGATION_MODIFIER, ValueModifier.adder(20.0F));
+            anim.addProperty(AttackPhaseProperty.SWING_SOUND, EpicFightSounds.WHOOSH_SHARP.get());
+            return anim;
+        });
+        NIGHTFALL = b.nextAccessor(TWIN + "air", a -> {
+            AirSlashAnimation anim = new AirSlashAnimation(0.08F, a, Armatures.BIPED, both(0.0F, 0.14F, 0.18F, 0.33F, 0.48F, Float.MAX_VALUE));
+            anim.addProperty(AttackAnimationProperty.BASIS_ATTACK_SPEED, BASIS_SPEED);
+            anim.addProperty(AttackPhaseProperty.IMPACT_MODIFIER, ValueModifier.multiplier(1.4F));
+            anim.addProperty(AttackPhaseProperty.STUN_TYPE, StunType.LONG);
+            anim.addProperty(AttackPhaseProperty.SWING_SOUND, EpicFightSounds.WHOOSH_BIG.get());
+            return anim;
+        });
+
+        TWIN_GUARD_HIT = b.nextAccessor(TWIN + "guard_hit", a -> new GuardAnimation(0.05F, a, Armatures.BIPED));
+        TWIN_PARRY_RIGHT = b.nextAccessor(TWIN + "parry1", a -> new GuardAnimation(0.05F, 0.2F, a, Armatures.BIPED));
+        TWIN_PARRY_LEFT = b.nextAccessor(TWIN + "parry2", a -> new GuardAnimation(0.05F, 0.2F, a, Armatures.BIPED));
+
+        // Last Vigil with both swords: the same two phases and timings as the single release, so the skill drives either.
+        TWIN_CHARGE = b.nextAccessor(TWIN + "vigil_charge", a -> new StaticAnimation(0.15F, false, a, Armatures.BIPED)
+                .addProperty(StaticAnimationProperty.PLAY_SPEED_MODIFIER, Animations.ReusableSources.CHARGING));
+        TWIN_LAST_VIGIL = b.nextAccessor(TWIN + "vigil_release", a -> {
+            AttackAnimation anim = new AttackAnimation(0.08F, a, Armatures.BIPED,
+                    both(0.0F, 0.08F, 0.12F, 0.34F, 0.40F, 0.40F),
+                    both(0.40F, 0.70F, 0.76F, 0.96F, 1.40F, Float.MAX_VALUE));
+            anim.addProperty(AttackAnimationProperty.BASIS_ATTACK_SPEED, BASIS_SPEED);
+            anim.addProperty(AttackPhaseProperty.SWING_SOUND, EpicFightSounds.WHOOSH.get(), 0);
+            anim.addProperty(AttackPhaseProperty.SWING_SOUND, EpicFightSounds.WHOOSH_BIG.get(), 1);
+            anim.addProperty(AttackPhaseProperty.HIT_SOUND, EpicFightSounds.BLUNT_HIT_HARD.get(), 1);
+            anim.addEvents(
+                    AnimationEvent.InTimeEvent.create(0.93F, Animations.ReusableSources.FRACTURE_GROUND_SIMPLE, AnimationEvent.Side.CLIENT)
+                            .params(TIP, toolR(), 1.8D, 0.93F),
+                    AnimationEvent.InTimeEvent.create(0.93F, Animations.ReusableSources.FRACTURE_GROUND_SIMPLE, AnimationEvent.Side.CLIENT)
+                            .params(TIP, toolL(), 1.8D, 0.93F),
+                    AnimationEvent.InTimeEvent.create(0.93F, LastVigilSkill.SHOCKWAVE, AnimationEvent.Side.SERVER));
+            return anim;
+        });
+    }
+
+    private static ComboAttackAnimation twinCombo(ComboAttackAnimation anim, float damage, float impact, SoundEvent swing) {
+        anim.addProperty(AttackAnimationProperty.BASIS_ATTACK_SPEED, BASIS_SPEED);
+        anim.addProperty(AttackPhaseProperty.DAMAGE_MODIFIER, ValueModifier.multiplier(damage));
+        if (impact != 1.0F) anim.addProperty(AttackPhaseProperty.IMPACT_MODIFIER, ValueModifier.multiplier(impact));
+        anim.addProperty(AttackPhaseProperty.SWING_SOUND, swing);
+        return anim;
     }
 
     private static ComboAttackAnimation combo(ComboAttackAnimation anim, float damage, float impact, float armorNegation,
-                                              net.minecraft.sounds.SoundEvent swing) {
+                                              SoundEvent swing) {
         anim.addProperty(AttackAnimationProperty.BASIS_ATTACK_SPEED, BASIS_SPEED);
         anim.addProperty(AttackPhaseProperty.DAMAGE_MODIFIER, ValueModifier.multiplier(damage));
         if (impact != 1.0F) anim.addProperty(AttackPhaseProperty.IMPACT_MODIFIER, ValueModifier.multiplier(impact));

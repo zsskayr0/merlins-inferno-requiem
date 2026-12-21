@@ -74,11 +74,17 @@ public class LastVigilSkill extends WeaponInnateSkill implements ChargeableSkill
     /** Skill parameters go to the two phases of the release: [0] the rising cut, [1] the cleave. */
     @Override
     public WeaponInnateSkill registerPropertiesToAnimation() {
-        AttackAnimation anim = VigilAnimations.LAST_VIGIL.get();
-        for (int i = 0; i < anim.phases.length && i < this.properties.size(); i++) {
-            anim.phases[i].addProperties(this.properties.get(i).entrySet());
+        for (AttackAnimation anim : new AttackAnimation[] {VigilAnimations.LAST_VIGIL.get(), VigilAnimations.TWIN_LAST_VIGIL.get()}) {
+            for (int i = 0; i < anim.phases.length && i < this.properties.size(); i++) {
+                anim.phases[i].addProperties(this.properties.get(i).entrySet());
+            }
         }
         return this;
+    }
+
+    /** With a second Vigil in the off hand the kneel and the cleave use both swords. */
+    private static boolean twin(PlayerPatch<?> patch) {
+        return VigilCombatHooks.holdsTwin(patch.getOriginal());
     }
 
     @Override public int getAllowedMaxChargingTicks() { return MAX_HOLD; }
@@ -91,16 +97,17 @@ public class LastVigilSkill extends WeaponInnateSkill implements ChargeableSkill
         if (playing.get().isMainFrameAnimation()) {
             container.getExecutor().stopPlaying(playing);
         }
-        container.getExecutor().playAnimationSynchronized(VigilAnimations.CHARGE, 0.0F);
+        container.getExecutor().playAnimationSynchronized(twin(container.getExecutor()) ? VigilAnimations.TWIN_CHARGE : VigilAnimations.CHARGE, 0.0F);
     }
 
     @Override
     public void resetHolding(SkillContainer container) {
         ChargeableSkill.super.resetHolding(container);
+        var charge = twin(container.getExecutor()) ? VigilAnimations.TWIN_CHARGE : VigilAnimations.CHARGE;
         if (container.getExecutor().isLogicalClient()) {
-            container.getExecutor().getAnimator().stopPlaying(VigilAnimations.CHARGE);
+            container.getExecutor().getAnimator().stopPlaying(charge);
         } else {
-            container.getExecutor().stopPlaying(VigilAnimations.CHARGE);
+            container.getExecutor().stopPlaying(charge);
         }
     }
 
@@ -108,7 +115,7 @@ public class LastVigilSkill extends WeaponInnateSkill implements ChargeableSkill
     public void onStopHolding(SkillContainer container, SPSkillFeedback feedback) {
         PlayerPatch<?> patch = container.getExecutor();
         RELEASED_CHARGE.put(patch.getOriginal().getUUID(), patch.getAccumulatedChargeTicks());
-        patch.playAnimationSynchronized(VigilAnimations.LAST_VIGIL, 0.0F);
+        patch.playAnimationSynchronized(twin(patch) ? VigilAnimations.TWIN_LAST_VIGIL : VigilAnimations.LAST_VIGIL, 0.0F);
         this.cancelOnServer(container, (CompoundTag) null);
     }
 

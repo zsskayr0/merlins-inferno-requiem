@@ -28,6 +28,9 @@ class VigilClipsTest {
     /** Attack clip -> the latest time its window or recovery reaches, as registered in VigilAnimations. */
     static final Map<String, Float> ATTACKS = Map.of("auto1", 0.55F, "auto2", 0.58F, "auto3", 0.78F, "auto4", 0.60F,
             "auto5", 1.00F, "dash", 0.72F, "low", 0.58F, "riposte", 0.56F, "vigil_release", 1.40F);
+    /** The twin style's attacks, in twin/. */
+    static final Map<String, Float> TWIN_ATTACKS = Map.of("twin/auto1", 0.55F, "twin/auto2", 0.58F, "twin/auto3", 0.80F,
+            "twin/auto4", 0.92F, "twin/auto5", 0.98F, "twin/dash", 0.62F, "twin/vigil_release", 1.40F);
     static final Set<String> JOINTS = Set.of("Root", "Thigh_R", "Leg_R", "Knee_R", "Thigh_L", "Leg_L", "Knee_L", "Torso", "Chest",
             "Head", "Shoulder_R", "Arm_R", "Hand_R", "Elbow_R", "Tool_R", "Shoulder_L", "Arm_L", "Hand_L", "Elbow_L", "Tool_L");
 
@@ -69,31 +72,40 @@ class VigilClipsTest {
 
     @Test
     void livingAndGuardClips() throws IOException {
-        for (String clip : LIVING) {
-            JsonArray joints = read(clip);
-            wellFormed(clip, joints);
-            assertNotEquals("Coord", joints.get(0).getAsJsonObject().get("name").getAsString(), clip + " should not move the player");
+        for (String base : LIVING) {
+            for (String clip : new String[] {base, "twin/" + base}) {
+                JsonArray joints = read(clip);
+                wellFormed(clip, joints);
+                assertNotEquals("Coord", joints.get(0).getAsJsonObject().get("name").getAsString(), clip + " should not move the player");
+            }
         }
     }
 
     @Test
     void attacksCarryRootMotionAndFitTheirWindows() throws IOException {
-        for (Map.Entry<String, Float> e : ATTACKS.entrySet()) {
+        Map<String, Float> all = new java.util.HashMap<>(ATTACKS);
+        all.putAll(TWIN_ATTACKS);
+        for (Map.Entry<String, Float> e : all.entrySet()) {
             JsonArray joints = read(e.getKey());
             wellFormed(e.getKey(), joints);
             assertEquals("Coord", joints.get(0).getAsJsonObject().get("name").getAsString(), e.getKey() + " needs Coord first");
             assertTrue(length(joints) >= e.getValue(), e.getKey() + " ends before its recovery");
         }
         // the air attack keeps Epic Fight's no-root-motion air slash
-        JsonArray air = read("air");
-        wellFormed("air", air);
-        assertTrue(length(air) >= 0.48F);
+        for (String clip : new String[] {"air", "twin/air"}) {
+            JsonArray air = read(clip);
+            wellFormed(clip, air);
+            assertTrue(length(air) >= 0.48F, clip + " ends before its recovery");
+        }
     }
 
     @Test
     void trailsSitInsideTheirClips() throws IOException {
-        for (String clip : ATTACKS.keySet()) {
-            Path data = DIR.resolve("data/" + clip + ".json");
+        java.util.Set<String> all = new java.util.HashSet<>(ATTACKS.keySet());
+        all.addAll(TWIN_ATTACKS.keySet());
+        for (String clip : all) {
+            int slash = clip.lastIndexOf('/');
+            Path data = DIR.resolve(clip.substring(0, slash + 1) + "data/" + clip.substring(slash + 1) + ".json");
             assertTrue(Files.exists(data), "No trail for " + clip);
             float len = length(read(clip));
             try (Reader r = Files.newBufferedReader(data, StandardCharsets.UTF_8)) {

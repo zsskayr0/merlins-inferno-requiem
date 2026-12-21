@@ -18,9 +18,9 @@ import dev.zsskayr.merlins_inferno.registry.ModItems;
  * <ul>
  *   <li>Absolution: an attack within {@value #RIPOSTE_TICKS} ticks of a parry.</li>
  *   <li>Grave Sweep: an attack while crouching on the ground.</li>
- *   <li>Descent: an attack while falling (Epic Fight only gives the air attack while rising).</li>
+ *   <li>Descent (Nightfall with two Vigils): an attack while falling (Epic Fight only gives the air attack while rising).</li>
  * </ul>
- * Only while the Vigil fights alone (two-handed or behind a shield), not with a second Vigil in the off hand.
+ * The riposte and the low sweep are the lone Vigil's; the twin style has only the falling attack here.
  */
 public final class VigilCombatHooks {
     private VigilCombatHooks() {}
@@ -44,7 +44,14 @@ public final class VigilCombatHooks {
         EpicFightEventHooks.Player.COMBO_ATTACK.registerEvent(event -> {
             ServerPlayerPatch patch = event.getPlayerPatch();
             Player player = patch.getOriginal();
-            if (!wieldsVigilAlone(player)) return;
+            if (!player.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.VIGILS_SORROW.get())) return;
+            if (holdsTwin(player)) {
+                if (falling(player)) {
+                    event.cancel();
+                    patch.playAnimationSynchronized(VigilAnimations.NIGHTFALL, 0.0F);
+                }
+                return;
+            }
             Long until = RIPOSTE_UNTIL.remove(player.getUUID());
             if (until != null && player.level().getGameTime() <= until) {
                 event.cancel();
@@ -52,15 +59,20 @@ public final class VigilCombatHooks {
             } else if (player.isShiftKeyDown() && player.onGround()) {
                 event.cancel();
                 patch.playAnimationSynchronized(VigilAnimations.GRAVE_SWEEP, 0.0F);
-            } else if (!player.onGround() && !player.isInWater() && player.getDeltaMovement().y <= -0.05D && player.fallDistance > 0.8F) {
+            } else if (falling(player)) {
                 event.cancel();
                 patch.playAnimationSynchronized(VigilAnimations.DESCENT, 0.0F);
             }
         }, "merlins_inferno:vigil_specials");
     }
 
-    private static boolean wieldsVigilAlone(Player player) {
-        return player.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.VIGILS_SORROW.get())
-                && !player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.VIGILS_SORROW.get());
+    /** A Vigil in each hand. */
+    public static boolean holdsTwin(net.minecraft.world.entity.LivingEntity entity) {
+        return entity.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.VIGILS_SORROW.get())
+                && entity.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.VIGILS_SORROW.get());
+    }
+
+    private static boolean falling(Player player) {
+        return !player.onGround() && !player.isInWater() && player.getDeltaMovement().y <= -0.05D && player.fallDistance > 0.8F;
     }
 }
