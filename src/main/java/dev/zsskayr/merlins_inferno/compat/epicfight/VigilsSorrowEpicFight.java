@@ -16,17 +16,21 @@ import yesman.epicfight.world.capabilities.item.Style;
 import yesman.epicfight.world.capabilities.item.WeaponCapability;
 
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.compat.epicfight.vigil.VigilAnimations;
+import dev.zsskayr.merlins_inferno.compat.epicfight.vigil.VigilCombatHooks;
+import dev.zsskayr.merlins_inferno.compat.epicfight.vigil.VigilMoveset;
+import dev.zsskayr.merlins_inferno.compat.epicfight.vigil.VigilSkills;
 import dev.zsskayr.merlins_inferno.registry.ModItems;
 
 /**
  * Vigil's Sorrow's Epic Fight weapon type, {@code merlins_inferno:vigils_sorrow} (picked by
  * {@code data/merlins_inferno/capabilities/weapons/vigils_sorrow.json}).
  * <ul>
- *   <li>Alone it fights as Epic Fight's longsword: two-handed, Liechtenauer stance, one-handed behind a shield.</li>
- *   <li>With a second Vigil's Sorrow in the off hand, and only then, it switches to the {@link VigilStyles#TWIN} style
- *       and plays Epic Fight's dual-sword moveset. Any other blade in the off hand is ignored.</li>
+ *   <li>Alone it fights with its own moveset ({@link VigilMoveset}): two-handed, or one-handed behind a shield.</li>
+ *   <li>With a second Vigil's Sorrow in the off hand, and only then, it switches to the {@link VigilStyles#TWIN} style.
+ *       Any other blade in the off hand is ignored.</li>
  * </ul>
- * Epic Fight's own movesets for now; the Vigil's own clips come later. Only loaded when Epic Fight is present.
+ * Only loaded when Epic Fight is present.
  */
 public final class VigilsSorrowEpicFight {
     private VigilsSorrowEpicFight() {}
@@ -40,7 +44,11 @@ public final class VigilsSorrowEpicFight {
 
     public static void register(IEventBus modEventBus) {
         Style.ENUM_MANAGER.registerEnumCls(Merlins_inferno.MODID, VigilStyles.class);
+        modEventBus.addListener(VigilAnimations::register);
+        VigilSkills.register(modEventBus);
+        VigilMoveset.register(modEventBus);
         PRESETS.register(modEventBus);
+        VigilCombatHooks.register();
     }
 
     private static WeaponCapability.Builder build() {
@@ -50,14 +58,12 @@ public final class VigilsSorrowEpicFight {
                 .hitSound(EpicFightSounds.BLADE_HIT)
                 .canBePlacedOffhand(true)
                 .setTierValues(0, 0, 0, 0)
-                .addMoveset(CapabilityItem.Styles.ONE_HAND, EpicFightMovesets.LONGSWORD_1H)
-                .addMoveset(CapabilityItem.Styles.TWO_HAND, EpicFightMovesets.LONGSWORD_2H)
-                .addMoveset(CapabilityItem.Styles.OCHS, EpicFightMovesets.LIECHTENAUER)
+                .addMoveset(CapabilityItem.Styles.ONE_HAND, VigilMoveset.ONE_HAND)
+                .addMoveset(CapabilityItem.Styles.TWO_HAND, VigilMoveset.TWO_HAND)
                 .addMoveset(VigilStyles.TWIN, EpicFightMovesets.SWORD_DUAL)
                 // Custom conditionals rank above every other kind, so the pair always wins while it is held.
                 .addConditionals(ProviderConditional.createCustom(VigilStyles.TWIN, VigilsSorrowEpicFight::holdsTwin, true))
                 .addConditionals(
-                        EpicFightProviderConditionals.LIECHTENAUER_CONDITION,
                         EpicFightProviderConditionals.SHIELD_OFFHAND,
                         EpicFightProviderConditionals.DEFAULT_2H_WIELD_STYLE);
     }
