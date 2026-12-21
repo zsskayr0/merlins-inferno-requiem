@@ -71,6 +71,10 @@ public final class ModStructureTypes {
     public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonStructure>> DUNGEON =
             STRUCTURE_TYPES.register("dungeon", () -> () -> dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonStructure.CODEC);
 
+    /** Downreach, the trench tunnels' central tower: a name for /locate, built by Oblivion's own generator. */
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.TrenchTowerStructure>> TRENCH_TOWER =
+            STRUCTURE_TYPES.register("downreach", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.TrenchTowerStructure.CODEC);
+
     public static void register(IEventBus modEventBus) {
         STRUCTURE_TYPES.register(modEventBus);
     }

@@ -39,7 +39,7 @@ class OblivionCoreTest {
                 heights[i] = c.height;
                 fluids[i] = c.fluidTop;
                 biomes[i] = c.biome;
-                assertTrue(c.top >= OblivionWorld.BED_MIN && c.top <= OblivionWorld.PEAK_LIMIT, "height " + c.top);
+                assertTrue(c.top >= (c.trench > 0 ? OblivionWorld.TRENCH_MIN : OblivionWorld.BED_MIN) && c.top <= (c.volcano > 0 ? OblivionWorld.VOLCANO_LIMIT : OblivionWorld.PEAK_LIMIT), "height " + c.top);
                 assertEquals(c.lava != OblivionColumn.LAVA_NONE, c.fluidTop != OblivionColumn.NO_FLUID);
                 assertTrue(c.lava != OblivionColumn.LAVA_NONE ? c.fluidTop > c.top : c.top >= OblivionWorld.SEA_TOP, "dry land over the ocean's level");
             }
@@ -135,6 +135,49 @@ class OblivionCoreTest {
         }
     }
 
+    /**
+     * The ocean is a country of its own: Molten Sea over the shelf, Scalding Deep over the trench in the heart of the wide
+     * oceans, deep enough to hold Soul Lava, and no biome of the land out in the open lava. Great rivers are the Phlegethon.
+     */
+    @Test
+    void theOceanHasItsOwnBiomesAndATrench() {
+        for (long seed : SEEDS) {
+            OblivionWorld world = new OblivionWorld(seed);
+            OblivionColumn c = new OblivionColumn();
+            int ocean = 0, sea = 0, deep = 0, rivers = 0, shallow = 0;
+            for (int z = -6000; z < 6000; z += 24) {
+                for (int x = -6000; x < 6000; x += 24) {
+                    world.sample(x, z, c);
+                    boolean water = c.biome == OblivionBiome.MOLTEN_SEA || c.biome == OblivionBiome.SCALDING_DEEP;
+                    assertTrue(!water || c.lava == OblivionColumn.LAVA_OCEAN, "seed " + seed + ": " + c.biome + " on land at " + x + "," + z);
+                    if (c.biome == OblivionBiome.PHLEGETHON) {
+                        rivers++;
+                        assertTrue(c.lava == OblivionColumn.LAVA_RIVER && c.riverWidth > OblivionWorld.GREAT_RIVER, "seed " + seed + ": Phlegethon off a great river");
+                    }
+                    if (c.lava != OblivionColumn.LAVA_OCEAN) {
+                        assertEquals(0.0, c.trench, 0.0);
+                        continue;
+                    }
+                    ocean++;
+                    sea += c.biome == OblivionBiome.MOLTEN_SEA ? 1 : 0;
+                    if (c.biome == OblivionBiome.SCALDING_DEEP) {
+                        deep++;
+                        // reefs and the feet of island volcanoes stand up out of it here and there
+                        shallow += c.trench == 1 && c.top >= OblivionWorld.SOUL_TOP - 20 ? 1 : 0;
+                    } else if (c.trench == 0) {
+                        assertTrue(c.top >= OblivionWorld.BED_MIN, "seed " + seed + ": Soul Lava on the shelf at " + x + "," + z);
+                    }
+                    if (c.elevation < -0.1 && c.biome != OblivionBiome.BASALT_DELTAS) {
+                        assertTrue(water, "seed " + seed + ": " + c.biome + " out on the ocean at " + x + "," + z);
+                    }
+                }
+            }
+            assertTrue(sea > deep && deep * 20 > ocean, "seed " + seed + ": sea " + sea + ", deep " + deep + " of " + ocean);
+            assertTrue(shallow * 20 < deep, "seed " + seed + ": " + shallow + " of " + deep + " columns of the trench hold no Soul Lava to speak of");
+            assertTrue(rivers > 0, "seed " + seed + ": no great river");
+        }
+    }
+
     /** Veins of basalt cross the open ocean now and then: some of it, never most of it, and the bed stays under the lava. */
     @Test
     void reefsCrossTheOpenOceanHereAndThere() {
@@ -194,9 +237,7 @@ class OblivionCoreTest {
             for (int cz = -120; cz < 120; cz++) {
                 for (int cx = -120; cx < 120; cx++) {
                     world.sample(cx * 50, cz * 50, c);
-                    if (c.lava == OblivionColumn.LAVA_NONE) {
-                        seen.add(c.biome);
-                    }
+                    seen.add(c.biome);
                     int[] tree = trees.tree(cx, cz, c);
                     if (tree != null) {
                         world.sample(tree[0], tree[2], c);
@@ -207,7 +248,8 @@ class OblivionCoreTest {
                 }
             }
         }
-        assertEquals(EnumSet.allOf(OblivionBiome.class), seen);
+        // the Sanguoria Caves are underground only: the surface never answers with them
+        assertEquals(EnumSet.complementOf(EnumSet.of(OblivionBiome.SANGUORIA_CAVES)), seen);
     }
 
     /** Wherever a portal is raised, wood for a first boat can be fetched on foot. */

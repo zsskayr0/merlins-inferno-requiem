@@ -1,0 +1,43 @@
+{
+  "feature": "merlins_inferno:ancient_debris_trench",
+  "placement": [
+    {
+      "type": "merlins_inferno:in_oblivion"
+    },
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 2
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "OCEAN_FLOOR_WG"
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": 0,
+      "y_spread": {
+        "type": "minecraft:uniform",
+        "min_inclusive": -4,
+        "max_inclusive": -4
+      }
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_fluids",
+        "offset": [
+          0,
+          5,
+          0
+        ],
+        "fluids": "merlins_inferno:soul_lava"
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

@@ -894,7 +894,7 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> PETRIFIED_SKULL = BLOCKS.registerBlock("petrified_skull",
             Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OBSIDIAN));
 
-    // --- Withered Obsidian: mined from the Withered Hills' spires. Far tougher than Obsidian: 5x its hardness and a blast resistance
+    // --- Withered Obsidian: mined from the Dreadspire Hills' spires. Far tougher than Obsidian: 5x its hardness and a blast resistance
     // so high that no explosion, Wither or Ender Dragon breaks it, and pistons can't move it. ---
     public static final DeferredBlock<Block> WITHERED_OBSIDIAN = BLOCKS.registerBlock("withered_obsidian",
             Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OBSIDIAN)

@@ -1,9 +1,13 @@
 {
-  "feature": "merlins_inferno:ashen_fields_vegetation",
+  "feature": "merlins_inferno:blighthollow_grave_sand",
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 6
+      "count": 2
+    },
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 2
     },
     {
       "type": "minecraft:in_square"

@@ -2,6 +2,7 @@ package dev.zsskayr.merlins_inferno.worldgen.oblivion.core;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.SplittableRandom;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -16,7 +17,10 @@ import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Noise;
  *
  * <p>The plan is warped before any shape is drawn on it, all shapes together, so nothing keeps the outline it was made
  * with while whatever was connected stays connected. Hollows are dry unless a {@link CaveSystem.Lake} stands in them, and
- * keep their distance from the surface except at a network's own ways in. Thread-safe.
+ * keep their distance from the surface except at a network's own ways in.
+ *
+ * <p>Besides the networks, ravines of the Carnal Heap gash the land here and there ({@link #ravines}); those that go all the
+ * way down belong to the networks that are Carnal Heap themselves, see {@link CaveSystem#carnal()}. Thread-safe.
  */
 public final class OblivionCaves {
     /** A sheet of rock thinner than this between two hollows is gone, and they are one. */
@@ -34,6 +38,7 @@ public final class OblivionCaves {
     private final List<ConcurrentHashMap<Long, Cell>> systems = new ArrayList<>();
     private final ConcurrentHashMap<Long, float[]> roofs = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, double[]> pillars = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, CaveShape[]> ravines = new ConcurrentHashMap<>();
 
     public OblivionCaves(OblivionWorld world) {
         this(world, OblivionWorld.MIN_Y);
@@ -169,9 +174,10 @@ public final class OblivionCaves {
         // networks first: building one samples columns of its own
         CaveSystem mega = around(CaveSystem.MEGA, px, pz), large = around(CaveSystem.LARGE, px, pz), small = around(CaveSystem.SMALL, px, pz);
         s.clear();
-        gather(mega, px, pz, s);
-        gather(large, px, pz, s);
-        gather(small, px, pz, s);
+        gather(mega.shapes(px, pz), px, pz, s);
+        gather(large.shapes(px, pz), px, pz, s);
+        gather(small.shapes(px, pz), px, pz, s);
+        gather(ravines(px, pz), px, pz, s);
         out.count = 0;
         out.open = false;
         if (s.n > 0) {
@@ -191,7 +197,7 @@ public final class OblivionCaves {
         Scratch s = new Scratch();
         warp(x, z, s.p);
         double px = s.p[0], pz = s.p[1];
-        gather(system, px, pz, s);
+        gather(system.shapes(px, pz), px, pz, s);
         out.count = 0;
         out.open = false;
         if (s.n > 0) {
@@ -200,9 +206,9 @@ public final class OblivionCaves {
         }
     }
 
-    private static void gather(CaveSystem system, double px, double pz, Scratch s) {
+    private static void gather(CaveShape[] shapes, double px, double pz, Scratch s) {
         CaveShape.Hit hit = s.hit;
-        for (CaveShape shape : system.shapes(px, pz)) {
+        for (CaveShape shape : shapes) {
             if (px < shape.minX || px > shape.maxX || pz < shape.minZ || pz > shape.maxZ || s.n == MOST || !shape.at(px, pz, hit)) {
                 continue;
             }
@@ -425,7 +431,7 @@ public final class OblivionCaves {
             for (int n = 0; n < 17; n++) {
                 double r = n == 0 ? 0 : n < 9 ? 14 : 28, t = n * Math.PI / 4, px = x + Math.cos(t) * r, pz = z + Math.sin(t) * r;
                 for (int scale = 0; scale < CaveSystem.SCALES; scale++) {
-                    gather(around(scale, px, pz), px, pz, s);
+                    gather(around(scale, px, pz).shapes(px, pz), px, pz, s);
                     s.n = 0;
                 }
                 hall = n == 0 ? s.hall : hall;
@@ -435,6 +441,85 @@ public final class OblivionCaves {
             pillars.put(k, at);
         }
         return at;
+    }
+
+    // -------------------------------------------------------------------------------------------------------- ravines
+
+    /** Width of a ravine's cell of the plan, and how many cells have one. */
+    private static final int RAVINE_CELL = 400;
+    private static final double RAVINE_CHANCE = 0.8;
+    private static final CaveShape[] NO_RAVINE = {};
+
+    /** The ravine of the cell a place of the plan lies in: one {@link CaveShape.Passage} open from end to end, or none. */
+    CaveShape[] ravines(double px, double pz) {
+        int cx = (int) Math.floor(px / RAVINE_CELL), cz = (int) Math.floor(pz / RAVINE_CELL);
+        long k = GridCaches.key(cx, cz);
+        CaveShape[] found = ravines.get(k);
+        if (found == null) {
+            found = buildRavine(cx, cz); // outside the map: building one may build networks
+            GridCaches.trim(ravines, 4096, k);
+            CaveShape[] old = ravines.putIfAbsent(k, found);
+            found = old != null ? old : found;
+        }
+        return found;
+    }
+
+    /**
+     * A gash in the land with the Carnal Heap at the bottom of it: it sinks from the ground at one end, long and easy, and
+     * comes up short at the other. It keeps clear of lava, of volcanoes and of every hollow of the networks.
+     */
+    private CaveShape[] buildRavine(int cx, int cz) {
+        SplittableRandom random = new SplittableRandom(Noise.hash(seed, cx, cz, 970));
+        if (random.nextDouble() >= RAVINE_CHANCE) {
+            return NO_RAVINE;
+        }
+        OblivionColumn c = new OblivionColumn();
+        double[] p = new double[2];
+        attempts:
+        for (int attempt = 0; attempt < 8; attempt++) {
+            double length = 130 + 230 * random.nextDouble(), width = 4.0 + 4.5 * random.nextDouble(), depth = Math.min(18 + 34 * random.nextDouble(), 0.2 * length);
+            double angle = 2 * Math.PI * random.nextDouble(), dx = Math.cos(angle), dz = Math.sin(angle), room = RAVINE_CELL - length - 80;
+            double mx = (cx + 0.5) * RAVINE_CELL + room * (random.nextDouble() - 0.5), mz = (cz + 0.5) * RAVINE_CELL + room * (random.nextDouble() - 0.5);
+            double bend = (0.5 * random.nextDouble() - 0.25) * length, phase = 2 * Math.PI * random.nextDouble(), beat = 2 * Math.PI / (45 + 40 * random.nextDouble());
+            double salt = 512 * random.nextDouble();
+            int n = Math.max(10, (int) (length / 9));
+            double[] x = new double[n], z = new double[n], f = new double[n], h = new double[n], w = new double[n], g = new double[n];
+            for (int i = 0; i < n; i++) {
+                double t = i / (n - 1.0), d = (t - 0.5) * length, arch = Math.sin(Math.PI * t);
+                double off = bend * arch * arch + 7.0 * Math.sin(phase + beat * d) * arch;
+                x[i] = mx + dx * d - dz * off;
+                z[i] = mz + dz * d + dx * off;
+                w[i] = width * (1.0 + 0.3 * Math.sin(3 * phase + 1.7 * beat * d)) * (0.55 + 0.45 * Noise.smoothstep(0.0, 0.2, arch));
+                h[i] = 8;
+                if (Math.abs(x[i] - (cx + 0.5) * RAVINE_CELL) > RAVINE_CELL / 2.0 - 30 || Math.abs(z[i] - (cz + 0.5) * RAVINE_CELL) > RAVINE_CELL / 2.0 - 30) {
+                    continue attempts;
+                }
+                double low = Double.MAX_VALUE;
+                // the middle, both lips, and the ground a way back from them: all dry land
+                for (int k = 0; k < 5; k++) {
+                    double side = k == 0 ? 0 : (k < 3 ? w[i] * 1.35 : w[i] * 1.35 + 20) * (k % 2 == 0 ? 1 : -1);
+                    unwarp(x[i] - dz * side, z[i] + dx * side, p);
+                    world.sample((int) Math.floor(p[0]), (int) Math.floor(p[1]), c);
+                    if (c.lava != OblivionColumn.LAVA_NONE || c.elevation < 0.012 || c.volcano > 0 || c.belt > 0.5) {
+                        continue attempts;
+                    }
+                    low = k < 3 ? Math.min(low, c.top) : low;
+                }
+                g[i] = low;
+                f[i] = low - 1.0 - depth * Noise.smoothstep(0.0, 0.42, t) * Noise.smoothstep(0.0, 0.1, 1.0 - t);
+                if (f[i] < lowest + 2) {
+                    continue attempts;
+                }
+                for (int k = 0; k < 3; k++) {
+                    double side = k == 0 ? 0 : w[i] * (k == 1 ? 1.2 : -1.2);
+                    if (occupied(CaveSystem.SCALES, x[i] - dz * side, z[i] + dx * side, f[i], low)) {
+                        continue attempts;
+                    }
+                }
+            }
+            return new CaveShape[] {new CaveShape.Passage(walls, salt, x, z, f, h, w, n, n, g)};
+        }
+        return NO_RAVINE;
     }
 
     // ----------------------------------------------------------------------------------------------------------- roof
@@ -479,11 +564,51 @@ public final class OblivionCaves {
 
     // ---------------------------------------------------------------------------------------------------------- biome
 
+    private static final ThreadLocal<double[]> PLACE = ThreadLocal.withInitial(() -> new double[2]);
+
+    /** True in the ground of a network that is Carnal Heap from end to end, and in and under a ravine. */
+    private boolean carnal(int x, int z) {
+        double[] p = PLACE.get();
+        warp(x, z, p);
+        double px = p[0], pz = p[1];
+        for (int scale = CaveSystem.MEGA; scale <= CaveSystem.LARGE; scale++) {
+            CaveSystem system = around(scale, px, pz);
+            if (system.carnal() && system.shapes(px, pz).length > 0) {
+                return true;
+            }
+        }
+        for (CaveShape ravine : ravines(px, pz)) {
+            if (px > ravine.minX && px < ravine.maxX && pz > ravine.minZ && pz < ravine.maxZ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True in the ground of a network grown through with Red Lyrium. */
+    public boolean sanguoria(int x, int z) {
+        double[] p = PLACE.get();
+        warp(x, z, p);
+        for (int scale = CaveSystem.MEGA; scale <= CaveSystem.LARGE; scale++) {
+            CaveSystem system = around(scale, p[0], p[1]);
+            if (system.sanguoria() && system.shapes(p[0], p[1]).length > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * The biome underground, on a map of its own that knows nothing of the one above. Only biomes the dimension already has
      * for now; a new one needs no more than its place in here.
      */
     public OblivionBiome biome(int x, int y, int z) {
+        if (sanguoria(x, z)) {
+            return OblivionBiome.SANGUORIA_CAVES;
+        }
+        if (carnal(x, z)) {
+            return OblivionBiome.CARNAL_HEAP;
+        }
         double ragged = 0.05 * nRegion.fbm(x / 41.0, z / 41.0 + 0.02 * y, 2);
         double soul = nRegion.fbm(x / 1500.0 + 211.0, z / 1500.0 - 87.0, 2) + ragged, fire = nRegion.fbm(x / 1700.0 - 503.0, z / 1700.0 + 61.0, 2) + ragged;
         double flesh = nRegion.fbm(x / 1100.0 + 907.0, z / 1100.0 + 311.0, 2) + ragged;

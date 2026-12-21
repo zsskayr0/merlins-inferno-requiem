@@ -2,11 +2,11 @@
   "replace": false,
   "values": [
     "merlins_inferno:oblivion_forest",
-    "merlins_inferno:ashen_fields",
+    "merlins_inferno:blighthollow",
     "minecraft:nether_wastes",
     "minecraft:soul_sand_valley",
     "minecraft:basalt_deltas",
-    "merlins_inferno:withered_hills",
+    "merlins_inferno:dreadspire_hills",
     "merlins_inferno:carnal_heap"
   ]
 }

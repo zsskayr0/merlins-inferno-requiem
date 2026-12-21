@@ -1,0 +1,10 @@
+{
+  "type": "merlins_inferno:downreach",
+  "biomes": [
+    "merlins_inferno:scalding_deep",
+    "merlins_inferno:molten_sea"
+  ],
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

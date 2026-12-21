@@ -45,7 +45,9 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 import dev.zsskayr.merlins_inferno.registry.ModBlocks;
+import dev.zsskayr.merlins_inferno.registry.ModFluids;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.CaveColumn;
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionBiome;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionColumn;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionRock;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionWorld;
@@ -89,6 +91,7 @@ public final class OblivionChunkGenerator extends NoiseBasedChunkGenerator {
                 OF[rock.ordinal()] = switch (rock) {
                     case AIR -> Blocks.AIR.defaultBlockState();
                     case LAVA -> Blocks.LAVA.defaultBlockState();
+                    case SOUL_LAVA -> ModFluids.SOUL_LAVA_BLOCK.get().defaultBlockState();
                     case BEDROCK -> Blocks.BEDROCK.defaultBlockState();
                     case BLIGHTSTONE -> ModBlocks.BLIGHTSTONE.get().defaultBlockState();
                     case CARMITE -> ModBlocks.CARMITE.get().defaultBlockState();
@@ -107,6 +110,13 @@ public final class OblivionChunkGenerator extends NoiseBasedChunkGenerator {
                     case POROUS_FLESH -> ModBlocks.POROUS_FLESH.get().defaultBlockState();
                     case GRAVE_SAND -> ModBlocks.GRAVE_SAND.get().defaultBlockState();
                     case GRAVE_SANDSTONE -> ModBlocks.GRAVE_SANDSTONE.get().defaultBlockState();
+                    case BONE -> Blocks.BONE_BLOCK.defaultBlockState();
+                    case SOUL_MAGMA -> ModBlocks.SOUL_MAGMA.get().defaultBlockState();
+                    case RED_LYRIUM -> ModBlocks.RED_LYRIUM_BLOCK.get().defaultBlockState();
+                    case LYRIUM_CRYSTAL -> ModBlocks.RED_LYRIUM_CLUSTER.get().defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, net.minecraft.core.Direction.UP);
+                    case LYRIUM_CRYSTAL_DOWN -> ModBlocks.RED_LYRIUM_CLUSTER.get().defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, net.minecraft.core.Direction.DOWN);
                 };
             }
         }
@@ -175,6 +185,7 @@ public final class OblivionChunkGenerator extends NoiseBasedChunkGenerator {
             }
         }
         OblivionRoadRuins.place(chunk, floor, surface);
+        OblivionTrenchTunnels.place(chunk);
     }
 
     /** Blocks into the rock (positive) or out in the open (negative), straight up or down. */
@@ -254,12 +265,48 @@ public final class OblivionChunkGenerator extends NoiseBasedChunkGenerator {
             if (key == null || !start.isValid()) {
                 continue;
             }
+            if (key == BuiltinStructures.FORTRESS && overTrench(start.getBoundingBox())) {
+                chunk.setStartForStructure(entry.getKey(), StructureStart.INVALID_START);
+                continue;
+            }
             int up = raise(key, start);
             if (up != 0) {
                 start.getPieces().forEach(piece -> piece.move(0, up, 0));
                 chunk.setStartForStructure(entry.getKey(), new StructureStart(entry.getKey(), start.getChunkPos(), start.getReferences(), new PiecesContainer(start.getPieces())));
             }
         }
+    }
+
+    private static final ResourceKey<Structure> TRENCH_TOWER = ResourceKey.create(Registries.STRUCTURE,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("merlins_inferno", "downreach"));
+    /** How many regions of the tunnels out from the asker a tower is looked for: about 12 km. */
+    private static final int TOWER_REACH = 6;
+
+    /** The towers are built with the terrain, not from a start, so the generator itself says where the nearest stands. */
+    @Override
+    public com.mojang.datafixers.util.Pair<BlockPos, Holder<Structure>> findNearestMapStructure(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.core.HolderSet<Structure> structures, BlockPos pos, int searchRadius, boolean skipKnownStructures) {
+        for (Holder<Structure> holder : structures) {
+            if (holder.is(TRENCH_TOWER)) {
+                int[] tower = OblivionTerrain.core().tunnels().nearestTower(pos.getX(), pos.getZ(), TOWER_REACH);
+                if (tower != null) {
+                    return com.mojang.datafixers.util.Pair.of(new BlockPos(tower[0], tower[1] + 1, tower[2]), holder);
+                }
+            }
+        }
+        return super.findNearestMapStructure(level, structures, pos, searchRadius, skipKnownStructures);
+    }
+
+    /** Whether any of a box stands over a trench: no fortress is built over the Scalding Deep. */
+    private static boolean overTrench(BoundingBox box) {
+        for (int x = box.minX(); x <= box.maxX() + 15; x += 16) {
+            for (int z = box.minZ(); z <= box.maxZ() + 15; z += 16) {
+                if (OblivionTerrain.column(Math.min(x, box.maxX()), Math.min(z, box.maxZ())).biome == OblivionBiome.SCALDING_DEEP) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** How far up a structure made for the Nether's heights has to go; 0 for any other, and for one already raised. */

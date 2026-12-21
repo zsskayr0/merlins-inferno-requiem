@@ -122,7 +122,7 @@ public final class ModLyriumProvider {
         context.register(ModPlacedFeatures.OBLIVION_RED_LYRIUM_GEODE,
                 new PlacedFeature(configured.getOrThrow(ModConfiguredFeatures.RED_LYRIUM_GEODE), List.of(
                         new ModPlacementModifiers.InOblivion(), new ModPlacementModifiers.CircleAtLeast(2),
-                        RarityFilter.onAverageOnceEvery(48),
+                        RarityFilter.onAverageOnceEvery(160),
                         InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG),
                         RandomOffsetPlacement.vertical(UniformInt.of(-14, -11)),
                         RandomOffsetPlacement.vertical(UniformInt.of(-14, -11)), BiomeFilter.biome())));

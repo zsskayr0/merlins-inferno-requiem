@@ -116,9 +116,20 @@ public abstract class CaveShape {
         public final double[] x, z, floor, height, radius;
         /** Points before this one may come near the surface or break it; 0 for an inner gallery. */
         public final int mouth;
+        /** Points before this one have no roof at all, a ravine cut down from the ground; 0 for a way under rock. */
+        public final int open;
+        /** The ground over each point of a ravine: its sides lean back to it. Null without one. */
+        final double[] ground;
 
         Passage(Noise noise, double salt, double[] x, double[] z, double[] floor, double[] height, double[] radius, int mouth) {
+            this(noise, salt, x, z, floor, height, radius, mouth, 0, null);
+        }
+
+        /** A ravine as far as point {@code open}, and a way under rock from there on. */
+        Passage(Noise noise, double salt, double[] x, double[] z, double[] floor, double[] height, double[] radius, int mouth, int open, double[] ground) {
             super(noise, salt);
+            this.open = open;
+            this.ground = ground;
             this.x = x;
             this.z = z;
             this.floor = floor;
@@ -162,6 +173,16 @@ public abstract class CaveShape {
             }
             double f = Noise.lerp(floor[bestI], floor[bestI + 1], bestT), h = Noise.lerp(height[bestI], height[bestI + 1], bestT);
             double k = Math.min(1.0, s * 1.7);
+            if (bestI + bestT < open) {
+                // a gash: sheer below, its lips leaning back to the ground
+                double lip = Math.max(0.0, Noise.lerp(ground[bestI], ground[bestI + 1], bestT) - f);
+                out.in = s;
+                out.floor = f + 0.8 * lip * (1.0 - k) * (1.0 - k) * (1.0 - k);
+                out.ceiling = OblivionWorld.WORLD_TOP;
+                out.mouth = true;
+                out.sky = true;
+                return true;
+            }
             out.in = s;
             out.floor = f + 0.12 * h * (1.0 - k) * (1.0 - k);
             out.ceiling = f + h * Math.sqrt(1.0 - (1.0 - k) * (1.0 - k));

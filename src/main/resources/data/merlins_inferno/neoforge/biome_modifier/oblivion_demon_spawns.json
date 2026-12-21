@@ -2,8 +2,8 @@
   "type": "neoforge:add_spawns",
   "biomes": [
     "merlins_inferno:oblivion_forest",
-    "merlins_inferno:ashen_fields",
-    "merlins_inferno:withered_hills"
+    "merlins_inferno:blighthollow",
+    "merlins_inferno:dreadspire_hills"
   ],
   "spawners": [
     {

@@ -15,6 +15,7 @@ import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionColumn;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionStrata;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionWorld;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.RoadRuins;
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.TrenchTunnels;
 
 /**
  * The Oblivion of the running world. Everything here is a function of the seed, so any thread may ask for any column in
@@ -29,12 +30,14 @@ public final class OblivionTerrain {
     private static final int COLUMNS = 64, HOLLOWS = 32;
 
     /** One world's core. */
-    public record Core(long seed, OblivionWorld world, OblivionCaves caves, OblivionStrata strata, HauntedTrees trees, OblivionArrival arrival, RoadRuins roads) {
+    public record Core(long seed, OblivionWorld world, OblivionCaves caves, OblivionStrata strata, HauntedTrees trees, OblivionArrival arrival, RoadRuins roads,
+            TrenchTunnels tunnels) {
         static Core of(long seed) {
             OblivionWorld world = new OblivionWorld(seed);
             OblivionCaves caves = new OblivionCaves(world, MIN_Y);
-            return new Core(seed, world, caves, new OblivionStrata(world, caves, MIN_Y), new HauntedTrees(world), new OblivionArrival(world),
-                    new RoadRuins(world, seed, OblivionWorld.WORLD_TOP));
+            RoadRuins roads = new RoadRuins(world, seed, OblivionWorld.WORLD_TOP);
+            return new Core(seed, world, caves, new OblivionStrata(world, caves, MIN_Y), new HauntedTrees(world), new OblivionArrival(world), roads,
+                    new TrenchTunnels(world, roads, seed));
         }
     }
 

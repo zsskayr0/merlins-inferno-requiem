@@ -24,8 +24,14 @@ public final class OblivionWorld {
     /** Peaks bend toward this height instead of being cut off at it. */
     public static final double PEAK_LIMIT = 280.0;
     private static final double PEAK_KNEE = 225.0;
-    /** The ocean bed never lies deeper than this: lava is opaque, and every block of it is a light source. */
-    public static final int BED_MIN = 104;
+    /** The bed of the ocean's shelf never lies deeper than this. */
+    public static final int BED_MIN = 82;
+    /**
+     * Past the shelf the bed falls away into the trench, down to this at the lowest; from {@link #SOUL_TOP} down what fills
+     * it is Soul Lava. Rivers wider than {@link #GREAT_RIVER} are the great ones, with a biome of their own.
+     */
+    public static final int TRENCH_MIN = -50, SOUL_TOP = 78;
+    public static final double GREAT_RIVER = 22.0;
 
     /** Width of a continent's noise, and how much of the field is land. The bias is what parts the continents. */
     public static final double CONTINENT_SCALE = 4200.0, LAND_BIAS = -0.08;
@@ -185,6 +191,9 @@ public final class OblivionWorld {
         double floor = floorY(e);
         c.elevation = e;
         c.belt = 0;
+        c.trench = 0;
+        c.seabed = OblivionColumn.BED_PLAIN;
+        c.bedRise = 0;
         c.plateau = 0;
         c.flat = 0;
         c.volcano = 0;
@@ -202,16 +211,63 @@ public final class OblivionWorld {
         double shore = shore(x, z, e, c.cliff, volcanism, belt);
         double h;
         if (e < 0) {
-            h = Math.min(SEA_TOP - 0.4, floor + (0.5 + 2.0 * Noise.smoothstep(0.0, 0.08, -e)) * nDetail.fbm(x / 95.0, z / 95.0, 2));
+            // off the beaches the shelf goes on sinking, to thirty or forty blocks, in banks with channels wandering between them
+            double d = -e, out = Noise.smoothstep(0.05, 0.22, d);
+            double banks = nDetail.fbm(x / 95.0, z / 95.0, 2);
+            h = floor - 20.0 * out + (0.5 + 2.0 * Noise.smoothstep(0.0, 0.08, d) + 3.0 * out) * banks;
+            h -= 5.0 * out * Noise.smoothstep(0.86, 0.97, 1.0 - Math.abs(nGround.fbm(x / 240.0 + 311.0, z / 240.0 - 97.0, 2)));
+            h = Math.min(SEA_TOP - 0.4, h);
+            if (out > 0.2 && 1.0 - Math.abs(nDetail.noise(x / 170.0 + 801.0, z / 170.0 - 455.0)) > 0.982 && nGround.fbm(x / 420.0 + 13.0, z / 420.0 + 91.0, 2) > 0.02) {
+                // a crack in the bed, long and narrow, with magma in it
+                h -= 1.5;
+                c.seabed = OblivionColumn.BED_FISSURE;
+            } else {
+                // grave sand runs out from the beaches with its sandstone under and past it; the same stone caps the highest banks
+                double ragged = 0.2 * nDetail.fbm(x / 29.0 - 140.0, z / 29.0 + 66.0, 2), sand = d < 0.16 ? seaSand(x, z, e, c.cliff, volcanism, belt) : 0;
+                if (sand > 0.77 + 0.5 * ragged) {
+                    c.seabed = OblivionColumn.BED_SAND;
+                } else if (sand > 0.15 + ragged || out > 0.6 && banks + 0.4 * ragged > 0.4) {
+                    c.seabed = OblivionColumn.BED_SANDSTONE;
+                }
+            }
             if (hit.edge < 0) {
                 // a mouth keeps its channel a little way out, with the river's own cross-section
                 h = Math.min(h, SEA_TOP - 1.0 - channel(hit));
             }
+            c.trench = trench(x, z, e);
+            if (c.trench > 0) {
+                // the shelf ends in a wall, and the floor under it lies some hundred and fifty blocks below the lava
+                // abyssal hills, with ridges of the deep rock standing out of them and canyons cut between
+                double hills = nDetail.fbm(x / 170.0 - 63.0, z / 170.0 + 229.0, 3);
+                double ridge = Noise.smoothstep(0.82, 0.97, 1.0 - Math.abs(nGround.fbm(x / 380.0 + 59.0, z / 380.0 - 733.0, 2)));
+                double canyon = Noise.smoothstep(0.9, 0.975, 1.0 - Math.abs(nGround.fbm(x / 520.0 - 207.0, z / 520.0 + 415.0, 2))) * (1.0 - ridge);
+                double deep = -12.0 - 12.0 * Noise.smoothstep(0.5, 0.85, d) + 9.0 * hills + 17.0 * ridge - 24.0 * canyon;
+                h = Noise.lerp(h, deep, c.trench);
+                if (c.trench < 1) {
+                    // the wall goes down in terraces: wide treads and short, steep risers
+                    double t = h / TERRACE, tread = Math.floor(t);
+                    double stepped = (tread + Noise.smoothstep(0.7, 1.0, t - tread)) * TERRACE;
+                    h = Noise.lerp(h, stepped, Noise.smoothstep(0.0, 0.15, c.trench) * (1.0 - Noise.smoothstep(0.85, 1.0, c.trench)));
+                    c.seabed = OblivionColumn.BED_TERRACE;
+                } else {
+                    c.seabed = ridge > 0.72 ? OblivionColumn.BED_CARMITE : hills < -0.28 && canyon < 0.3 ? OblivionColumn.BED_SOUL : OblivionColumn.BED_PLAIN;
+                    if (ridge < 0.5 && 1.0 - Math.abs(nDetail.noise(x / 150.0 - 317.0, z / 150.0 + 644.0)) > 0.978 && nGround.fbm(x / 380.0 - 91.0, z / 380.0 + 27.0, 2) > -0.1) {
+                        // the cracks of the shelf run down here too, wider, and what glows in them is Soul Magma
+                        h -= 1.5;
+                        c.seabed = OblivionColumn.BED_SOUL_FISSURE;
+                    }
+                    h = fumarole(x, z, h, c);
+                    h = carcass(x, z, h, c);
+                }
+            }
             reef = reef(x, z, e);
             if (reef > 0) {
                 h = Math.max(h, Noise.lerp(h, SEA_TOP - 3.5 - 2.0 * nDetail.fbm(x / 23.0 + 57.0, z / 23.0 - 91.0, 2), reef));
+                if (reef < 0.3) {
+                    h = column(x, z, h, reef, c);
+                }
             }
-            h = Math.max(h, BED_MIN);
+            h = Math.max(h, c.trench > 0 ? TRENCH_MIN : BED_MIN);
             c.lava = OblivionColumn.LAVA_OCEAN;
             c.fluidTop = SEA_TOP;
         } else {
@@ -227,8 +283,112 @@ public final class OblivionWorld {
             c.fluidTop = OblivionColumn.NO_FLUID;
             c.lava = OblivionColumn.LAVA_NONE;
             c.riverWidth = 0;
+            c.trench = 0;
+            c.seabed = OblivionColumn.BED_PLAIN;
+            c.bedRise = 0;
         }
         c.biome = reef > 0.3 ? OblivionBiome.BASALT_DELTAS : biome(x, z, c, volcanism, soul, heap, shore, hit);
+        if (c.lava == OblivionColumn.LAVA_OCEAN && reef <= 0.3) {
+            // the ocean is its own country: the land's biomes reach out over it only along the coast
+            boolean coast = c.biome == OblivionBiome.ASHEN_SHORE && e > -0.04 || c.biome == OblivionBiome.BASALT_DELTAS && e > -0.08;
+            c.biome = c.trench > 0.5 ? OblivionBiome.SCALDING_DEEP : coast ? c.biome : OblivionBiome.MOLTEN_SEA;
+        } else if (c.lava == OblivionColumn.LAVA_RIVER && c.riverWidth > GREAT_RIVER) {
+            c.biome = OblivionBiome.PHLEGETHON;
+        }
+    }
+
+    private static final double TERRACE = 10.0;
+    private static final int COLUMN_CELL = 9, FUMAROLE_CELL = 96, CARCASS_CELL = 448;
+
+    /** Sand of the Ashen Shores carried out under the lava: 0..1, to some ninety blocks off the widest beaches. */
+    private double seaSand(int x, int z, double e, double cliff, double volcanism, double belt) {
+        double where = Noise.smoothstep(-0.7, -0.5, nGround.fbm(x / 1500.0 - 811.0, z / 1500.0 + 367.0, 2))
+                * (1.0 - Noise.smoothstep(0.25, 0.5, cliff)) * (1.0 - Noise.smoothstep(0.03, 0.11, volcanism)) * (1.0 - Noise.smoothstep(0.0, 0.15, belt));
+        if (where <= 0) {
+            return 0;
+        }
+        double dx = elevation(x + 6, z) - elevation(x - 6, z), dz = elevation(x, z + 6) - elevation(x, z - 6);
+        double far = -e * 12.0 / Math.max(1.0e-5, Math.sqrt(dx * dx + dz * dz));
+        double reach = 130.0 * where * (0.75 + 0.25 * nGround.fbm(x / 210.0 - 33.0, z / 210.0 + 705.0, 2));
+        return 1.0 - Noise.smoothstep(0.2 * reach, reach, far);
+    }
+
+    /** Columns of basalt that stand up from the bed beside a reef, to a few blocks under the lava. */
+    private double column(int x, int z, double h, double reef, OblivionColumn c) {
+        int cx = Math.floorDiv(x, COLUMN_CELL), cz = Math.floorDiv(z, COLUMN_CELL);
+        long hash = Noise.hash(seed, cx, cz, 601);
+        if (Noise.unit(hash) >= 0.6 * Noise.smoothstep(0.03, 0.2, reef)) {
+            return h;
+        }
+        double r = 1.3 + 1.2 * Noise.unit(Noise.hash(seed, cx, cz, 602));
+        double px = cx * COLUMN_CELL + 2.5 + 4.0 * Noise.unit(Noise.hash(seed, cx, cz, 603)), pz = cz * COLUMN_CELL + 2.5 + 4.0 * Noise.unit(Noise.hash(seed, cx, cz, 604));
+        double dist = Math.hypot(x + 0.5 - px, z + 0.5 - pz), top = SEA_TOP - 2.0 - 9.0 * Noise.unit(Noise.hash(seed, cx, cz, 605)) - 2.5 * dist;
+        if (dist >= r || top <= h) {
+            return h;
+        }
+        c.seabed = OblivionColumn.BED_COLUMN;
+        c.bedRise = (int) Math.min(64.0, top - h) + 1;
+        return top;
+    }
+
+    /** A vent on the trench's floor: a cone of basalt some twenty to forty blocks high with magma at its mouth. */
+    private double fumarole(int x, int z, double h, OblivionColumn c) {
+        int cx = Math.floorDiv(x, FUMAROLE_CELL), cz = Math.floorDiv(z, FUMAROLE_CELL);
+        if (Noise.unit(Noise.hash(seed, cx, cz, 611)) >= 0.55) {
+            return h;
+        }
+        double u = Noise.unit(Noise.hash(seed, cx, cz, 612)), r = 4.0 + 3.0 * u;
+        double px = cx * FUMAROLE_CELL + 10.0 + 76.0 * Noise.unit(Noise.hash(seed, cx, cz, 613)), pz = cz * FUMAROLE_CELL + 10.0 + 76.0 * Noise.unit(Noise.hash(seed, cx, cz, 614));
+        double dist = Math.hypot(x + 0.5 - px, z + 0.5 - pz);
+        if (dist >= r) {
+            return h;
+        }
+        double rise = (16.0 + 26.0 * Noise.unit(Noise.hash(seed, cx, cz, 615))) * Math.pow(1.0 - dist / r, 1.6);
+        c.seabed = dist < 1.6 ? OblivionColumn.BED_VENT : OblivionColumn.BED_FUMAROLE;
+        c.bedRise = (int) rise + 1;
+        return h + rise;
+    }
+
+    /**
+     * The bones of something vast on the trench's floor, rarely: a spine lying along the bed, a skull at one end of it, and
+     * ribs standing up in pairs on either side, taller toward the middle.
+     */
+    private double carcass(int x, int z, double h, OblivionColumn c) {
+        int cx = Math.floorDiv(x, CARCASS_CELL), cz = Math.floorDiv(z, CARCASS_CELL);
+        if (Noise.unit(Noise.hash(seed, cx, cz, 621)) >= 0.4) {
+            return h;
+        }
+        double px = cx * CARCASS_CELL + 64.0 + (CARCASS_CELL - 128.0) * Noise.unit(Noise.hash(seed, cx, cz, 622));
+        double pz = cz * CARCASS_CELL + 64.0 + (CARCASS_CELL - 128.0) * Noise.unit(Noise.hash(seed, cx, cz, 623));
+        double dx = x + 0.5 - px, dz = z + 0.5 - pz;
+        if (Math.abs(dx) > 56 || Math.abs(dz) > 56) {
+            return h;
+        }
+        double angle = 2 * Math.PI * Noise.unit(Noise.hash(seed, cx, cz, 624)), length = 44.0 + 44.0 * Noise.unit(Noise.hash(seed, cx, cz, 625));
+        double a = dx * Math.cos(angle) + dz * Math.sin(angle), b = Math.abs(dz * Math.cos(angle) - dx * Math.sin(angle)), half = length / 2;
+        if (Math.abs(a) > half + 6) {
+            return h;
+        }
+        double belly = Math.sin(Math.PI * Math.max(0.0, Math.min(1.0, (a + half) / length))), rise = 0;
+        if (a > half - 1 && Math.hypot(a - half - 2, b) < 4.2) {
+            rise = 3.0 + 3.0 * (1.0 - Math.hypot(a - half - 2, b) / 4.2); // the skull
+        } else if (Math.abs(a) <= half && b < 1.3) {
+            rise = 2.0; // the spine
+        } else if (Math.abs(a) < half - 5 && Math.abs(a - 6.0 * Math.round(a / 6.0)) < 1.0) {
+            double reach = 4.0 + 6.0 * belly;
+            rise = b > reach - 1.0 && b < reach + 1.0 ? 5.0 + 11.0 * belly : b < reach ? 1.0 : 0.0; // a rib: along the bed, then up
+        }
+        if (rise <= 0) {
+            return h;
+        }
+        c.seabed = OblivionColumn.BED_BONE;
+        c.bedRise = (int) rise + 1;
+        return h + rise;
+    }
+
+    /** 0..1: where the ocean's shelf gives way to the trench, far out: only the heart of a wide ocean has one. */
+    private double trench(int x, int z, double e) {
+        return Noise.smoothstep(0.42, 0.56, -e + 0.035 * nGround.fbm(x / 210.0 + 77.0, z / 210.0 - 415.0, 2));
     }
 
     /**
@@ -371,7 +531,7 @@ public final class OblivionWorld {
         double dry = low * (1.0 - wet) * (1.0 - soul) * (1.0 - basalt);
         double relief = 0;
         if (dry > 0) {
-            // Ashen Fields: long, low drifts of ash, all lying the same way across the plain
+            // Blighthollow: long, low drifts of ash, all lying the same way across the plain
             double drift = 1.0 - Math.abs(nGround.fbm((x + 0.35 * z) / 85.0, (z - 0.35 * x) / 270.0, 2));
             relief += dry * 3.2 * drift * drift;
             // Nether Wastes: dry knolls
@@ -395,7 +555,7 @@ public final class OblivionWorld {
             relief += basalt * 3.0 * (step + Noise.smoothstep(0.55, 1.0, rock - step));
         }
         if (belt > 0) {
-            // Withered Hills: worn ribs of rock across the slopes
+            // Dreadspire Hills: worn ribs of rock across the slopes
             double rib = 1.0 - Math.abs(nGround.fbm(x / 95.0 - 301.0, z / 95.0 + 77.0, 3));
             relief += Noise.smoothstep(0.05, 0.4, belt) * 11.0 * rib * rib * rib;
         }
@@ -425,7 +585,7 @@ public final class OblivionWorld {
             return OblivionBiome.BASALT_DELTAS;
         }
         if (c.belt + 0.08 * ragged > 0.34) {
-            return OblivionBiome.WITHERED_HILLS;
+            return OblivionBiome.DREADSPIRE_HILLS;
         }
         // the volcanic coasts, out over the ocean beside them, and the mouths of the great rivers
         double e = c.elevation;
@@ -441,11 +601,12 @@ public final class OblivionWorld {
         }
         if (humidity > 0.16) {
             if (c.volcano > 0) {
-                return OblivionBiome.BASALT_DELTAS; // no wood on a volcano's skirt: it would ring the basalt like a beach
+                // no wood on a volcano's skirt, where it would ring the basalt like a beach: a beach by the ocean, basalt inland
+                return e < SHORE_REACH && c.height < SEA_TOP + 6.5 ? OblivionBiome.ASHEN_SHORE : OblivionBiome.BASALT_DELTAS;
             }
             return heat > 0.15 ? OblivionBiome.CRIMSON_FOREST : OblivionBiome.HAUNTED_FOREST;
         }
-        return heat > 0.2 && humidity < -0.02 ? OblivionBiome.NETHER_WASTES : OblivionBiome.ASHEN_FIELDS;
+        return heat > 0.2 && humidity < -0.02 ? OblivionBiome.NETHER_WASTES : OblivionBiome.BLIGHTHOLLOW;
     }
 
     private static final double[] NO_HEAP = new double[0];
@@ -493,6 +654,9 @@ public final class OblivionWorld {
     public record Volcano(double x, double z, double radius, double base, double peak, double crater, boolean active) {
     }
 
+    /** Volcanoes alone stand over the ranges ({@link #PEAK_LIMIT}): their rims come this close to the top of the world. */
+    public static final double VOLCANO_LIMIT = WORLD_TOP - 8.0;
+
     private static final Volcano NO_VOLCANO = new Volcano(0, 0, 0, 0, 0, 0, false);
 
     /** The volcano of a {@link #VOLCANO_CELL}-block cell, or null. */
@@ -510,7 +674,8 @@ public final class OblivionWorld {
         if (Noise.unit(Noise.hash(seed, vx, vz, 2)) > 0.55) {
             return NO_VOLCANO;
         }
-        double radius = 230.0 + 200.0 * Noise.unit(Noise.hash(seed, vx, vz, 5));
+        // wider and taller than the Evergarden's (200 to 390 across the flank, 85 to 195 high)
+        double radius = 300.0 + 220.0 * Noise.unit(Noise.hash(seed, vx, vz, 5));
         LavaRivers.RiverHit hit = new LavaRivers.RiverHit();
         // land first; only when a cell offers none, and then rarely, an island on the ocean's shelf
         boolean island = Noise.unit(Noise.hash(seed, vx, vz, 9)) < 0.3;
@@ -528,7 +693,7 @@ public final class OblivionWorld {
                 continue; // rivers keep their valleys
             }
             double base = e < 0 ? floorY(e) : floorY(e) + 2.0;
-            double peak = Math.min(PEAK_LIMIT - 2.0, Math.max(base, SEA_TOP + 1.0) + 75.0 + 70.0 * Noise.unit(Noise.hash(seed, vx, vz, 6)));
+            double peak = Math.min(VOLCANO_LIMIT, Math.max(base, SEA_TOP + 1.0) + 140.0 + 60.0 * Noise.unit(Noise.hash(seed, vx, vz, 6)));
             double crater = radius * (0.11 + 0.06 * Noise.unit(Noise.hash(seed, vx, vz, 7)));
             return new Volcano(x, z, radius, base, peak, crater, Noise.unit(Noise.hash(seed, vx, vz, 8)) < 0.5);
         }
@@ -548,7 +713,8 @@ public final class OblivionWorld {
                     continue;
                 }
                 double rim = 1.0 - v.crater / v.radius, t = 1.0 - d / v.radius, up = Math.min(t, rim) / rim;
-                double cone = v.base + (v.peak - v.base) * Math.pow(up, 1.75);
+                // a foot that already climbs, then a flank that steepens to some 45 degrees under the rim
+                double cone = v.base + (v.peak - v.base) * (0.35 * up + 0.65 * up * up * up);
                 // gullies down the flanks, none at the rim or the foot
                 cone -= 20.0 * up * (1.0 - up) * Math.max(0.0, nDetail.fbm(x / 60.0 + 19.0, z / 60.0 - 43.0, 2));
                 boolean crater = d < v.crater;

@@ -16,6 +16,12 @@ public final class OblivionColumn {
     public double riverWidth;
     /** Continental elevation: below 0 is ocean bed. */
     public double elevation;
+    /** 0..1, how far out over the ocean's trench this column is: 0 on the shelf, 1 over the deep floor. */
+    public double trench;
+    /** What the ocean's bed is here, one of the {@code BED_} kinds, and how far a thing standing on it rises over the bed. */
+    public int seabed, bedRise;
+    public static final int BED_PLAIN = 0, BED_SAND = 1, BED_FISSURE = 2, BED_COLUMN = 3, BED_TERRACE = 4, BED_CARMITE = 5, BED_SOUL = 6,
+            BED_FUMAROLE = 7, BED_VENT = 8, BED_BONE = 9, BED_SANDSTONE = 10, BED_SOUL_FISSURE = 11;
     /** 0..1, how deep inside a mountain belt this column is. */
     public double belt;
     /** 0..1, how much of a plateau this column stands on. */

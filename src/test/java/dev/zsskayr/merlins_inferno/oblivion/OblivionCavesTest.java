@@ -9,6 +9,8 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.CaveShape;
+import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionBiome;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.CaveColumn;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.CaveSystem;
 import dev.zsskayr.merlins_inferno.worldgen.oblivion.core.OblivionCaves;
@@ -160,6 +162,51 @@ class OblivionCavesTest {
                 }
                 assertTrue(found[CaveSystem.MEGA] > 2, "great networks: " + Arrays.toString(found));
             }
+        }
+    }
+
+    /** Some great networks are Carnal Heap from end to end, wider than the rest, and a ravine goes down to most of them. */
+    @Test
+    void carnalNetworksAreVastAndRavinesReachThem() {
+        for (long seed : SEEDS) {
+            OblivionWorld world = new OblivionWorld(seed);
+            OblivionCaves depths = new OblivionCaves(world, -64);
+            OblivionColumn c = new OblivionColumn();
+            CaveColumn h = new CaveColumn();
+            double[] p = new double[2];
+            int carnal = 0, plain = 0, ravines = 0, reached = 0;
+            for (int j = -3; j < 3; j++) {
+                for (int i = -3; i < 3; i++) {
+                    CaveSystem s = depths.system(CaveSystem.MEGA, i, j);
+                    if (!s.exists()) {
+                        continue;
+                    }
+                    if (!s.carnal()) {
+                        plain++;
+                        continue;
+                    }
+                    carnal++;
+                    assertTrue(s.rooms.stream().anyMatch(r -> r.radius() > 180), "no great hall in a carnal network");
+                    reached += s.mouths.stream().anyMatch(m -> m.kind() == CaveSystem.Entrance.RAVINE) ? 1 : 0;
+                    for (CaveSystem.Mouth m : s.mouths) {
+                        if (m.kind() != CaveSystem.Entrance.RAVINE) {
+                            continue;
+                        }
+                        ravines++;
+                        world.sample(m.x(), m.z(), c);
+                        assertTrue(c.lava == OblivionColumn.LAVA_NONE, "a ravine under lava");
+                    }
+                    CaveShape.Room room = s.rooms.get(0);
+                    depths.unwarp(room.x, room.z, p);
+                    int x = (int) Math.floor(p[0]), z = (int) Math.floor(p[1]);
+                    world.sample(x, z, c);
+                    depths.sample(x, z, c, h);
+                    assertTrue(h.count > 0, "no hollow in the middle of a chamber");
+                    assertEquals(OblivionBiome.CARNAL_HEAP, depths.biome(x, h.floor[0] + 1, z), "a carnal network's first chamber");
+                }
+            }
+            assertTrue(carnal > 0 && plain > carnal && reached * 2 >= carnal,
+                    "carnal " + carnal + ", plain " + plain + ", reached by a ravine " + reached + " (" + ravines + " ravines), seed " + seed);
         }
     }
 

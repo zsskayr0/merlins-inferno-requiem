@@ -122,7 +122,8 @@ class OblivionStrataTest {
                     } else if (which >= 0 && i + BOTTOM < 16) {
                         low[which]++;
                     }
-                    if (i > top - 16) {
+                    // the trench of the ocean is the one place where the rock of the depths lies bare
+                    if (i > top - 16 && probe.column.get().trench == 0) {
                         crust++;
                         shallow += which == 1 ? 1 : 0;
                     }

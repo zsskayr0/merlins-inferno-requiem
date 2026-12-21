@@ -58,7 +58,7 @@ final class OblivionRoadRuins {
                 ModBlocks.BLIGHTSTONE_BRICKS.get().defaultBlockState(), ModBlocks.BLIGHTSTONE_BRICKS.get().defaultBlockState(),
                 ModBlocks.BLIGHTSTONE_BRICKS.get().defaultBlockState(), ModBlocks.CRACKED_BLIGHTSTONE_BRICKS.get().defaultBlockState(),
                 ModBlocks.CRACKED_BLIGHTSTONE_BRICKS.get().defaultBlockState(), ModBlocks.BLIGHTSTONE.get().defaultBlockState(),
-                ModBlocks.GRAVE_SANDSTONE.get().defaultBlockState(), ModBlocks.POLISHED_BLIGHTSTONE.get().defaultBlockState()};
+                ModBlocks.GRAVE_SANDSTONE.get().defaultBlockState(), ModBlocks.BLIGHTSTONE_BRICKS.get().defaultBlockState()};
 
         private static Piece[][] read() {
             List<List<Piece>> found = new ArrayList<>();
@@ -102,6 +102,12 @@ final class OblivionRoadRuins {
     private OblivionRoadRuins() {
     }
 
+    /** The masonry of a pier's foot at a place; the tower a road stands on wears the same. */
+    static BlockState foot(int x, int y, int z) {
+        long h = (x * 73428767L ^ y * 912931L ^ z * 438289L) * 0x9E3779B97F4A7C15L;
+        return Pieces.FOOT[(int) (h >>> 61)];
+    }
+
     static void place(ChunkAccess chunk, Heightmap floor, Heightmap surface) {
         RoadRuins roads = OblivionTerrain.core().roads();
         long seed = OblivionTerrain.core().seed();
@@ -135,8 +141,7 @@ final class OblivionRoadRuins {
                     if (piece.blocks[at] != 0) {
                         OblivionColumn column = OblivionTerrain.column(x, z);
                         for (int y = base - 1; y > column.top && y >= Math.max(low, base - DEEPEST); y--) {
-                            long h = (x * 73428767L ^ y * 912931L ^ z * 438289L) * 0x9E3779B97F4A7C15L;
-                            set(chunk, floor, surface, x, y, z, Pieces.FOOT[(int) (h >>> 61)]);
+                            set(chunk, floor, surface, x, y, z, foot(x, y, z));
                         }
                     }
                 }

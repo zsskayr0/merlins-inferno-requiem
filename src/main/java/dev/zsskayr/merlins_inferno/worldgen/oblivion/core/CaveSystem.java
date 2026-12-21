@@ -29,7 +29,7 @@ public final class CaveSystem {
     private static final double CLIMB = 0.36;
 
     public enum Entrance {
-        HILLSIDE, COAST, RAMP, COLLAPSE, PIT;
+        HILLSIDE, COAST, RAMP, COLLAPSE, PIT, RAVINE;
 
         /** False for a drop. */
         public boolean walkable() {
@@ -61,7 +61,7 @@ public final class CaveSystem {
     private final OblivionCaves caves;
     private final SplittableRandom random;
     private final double x0, z0, size;
-    private final boolean red, shut;
+    private final boolean red, shut, carnal, sanguoria;
     private final OblivionColumn column = new OblivionColumn();
     private final double[] p = new double[2];
     private CaveShape[][] bins;
@@ -78,6 +78,8 @@ public final class CaveSystem {
         this.x0 = cx * size;
         this.z0 = cz * size;
         this.random = new SplittableRandom(hash);
+        this.carnal = Noise.unit(Noise.hash(hash, scale, 0, 962)) < (scale == MEGA ? 0.32 : scale == LARGE ? 0.16 : 0.0);
+        this.sanguoria = !carnal && Noise.unit(Noise.hash(hash, scale, 0, 963)) < (scale == MEGA ? 0.10 : scale == LARGE ? 0.12 : 0.0);
         if (random.nextDouble() < CHANCE[scale] && grow()) {
             enter();
             if (mouths.isEmpty()) {
@@ -89,7 +91,7 @@ public final class CaveSystem {
             }
         }
         shut = mouths.stream().noneMatch(m -> m.kind.walkable());
-        red = !shut && Noise.unit(Noise.hash(hash, scale, 0, 961)) < (scale == MEGA ? 0.65 : scale == LARGE ? 0.3 : 0.0);
+        red = !shut && !carnal && Noise.unit(Noise.hash(hash, scale, 0, 961)) < (scale == MEGA ? 0.65 : scale == LARGE ? 0.3 : 0.0);
         index();
     }
 
@@ -100,6 +102,19 @@ public final class CaveSystem {
     /** True for a network cut in Carmite from end to end, however high it climbs: most of the great ones, some of the rest. */
     public boolean red() {
         return red;
+    }
+
+    /**
+     * True for a network that is one great Carnal Heap: flesh from end to end, its chambers wider than any other's and run
+     * together into halls whose far wall is out of sight, with ravines cut down to it from the surface.
+     */
+    public boolean carnal() {
+        return carnal && exists();
+    }
+
+    /** True for one of the few networks grown through with Red Lyrium from end to end: the Sanguoria Caves. */
+    public boolean sanguoria() {
+        return sanguoria && exists();
     }
 
     /** True for a network no one walks out of, only climbs: it is kept out of the Carmite. */
@@ -131,10 +146,15 @@ public final class CaveSystem {
     private boolean grow() {
         tall = between(0.75, 1.35);
         pillars = random.nextDouble() < 0.85 ? between(0.4, 1.0) : 0.0;
+        if (carnal) {
+            tall = Math.max(tall, 1.1);
+            pillars *= 0.35; // few, so the eye runs the length of a hall
+        }
         wet = random.nextDouble() < 0.75 ? between(0.15, 0.6) : 0.0;
         reach = between(0.25, 0.6);
         broken = random.nextDouble();
         int target = scale == MEGA ? random.nextInt(26, 52) : scale == LARGE ? random.nextInt(8, 20) : random.nextInt(2, 8);
+        target = carnal ? target * 4 / 3 : target;
         for (int i = 0; i < 12 && rooms.isEmpty(); i++) {
             double x = x0 + size * between(0.3, 0.7), z = z0 + size * between(0.3, 0.7), r = radius(true);
             double start = scale == MEGA ? caves.lowest + between(5, 40) : scale == LARGE ? between(caves.lowest + 8, 85) : Double.NaN;
@@ -157,6 +177,10 @@ public final class CaveSystem {
 
     private double radius(boolean great) {
         double roll = great ? 0 : random.nextDouble();
+        if (carnal) {
+            return scale == MEGA ? (roll < 0.4 ? between(140, 250) : roll < 0.8 ? between(80, 140) : between(40, 80))
+                    : roll < 0.4 ? between(70, 120) : roll < 0.8 ? between(40, 70) : between(20, 40);
+        }
         if (scale == MEGA) {
             return roll < 0.24 ? between(95, 180) : roll < 0.55 ? between(52, 95) : roll < 0.82 ? between(26, 52) : between(13, 26);
         }
@@ -197,7 +221,7 @@ public final class CaveSystem {
     private void branch() {
         Room from = rooms.get(random.nextDouble() < reach ? rooms.size() - 1 : random.nextInt(rooms.size()));
         double r = radius(false), angle = between(0, 2 * Math.PI), dx = Math.cos(angle), dz = Math.sin(angle);
-        boolean fused = random.nextDouble() < (scale == SMALL ? 0.4 : 0.62);
+        boolean fused = random.nextDouble() < (carnal ? 0.85 : scale == SMALL ? 0.4 : 0.62);
         double gap = fused ? 0 : scale == MEGA ? between(40, 190) : scale == LARGE ? between(30, 130) : between(16, 60);
         double apart = from.reach(dx, dz) + (fused ? r * between(0.45, 0.95) : r + gap);
         double drop = fused ? between(-8, 8) : between(0.35, 1.0) * CLIMB * gap * (random.nextBoolean() ? 1 : -1);
@@ -392,6 +416,12 @@ public final class CaveSystem {
     // ------------------------------------------------------------------------------------------------------- ways in
 
     private void enter() {
+        if (carnal) {
+            int ravines = scale == MEGA ? random.nextInt(2, 4) : 1;
+            for (int i = 0; i < 900 && mouths.size() < ravines; i++) {
+                ravine();
+            }
+        }
         if (random.nextDouble() < (scale == MEGA ? 0.65 : 0.2)) {
             fall(scale == MEGA && random.nextDouble() < 0.3 ? 2 : 1);
         }
@@ -486,6 +516,80 @@ public final class CaveSystem {
             passages.add(way);
             mouths.add(new Mouth(kind, px, pz, ground, ground - (int) to.floor));
         }
+    }
+
+    /**
+     * A ravine of the Carnal Heap that goes all the way down: a gash that deepens as it runs, until rock closes over it and
+     * it goes on as a tall cleft to the floor of a chamber.
+     */
+    private void ravine() {
+        Room to = rooms.get(random.nextInt(rooms.size()));
+        double angle = between(0, 2 * Math.PI), dx = Math.cos(angle), dz = Math.sin(angle), edge = to.reach(dx, dz);
+        double out = between(220, scale == MEGA ? 620 : 420), mx = to.x + dx * (edge + out), mz = to.z + dz * (edge + out);
+        if (!inside(mx, mz, 30)) {
+            return;
+        }
+        surface(mx, mz);
+        int ground = column.top, px = (int) Math.floor(p[0]), pz = (int) Math.floor(p[1]);
+        if (column.lava != OblivionColumn.LAVA_NONE || column.elevation < 0.02 || column.volcano > 0 || column.belt > 0.5) {
+            return;
+        }
+        for (Mouth m : mouths) {
+            if (Math.hypot(m.x - px, m.z - pz) < 260) {
+                return;
+            }
+        }
+        double width = scale == MEGA ? between(7, 11) : between(5, 8), height = Math.min(46.0, width * between(2.6, 3.8));
+        double length = out + 0.5 * edge, arrive = Math.max(0.5 * out, out - CaveShape.RAGGED * edge), slope = (ground - 1.5 - to.floor) / arrive;
+        if (slope < 0.12 || slope > 0.42) {
+            return;
+        }
+        int n = Math.max(12, Math.min(60, (int) (length / 10)));
+        double[] x = new double[n], z = new double[n], f = new double[n], h = new double[n], w = new double[n], g = new double[n];
+        double bend = between(-0.28, 0.28) * out, phase = between(0, 2 * Math.PI), beat = 2 * Math.PI / between(50, 90);
+        int open = -1;
+        for (int i = 0; i < n; i++) {
+            double t = i / (n - 1.0), d = t * length, off = bend * Math.sin(Math.PI * t) * Math.sin(Math.PI * t) + 9.0 * Math.sin(phase + beat * d) * Math.sin(Math.PI * t);
+            x[i] = mx - dx * d - dz * off;
+            z[i] = mz - dz * d + dx * off;
+            f[i] = ground - 1.5 - Math.min(d, arrive) * slope;
+            w[i] = width * (1.0 + 0.3 * Math.sin(phase * 3 + beat * 1.7 * d) + 0.5 * Math.pow(t, 6));
+            h[i] = height;
+            if (!inside(x[i], z[i], w[i] + 24)) {
+                return;
+            }
+            g[i] = lowest(x[i], z[i], w[i] * 1.35);
+            if (open < 0) {
+                if (g[i] - f[i] - h[i] >= ROOF + 4) {
+                    open = i; // rock enough to stand over a cleft from here on
+                } else if (column.lava != OblivionColumn.LAVA_NONE || column.volcano > 0 || g[i] < f[i] - 3) {
+                    return;
+                }
+            } else if (g[i] - f[i] - h[i] < ROOF) {
+                return; // the ground dips again further on: no ravine comes up twice
+            }
+        }
+        if (open < 6 || open > n - 3) {
+            return;
+        }
+        // no wall where the sky ends: the lips lean in from both sides and meet in a thin arch, and the vault comes down from
+        // there to the height of the cleft over the next stretch
+        int taper = Math.min(n - 2 - open, Math.max(4, (int) Math.round(80.0 * (n - 1) / length))), mouth = open + taper;
+        for (int k = 0; k < taper; k++) {
+            int i = open + k;
+            h[i] = Noise.lerp(g[i] - f[i] + 8.0, height, Noise.smoothstep(0.0, 1.0, k / (double) taper));
+        }
+        Passage way = new Passage(caves.walls, between(0, 512), x, z, f, h, w, mouth, open, g);
+        if (!fits(way, to, null)) {
+            return;
+        }
+        for (int i = 0; i <= mouth; i++) {
+            if (!dry(x[i], z[i], w[i] * 1.35 + 20)) {
+                return;
+            }
+        }
+        passages.add(way);
+        mouths.add(new Mouth(Entrance.RAVINE, px, pz, ground, ground - (int) to.floor));
     }
 
     /** Roofs fallen in over the greater chambers, and narrow pits over the small ones. */

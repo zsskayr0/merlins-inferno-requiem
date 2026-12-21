@@ -28,6 +28,14 @@ public final class RoadRuins {
     static final double CHEST = 0.3;
     /** The road stands this far over the highest ground under its piers. */
     static final int LOW = 40, HIGH = 92;
+    /** What a road over a trench stands above the lava at the least; a quarter of its lift comes on top. */
+    static final int TRENCH_LOW = 14;
+    /**
+     * A long road: a line is cut into stretches this long, and some hold one road of fifteen or seventeen piers, laid as
+     * three ruins end to end at one height. It always comes to a tower, so it lies where a tower can stand.
+     */
+    static final int LONG = 1024, LONG_TRIES = 16, LONG_CLEAR = 90;
+    static final double LONG_CHANCE = 0.7;
     private static final int[] PIERS = {1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6};
 
     /**
@@ -37,7 +45,18 @@ public final class RoadRuins {
      * @param pick chooses the piece among those with as many piers
      * @param chest decides whether a chest was left on the road and where; see {@link #hasChest()}
      */
-    public record Group(long id, boolean alongX, int across, int start, int piers, boolean turned, int pick, int lift, long chest) {
+    public record Group(long id, boolean alongX, int across, int start, int piers, boolean turned, int pick, int lift, long chest,
+            int roadStart, int roadPiers) {
+        /** Whether it is one of the three ruins of a long road. */
+        public boolean ofLongRoad() {
+            return roadPiers > 0;
+        }
+
+        /** Whether the tower of its long road stands under it: under its own middle pier. */
+        public boolean holdsTower() {
+            return roadPiers > 0 && start + piers / 2 * SPAN == roadStart + roadPiers / 2 * SPAN;
+        }
+
         /** Whether somebody left a chest on this stretch of road. */
         public boolean hasChest() {
             return (chest >>> 11) * 0x1.0p-53 < CHEST;
@@ -103,6 +122,11 @@ public final class RoadRuins {
     private final long seed;
     private final int top;
     private final ConcurrentHashMap<Long, Integer> decks = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, LongRoad> longRoads = new ConcurrentHashMap<>();
+    private static final LongRoad NO_ROAD = new LongRoad(0, 0, 0, 0);
+
+    private record LongRoad(int start, int piers, long hash, int lift) {
+    }
 
     public RoadRuins(OblivionWorld world, long seed, int top) {
         this.world = world;
@@ -132,6 +156,15 @@ public final class RoadRuins {
         int piers = PIERS[(int) Math.floorMod(g, (long) PIERS.length)];
         int length = piers * SPAN;
         int start = slot * SLOT + (int) Math.floorMod(g >>> 8, (long) (SLOT - length + 1));
+        if (alongX) {
+            // a long road has its stretch of the line to itself
+            for (int part = Math.floorDiv(start - LONG_CLEAR, LONG); part <= Math.floorDiv(start + length + LONG_CLEAR, LONG); part++) {
+                LongRoad road = longRoad(stretch, part);
+                if (road != NO_ROAD && start < road.start + road.piers * SPAN + LONG_CLEAR && start + length > road.start - LONG_CLEAR) {
+                    return null;
+                }
+            }
+        }
         if (!alongX) {
             int across = line(false, stretch);
             List<Group> crossing = new ArrayList<>(1);
@@ -142,7 +175,53 @@ public final class RoadRuins {
         }
         long id = ((long) stretch << 33 ^ (long) slot << 1 & 0x1FFFFFFFEL) ^ (alongX ? 1 : 0);
         return new Group(id, alongX, line(alongX, stretch), start, piers, (g >>> 20 & 1) == 0, (int) (g >>> 24 & 0xFFFF),
-                LOW + (int) Math.floorMod(g >>> 40, (long) (HIGH - LOW + 1)), hash(stretch, slot, alongX ? 6 : 7));
+                LOW + (int) Math.floorMod(g >>> 40, (long) (HIGH - LOW + 1)), hash(stretch, slot, alongX ? 6 : 7), 0, 0);
+    }
+
+    /** The long road of a part of an east-west line, or {@link #NO_ROAD}. */
+    private LongRoad longRoad(int stretch, int part) {
+        if (longRoads.size() > 4096) {
+            longRoads.clear();
+        }
+        return longRoads.computeIfAbsent((long) stretch << 32 ^ part & 0xFFFFFFFFL, k -> {
+            if ((hash(stretch, part, 8) >>> 11) * 0x1.0p-53 >= LONG_CHANCE) {
+                return NO_ROAD;
+            }
+            int z = line(true, stretch) + WIDTH / 2;
+            OblivionColumn column = new OblivionColumn();
+            for (int i = 0; i < LONG_TRIES; i++) {
+                long g = hash(stretch, part * 64L + i, 9);
+                int piers = (g & 1) == 0 ? 15 : 17, length = piers * SPAN;
+                int start = part * LONG + (int) Math.floorMod(g >>> 8, (long) (LONG - length + 1));
+                if (!TrenchTunnels.towerStands(world, start + SPAN / 2 + piers / 2 * SPAN, z, column)) {
+                    continue;
+                }
+                boolean clear = true;
+                for (int pier = 0; pier < piers && clear; pier++) {
+                    world.sample(start + SPAN / 2 + pier * SPAN, z, column);
+                    clear = column.volcano <= 0 && column.lava != OblivionColumn.LAVA_CRATER;
+                }
+                if (clear) {
+                    return new LongRoad(start, piers, g, LOW + (int) Math.floorMod(g >>> 40, (long) (HIGH - LOW + 1)));
+                }
+            }
+            return NO_ROAD;
+        });
+    }
+
+    /** The three ruins of a long road. */
+    private void longGroups(int stretch, int part, LongRoad road, int alongLow, int alongHigh, List<Group> out) {
+        int[] sizes = road.piers == 15 ? new int[] {5, 5, 5} : new int[] {6, 5, 6};
+        for (int i = 0, start = road.start; i < 3; start += sizes[i++] * SPAN) {
+            if (start > alongHigh || start + sizes[i] * SPAN <= alongLow) {
+                continue;
+            }
+            long g = hash(stretch, part * 4L + i, 10);
+            // slots this far out are never a ruin's own, so the name is free
+            long id = ((long) stretch << 33 ^ (long) (0x40000000 + part * 4 + i) << 1 & 0x1FFFFFFFEL) ^ 1;
+            out.add(new Group(id, true, line(true, stretch), start, sizes[i], (g >>> 20 & 1) == 0, (int) (g >>> 24 & 0xFFFF), road.lift,
+                    hash(stretch, part * 4L + i, 11), road.start, road.piers));
+        }
     }
 
     /** Adds the groups whose blocks may fall in a rectangle of the world. */
@@ -165,6 +244,12 @@ public final class RoadRuins {
                         out.add(group);
                     }
                 }
+                for (int part = Math.floorDiv(alongLow, LONG); alongX && part <= Math.floorDiv(alongHigh, LONG); part++) {
+                    LongRoad road = longRoad(stretch, part);
+                    if (road != NO_ROAD) {
+                        longGroups(stretch, part, road, alongLow, alongHigh, out);
+                    }
+                }
             }
         }
     }
@@ -177,17 +262,24 @@ public final class RoadRuins {
         if (decks.size() > 4096) {
             decks.clear();
         }
-        return decks.computeIfAbsent(group.id, id -> {
+        // the ruins of a long road stand at one height: that of all its piers
+        boolean whole = group.roadPiers > 0;
+        long key = whole ? (group.across * 0x9E3779B1L ^ group.roadStart) | 1L << 62 : group.id & ~(1L << 62);
+        int piers = whole ? group.roadPiers : group.piers, first = whole ? group.roadStart - group.start : 0;
+        return decks.computeIfAbsent(key, id -> {
             OblivionColumn column = new OblivionColumn();
             int ground = Integer.MIN_VALUE;
-            for (int pier = 0; pier < group.piers; pier++) {
-                world.sample(group.pierX(pier), group.pierZ(pier), column);
+            boolean trench = false;
+            for (int pier = 0; pier < piers; pier++) {
+                world.sample(group.pierX(0) + (group.alongX ? first + pier * SPAN : 0), group.pierZ(0) + (group.alongX ? 0 : first + pier * SPAN), column);
                 if (column.volcano > 0 || column.lava == OblivionColumn.LAVA_CRATER) {
                     return NONE;
                 }
                 ground = Math.max(ground, column.lava != OblivionColumn.LAVA_NONE ? column.fluidTop : column.top);
+                trench |= column.lava == OblivionColumn.LAVA_OCEAN && column.trench > 0.5;
             }
-            int deck = ground + group.lift;
+            // over a trench the road runs low, near the lava: its piers go a long way down as it is
+            int deck = ground + (trench ? TRENCH_LOW + group.lift / 4 : group.lift);
             return deck + 8 > top ? NONE : deck;
         });
     }
