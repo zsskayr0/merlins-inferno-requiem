@@ -41,6 +41,31 @@
       "y_spread": -1
     },
     {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:not",
+        "predicate": {
+          "type": "minecraft:matching_blocks",
+          "offset": [
+            0,
+            1,
+            0
+          ],
+          "blocks": [
+            "merlins_inferno:blightstone_bricks",
+            "merlins_inferno:cracked_blightstone_bricks",
+            "merlins_inferno:blightstone_small_bricks",
+            "merlins_inferno:polished_blightstone",
+            "merlins_inferno:chiseled_polished_blightstone",
+            "merlins_inferno:polished_carmite",
+            "merlins_inferno:carmite_bricks",
+            "merlins_inferno:haunted_planks",
+            "merlins_inferno:blightstone_brick_slab"
+          ]
+        }
+      }
+    },
+    {
       "type": "minecraft:biome"
     }
   ]

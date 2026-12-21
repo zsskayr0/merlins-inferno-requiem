@@ -752,6 +752,8 @@
   "entity.merlins_inferno.haunted_boat": "Haunted Boat",
   "entity.merlins_inferno.cinder": "Cinder",
   "item.merlins_inferno.cinder_spawn_egg": "Cinder Spawn Egg",
+  "death.attack.soul_lava": "%1$s sank into Soul Lava",
+  "death.attack.soul_lava.player": "%1$s sank into Soul Lava fleeing %2$s",
   "death.attack.cinder_bite": "%1$s was caught in a Cinder's jaws",
   "death.attack.cinder_bite.player": "%1$s was caught in a Cinder's jaws while fighting %2$s",
   "entity.merlins_inferno.zaeldris_spear": "Spear of Light",

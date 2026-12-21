@@ -752,6 +752,8 @@
   "entity.merlins_inferno.haunted_boat": "Barco Assombrado",
   "entity.merlins_inferno.cinder": "Cinder",
   "item.merlins_inferno.cinder_spawn_egg": "Ovo gerador de Cinder",
+  "death.attack.soul_lava": "%1$s afundou na Lava de Almas",
+  "death.attack.soul_lava.player": "%1$s afundou na Lava de Almas fugindo de %2$s",
   "death.attack.cinder_bite": "%1$s foi pego nas mandíbulas de um Cinder",
   "death.attack.cinder_bite.player": "%1$s foi pego nas mandíbulas de um Cinder enquanto lutava contra %2$s",
   "entity.merlins_inferno.zaeldris_spear": "Lança de Luz",

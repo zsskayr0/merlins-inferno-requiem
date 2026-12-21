@@ -16,6 +16,10 @@ import dev.zsskayr.merlins_inferno.Merlins_inferno;
 public final class ModTags {
 
     public static final class EntityTypes {
+        /** What lives in Soul Lava and is never burnt by it: the Cinder. */
+        public static final TagKey<EntityType<?>> SOUL_LAVA_DWELLERS = TagKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "soul_lava_dwellers"));
+
         /**
          * "Humans": villagers and their variants, plus the raid/illager cast (pillagers,
          * vindicators, evokers, illusioners, ravagers, witches) - what Demonblood's +10% damage
