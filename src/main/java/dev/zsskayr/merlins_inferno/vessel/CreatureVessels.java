@@ -243,6 +243,16 @@ public final class CreatureVessels {
      * A spot by the aimed block where the whole body fits, has something under it and is not behind a wall from the
      * aim. Tries the block itself first, then its neighbours, so a wide creature does not need a precise click.
      */
+    /** Liquid in the body's space that this creature does not live in. */
+    private static boolean drowned(ServerLevel level, VesselCreature creature, net.minecraft.world.phys.AABB box) {
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ),
+                BlockPos.containing(box.maxX - 1e-7, box.maxY - 1e-7, box.maxZ - 1e-7))) {
+            var fluid = level.getFluidState(pos);
+            if (!fluid.isEmpty() && !creature.vesselSwims(fluid)) return true;
+        }
+        return false;
+    }
+
     private static Vec3 place(ServerLevel level, Entity entity, VesselCreature creature, BlockHitResult hit) {
         Direction face = hit.getDirection();
         BlockPos clicked = hit.getBlockPos();
@@ -263,7 +273,7 @@ public final class CreatureVessels {
                 // Liquid is looked for above the floor block: the floor itself may be what it floats on.
                 if (!level.getWorldBorder().isWithinBounds(box) || box.maxY > level.getMaxBuildHeight()
                         || !level.noCollision(entity, box)
-                        || level.containsAnyLiquid(box.setMinY(Math.max(box.minY, floor.getY() + 1.001)))) continue;
+                        || drowned(level, creature, box.setMinY(Math.max(box.minY, floor.getY() + 1.001)))) continue;
                 if (level.clip(new ClipContext(aim, box.getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity))
                         .getType() != HitResult.Type.MISS) continue;
                 return point;

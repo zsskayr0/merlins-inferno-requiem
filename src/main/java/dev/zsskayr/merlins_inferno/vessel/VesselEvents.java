@@ -29,12 +29,14 @@ public final class VesselEvents {
     @SubscribeEvent(priority = EventPriority.LOW)
     static void interact(PlayerInteractEvent.EntityInteract event) {
         var stack = event.getItemStack();
+        // A long body is clicked on one of its parts: it is the animal that goes into the vessel.
+        var target = event.getTarget() instanceof net.neoforged.neoforge.entity.PartEntity<?> part ? part.getParent() : event.getTarget();
         if (!stack.is(ModItems.SOUL_VESSEL.get()) || stack.has(ModDataComponents.SOUL_CONTENTS.get())
-                || !(event.getTarget() instanceof VesselCreature)) return;
+                || !(target instanceof VesselCreature)) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
         if (event.getEntity() instanceof ServerPlayer player && !player.getCooldowns().isOnCooldown(stack.getItem())
-                && CreatureVessels.store(player, stack, event.getTarget())) {
+                && CreatureVessels.store(player, stack, target)) {
             player.getCooldowns().addCooldown(stack.getItem(), 10); // one click, one action
         }
     }

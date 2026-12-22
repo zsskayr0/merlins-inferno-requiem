@@ -37,6 +37,9 @@ public interface VesselCreature extends OwnableEntity {
         return floor.getY() + shape.max(Direction.Axis.Y);
     }
 
+    /** Whether it may be set down with its body in this liquid. Most may not; what lives in one may. */
+    default boolean vesselSwims(net.minecraft.world.level.material.FluidState fluid) { return false; }
+
     /** Extra lines for the read-only profile. */
     default void vesselProfile(List<Component> lines) {}
 }
