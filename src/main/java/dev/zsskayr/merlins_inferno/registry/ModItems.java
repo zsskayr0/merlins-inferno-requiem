@@ -935,7 +935,7 @@ public final class ModItems {
             });
     /** Sanctified II on every hit and 1.5x damage to anything stronger than the wielder (VigilsSorrowHandler); Holy I built in (InnateEnchantments). */
     public static final DeferredItem<SwordItem> VIGILS_SORROW = ITEMS.registerItem("vigils_sorrow",
-            props -> new SwordItem(ModTiers.LEGENDARY, props.rarity(Rarity.EPIC).attributes(SwordItem.createAttributes(ModTiers.LEGENDARY, 3, -2.4F))) {
+            props -> new SwordItem(ModTiers.LEGENDARY, props.rarity(Rarity.EPIC).attributes(SwordItem.createAttributes(ModTiers.LEGENDARY, 3, -2.6F))) {
                 @Override
                 public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
                     super.appendHoverText(stack, context, tooltip, flag);
