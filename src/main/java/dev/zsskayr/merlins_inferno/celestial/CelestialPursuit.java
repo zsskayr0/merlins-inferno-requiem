@@ -26,7 +26,7 @@ import net.minecraft.core.UUIDUtil;
  *     curve; a success marks a manifestation as pending. Waiting for a fair moment never re-rolls.</li>
  *     <li>Only one manifestation at a time: while one is pending or under way, days pass without rolls.</li>
  *     <li>Only two things put the chance back at the start of the curve: the angel killing its prey ({@link #endHunt}) and the
- *     angel falling ({@link #onDefeated}), which also moves the whole world on: Gevri'el, then Mîkha'el, then
+ *     angel falling ({@link #onDefeated}), which also moves the whole world on: Gevri'el, then Mikha'el, then
  *     {@link CelestialStage#DONE}.</li>
  *     <li>Anything else that ends a manifestation - the prey escaping, logging out, changing dimension, the time running out,
  *     the angel being lost to a chunk unload or a restart - only interrupts it ({@link #interruptHunt}): the angel is pending

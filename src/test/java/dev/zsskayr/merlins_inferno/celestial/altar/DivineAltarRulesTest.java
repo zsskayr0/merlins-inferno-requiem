@@ -28,7 +28,7 @@ class DivineAltarRulesTest {
     void aHaloOnlyCallsAnAngelThePursuitAlreadyDefeated() {
         assertEquals(Refusal.NOT_YET_DEFEATED, check(Angel.GEVRIEL, false, false));
         assertEquals(Refusal.NONE, check(Angel.GEVRIEL, true, false));
-        // the Unanswered needs the pursuit done, not just the Messenger fallen: the two Mîkha'el never coexist
+        // the Unanswered needs the pursuit done, not just the Messenger fallen: the two Mikha'el never coexist
         assertEquals(Refusal.NOT_YET_DEFEATED, check(Angel.MIKHAEL, true, false));
         assertEquals(Refusal.NONE, check(Angel.MIKHAEL, true, true));
     }

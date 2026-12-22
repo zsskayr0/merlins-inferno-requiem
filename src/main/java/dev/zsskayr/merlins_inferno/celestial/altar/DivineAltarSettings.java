@@ -7,7 +7,7 @@ import java.util.Optional;
  * ({@link DivineAltarRules}) can be tested on their own. Every default is a placeholder.
  *
  * @param gevrielOffering        what calling Gevri'el costs, besides the halo (see {@link Offering#parse}); none by default
- * @param mikhaelOffering        the same for Mîkha'el
+ * @param mikhaelOffering        the same for Mikha'el
  * @param defeatCooldownTicks    how long an altar rests after its angel is defeated (one game day, like the Sacred Altar)
  * @param failureCooldownTicks   how long it rests after an encounter that failed
  * @param leashRadius            how far (blocks) the angel may stray from its altar before it is pulled back

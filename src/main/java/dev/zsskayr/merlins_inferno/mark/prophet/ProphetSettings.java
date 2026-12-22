@@ -56,8 +56,8 @@ package dev.zsskayr.merlins_inferno.mark.prophet;
  * @param rebukeHoldTicks         holding the Smite key this long calls the Rebuke instead (client side)
  * @param rebukeStunTicksPerLevel how long the Rebuke holds a foe, per level of Sanctified it consumed
  * @param rebukeBossTicks         a boss is only interrupted: held this long, whatever the level
- * @param dropChancePursuit       chance of the Mark in each reward of the hunting Mîkha'el
- * @param dropChanceAltar         chance of the Mark in each reward of the Mîkha'el called at the altar (once it exists)
+ * @param dropChancePursuit       chance of the Mark in each reward of the hunting Mikha'el
+ * @param dropChanceAltar         chance of the Mark in each reward of the Mikha'el called at the altar (once it exists)
  * @param debugReport             playtesting aid: each Smite reports its numbers to its caster in chat
  */
 public record ProphetSettings(int inventoryCeiling, int rawRelicCeiling, int refinedRelicCeiling, int rawContactTicks,

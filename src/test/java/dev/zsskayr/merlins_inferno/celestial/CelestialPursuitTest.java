@@ -177,7 +177,7 @@ class CelestialPursuitTest {
         assertTrue(p.mikhaelDefeated());
         assertEquals(CelestialStage.DONE, p.stage());
         assertEquals(0.0, p.currentChance(S));
-        assertEquals(DayResult.DONE, p.evaluateDay(3, ALWAYS, 0, S), "no named angels after Mîkha'el");
+        assertEquals(DayResult.DONE, p.evaluateDay(3, ALWAYS, 0, S), "no named angels after Mikha'el");
         assertFalse(p.pending());
         assertFalse(p.forcePending(0));
     }
@@ -264,7 +264,7 @@ class CelestialPursuitTest {
 
         CelestialPursuit fell = huntingAfterFourQuietDays(UUID.randomUUID(), 0);
         fell.onDefeated(CelestialStage.GEVRIEL);
-        assertEquals(0.03, fell.currentChance(S), 1e-9, "Mîkha'el's cycle starts from the beginning");
+        assertEquals(0.03, fell.currentChance(S), 1e-9, "Mikha'el's cycle starts from the beginning");
         assertEquals(CelestialStage.MIKHAEL, fell.stage());
         assertFalse(fell.pending());
     }

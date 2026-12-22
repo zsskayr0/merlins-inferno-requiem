@@ -25,7 +25,7 @@ import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.entity.celestial.CelestialBossEntity;
 
 /**
- * Makes sure a valid defeat's rewards can always be recovered (Mîkha'el's Broken Trumpet and Celestial Key Fragment are needed
+ * Makes sure a valid defeat's rewards can always be recovered (Mikha'el's Broken Trumpet and Celestial Key Fragment are needed
  * for progression, and he only falls once per world). Runs after {@code event.BossRewardChestHandler}, which already put the
  * reward chest at the angel's safe {@link CelestialBossEntity#rewardOrigin origin} if it could; when it could not (no Lootr,
  * no room), this takes the drops:

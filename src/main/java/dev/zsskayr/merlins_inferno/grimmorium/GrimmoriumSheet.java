@@ -25,9 +25,9 @@ import net.minecraft.server.level.ServerPlayer;
  * @param strength       the oath's share against the other routes, and off what its own deals (0 when unsworn)
  * @param sins           the reader's own sins
  * @param watched        heaven has taken notice: the world's pursuit is switched on
- * @param stage          who is sent next: 0 Gevri'el, 1 Mîkha'el, 2 no one
- * @param descended      bit 0 Gevri'el, bit 1 Mîkha'el: has come down at least once
- * @param fallen         bit 0 Gevri'el, bit 1 Mîkha'el: has been defeated
+ * @param stage          who is sent next: 0 Gevri'el, 1 Mikha'el, 2 no one
+ * @param descended      bit 0 Gevri'el, bit 1 Mikha'el: has come down at least once
+ * @param fallen         bit 0 Gevri'el, bit 1 Mikha'el: has been defeated
  * @param mark           the Mark borne, as an item id, or empty
  * @param markLevel      the Mark's own measure: Fervor for the Prophet; for the Damned, 1 when it would refuse death now
  * @param markMax        the top of that measure

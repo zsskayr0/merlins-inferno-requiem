@@ -35,7 +35,7 @@ import dev.zsskayr.merlins_inferno.registry.ModItems;
 
 /**
  * The divine altar (final name open): one altar for both angels of the celestial pursuit. Laying a halo on it calls that halo's
- * angel again - the Halo of the Messenger, Gevri'el; the Halo of the Unanswered, Mîkha'el - once the world's pursuit has
+ * angel again - the Halo of the Messenger, Gevri'el; the Halo of the Unanswered, Mikha'el - once the world's pursuit has
  * defeated it. The halo is not spent: it floats over the altar during the encounter and goes back to whoever laid it. An
  * offering may be asked too (config, none by default). See {@link DivineAltarBlockEntity} for the encounter.
  * <p>

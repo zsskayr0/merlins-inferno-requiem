@@ -28,7 +28,7 @@ public class Config {
             .defineInRange("tarmacWearChance", 0.04, 0.0, 1.0);
     public static volatile double tarmacWearChance = 0.04;
 
-    // --- Sin Counter and celestial pursuit (Gevri'el, Mîkha'el): see celestial.CelestialPursuit. All values are provisional. ---
+    // --- Sin Counter and celestial pursuit (Gevri'el, Mikha'el): see celestial.CelestialPursuit. All values are provisional. ---
     static {
         BUILDER.comment("The Sin Counter (world-wide, from Circle II on): killing the faithful of El wakes the celestial pursuit.")
                 .push("celestialPursuit");
@@ -83,7 +83,7 @@ public class Config {
     public static volatile dev.zsskayr.merlins_inferno.celestial.PursuitSettings celestialPursuit =
             dev.zsskayr.merlins_inferno.celestial.PursuitSettings.DEFAULTS;
 
-    // --- The divine altar (calling a defeated Gevri'el or Mîkha'el again): see celestial.altar. All values are placeholders. ---
+    // --- The divine altar (calling a defeated Gevri'el or Mikha'el again): see celestial.altar. All values are placeholders. ---
     static {
         BUILDER.comment("The divine altar: a halo laid on it calls its angel again, to be fought once more. It never touches the world's pursuit.")
                 .push("divineAltar");
@@ -92,7 +92,7 @@ public class Config {
             .comment("What calling Gevri'el consumes besides the halo, as \"namespace:item\" or \"namespace:item*count\". Empty: nothing.")
             .define("gevrielOffering", "", o -> o instanceof String str && dev.zsskayr.merlins_inferno.celestial.altar.DivineAltarSettings.Offering.parse(str).isPresent());
     private static final ModConfigSpec.ConfigValue<String> ALTAR_OFFERING_MIKHAEL = BUILDER
-            .comment("What calling Mîkha'el consumes besides the halo, as \"namespace:item\" or \"namespace:item*count\". Empty: nothing.")
+            .comment("What calling Mikha'el consumes besides the halo, as \"namespace:item\" or \"namespace:item*count\". Empty: nothing.")
             .define("mikhaelOffering", "", o -> o instanceof String str && dev.zsskayr.merlins_inferno.celestial.altar.DivineAltarSettings.Offering.parse(str).isPresent());
     private static final ModConfigSpec.IntValue ALTAR_DEFEAT_COOLDOWN = BUILDER
             .comment("Ticks an altar rests after its angel is defeated.")

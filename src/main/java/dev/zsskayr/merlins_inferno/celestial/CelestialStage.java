@@ -7,7 +7,7 @@ import net.minecraft.util.StringRepresentable;
 public enum CelestialStage implements StringRepresentable {
     /** Gevri'el, the Messenger. */
     GEVRIEL("gevriel"),
-    /** Mîkha'el, the Unanswered. */
+    /** Mikha'el, the Unanswered. */
     MIKHAEL("mikhael"),
     /** Both have fallen: the heavens send no more named angels (the lesser ones are future content). */
     DONE("done");

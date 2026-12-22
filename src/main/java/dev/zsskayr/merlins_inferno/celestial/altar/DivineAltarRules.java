@@ -37,7 +37,7 @@ public final class DivineAltarRules {
         FAILURE
     }
 
-    /** Whether the world's pursuit has already defeated the halo's angel: Gevri'el for the Messenger, Mîkha'el (the pursuit done) for the Unanswered. */
+    /** Whether the world's pursuit has already defeated the halo's angel: Gevri'el for the Messenger, Mikha'el (the pursuit done) for the Unanswered. */
     public static boolean unlocked(Angel angel, boolean gevrielDefeated, boolean mikhaelDefeated) {
         return angel == Angel.GEVRIEL ? gevrielDefeated || mikhaelDefeated : mikhaelDefeated;
     }

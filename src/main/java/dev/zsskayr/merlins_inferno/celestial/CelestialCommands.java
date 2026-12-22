@@ -75,7 +75,7 @@ public final class CelestialCommands {
                 ? ", cooldown " + (p.retryAfter() - now) + " ticks left" : "") + ")" : "")
                 + " | hunter: " + p.hunter().map(id -> id + (CelestialPursuitHandler.findHunter(server, id) != null ? " (loaded)" : " (not found)")).orElse("none")
                 + " | hunted: " + p.hunted().map(id -> name(server, id)).orElse("none"));
-        say(context, "Defeated: Gevri'el " + p.gevrielDefeated() + ", Mîkha'el " + p.mikhaelDefeated());
+        say(context, "Defeated: Gevri'el " + p.gevrielDefeated() + ", Mikha'el " + p.mikhaelDefeated());
         RewardEscrow<net.minecraft.world.item.ItemStack> escrow = SinCounterData.get(server).escrow();
         if (!escrow.isEmpty()) {
             for (RewardEscrow.Parcel<net.minecraft.world.item.ItemStack> parcel : escrow.parcels()) {
