@@ -1,10 +1,27 @@
 {
   "values": [
     "merlins_inferno:luminite_gem",
-    "merlins_inferno:luminite_sword", "merlins_inferno:luminite_axe", "merlins_inferno:luminite_shovel",
-    "merlins_inferno:luminite_pickaxe", "merlins_inferno:luminite_hoe",
-    "merlins_inferno:luminite_helmet", "merlins_inferno:luminite_chestplate",
-    "merlins_inferno:luminite_leggings", "merlins_inferno:luminite_boots",
-    "merlins_inferno:luminite_bow"
+    "merlins_inferno:luminite_sword",
+    "merlins_inferno:luminite_axe",
+    "merlins_inferno:luminite_shovel",
+    "merlins_inferno:luminite_pickaxe",
+    "merlins_inferno:luminite_hoe",
+    "merlins_inferno:luminite_helmet",
+    "merlins_inferno:luminite_chestplate",
+    "merlins_inferno:luminite_leggings",
+    "merlins_inferno:luminite_boots",
+    "merlins_inferno:luminite_bow",
+    "merlins_inferno:seraphium_sword",
+    "merlins_inferno:seraphium_axe",
+    "merlins_inferno:seraphium_pickaxe",
+    "merlins_inferno:seraphium_shovel",
+    "merlins_inferno:seraphium_hoe",
+    "merlins_inferno:seraphium_bow",
+    "merlins_inferno:seraphium_helmet",
+    "merlins_inferno:seraphium_chestplate",
+    "merlins_inferno:seraphium_leggings",
+    "merlins_inferno:seraphium_boots",
+    "merlins_inferno:seraph_wings",
+    "merlins_inferno:zaeldris"
   ]
 }
