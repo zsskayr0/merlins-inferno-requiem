@@ -61,7 +61,7 @@ public final class BossChestAccess {
 
     /** The player behind a blow: the attacker, a projectile's owner (already resolved by the source), or a pet's owner. */
     @Nullable
-    static Player culprit(DamageSource source) {
+    public static Player culprit(DamageSource source) {
         Entity attacker = source.getEntity();
         if (attacker instanceof Player player) {
             return player;

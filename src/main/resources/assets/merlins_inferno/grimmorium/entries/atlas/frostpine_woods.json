@@ -1,0 +1,33 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "mundane",
+  "icon": "minecraft:spruce_sapling",
+  "discover": {
+    "biome": "merlins_inferno:frostpine_woods"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "giants",
+      "title": "giants_title"
+    },
+    {
+      "type": "items",
+      "items": [
+        "minecraft:spruce_sapling",
+        "minecraft:sweet_berries"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:evergarden"
+      ]
+    }
+  ]
+}

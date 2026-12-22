@@ -1,0 +1,25 @@
+{
+  "circles": [
+    {
+      "circle": 1,
+      "milestones": [
+        {"id": "grimmorium", "icon": "merlins_inferno:grimmorium", "done": {"items": ["merlins_inferno:grimmorium"]}},
+        {"id": "ostara", "icon": "merlins_inferno:soul_of_spring", "done": {"entity": "merlins_inferno:ostara"}, "opens": "bestiary:ostara"},
+        {"id": "church", "icon": "merlins_inferno:sacred_altar", "done": {"structure": "merlins_inferno:sacred_church"}, "opens": "atlas:sacred_church"},
+        {"id": "elias", "icon": "merlins_inferno:soul_of_vigil", "done": {"entity": "merlins_inferno:elias"}, "opens": "bestiary:elias"},
+        {"id": "andras", "icon": "merlins_inferno:soul_of_avarice", "done": {"entity": "merlins_inferno:andras"}, "opens": "bestiary:andras"},
+        {"id": "wither", "icon": "merlins_inferno:withered_essence", "done": {"items": ["merlins_inferno:withered_essence"]}},
+        {"id": "awakening", "icon": "merlins_inferno:pandora_box", "done": {"circle": 2}, "opens": "teachings:pandora_box"}
+      ]
+    },
+    {
+      "circle": 2,
+      "milestones": [
+        {"id": "covenant", "icon": "merlins_inferno:infernal_covenant_stone", "done": {"structure": "merlins_inferno:covenant_shrine_overworld"}, "opens": "teachings:covenant"},
+        {"id": "evergarden", "icon": "merlins_inferno:evergarden_key", "done": {"dimension": "merlins_inferno:evergarden"}, "opens": "atlas:evergarden"},
+        {"id": "oblivion", "icon": "merlins_inferno:oblivion_key", "done": {"dimension": "merlins_inferno:oblivion"}, "opens": "atlas:oblivion"},
+        {"id": "cain", "icon": "merlins_inferno:ebony_scrap", "done": {"entity": "merlins_inferno:cain"}, "opens": "bestiary:cain"}
+      ]
+    }
+  ]
+}

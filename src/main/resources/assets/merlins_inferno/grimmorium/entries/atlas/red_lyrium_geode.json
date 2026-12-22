@@ -1,0 +1,50 @@
+{
+  "category": "structures",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "merlins_inferno:red_lyrium_cluster",
+  "items": [
+    "merlins_inferno:red_lyrium_cluster",
+    "merlins_inferno:red_lyrium_block",
+    "merlins_inferno:red_lyrium_raw",
+    "merlins_inferno:red_lyrium_impure",
+    "merlins_inferno:red_lyrium_pure"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "where",
+      "title": "where_title"
+    },
+    {
+      "type": "rubric",
+      "key": "giant",
+      "title": "giant_title"
+    },
+    {
+      "type": "warning",
+      "key": "taint"
+    },
+    {
+      "type": "rubric",
+      "key": "mine",
+      "title": "mine_title"
+    },
+    {
+      "type": "rubric",
+      "key": "use",
+      "title": "use_title"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:oblivion",
+        "codex:corrupted_obsidian"
+      ]
+    }
+  ]
+}

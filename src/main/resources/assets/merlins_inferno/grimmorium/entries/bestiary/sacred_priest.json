@@ -1,0 +1,52 @@
+{
+  "category": "minibosses",
+  "circle": 1,
+  "order": 2,
+  "route": "angelical",
+  "icon": "merlins_inferno:sacred_priest_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:sacred_priest"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "danger"
+      ],
+      "danger": 3
+    },
+    {
+      "type": "rubric",
+      "title": "struck_title",
+      "key": "struck"
+    },
+    {
+      "type": "rubric",
+      "title": "falls_title",
+      "key": "falls"
+    },
+    {
+      "type": "rubric",
+      "title": "sin_title",
+      "key": "sin"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:lyrium_shard",
+        "merlins_inferno:hollow_relic",
+        "merlins_inferno:scroll_of_splitter"
+      ]
+    }
+  ]
+}

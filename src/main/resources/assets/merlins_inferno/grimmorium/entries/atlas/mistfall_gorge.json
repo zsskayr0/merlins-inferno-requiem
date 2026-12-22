@@ -1,0 +1,21 @@
+{
+  "category": "biomes",
+  "circle": 3,
+  "route": "angelical",
+  "icon": "minecraft:mud",
+  "discover": {
+    "biome": "merlins_inferno:mistfall_gorge"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:elysium"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "category": "elites",
+  "circle": 2,
+  "order": 2,
+  "route": "infernal",
+  "icon": "merlins_inferno:flesh_golem_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:flesh_golem"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "armour",
+        "danger"
+      ],
+      "danger": 4
+    },
+    {
+      "type": "rubric",
+      "title": "slam_title",
+      "key": "slam"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:ebony_scrap",
+        "merlins_inferno:daedric_essence",
+        "merlins_inferno:devil_flesh",
+        "merlins_inferno:hollow_relic"
+      ]
+    }
+  ]
+}

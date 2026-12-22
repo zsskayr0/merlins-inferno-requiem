@@ -1,0 +1,33 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "mundane",
+  "icon": "merlins_inferno:amber_sapling",
+  "discover": {
+    "biome": "merlins_inferno:amberwood"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "quiet"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:amber_sapling",
+        "merlins_inferno:amber_leaves",
+        "minecraft:pumpkin"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:evergarden"
+      ]
+    }
+  ]
+}

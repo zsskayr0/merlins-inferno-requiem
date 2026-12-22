@@ -1,0 +1,17 @@
+{
+  "category": "bosses",
+  "circle": 1,
+  "order": 3,
+  "route": "infernal",
+  "icon": "merlins_inferno:andras_spawn_egg",
+  "discover": {"entity": "merlins_inferno:andras"},
+  "blocks": [
+    {"type": "prose", "key": "prose"},
+    {"type": "gate", "at": "faced"},
+    {"type": "nature", "rows": ["health", "damage", "danger"], "danger": 5},
+    {"type": "rubric", "title": "debt_title", "key": "debt"},
+    {"type": "rubric", "title": "fire_title", "key": "fire"},
+    {"type": "rewards", "chest": true, "also": "rewards.also",
+     "items": ["merlins_inferno:soul_of_avarice", "merlins_inferno:daedric_essence", "merlins_inferno:demon_blood", "merlins_inferno:hollow_relic"]}
+  ]
+}

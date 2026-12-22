@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "category": "core_materials",
+  "circle": 1,
+  "route": "angelical",
+  "icon": "merlins_inferno:seraphium_bar",
+  "items": [
+    "merlins_inferno:seraphium_scrap",
+    "merlins_inferno:seraphium_block"
+  ],
+  "order": 2,
+  "blocks": [
+    {
+      "type": "prose"
+    },
+    {
+      "type": "fact",
+      "provider": "route_home"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:seraphium_bar",
+        "merlins_inferno:seraphium_scrap",
+        "merlins_inferno:seraphium_block"
+      ]
+    },
+    {
+      "type": "rubric",
+      "title": "trait_title",
+      "key": "trait"
+    },
+    {
+      "type": "used_in"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "codex:eldren",
+        "codex:demonblood"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "category": "bosses",
+  "circle": 1,
+  "order": 1,
+  "route": "mundane",
+  "icon": "merlins_inferno:ostara_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:ostara"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "danger"
+      ],
+      "danger": 4
+    },
+    {
+      "type": "rubric",
+      "title": "petals_title",
+      "key": "petals"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:soul_of_spring",
+        "merlins_inferno:eves_secret",
+        "merlins_inferno:fae_essence",
+        "merlins_inferno:hollow_relic"
+      ],
+      "chest": true,
+      "also": "rewards.also"
+    }
+  ]
+}

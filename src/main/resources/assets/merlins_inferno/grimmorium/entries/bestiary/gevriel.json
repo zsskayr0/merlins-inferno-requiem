@@ -1,0 +1,47 @@
+{
+  "category": "bosses",
+  "circle": 2,
+  "order": 1,
+  "route": "angelical",
+  "icon": "merlins_inferno:gevriel_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:gevriel"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "armour",
+        "danger"
+      ],
+      "danger": 5
+    },
+    {
+      "type": "rubric",
+      "title": "light_title",
+      "key": "light"
+    },
+    {
+      "type": "rubric",
+      "title": "again_title",
+      "key": "again"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:halo_of_the_messenger"
+      ],
+      "chest": true
+    }
+  ]
+}

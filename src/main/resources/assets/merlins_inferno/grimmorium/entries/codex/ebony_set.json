@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "category": "equipment",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "merlins_inferno:ebony_chestplate",
+  "items": [
+    "merlins_inferno:ebony_sword",
+    "merlins_inferno:ebony_axe",
+    "merlins_inferno:ebony_pickaxe",
+    "merlins_inferno:ebony_shovel",
+    "merlins_inferno:ebony_hoe",
+    "merlins_inferno:ebony_bow",
+    "merlins_inferno:ebony_helmet",
+    "merlins_inferno:ebony_chestplate",
+    "merlins_inferno:ebony_leggings",
+    "merlins_inferno:ebony_boots"
+  ],
+  "blocks": [
+    {
+      "type": "prose"
+    },
+    {
+      "type": "tools",
+      "title": "tools_title",
+      "items": [
+        "merlins_inferno:ebony_sword",
+        "merlins_inferno:ebony_axe",
+        "merlins_inferno:ebony_pickaxe"
+      ],
+      "notes": {
+        "merlins_inferno:ebony_pickaxe": "pickaxe"
+      }
+    },
+    {
+      "type": "armour",
+      "title": "armour_title",
+      "items": [
+        "merlins_inferno:ebony_helmet",
+        "merlins_inferno:ebony_chestplate",
+        "merlins_inferno:ebony_leggings",
+        "merlins_inferno:ebony_boots"
+      ]
+    },
+    {
+      "type": "rubric",
+      "title": "set_title",
+      "key": "set"
+    },
+    {
+      "type": "rubric",
+      "title": "weapons_title",
+      "key": "weapons"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "codex:ebony"
+      ]
+    }
+  ]
+}

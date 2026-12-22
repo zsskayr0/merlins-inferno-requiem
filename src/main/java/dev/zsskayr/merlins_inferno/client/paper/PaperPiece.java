@@ -98,6 +98,35 @@ public enum PaperPiece {
         RenderSystem.setShaderColor(1, 1, 1, 1);
     }
 
+    /**
+     * A single-frame piece at its own width, its top whole and its foot torn off: each two-texel column ends where
+     * {@code bite} (given the column's x in the piece) says, that far above {@code h}. The torn edge gets a pale line of fibres.
+     */
+    public void drawTorn(GuiGraphics g, int x, int y, int h, java.util.function.IntUnaryOperator bite, float opacity) {
+        if (opacity <= .01F || h <= 0) return;
+        boolean art = present();
+        int cap = Math.min(CAP, h / 2), middle = height - 2 * CAP, alpha = Math.round(255 * opacity) << 24;
+        if (art) {
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShaderColor(1, 1, 1, opacity);
+        }
+        for (int cx = 0; cx < width; cx += 2) {
+            int w = Math.min(2, width - cx), foot = h - bite.applyAsInt(cx);
+            if (!art) {
+                g.fill(x + cx, y, x + cx + w, y + foot, alpha | (cx == 0 || cx + w >= width ? Paper.LINE : Paper.SHEET) & 0xffffff);
+                g.fill(x + cx, y, x + cx + w, y + 1, alpha | Paper.LINE & 0xffffff);
+                continue;
+            }
+            g.blit(texture, x + cx, y, cx, 0, w, Math.min(cap, foot), width, height);
+            for (int at = cap; at < foot; at += middle) g.blit(texture, x + cx, y + at, cx, CAP, w, Math.min(middle, foot - at), width, height);
+        }
+        if (art) RenderSystem.setShaderColor(1, 1, 1, 1);
+        // The torn edge, inside the sheet's own margins.
+        for (int cx = 6; cx < width - 6; cx += 2)
+            g.fill(x + cx, y + h - bite.applyAsInt(cx) - 1, x + cx + 2, y + h - bite.applyAsInt(cx), Math.round(200 * opacity) << 24 | 0xf6ecd6);
+    }
+
     private void fallback(GuiGraphics g, int x, int y, int w, int h, int frame, float opacity) {
         int alpha = Math.round(255 * opacity) << 24;
         switch (this) {

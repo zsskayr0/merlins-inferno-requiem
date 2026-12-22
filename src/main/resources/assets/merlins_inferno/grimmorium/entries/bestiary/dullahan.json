@@ -1,0 +1,53 @@
+{
+  "category": "minibosses",
+  "circle": 1,
+  "order": 1,
+  "route": "mundane",
+  "icon": "merlins_inferno:dullahan_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:dullahan"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rumour",
+      "key": "rumour",
+      "truth": "rumour.truth",
+      "at": "faced"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "speed",
+        "danger"
+      ],
+      "danger": 4
+    },
+    {
+      "type": "rubric",
+      "title": "whip_title",
+      "key": "whip"
+    },
+    {
+      "type": "rubric",
+      "title": "gold_title",
+      "key": "gold"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:fae_essence",
+        "merlins_inferno:hollow_relic"
+      ]
+    }
+  ]
+}

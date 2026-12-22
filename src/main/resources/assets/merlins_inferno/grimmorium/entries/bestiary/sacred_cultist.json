@@ -1,0 +1,46 @@
+{
+  "category": "creatures",
+  "circle": 1,
+  "order": 2,
+  "route": "angelical",
+  "icon": "merlins_inferno:sacred_cultist_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:sacred_cultist"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "danger"
+      ],
+      "danger": 2
+    },
+    {
+      "type": "rubric",
+      "title": "flock_title",
+      "key": "flock"
+    },
+    {
+      "type": "rubric",
+      "title": "sin_title",
+      "key": "sin"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "minecraft:gold_nugget",
+        "merlins_inferno:lyrium_shard"
+      ]
+    }
+  ]
+}

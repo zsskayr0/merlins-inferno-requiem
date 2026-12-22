@@ -1,0 +1,90 @@
+{
+  "category": "lessons",
+  "circle": 1,
+  "order": 1,
+  "icon": "merlins_inferno:pandora_box",
+  "items": [
+    "merlins_inferno:pandora_box",
+    "merlins_inferno:withered_essence"
+  ],
+  "discover": {
+    "always": true
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "step",
+      "key": "step.find"
+    },
+    {
+      "type": "prose",
+      "key": "find"
+    },
+    {
+      "type": "step",
+      "key": "step.use"
+    },
+    {
+      "type": "prose",
+      "key": "use"
+    },
+    {
+      "type": "rubric",
+      "key": "cost"
+    },
+    {
+      "type": "step",
+      "key": "step.open"
+    },
+    {
+      "type": "prose",
+      "key": "open"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:withered_essence",
+        "merlins_inferno:soul_of_avarice",
+        "merlins_inferno:soul_of_spring",
+        "merlins_inferno:soul_of_vigil"
+      ]
+    },
+    {
+      "type": "warning",
+      "key": "price"
+    },
+    {
+      "type": "rubric",
+      "key": "after",
+      "title": "after_title"
+    },
+    {
+      "type": "step",
+      "key": "step.forge"
+    },
+    {
+      "type": "condition",
+      "key": "forge.circle",
+      "requires": {
+        "circle": 2
+      }
+    },
+    {
+      "type": "prose",
+      "key": "forge"
+    },
+    {
+      "type": "rubric",
+      "key": "keys",
+      "title": "keys_title"
+    },
+    {
+      "type": "rubric",
+      "key": "wings",
+      "title": "wings_title"
+    }
+  ]
+}

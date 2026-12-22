@@ -1,0 +1,21 @@
+{
+  "category": "biomes",
+  "circle": 3,
+  "route": "angelical",
+  "icon": "minecraft:blue_ice",
+  "discover": {
+    "biome": "merlins_inferno:frostcrest_range"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:elysium"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "category": "blocks",
+  "circle": 1,
+  "route": "infernal",
+  "icon": "merlins_inferno:corrupted_obsidian",
+  "items": [
+    "merlins_inferno:corrupted_obsidian"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "title": "frame_title",
+      "key": "frame"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "category": "creatures",
+  "circle": 1,
+  "order": 1,
+  "route": "mundane",
+  "icon": "merlins_inferno:druid_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:druid"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "danger"
+      ],
+      "danger": 1
+    },
+    {
+      "type": "rubric",
+      "title": "dead_title",
+      "key": "dead"
+    },
+    {
+      "type": "rubric",
+      "title": "trade_title",
+      "key": "trade"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:fae_essence"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "category": "biomes",
+  "circle": 3,
+  "route": "angelical",
+  "icon": "minecraft:podzol",
+  "discover": {
+    "biome": "merlins_inferno:highpine_forest"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:elysium"
+      ]
+    }
+  ]
+}

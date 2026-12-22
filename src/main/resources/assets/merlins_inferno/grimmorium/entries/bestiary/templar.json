@@ -1,0 +1,47 @@
+{
+  "category": "creatures",
+  "circle": 2,
+  "order": 1,
+  "route": "angelical",
+  "icon": "merlins_inferno:templar_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:templar"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "armour",
+        "danger"
+      ],
+      "danger": 4
+    },
+    {
+      "type": "rubric",
+      "title": "brothers_title",
+      "key": "brothers"
+    },
+    {
+      "type": "rubric",
+      "title": "sin_title",
+      "key": "sin"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "minecraft:gold_nugget",
+        "merlins_inferno:lyrium_shard"
+      ]
+    }
+  ]
+}

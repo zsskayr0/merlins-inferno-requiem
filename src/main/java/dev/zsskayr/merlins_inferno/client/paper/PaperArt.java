@@ -77,6 +77,21 @@ public class PaperArt {
         g.pose().popPose();
     }
 
+    /** Text in another face than the Fell (a lost hand), at the same size and in the same place in its line. */
+    public void text(String s, ResourceLocation face, int x, int y, float size, int color) {
+        int ink = tint(color);
+        if ((ink >>> 24) < 5) return;
+        g.pose().pushPose();
+        g.pose().translate(x, y + size * SINK, 0);
+        g.pose().scale(size / 16, size / 16, 1);
+        g.drawString(font, Component.literal(s).withStyle(a -> a.withFont(face)), 0, 0, ink, false);
+        g.pose().popPose();
+    }
+
+    public int width(String s, ResourceLocation face, float size) {
+        return Math.round(font.width(Component.literal(s).withStyle(a -> a.withFont(face))) * size / 16);
+    }
+
     public void note(String s,int x,int y,int w) { text(s,x,y,10,MUTED,true,w); }
 
     public int width(String s, float size, boolean italic) {

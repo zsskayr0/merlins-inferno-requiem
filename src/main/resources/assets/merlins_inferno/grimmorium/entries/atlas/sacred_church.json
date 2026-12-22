@@ -1,0 +1,25 @@
+{
+  "category": "structures",
+  "circle": 1,
+  "route": "angelical",
+  "icon": "merlins_inferno:sacred_altar",
+  "discover": {
+    "structure": "merlins_inferno:sacred_church"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "title": "flock_title",
+      "key": "flock"
+    },
+    {
+      "type": "rubric",
+      "title": "hidden_title",
+      "key": "hidden"
+    }
+  ]
+}

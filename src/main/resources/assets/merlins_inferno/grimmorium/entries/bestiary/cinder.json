@@ -1,0 +1,50 @@
+{
+  "category": "creatures",
+  "circle": 2,
+  "order": 3,
+  "route": "infernal",
+  "icon": "merlins_inferno:cinder_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:cinder"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "armour",
+        "danger"
+      ],
+      "danger": 3
+    },
+    {
+      "type": "rubric",
+      "title": "strike_title",
+      "key": "strike"
+    },
+    {
+      "type": "rubric",
+      "title": "bound_title",
+      "key": "bound"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:cinder_tooth",
+        "minecraft:bone",
+        "minecraft:basalt",
+        "merlins_inferno:infernal_essence"
+      ],
+      "also": "rewards.also"
+    }
+  ]
+}

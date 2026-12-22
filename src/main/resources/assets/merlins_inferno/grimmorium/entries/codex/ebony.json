@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "category": "core_materials",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "merlins_inferno:ebony_bar",
+  "items": [
+    "merlins_inferno:ebony_scrap",
+    "merlins_inferno:ebony_block",
+    "merlins_inferno:ebony_debris"
+  ],
+  "order": 1,
+  "blocks": [
+    {
+      "type": "prose"
+    },
+    {
+      "type": "fact",
+      "provider": "route_home"
+    },
+    {
+      "type": "obtain",
+      "slots": [
+        {
+          "item": "merlins_inferno:ebony_debris"
+        },
+        {
+          "item": "merlins_inferno:ebony_scrap"
+        },
+        {
+          "item": "merlins_inferno:blighted_core",
+          "label": "forge"
+        }
+      ],
+      "also": "also"
+    },
+    {
+      "type": "used_in"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "codex:ebony_set",
+        "codex:demonblood"
+      ]
+    }
+  ]
+}

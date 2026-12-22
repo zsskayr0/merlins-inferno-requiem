@@ -1,0 +1,55 @@
+{
+  "category": "marks",
+  "circle": 2,
+  "route": "angelical",
+  "icon": "merlins_inferno:mark_of_the_prophet",
+  "items": [
+    "merlins_inferno:mark_of_the_prophet"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "find",
+      "title": "find_title"
+    },
+    {
+      "type": "rubric",
+      "key": "communion",
+      "title": "communion_title"
+    },
+    {
+      "type": "rubric",
+      "key": "fervor",
+      "title": "fervor_title"
+    },
+    {
+      "type": "rubric",
+      "key": "smite",
+      "title": "smite_title"
+    },
+    {
+      "type": "rubric",
+      "key": "rebuke",
+      "title": "rebuke_title"
+    },
+    {
+      "type": "rubric",
+      "key": "aegis",
+      "title": "aegis_title"
+    },
+    {
+      "type": "warning",
+      "key": "silence"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "codex:mark_of_the_damned"
+      ]
+    }
+  ]
+}

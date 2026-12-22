@@ -1,0 +1,48 @@
+{
+  "category": "elites",
+  "circle": 1,
+  "order": 1,
+  "route": "infernal",
+  "icon": "merlins_inferno:grymn_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:grymn"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "armour",
+        "speed",
+        "danger"
+      ],
+      "danger": 3,
+      "notes": {
+        "speed": "nature.speed"
+      }
+    },
+    {
+      "type": "rubric",
+      "title": "wants_title",
+      "key": "wants"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:demon_blood",
+        "merlins_inferno:infernal_sinew",
+        "merlins_inferno:withered_bone",
+        "merlins_inferno:infernal_essence"
+      ]
+    }
+  ]
+}

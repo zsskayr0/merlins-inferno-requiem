@@ -1,0 +1,32 @@
+{
+  "floors": [
+    {
+      "dimension": "merlins_inferno:elysium", "route": "angelical", "circle": 3, "drawing": "isles",
+      "beside": "minecraft:the_end", "opens": "atlas:elysium",
+      "places": [
+        {"biome": "merlins_inferno:lark_meadows", "at": 0.3},
+        {"biome": "merlins_inferno:glass_sea", "at": 0.82}
+      ]
+    },
+    {
+      "dimension": "merlins_inferno:evergarden", "route": "mundane", "circle": 2, "drawing": "hills",
+      "beside": "minecraft:overworld", "opens": "atlas:evergarden",
+      "places": [
+        {"biome": "merlins_inferno:sporebloom", "at": 0.26},
+        {"structure": "merlins_inferno:emerald_grove", "at": 0.5},
+        {"biome": "merlins_inferno:gloommire", "at": 0.76}
+      ],
+      "portals": [{"id": "mossy_obsidian", "at": 0.82, "opens": "teachings:pandora_box"}]
+    },
+    {
+      "dimension": "merlins_inferno:oblivion", "route": "infernal", "circle": 2, "drawing": "pit",
+      "beside": "minecraft:the_nether", "opens": "atlas:oblivion",
+      "places": [
+        {"biome": "merlins_inferno:oblivion_forest", "at": 0.27},
+        {"structure": "merlins_inferno:hyde_den", "at": 0.5, "opens": "atlas:hyde_den"},
+        {"biome": "merlins_inferno:dreadspire_hills", "at": 0.74}
+      ],
+      "portals": [{"id": "corrupted_obsidian", "at": 0.12, "opens": "atlas:ancient_battlefield"}]
+    }
+  ]
+}

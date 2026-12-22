@@ -32,6 +32,8 @@ public final class ModCreativeModeTabs {
                     .icon(() -> ModItems.GRIMMORIUM.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.GRIMMORIUM.get());
+                        output.accept(ModItems.LOOSE_PAGE.get());
+                        output.accept(ModItems.TORN_NOTE.get());
                         output.accept(ModItems.ASHWOOD_SAPLING_ITEM.get());
                         output.accept(ModItems.AMBER_SAPLING_ITEM.get());
                         output.accept(ModItems.AMBER_LEAVES_ITEM.get());

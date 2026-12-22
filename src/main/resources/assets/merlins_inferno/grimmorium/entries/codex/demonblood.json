@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "category": "core_materials",
+  "circle": 1,
+  "route": "infernal",
+  "icon": "merlins_inferno:demonblood_bar",
+  "items": [
+    "merlins_inferno:demonblood_scrap",
+    "merlins_inferno:demonblood_block"
+  ],
+  "order": 1,
+  "blocks": [
+    {
+      "type": "prose"
+    },
+    {
+      "type": "fact",
+      "provider": "route_home"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:demonblood_bar",
+        "merlins_inferno:demonblood_scrap",
+        "merlins_inferno:demonblood_block"
+      ]
+    },
+    {
+      "type": "rubric",
+      "title": "trait_title",
+      "key": "trait"
+    },
+    {
+      "type": "prose",
+      "key": "armour"
+    },
+    {
+      "type": "used_in"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "codex:eldren",
+        "codex:seraphium",
+        "codex:ebony"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "mundane",
+  "icon": "merlins_inferno:briarwood_sapling",
+  "discover": {
+    "biome": "merlins_inferno:blackbriar_forest"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "spiders",
+      "title": "spiders_title"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:briarwood_sapling",
+        "merlins_inferno:briarwood_log",
+        "merlins_inferno:briarwood_leaves"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:evergarden"
+      ]
+    }
+  ]
+}

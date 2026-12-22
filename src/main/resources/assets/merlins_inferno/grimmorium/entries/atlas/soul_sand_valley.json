@@ -1,0 +1,21 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "minecraft:soul_sand",
+  "discover": {
+    "biome": "minecraft:soul_sand_valley"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:oblivion"
+      ]
+    }
+  ]
+}

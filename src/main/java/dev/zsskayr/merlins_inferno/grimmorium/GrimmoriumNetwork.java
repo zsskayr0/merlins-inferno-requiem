@@ -48,8 +48,63 @@ public final class GrimmoriumNetwork {
         @Override public Type<CircleOpened> type() { return TYPE; }
     }
 
+    /**
+     * Client to server: a Loose Page in that hand was read, and fills in this entry. The entries are the client's, so the
+     * server only checks there is a page to read; the page is used up unless the reader is in creative. The book then opens
+     * on the page that was written.
+     */
+    public record ReadPage(String entry, net.minecraft.world.InteractionHand hand) implements CustomPacketPayload {
+        public static final Type<ReadPage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "grimmorium_read_page"));
+        public static final StreamCodec<ByteBuf, ReadPage> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(256), ReadPage::entry,
+                ByteBufCodecs.BOOL.map(main -> main ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND,
+                        h -> h == net.minecraft.world.InteractionHand.MAIN_HAND), ReadPage::hand, ReadPage::new);
+        @Override public Type<ReadPage> type() { return TYPE; }
+    }
+
+    private static void readPage(ServerPlayer player, ReadPage payload) {
+        var stack = player.getItemInHand(payload.hand());
+        if (!stack.is(dev.zsskayr.merlins_inferno.registry.ModItems.LOOSE_PAGE.get())) return;
+        if (ResourceLocation.tryParse(payload.entry()) == null) return;
+        if (!dev.zsskayr.merlins_inferno.grimmorium.knowledge.KnowledgeData.add(player,
+                dev.zsskayr.merlins_inferno.grimmorium.knowledge.KnowledgeData.Kind.PAGES, payload.entry())) return;
+        stack.consume(1, player);
+        player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN,
+                net.minecraft.sounds.SoundSource.PLAYERS, 1, 1);
+        open(player);
+    }
+
+    /**
+     * Client to server: a Torn Note in that hand was read, and gives part of this entry. As with a page, the client chose;
+     * the server counts the note, and the last of {@link dev.zsskayr.merlins_inferno.item.TornNoteItem#NOTES} makes the page
+     * whole, as a Loose Page would. The note is used up unless the reader is in creative.
+     */
+    public record ReadNote(String entry, net.minecraft.world.InteractionHand hand) implements CustomPacketPayload {
+        public static final Type<ReadNote> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "grimmorium_read_note"));
+        public static final StreamCodec<ByteBuf, ReadNote> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(256), ReadNote::entry,
+                ByteBufCodecs.BOOL.map(main -> main ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND,
+                        h -> h == net.minecraft.world.InteractionHand.MAIN_HAND), ReadNote::hand, ReadNote::new);
+        @Override public Type<ReadNote> type() { return TYPE; }
+    }
+
+    private static void readNote(ServerPlayer player, ReadNote payload) {
+        var stack = player.getItemInHand(payload.hand());
+        if (!stack.is(dev.zsskayr.merlins_inferno.registry.ModItems.TORN_NOTE.get())) return;
+        if (ResourceLocation.tryParse(payload.entry()) == null) return;
+        int notes = dev.zsskayr.merlins_inferno.grimmorium.knowledge.KnowledgeData.note(player, payload.entry(),
+                dev.zsskayr.merlins_inferno.item.TornNoteItem.NOTES);
+        if (notes == 0) return;
+        if (notes >= dev.zsskayr.merlins_inferno.item.TornNoteItem.NOTES)
+            dev.zsskayr.merlins_inferno.grimmorium.knowledge.KnowledgeData.add(player,
+                    dev.zsskayr.merlins_inferno.grimmorium.knowledge.KnowledgeData.Kind.PAGES, payload.entry());
+        stack.consume(1, player);
+        player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN,
+                net.minecraft.sounds.SoundSource.PLAYERS, 1, .8F);
+        dev.zsskayr.merlins_inferno.grimmorium.knowledge.KnowledgeTracker.send(player);
+    }
+
     /** Opens the book for {@code player} with their sheet. */
     public static void open(ServerPlayer player) {
+        dev.zsskayr.merlins_inferno.grimmorium.knowledge.KnowledgeTracker.send(player);
         PacketDistributor.sendToPlayer(player, new Sheet(GrimmoriumSheet.of(player, true), true));
     }
 
@@ -59,6 +114,12 @@ public final class GrimmoriumNetwork {
                 dev.zsskayr.merlins_inferno.client.grimmorium.GrimmoriumScreen.receive(payload.sheet(), payload.open())));
         registrar.playToClient(CircleOpened.TYPE, CircleOpened.CODEC, (payload, context) -> context.enqueueWork(() ->
                 dev.zsskayr.merlins_inferno.client.grimmorium.CircleTitle.show(payload.circle())));
+        registrar.playToServer(ReadPage.TYPE, ReadPage.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) readPage(player, payload);
+        }));
+        registrar.playToServer(ReadNote.TYPE, ReadNote.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) readNote(player, payload);
+        }));
         registrar.playToServer(Refresh.TYPE, Refresh.CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
             int now = player.server.getTickCount();

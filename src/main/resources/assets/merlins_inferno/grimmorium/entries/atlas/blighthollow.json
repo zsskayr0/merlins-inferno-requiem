@@ -1,0 +1,40 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "merlins_inferno:lust_flower",
+  "discover": {
+    "biome": "merlins_inferno:blighthollow"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "walks",
+      "title": "walks_title"
+    },
+    {
+      "type": "rubric",
+      "key": "stands",
+      "title": "stands_title"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:blightstone_nylium",
+        "merlins_inferno:lust_flower",
+        "merlins_inferno:black_roots",
+        "merlins_inferno:grave_sand"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:oblivion"
+      ]
+    }
+  ]
+}

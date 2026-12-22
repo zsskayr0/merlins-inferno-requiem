@@ -1,0 +1,20 @@
+{
+  "category": "dimensions",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "merlins_inferno:oblivion_key",
+  "discover": {"dimension": "merlins_inferno:oblivion"},
+  "blocks": [
+    {"type": "prose", "key": "prose"},
+    {"type": "rubric", "title": "way_title", "key": "way"},
+    {"type": "rubric", "title": "back_title", "key": "back"},
+    {"type": "warning", "key": "hostile"},
+    {"type": "places", "title": "biomes", "biomes": [
+      "merlins_inferno:blighthollow", "merlins_inferno:oblivion_forest", "merlins_inferno:dreadspire_hills", "merlins_inferno:carnal_heap",
+      "merlins_inferno:ashen_shore", "minecraft:crimson_forest", "minecraft:nether_wastes", "minecraft:soul_sand_valley", "minecraft:basalt_deltas"]},
+    {"type": "places", "title": "structures", "structures": [
+      "merlins_inferno:oblivion_sword", "merlins_inferno:soul_caldera", "merlins_inferno:hyde_den", "merlins_inferno:covenant_shrine_oblivion"]},
+    {"type": "rubric", "title": "riches_title", "key": "riches"},
+    {"type": "related", "entries": ["atlas:ancient_battlefield", "bestiary:hyde", "codex:ebony"]}
+  ]
+}

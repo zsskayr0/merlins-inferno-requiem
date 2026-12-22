@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "category": "core_materials",
+  "circle": 1,
+  "route": "mundane",
+  "icon": "merlins_inferno:eldren_ingot",
+  "items": [
+    "merlins_inferno:eldren_scrap",
+    "merlins_inferno:eldren_block"
+  ],
+  "order": 0,
+  "blocks": [
+    {
+      "type": "prose"
+    },
+    {
+      "type": "fact",
+      "provider": "route_home"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:eldren_ingot",
+        "merlins_inferno:eldren_scrap",
+        "merlins_inferno:eldren_block"
+      ]
+    },
+    {
+      "type": "rubric",
+      "title": "trait_title",
+      "key": "trait"
+    },
+    {
+      "type": "prose",
+      "key": "druid"
+    },
+    {
+      "type": "used_in"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "codex:demonblood",
+        "codex:seraphium"
+      ]
+    }
+  ]
+}

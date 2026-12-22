@@ -1,0 +1,29 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "mundane",
+  "icon": "merlins_inferno:palm_sapling",
+  "discover": {
+    "biome": "merlins_inferno:vestra"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:palm_sapling",
+        "merlins_inferno:palm_leaves",
+        "merlins_inferno:monazite_sand"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:evergarden"
+      ]
+    }
+  ]
+}

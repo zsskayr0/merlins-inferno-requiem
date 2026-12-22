@@ -1,0 +1,35 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "merlins_inferno:eyebulb",
+  "discover": {
+    "biome": "merlins_inferno:carnal_heap"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "shunned",
+      "title": "shunned_title"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:flesh_block",
+        "merlins_inferno:eyebulb",
+        "merlins_inferno:mouth_block",
+        "merlins_inferno:heart"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:oblivion"
+      ]
+    }
+  ]
+}

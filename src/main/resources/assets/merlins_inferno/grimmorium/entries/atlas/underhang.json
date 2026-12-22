@@ -1,0 +1,21 @@
+{
+  "category": "biomes",
+  "circle": 3,
+  "route": "angelical",
+  "icon": "minecraft:glow_lichen",
+  "discover": {
+    "biome": "merlins_inferno:underhang"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:elysium"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "category": "biomes",
+  "circle": 3,
+  "route": "angelical",
+  "icon": "minecraft:poppy",
+  "discover": {
+    "biome": "merlins_inferno:lark_meadows"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:elysium"
+      ]
+    }
+  ]
+}

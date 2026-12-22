@@ -1,0 +1,15 @@
+{
+  "category": "blocks",
+  "circle": 2,
+  "route": "mundane",
+  "icon": "merlins_inferno:mossy_obsidian",
+  "items": [
+    "merlins_inferno:mossy_obsidian"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    }
+  ]
+}

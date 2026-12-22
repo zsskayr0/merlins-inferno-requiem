@@ -1,0 +1,59 @@
+{
+  "category": "dimensions",
+  "circle": 2,
+  "route": "mundane",
+  "icon": "merlins_inferno:evergarden_key",
+  "discover": {
+    "dimension": "merlins_inferno:evergarden"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "title": "way_title",
+      "key": "way"
+    },
+    {
+      "type": "rubric",
+      "title": "back_title",
+      "key": "back"
+    },
+    {
+      "type": "rubric",
+      "title": "quiet_title",
+      "key": "quiet"
+    },
+    {
+      "type": "places",
+      "title": "biomes",
+      "biomes": [
+        "merlins_inferno:everspring",
+        "merlins_inferno:sporebloom",
+        "merlins_inferno:amberwood",
+        "merlins_inferno:runic_highlands",
+        "merlins_inferno:frostpine_woods",
+        "merlins_inferno:gloommire",
+        "merlins_inferno:vestra",
+        "merlins_inferno:blackbriar_forest",
+        "merlins_inferno:drownveil",
+        "merlins_inferno:emerald_grove",
+        "merlins_inferno:webbed_nest",
+        "merlins_inferno:evergarden_river"
+      ]
+    },
+    {
+      "type": "places",
+      "title": "structures",
+      "structures": [
+        "merlins_inferno:emerald_grove",
+        "merlins_inferno:sporebloom_canopies",
+        "merlins_inferno:gloommire_willow",
+        "merlins_inferno:gloommire_catacomb_medium",
+        "merlins_inferno:covenant_shrine_evergarden"
+      ]
+    }
+  ]
+}

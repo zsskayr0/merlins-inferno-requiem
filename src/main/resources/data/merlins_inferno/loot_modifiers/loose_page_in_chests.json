@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "merlins_inferno:loot_table_matches",
+      "patterns": [
+        ".*:chests/.*"
+      ]
+    }
+  ],
+  "table": "merlins_inferno:inject/loose_page"
+}

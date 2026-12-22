@@ -1,0 +1,26 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "mundane",
+  "icon": "minecraft:coarse_dirt",
+  "discover": {
+    "biome": "merlins_inferno:drownveil"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "danger",
+      "title": "danger_title"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:evergarden"
+      ]
+    }
+  ]
+}

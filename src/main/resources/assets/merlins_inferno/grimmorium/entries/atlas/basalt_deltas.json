@@ -1,0 +1,21 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "minecraft:basalt",
+  "discover": {
+    "biome": "minecraft:basalt_deltas"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:oblivion"
+      ]
+    }
+  ]
+}

@@ -102,10 +102,15 @@ public final class ModItems {
         return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "textures/entity/wings/" + name + ".png");
     }
 
-    // The mod's in-game guidebook - see item.GrimmoriumItem for what "using" it does
-    // (data/merlins_inferno/patchouli_books/guide/) and compat.patchouli for why Patchouli being
-    // absent doesn't break this item.
-    public static final DeferredItem<GrimmoriumItem> GRIMMORIUM = ITEMS.registerItem("grimmorium", GrimmoriumItem::new);
+    // The mod's in-game guidebook - see item.GrimmoriumItem for what "using" it does.
+    public static final DeferredItem<GrimmoriumItem> GRIMMORIUM = ITEMS.registerItem("grimmorium",
+            props -> new GrimmoriumItem(props.stacksTo(1)));
+    /** Fills in one unwritten entry of the Grimmorium, of the world's Circle or earlier (item.LoosePageItem). */
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.LoosePageItem> LOOSE_PAGE = ITEMS.registerItem("loose_page",
+            props -> new dev.zsskayr.merlins_inferno.item.LoosePageItem(props.stacksTo(16)));
+    /** Gives part of one unwritten entry, the rest struck through or torn (item.TornNoteItem). */
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.TornNoteItem> TORN_NOTE = ITEMS.registerItem("torn_note",
+            props -> new dev.zsskayr.merlins_inferno.item.TornNoteItem(props.stacksTo(16)));
 
     // --- Rowanwood material set: see ModTiers.ELDREN / ModArmorMaterials.ELDREN for the
     // balance rationale (mines like Diamond, hits/blocks like Iron, outlasts both). ---

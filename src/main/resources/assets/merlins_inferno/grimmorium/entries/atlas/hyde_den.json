@@ -1,0 +1,26 @@
+{
+  "category": "structures",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "minecraft:bone",
+  "discover": {
+    "structure": "merlins_inferno:hyde_den"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "warning",
+      "key": "mother"
+    },
+    {
+      "type": "related",
+      "entries": [
+        "bestiary:hyde",
+        "atlas:oblivion"
+      ]
+    }
+  ]
+}

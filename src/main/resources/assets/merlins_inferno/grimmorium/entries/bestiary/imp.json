@@ -1,0 +1,18 @@
+{
+  "category": "creatures",
+  "circle": 1,
+  "order": 3,
+  "route": "infernal",
+  "icon": "merlins_inferno:imp_spawn_egg",
+  "discover": {"entity": "merlins_inferno:imp"},
+  "blocks": [
+    {"type": "prose", "key": "prose"},
+    {"type": "rumour", "key": "rumour", "truth": "rumour.truth", "at": "faced"},
+    {"type": "gate", "at": "faced"},
+    {"type": "nature", "rows": ["health", "damage", "speed", "danger"], "danger": 1,
+     "notes": {"damage": "nature.armed", "speed": "nature.flies"}},
+    {"type": "rubric", "title": "thief_title", "key": "thief"},
+    {"type": "rubric", "key": "habitat"},
+    {"type": "rewards", "items": ["merlins_inferno:demon_blood", "minecraft:gold_nugget", "minecraft:gold_ingot", "minecraft:golden_sword", "minecraft:netherite_scrap"]}
+  ]
+}

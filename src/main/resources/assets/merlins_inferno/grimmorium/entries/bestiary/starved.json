@@ -1,0 +1,45 @@
+{
+  "category": "creatures",
+  "circle": 2,
+  "order": 2,
+  "route": "infernal",
+  "icon": "merlins_inferno:starved_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:starved"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "armour",
+        "speed",
+        "danger"
+      ],
+      "danger": 4
+    },
+    {
+      "type": "rubric",
+      "title": "hunger_title",
+      "key": "hunger"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:demon_blood",
+        "merlins_inferno:infernal_sinew",
+        "merlins_inferno:devil_flesh",
+        "merlins_inferno:withered_bone"
+      ]
+    }
+  ]
+}

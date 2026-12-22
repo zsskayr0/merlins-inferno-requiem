@@ -1,0 +1,58 @@
+{
+  "category": "bosses",
+  "circle": 2,
+  "order": 3,
+  "route": "infernal",
+  "icon": "merlins_inferno:cain_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:cain"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rumour",
+      "key": "rumour",
+      "truth": "rumour.truth",
+      "at": "faced"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "armour",
+        "danger"
+      ],
+      "danger": 5
+    },
+    {
+      "type": "rubric",
+      "title": "wither_title",
+      "key": "wither"
+    },
+    {
+      "type": "rubric",
+      "title": "pact_title",
+      "key": "pact"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:soul_of_remorse",
+        "merlins_inferno:mark_of_the_damned",
+        "merlins_inferno:ebony_scrap",
+        "merlins_inferno:daedric_essence",
+        "minecraft:nether_star"
+      ],
+      "chest": true,
+      "also": "rewards.also"
+    }
+  ]
+}

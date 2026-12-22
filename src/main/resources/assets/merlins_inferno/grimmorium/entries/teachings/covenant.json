@@ -1,0 +1,73 @@
+{
+  "category": "lessons",
+  "circle": 2,
+  "order": 2,
+  "icon": "merlins_inferno:mundane_covenant_stone",
+  "items": [
+    "merlins_inferno:infernal_covenant_stone",
+    "merlins_inferno:mundane_covenant_stone",
+    "merlins_inferno:angelic_covenant_stone",
+    "merlins_inferno:scroll_of_forsaken_oath"
+  ],
+  "discover": {
+    "always": true
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "condition",
+      "key": "sealed",
+      "requires": {
+        "circle": 2
+      }
+    },
+    {
+      "type": "step",
+      "key": "step.find"
+    },
+    {
+      "type": "prose",
+      "key": "find"
+    },
+    {
+      "type": "step",
+      "key": "step.swear"
+    },
+    {
+      "type": "prose",
+      "key": "swear"
+    },
+    {
+      "type": "rubric",
+      "key": "gives",
+      "title": "gives_title"
+    },
+    {
+      "type": "step",
+      "key": "step.deepen"
+    },
+    {
+      "type": "prose",
+      "key": "deepen"
+    },
+    {
+      "type": "prose",
+      "key": "own"
+    },
+    {
+      "type": "step",
+      "key": "step.break"
+    },
+    {
+      "type": "prose",
+      "key": "break"
+    },
+    {
+      "type": "recipe",
+      "id": "merlins_inferno:scroll_of_forsaken_oath"
+    }
+  ]
+}

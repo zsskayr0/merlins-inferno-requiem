@@ -1,0 +1,40 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "mundane",
+  "icon": "merlins_inferno:deathbell",
+  "discover": {
+    "biome": "merlins_inferno:gloommire"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "dead",
+      "title": "dead_title"
+    },
+    {
+      "type": "rubric",
+      "key": "below",
+      "title": "below_title"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:deathbell",
+        "merlins_inferno:mire_soil",
+        "merlins_inferno:quicksilt",
+        "minecraft:mangrove_propagule"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:evergarden"
+      ]
+    }
+  ]
+}

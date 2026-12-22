@@ -1,0 +1,35 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "mundane",
+  "icon": "merlins_inferno:queens_veil",
+  "discover": {
+    "biome": "merlins_inferno:emerald_grove"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "ymir",
+      "title": "ymir_title"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:rowanwood_log",
+        "merlins_inferno:queens_veil",
+        "merlins_inferno:edenweed_bush",
+        "merlins_inferno:ymir_touched_log"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:evergarden"
+      ]
+    }
+  ]
+}

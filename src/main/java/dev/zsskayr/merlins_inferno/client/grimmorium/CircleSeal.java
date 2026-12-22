@@ -15,6 +15,13 @@ public final class CircleSeal {
         a.centered(NUMERALS[Math.clamp(circle, 1, 3) - 1], cx, cy - 4, 17, ink, false, 30);
     }
 
+    /** The seal at a small size, for an index row or an entry's corner. */
+    public static void small(PaperArt a, int cx, int cy, int circle, int ink) {
+        ring(a, cx, cy, 9, 1, ink);
+        ring(a, cx, cy, 7, 1, ink);
+        a.centered(NUMERALS[Math.clamp(circle, 1, 3) - 1], cx, cy - 2, 8, ink, false, 12);
+    }
+
     static void ring(PaperArt a, int cx, int cy, int r, int thick, int color) {
         int ink = a.tint(color);
         for (int dy = -r; dy <= r; dy++) {

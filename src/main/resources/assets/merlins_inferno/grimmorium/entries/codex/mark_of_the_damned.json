@@ -1,0 +1,55 @@
+{
+  "category": "marks",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "merlins_inferno:mark_of_the_damned",
+  "items": [
+    "merlins_inferno:mark_of_the_damned",
+    "merlins_inferno:scroll_of_splitter"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "find",
+      "title": "find_title"
+    },
+    {
+      "type": "rubric",
+      "key": "body",
+      "title": "body_title"
+    },
+    {
+      "type": "rubric",
+      "key": "hunger",
+      "title": "hunger_title"
+    },
+    {
+      "type": "rubric",
+      "key": "debt",
+      "title": "debt_title"
+    },
+    {
+      "type": "rubric",
+      "key": "refuse",
+      "title": "refuse_title"
+    },
+    {
+      "type": "warning",
+      "key": "pact"
+    },
+    {
+      "type": "rubric",
+      "key": "men",
+      "title": "men_title"
+    },
+    {
+      "type": "rubric",
+      "key": "cure",
+      "title": "cure_title"
+    }
+  ]
+}

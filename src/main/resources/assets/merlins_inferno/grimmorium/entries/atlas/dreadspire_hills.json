@@ -1,0 +1,33 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "merlins_inferno:withered_obsidian",
+  "discover": {
+    "biome": "merlins_inferno:dreadspire_hills"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "walks",
+      "title": "walks_title"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:withered_obsidian",
+        "minecraft:basalt"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:oblivion"
+      ]
+    }
+  ]
+}

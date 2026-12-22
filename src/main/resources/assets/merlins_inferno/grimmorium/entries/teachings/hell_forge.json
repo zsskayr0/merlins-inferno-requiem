@@ -1,0 +1,49 @@
+{
+  "category": "lessons",
+  "circle": 1,
+  "route": "infernal",
+  "order": 5,
+  "icon": "merlins_inferno:hell_forge_controller",
+  "items": [
+    "merlins_inferno:hell_forge_controller",
+    "merlins_inferno:demonic_core",
+    "merlins_inferno:compressed_netherrack",
+    "merlins_inferno:hell_forge_vault",
+    "merlins_inferno:forge_wrench",
+    "merlins_inferno:hell_forge_speed_catalyst",
+    "merlins_inferno:hell_forge_yield_catalyst"
+  ],
+  "discover": {"always": true},
+  "blocks": [
+    {"type": "step", "key": "step.find"},
+    {"type": "prose", "key": "step.find"},
+    {"type": "recipe", "id": "merlins_inferno:compressed_netherrack"},
+    {"type": "recipe", "id": "merlins_inferno:demonic_core"},
+    {"type": "recipe", "id": "merlins_inferno:hell_forge_controller"},
+
+    {"type": "step", "key": "step.build"},
+    {"type": "build", "structure": "hell_forge", "core": "merlins_inferno:demonic_core", "notes": ["build.core", "build.faces"]},
+    {"type": "prose", "key": "build"},
+
+    {"type": "step", "key": "step.light"},
+    {"type": "prose", "key": "light"},
+    {"type": "rubric", "title": "light.one_title", "key": "light.one"},
+    {"type": "note", "item": "minecraft:ice", "key": "light.ice"},
+    {"type": "warning", "key": "light.burns"},
+
+    {"type": "step", "key": "step.process"},
+    {"type": "prose", "key": "process"},
+    {"type": "process", "machine": "hell_forge", "core": "merlins_inferno:demonic_core", "input": "merlins_inferno:demonblood_scrap"},
+    {"type": "note", "item": "merlins_inferno:dusk_dross", "key": "process.dross"},
+    {"type": "note", "item": "merlins_inferno:forged_scrap", "key": "process.scrap"},
+    {"type": "fact", "provider": "forge_core", "of": "merlins_inferno:demonic_core"},
+    {"type": "prose", "key": "process.harder"},
+
+    {"type": "step", "key": "step.improve"},
+    {"type": "condition", "key": "improve.circle", "requires": {"circle": 2}},
+    {"type": "prose", "key": "improve"},
+    {"type": "rubric", "title": "improve.catalysts_title", "key": "improve.catalysts"},
+    {"type": "rubric", "title": "improve.vault_title", "key": "improve.vault"},
+    {"type": "warning", "key": "improve.pool"}
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "category": "bosses",
+  "circle": 2,
+  "order": 2,
+  "route": "angelical",
+  "icon": "merlins_inferno:mikhael_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:mikhael"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "armour",
+        "danger"
+      ],
+      "danger": 5
+    },
+    {
+      "type": "rubric",
+      "title": "fists_title",
+      "key": "fists"
+    },
+    {
+      "type": "rubric",
+      "title": "faces_title",
+      "key": "faces"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:halo_of_the_unanswered",
+        "merlins_inferno:broken_trumpet",
+        "merlins_inferno:celestial_key_fragment",
+        "merlins_inferno:mark_of_the_prophet"
+      ],
+      "chest": true,
+      "also": "rewards.also"
+    }
+  ]
+}

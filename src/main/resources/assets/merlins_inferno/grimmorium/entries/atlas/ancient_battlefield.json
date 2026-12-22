@@ -1,0 +1,13 @@
+{
+  "category": "structures",
+  "circle": 1,
+  "route": "infernal",
+  "icon": "minecraft:iron_sword",
+  "discover": {"structure": "merlins_inferno:ancient_battlefield"},
+  "blocks": [
+    {"type": "prose", "key": "prose"},
+    {"type": "rubric", "title": "spoils_title", "key": "spoils"},
+    {"type": "rubric", "title": "sword_title", "key": "sword"},
+    {"type": "related", "entries": ["bestiary:andras", "bestiary:imp", "atlas:oblivion"]}
+  ]
+}

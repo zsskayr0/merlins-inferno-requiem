@@ -1,0 +1,40 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "mundane",
+  "icon": "merlins_inferno:ambercap_sporeling",
+  "discover": {
+    "biome": "merlins_inferno:sporebloom"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "fruit",
+      "title": "fruit_title"
+    },
+    {
+      "type": "rubric",
+      "key": "walks",
+      "title": "walks_title"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:ambercap_sporeling",
+        "merlins_inferno:sunspore_sporeling",
+        "merlins_inferno:redcap_bloom_sporeling",
+        "merlins_inferno:witchspore"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:evergarden"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "merlins_inferno:haunted_sapling",
+  "discover": {
+    "biome": "merlins_inferno:oblivion_forest"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "walks",
+      "title": "walks_title"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:haunted_sapling",
+        "merlins_inferno:haunted_log",
+        "merlins_inferno:haunted_leaves"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:oblivion"
+      ]
+    }
+  ]
+}

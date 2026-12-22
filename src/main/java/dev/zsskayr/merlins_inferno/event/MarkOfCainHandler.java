@@ -62,11 +62,11 @@ public class MarkOfCainHandler {
     private static final double HEALTH_PER_TIER = 4.0;
     private static final double MIN_MAX_HEALTH = 2.0;
     private static final float REGEN_PER_SECOND = 1.0F;
-    private static final float DEALT_FACTOR = 1.3F;
-    private static final float TAKEN_FACTOR = 1.15F;
-    private static final float HOLY_FACTOR = 1.5F;
+    public static final float DEALT_FACTOR = 1.3F;
+    public static final float TAKEN_FACTOR = 1.15F;
+    public static final float HOLY_FACTOR = 1.5F;
     private static final float HOLY_FACTOR_PER_LEVEL_ABOVE_FIRST = 0.25F;
-    private static final float BANE_FACTOR = 0.5F;
+    public static final float BANE_FACTOR = 0.5F;
     /** Hunger a kill gives back: the victims the obligation asks for fill a sweet berry's worth, any other kill half of that. */
     private static final int KILL_FOOD_OBLIGATION = 2;
     private static final int KILL_FOOD_OTHER = 1;
@@ -76,7 +76,7 @@ public class MarkOfCainHandler {
     /** The Mark refuses death once per cooldown; reviving again within the streak window stacks the health debt. */
     public static final long REVIVE_COOLDOWN = 6L * 60 * SECOND;
     private static final long REVIVE_STREAK_WINDOW = 20L * 60 * SECOND;
-    private static final double REVIVE_DEBT_PER_STACK = 4.0;
+    public static final double REVIVE_DEBT_PER_STACK = 4.0;
     private static final int REVIVE_PACT_DURATION = 13 * SECOND;
     private static final double REVIVE_KNOCKBACK_RADIUS = 6.0;
     private static final double REVIVE_KNOCKBACK_STRENGTH = 1.6;

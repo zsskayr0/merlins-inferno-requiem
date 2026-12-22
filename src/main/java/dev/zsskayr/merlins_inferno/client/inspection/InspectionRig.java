@@ -26,7 +26,7 @@ public record InspectionRig(double front, double back, double side, double heigh
     }
 
     /** The creature's own rig at its present size, or one guessed from the hitbox. */
-    static InspectionRig of(LivingEntity creature) {
+    public static InspectionRig of(LivingEntity creature) {
         var own = RIGS.get(creature.getType());
         InspectionRig rig;
         if (own == null) {

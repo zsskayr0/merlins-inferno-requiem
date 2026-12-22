@@ -1,0 +1,28 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "infernal",
+  "icon": "merlins_inferno:grave_sandstone",
+  "discover": {
+    "biome": "merlins_inferno:ashen_shore"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:grave_sand",
+        "merlins_inferno:grave_sandstone"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:oblivion"
+      ]
+    }
+  ]
+}

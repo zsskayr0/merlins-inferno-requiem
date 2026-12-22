@@ -161,6 +161,10 @@ public class Merlins_inferno {
                 dev.zsskayr.merlins_inferno.client.MountHudConfig.FILE);
         modContainer.registerConfig(ModConfig.Type.COMMON, dev.zsskayr.merlins_inferno.mark.prophet.ProphetConfig.SPEC,
                 dev.zsskayr.merlins_inferno.mark.prophet.ProphetConfig.FILE);
+        modContainer.registerConfig(ModConfig.Type.SERVER, dev.zsskayr.merlins_inferno.grimmorium.GrimmoriumConfig.SPEC,
+                MODID + "-grimmorium-server.toml");
+        modContainer.registerConfig(ModConfig.Type.CLIENT, dev.zsskayr.merlins_inferno.client.grimmorium.GrimmoriumClientConfig.SPEC,
+                MODID + "-grimmorium-client.toml");
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

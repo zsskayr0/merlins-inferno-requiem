@@ -1,0 +1,33 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "mundane",
+  "icon": "minecraft:cobweb",
+  "discover": {
+    "biome": "merlins_inferno:webbed_nest"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "walks",
+      "title": "walks_title"
+    },
+    {
+      "type": "items",
+      "items": [
+        "minecraft:cobweb",
+        "minecraft:bone_block"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:evergarden"
+      ]
+    }
+  ]
+}

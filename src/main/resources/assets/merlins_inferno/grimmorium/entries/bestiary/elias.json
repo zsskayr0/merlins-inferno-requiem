@@ -1,0 +1,51 @@
+{
+  "category": "bosses",
+  "circle": 1,
+  "order": 2,
+  "route": "angelical",
+  "icon": "merlins_inferno:elias_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:elias"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "armour",
+        "danger"
+      ],
+      "danger": 5
+    },
+    {
+      "type": "rubric",
+      "title": "bell_title",
+      "key": "bell"
+    },
+    {
+      "type": "rubric",
+      "title": "blows_title",
+      "key": "blows"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:soul_of_vigil",
+        "merlins_inferno:angelic_essence",
+        "merlins_inferno:lyrium_refined",
+        "merlins_inferno:purified_obsidian"
+      ],
+      "chest": true,
+      "also": "rewards.also"
+    }
+  ]
+}

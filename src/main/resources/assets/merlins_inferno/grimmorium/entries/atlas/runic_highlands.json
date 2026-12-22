@@ -1,0 +1,33 @@
+{
+  "category": "biomes",
+  "circle": 2,
+  "route": "mundane",
+  "icon": "minecraft:emerald",
+  "discover": {
+    "biome": "merlins_inferno:runic_highlands"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "rubric",
+      "key": "riches",
+      "title": "riches_title"
+    },
+    {
+      "type": "items",
+      "items": [
+        "minecraft:emerald_ore",
+        "minecraft:spruce_sapling"
+      ]
+    },
+    {
+      "type": "related",
+      "entries": [
+        "atlas:evergarden"
+      ]
+    }
+  ]
+}
