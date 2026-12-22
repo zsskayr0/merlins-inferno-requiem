@@ -123,7 +123,15 @@ public class OblivionPortalBlock extends Block implements Portal {
                 return null;
             }
             player.setData(ModAttachments.OBLIVION_ORIGIN, GlobalPos.of(level.dimension(), player.blockPosition()));
-            return new DimensionTransition(oblivion, Vec3.atBottomCenterOf(OblivionDimension.ensureArrival(oblivion, player.blockPosition())), Vec3.ZERO, 180.0F, 0.0F,
+            return new DimensionTransition(oblivion, Vec3.atBottomCenterOf(OblivionDimension.ensureArrival(oblivion, player.blockPosition(), level.dimension())), Vec3.ZERO, 180.0F, 0.0F,
+                    DimensionTransition.PLAY_PORTAL_SOUND.then(DimensionTransition.PLACE_PORTAL_TICKET));
+        }
+        dev.zsskayr.merlins_inferno.portal.OblivionPortals.Link link = dev.zsskayr.merlins_inferno.portal.OblivionPortals.get(level).linkAt(pos);
+        ServerLevel island = link == null ? null : level.getServer().getLevel(Level.NETHER);
+        if (island != null) {
+            // a sword raised for an Ancient Battlefield leads back to that island, however the traveller came
+            dev.zsskayr.merlins_inferno.portal.OblivionSwords.prepareExit(island, link.exit());
+            return new DimensionTransition(island, Vec3.atBottomCenterOf(link.exit()), Vec3.ZERO, 0.0F, 0.0F,
                     DimensionTransition.PLAY_PORTAL_SOUND.then(DimensionTransition.PLACE_PORTAL_TICKET));
         }
         GlobalPos origin = player.getExistingData(ModAttachments.OBLIVION_ORIGIN).orElse(null);

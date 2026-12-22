@@ -95,7 +95,20 @@ public class AncientBattlefieldPiece extends TemplateStructurePiece {
             BoundingBox chunkBox, ChunkPos chunkPos, BlockPos pos) {
         this.clearDome(level, chunkBox);
         super.postProcess(level, structureManager, generator, random, chunkBox, chunkPos, pos);
+        this.closePortalFrame(level, chunkBox);
         this.spawnAndras(level, chunkBox);
+    }
+
+    /** Template-local row under the sword's blade (the template has red glass there): Corrupted Obsidian closes the frame so the portal can be lit. */
+    private static final int PORTAL_SILL_Y = 25, PORTAL_SILL_Z = 21, PORTAL_SILL_FROM_X = 38, PORTAL_SILL_TO_X = 42;
+
+    private void closePortalFrame(WorldGenLevel level, BoundingBox chunkBox) {
+        for (int x = PORTAL_SILL_FROM_X; x <= PORTAL_SILL_TO_X; x++) {
+            BlockPos p = this.templatePosition.offset(x, PORTAL_SILL_Y, PORTAL_SILL_Z);
+            if (chunkBox.isInside(p)) {
+                level.setBlock(p, dev.zsskayr.merlins_inferno.registry.ModBlocks.CORRUPTED_OBSIDIAN.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
     }
 
     /**

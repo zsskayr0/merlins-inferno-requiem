@@ -48,8 +48,22 @@ public final class OblivionDimension {
     private OblivionDimension() {
     }
 
-    /** The block a player arrives on, beside the (found or freshly built) portal nearest to {@code target}. */
-    public static BlockPos ensureArrival(ServerLevel level, BlockPos target) {
+    /** The ground level a sword stands at when the land there would put it lower or higher than Oblivion allows. */
+    public static int clampGround(int ground) {
+        return Math.max(MIN_GROUND_Y, Math.min(MAX_GROUND_Y, ground));
+    }
+
+    /**
+     * The block a player arrives on, beside the (found or freshly built) portal nearest to {@code target}. Coming from the Nether at the
+     * portal of an Ancient Battlefield, it is the sword Oblivion holds at that island's coordinates (see {@link OblivionSwords}).
+     */
+    public static BlockPos ensureArrival(ServerLevel level, BlockPos target, ResourceKey<Level> from) {
+        if (from == Level.NETHER) {
+            BlockPos linked = OblivionSwords.resolve(level, target);
+            if (linked != null) {
+                return linked.offset(ARRIVAL_FROM_PORTAL);
+            }
+        }
         OblivionPortals data = OblivionPortals.get(level);
         BlockPos best = nearest(level, target, data);
         if (best == null) {
@@ -119,7 +133,7 @@ public final class OblivionDimension {
 
     private static BlockPos buildSword(ServerLevel level, BlockPos target, OblivionPortals data) {
         level.getChunk(target);
-        int ground = Math.max(MIN_GROUND_Y, Math.min(MAX_GROUND_Y, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, target.getX(), target.getZ())));
+        int ground = clampGround(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, target.getX(), target.getZ()));
         BlockPos origin = new BlockPos(target.getX(), ground, target.getZ()).offset(GROUND_TO_ORIGIN);
         StructureTemplate template = level.getServer().getStructureManager().getOrCreate(SWORD_TEMPLATE);
         // the sword always stands on solid ground: fill any gap under its footprint (rift edges, cave roofs)

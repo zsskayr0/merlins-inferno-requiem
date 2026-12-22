@@ -86,13 +86,28 @@ public class AncientBattlefieldStructure extends Structure {
         }
         StructureTemplateManager templateManager = context.structureTemplateManager();
         Vec3i size = templateManager.getOrCreate(AncientBattlefieldPiece.TEMPLATE).getSize();
-
-        ChunkGenerator generator = context.chunkGenerator();
         LevelHeightAccessor heightAccessor = context.heightAccessor();
-        RandomState randomState = context.randomState();
-        int seaTopY = generator.getSeaLevel() - 1;
+        return findSite(context.chunkGenerator(), heightAccessor, context.randomState(), context.chunkPos(), size).map(site ->
+                new Structure.GenerationStub(new BlockPos(site.centerX(), site.originY(), site.centerZ()),
+                        builder -> {
+                            builder.addPiece(new AncientBattlefieldPiece(templateManager, site.origin()));
+                            // Wider box that strips the fungus trees the dome would leave half-cut (see the piece's javadoc).
+                            builder.addPiece(new AncientBattlefieldScrubPiece(site.centerX(), site.centerZ(),
+                                    site.originY() + AncientBattlefieldPiece.SURFACE_Y + 1, heightAccessor.getMaxBuildHeight() - 1));
+                        }));
+    }
 
-        ChunkPos chunkPos = context.chunkPos();
+    /** The placement's spacing / separation (in chunks) and salt: the Oblivion swords linked to the islands reuse them to land on the same start chunks. */
+    public static final int SPACING = 32, SEPARATION = 10, SALT = 0x414E4452;
+
+    /** Where an island goes for one start chunk: its centre, the template's origin and the template-local Y of the island's underside. */
+    public record Site(int centerX, int centerZ, int originY, BlockPos origin) {
+    }
+
+    /** The site this start chunk's island takes in this generator's lava sea, or empty. Depends on nothing but the generator, so any dimension may ask. */
+    public static Optional<Site> findSite(ChunkGenerator generator, LevelHeightAccessor heightAccessor, RandomState randomState,
+            ChunkPos chunkPos, Vec3i size) {
+        int seaTopY = generator.getSeaLevel() - 1;
         for (int[] offset : CANDIDATES) {
             int cx = chunkPos.getMiddleBlockX() + offset[0];
             int cz = chunkPos.getMiddleBlockZ() + offset[1];
@@ -103,14 +118,7 @@ public class AncientBattlefieldStructure extends Structure {
                 continue;
             }
             int originY = lavaTopY - AncientBattlefieldPiece.LAVA_TOP_LOCAL_Y - 1; // one layer lower: 5 layers of rim show above the lava
-            BlockPos origin = new BlockPos(cx - size.getX() / 2, originY, cz - size.getZ() / 2);
-            return Optional.of(new Structure.GenerationStub(new BlockPos(cx, originY, cz),
-                    builder -> {
-                        builder.addPiece(new AncientBattlefieldPiece(templateManager, origin));
-                        // Wider box that strips the fungus trees the dome would leave half-cut (see the piece's javadoc).
-                        builder.addPiece(new AncientBattlefieldScrubPiece(cx, cz, originY + AncientBattlefieldPiece.SURFACE_Y + 1,
-                                heightAccessor.getMaxBuildHeight() - 1));
-                    }));
+            return Optional.of(new Site(cx, cz, originY, new BlockPos(cx - size.getX() / 2, originY, cz - size.getZ() / 2)));
         }
         return Optional.empty();
     }

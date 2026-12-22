@@ -71,6 +71,10 @@ public final class ModStructureTypes {
     public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonStructure>> DUNGEON =
             STRUCTURE_TYPES.register("dungeon", () -> () -> dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonStructure.CODEC);
 
+    /** Andras' sword in Oblivion, at the coordinates of an Ancient Battlefield's portal (see OblivionSwords). */
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.OblivionSwordStructure>> OBLIVION_SWORD =
+            STRUCTURE_TYPES.register("oblivion_sword", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.OblivionSwordStructure.CODEC);
+
     /** Downreach, the trench tunnels' central tower: a name for /locate, built by Oblivion's own generator. */
     public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.TrenchTowerStructure>> TRENCH_TOWER =
             STRUCTURE_TYPES.register("downreach", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.TrenchTowerStructure.CODEC);

@@ -69,6 +69,9 @@ public final class ModStructurePieceTypes {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> DUNGEON_SEAL = STRUCTURE_PIECE_TYPES.register("dungeon_seal",
             () -> (StructurePieceType) (context, tag) -> new dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonShapedPiece.Seal(tag));
 
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> OBLIVION_SWORD = STRUCTURE_PIECE_TYPES.register("oblivion_sword",
+            () -> (StructurePieceType.StructureTemplateType) dev.zsskayr.merlins_inferno.worldgen.structure.OblivionSwordPiece::new);
+
     public static void register(IEventBus modEventBus) {
         STRUCTURE_PIECE_TYPES.register(modEventBus);
     }
