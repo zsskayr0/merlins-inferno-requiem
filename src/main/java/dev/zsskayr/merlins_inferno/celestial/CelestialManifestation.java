@@ -57,7 +57,8 @@ public final class CelestialManifestation {
     }
 
     static boolean standable(ServerLevel level, Mob mob, BlockPos pos, boolean needSky) {
-        if (!level.isInWorldBounds(pos) || !level.isInWorldBounds(pos.above(3))) {
+        // The whole body has to be inside the world, whatever its height.
+        if (!level.isInWorldBounds(pos) || !level.isInWorldBounds(pos.above(Math.max(3, (int) Math.ceil(mob.getType().getDimensions().height()))))) {
             return false;
         }
         BlockPos below = pos.below();

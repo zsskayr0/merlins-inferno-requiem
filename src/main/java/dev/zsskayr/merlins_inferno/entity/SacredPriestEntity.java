@@ -200,6 +200,8 @@ public class SacredPriestEntity extends PathfinderMob implements GeoEntity, Chur
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, SacredCultistEntity.class));
         this.targetSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 living -> this.starGuardian && !(living instanceof Player player && dev.zsskayr.merlins_inferno.mark.prophet.ProphetMark.bears(player))));
+        // Like the rest of the church, he purges the unholy.
+        this.targetSelector.addGoal(3, dev.zsskayr.merlins_inferno.entity.ai.FactionTargets.huntForAngels(this));
     }
 
     /**

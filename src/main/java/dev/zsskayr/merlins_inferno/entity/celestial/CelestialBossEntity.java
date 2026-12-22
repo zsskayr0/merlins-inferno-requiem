@@ -34,7 +34,7 @@ import dev.zsskayr.merlins_inferno.celestial.CelestialPursuitHandler;
 import dev.zsskayr.merlins_inferno.celestial.CelestialStage;
 
 /**
- * What Gevri'el and Mîkha'el share: a named angel the heavens send after a sinner ({@link #hunted()}). One spawned any other
+ * What Gevri'el and Mikha'el share: a named angel the heavens send after a sinner ({@link #hunted()}). One spawned any other
  * way (spawn egg, command) hunts nobody in particular and has no bearing on the world's pursuit.
  * <p>
  * A hunting Celestial belongs to its manifestation only: it is never written to disk ({@link #shouldBeSaved}), so a chunk
@@ -91,13 +91,24 @@ public abstract class CelestialBossEntity extends Monster implements dev.zsskayr
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, true));
+        this.registerCombatGoals();
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.6));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 24.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HuntPreyGoal(this));
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        // The Angelical route purges the unholy: undead, demons, witches.
+        this.targetSelector.addGoal(4, dev.zsskayr.merlins_inferno.entity.ai.FactionTargets.huntForAngels(this));
+    }
+
+    /** The fight itself. The provisional melee brute by default; an angel with its own moveset replaces it. */
+    protected void registerCombatGoals() {
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, true));
+    }
+
+    /** After the altar's leash pulled this angel back: per-boss cleanup of anything it had under way. */
+    protected void onLeashed() {
     }
 
     @Override
@@ -170,6 +181,7 @@ public abstract class CelestialBossEntity extends Monster implements dev.zsskayr
             this.teleportTo(this.altarGround.getX() + 0.5, this.altarGround.getY(), this.altarGround.getZ() + 0.5);
             this.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             this.fallDistance = 0.0F;
+            this.onLeashed();
             if (this.level() instanceof ServerLevel level) {
                 level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 1.0, this.getZ(), 30, 0.4, 1.0, 0.4, 0.05);
             }

@@ -36,9 +36,10 @@ public final class FactionTargets {
                 || TensuraCompat.isMajin(living);
     }
 
-    /** Humans: villagers, illagers and the like, the cultists included, plus other mods' (Tensura otherworlders). */
+    /** Humans (villagers, illagers, the cultists, other mods' otherworlders) and the Celestials. */
     public static boolean isDemonicPrey(LivingEntity living) {
-        return living.getType().is(ModTags.EntityTypes.HUMANS) && !living.getType().is(ModTags.EntityTypes.DEMON);
+        return (living.getType().is(ModTags.EntityTypes.HUMANS) || living.getType().is(ModTags.EntityTypes.CELESTIALS))
+                && !living.getType().is(ModTags.EntityTypes.DEMON);
     }
 
     /** Priority-5 style goal: angelic mobs hunt {@link #isAngelicPrey}. */
