@@ -147,8 +147,8 @@ public final class ModEntityTypes {
     // Infernal Circle 1 boss - see AndrasEntity. Fire-immune, like the rest of the Nether's residents.
     public static final DeferredHolder<EntityType<?>, EntityType<AndrasEntity>> ANDRAS = ENTITY_TYPES.register("andras",
             () -> EntityType.Builder.of(AndrasEntity::new, MobCategory.MONSTER)
-                    .sized(1.0F, 3.0F)
-                    .eyeHeight(2.6F)
+                    .sized(0.6F * 1.32F, 1.95F * 1.32F)
+                    .eyeHeight(1.75F * 1.32F)
                     .fireImmune()
                     .clientTrackingRange(10)
                     .build(Merlins_inferno.MODID + ":andras"));

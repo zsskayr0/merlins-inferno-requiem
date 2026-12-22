@@ -36,6 +36,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -93,6 +94,12 @@ public class AndrasEntity extends Monster implements GeoEntity {
         super(type, level);
         this.xpReward = 60;
         this.setPersistenceRequired();
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        // Keep the extended blade in the frustum during the swing and the overhead cast.
+        return super.getBoundingBoxForCulling().inflate(5.0, 3.0, 5.0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -232,7 +239,15 @@ public class AndrasEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "move", 4, state -> {
+        controllers.add(new AnimationController<AndrasEntity>(this, "move", 4, state -> {
+            var controller = state.getController();
+            if (controller.isPlayingTriggeredAnimation()) {
+                if (this.isDeadOrDying()) return PlayState.STOP; // release the trigger for the death clip
+                // Damage already happened on the server. Start at contact, without a four-tick windup.
+                controller.transitionLength(controller.getTriggeredAnimation() == SLASH_ANIMATION ? 0 : 4);
+                return PlayState.CONTINUE;
+            }
+            controller.transitionLength(this.isDeadOrDying() ? 0 : 4);
             if (this.isDeadOrDying()) {
                 return state.setAndContinue(DEATH_ANIMATION);
             }
@@ -241,7 +256,14 @@ public class AndrasEntity extends Monster implements GeoEntity {
                 return state.setAndContinue(combat ? WALK_COMBAT_ANIMATION : WALK_ANIMATION);
             }
             return state.setAndContinue(combat ? IDLE_COMBAT_ANIMATION : IDLE_ANIMATION);
-        })
+        }) {
+            @Override
+            public boolean tryTriggerAnimation(String name) {
+                // Another melee hit may arrive before the 23-tick recovery has finished.
+                if ("slash".equals(name) && getTriggeredAnimation() == SLASH_ANIMATION) forceAnimationReset();
+                return super.tryTriggerAnimation(name);
+            }
+        }.receiveTriggeredAnimations()
                 .triggerableAnim("slash", SLASH_ANIMATION)
                 .triggerableAnim("cast", CAST_ANIMATION)
                 .triggerableAnim("hit", HIT_ANIMATION));
