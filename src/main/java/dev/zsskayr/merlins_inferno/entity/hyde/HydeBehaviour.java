@@ -124,7 +124,8 @@ public final class HydeBehaviour {
 
     public void interactWild(Player player) {
         if (!young()) { tell(player, "adult"); return; }
-        if (!HydeAge.tameable(mob.ageTicks())) { tell(player, "too_young"); return; }
+        // A baby stays with its mother; once she is gone (dead or out of reach) it can be taken in.
+        if (!HydeAge.tameable(mob.ageTicks()) && wildlife.mother() != null) { tell(player, "too_young"); return; }
         if (!ProgressionHelper.hasReached(player, ProgressionHelper.SECOND_CIRCLE)) { tell(player, "circle"); return; }
         if (player.isSpectator() || player.isCreative() || mob.level().getDifficulty() == Difficulty.PEACEFUL
                 || !mob.hasLineOfSight(player) || retreat > 0 || mob.getHealth() < mob.getMaxHealth() * .25) {
