@@ -1,17 +1,17 @@
 package dev.zsskayr.merlins_inferno.entity;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import static dev.zsskayr.merlins_inferno.entity.cinder.CinderTuning.*;
+
+import dev.zsskayr.merlins_inferno.attachment.ProgressionHelper;
+import dev.zsskayr.merlins_inferno.entity.ai.FactionTargets;
+import dev.zsskayr.merlins_inferno.entity.cinder.*;
+import dev.zsskayr.merlins_inferno.portal.OblivionDimension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -20,9 +20,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -31,54 +30,55 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import dev.zsskayr.merlins_inferno.Merlins_inferno;
-import dev.zsskayr.merlins_inferno.attachment.ProgressionHelper;
-import dev.zsskayr.merlins_inferno.entity.cinder.*;
-import dev.zsskayr.merlins_inferno.portal.OblivionDimension;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** A lava-dependent, multipart Circle 2 predator. All damage and heat decisions are server-side. */
+/**
+ * A lava-dependent, multipart Circle 2 predator.
+ *
+ * <p>Authority: the server owns the state ({@link CinderStateMachine}), the cold ({@link CinderVitals}),
+ * movement ({@link CinderMotor}) and every hit ({@link CinderCombat}). Clients receive the position,
+ * the action and the game time it started, the land flag and a cold line. Each side drives its own
+ * {@link CinderBody} from those: the body follows the path the head lays, so the server's hurtboxes
+ * and the client's render agree without syncing any pose. Wake particles are derived locally.
+ */
 public class CinderEntity extends Monster implements GeoEntity {
-    public static final double MAX_HEALTH = 60;
-    public static final double ATTACK_DAMAGE = 12;
+    public static final double MAX_HEALTH = CinderTuning.MAX_HEALTH;
+    public static final double ATTACK_DAMAGE = CinderTuning.ATTACK_DAMAGE;
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(CinderEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> ACTION_START = SynchedEntityData.defineId(CinderEntity.class, EntityDataSerializers.LONG);
-    private static final EntityDataAccessor<Integer> COLD = SynchedEntityData.defineId(CinderEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> COLD_ANCHOR = SynchedEntityData.defineId(CinderEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> COLD_TIME = SynchedEntityData.defineId(CinderEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> COLD_RATE = SynchedEntityData.defineId(CinderEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LANDED = SynchedEntityData.defineId(CinderEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final ResourceKey<DamageType> BITE = ResourceKey.create(Registries.DAMAGE_TYPE,
-            ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "cinder_bite"));
+    /** Has prey: on land it rears into the cobra stance; without, it lies low and drags itself to lava. */
+    private static final EntityDataAccessor<Boolean> ALERT = SynchedEntityData.defineId(CinderEntity.class, EntityDataSerializers.BOOLEAN);
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final CinderVitals vitals = new CinderVitals();
+    private final CinderStateMachine state = new CinderStateMachine();
+    private final CinderMotor motor = new CinderMotor(this);
+    private final CinderCombat combat = new CinderCombat(this);
+    private final CinderBody body = new CinderBody();
     private final CinderPart[] parts;
-    private final Set<UUID> bitten = new HashSet<>();
     private Vec3 previousHead;
-    private Vec3 attackAim;
-    private Vec3 roamPoint;
-    private int attackCooldown = 40;
-    private int diveTicks;
-    private int roamTicks;
-    private int hurtCooldown;
     private boolean fullySubmerged;
     private double immersedFraction;
-    private boolean landPoseReady;
-    private int returnSearchTicks;
 
     public CinderEntity(EntityType<? extends CinderEntity> type, Level level) {
         super(type, level);
-        xpReward = 18;
+        xpReward = XP_REWARD;
         setPathfindingMalus(PathType.LAVA, 0);
         setPathfindingMalus(PathType.DAMAGE_FIRE, 0);
         setPathfindingMalus(PathType.DANGER_FIRE, 0);
+        body.ground(this::groundSurface);
         parts = new CinderPart[CinderRig.partCount()];
         for (int i = 0; i < parts.length; i++) parts[i] = new CinderPart(this,
                 i == 0 ? 1.25F : i > 24 ? .55F : 1.0F, i == 0 ? 1.25F : i > 24 ? 1.0F : 1.9F);
@@ -87,22 +87,30 @@ public class CinderEntity extends Monster implements GeoEntity {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, MAX_HEALTH)
-                .add(Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE).add(Attributes.ARMOR, 4)
-                .add(Attributes.MOVEMENT_SPEED, .3).add(Attributes.FOLLOW_RANGE, 28)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, CinderTuning.MAX_HEALTH)
+                .add(Attributes.ATTACK_DAMAGE, CinderTuning.ATTACK_DAMAGE).add(Attributes.ARMOR, ARMOR)
+                .add(Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED).add(Attributes.FOLLOW_RANGE, FOLLOW_RANGE)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.STEP_HEIGHT, 1);
     }
 
+    /** Only target selection uses goals; movement and attacks are the brain below, so no goal fights it for the body. */
     @Override protected void registerGoals() {
         targetSelector.addGoal(0, new HurtByTargetGoal(this));
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        // The Infernal route preys on humans and the Celestials.
+        targetSelector.addGoal(2, FactionTargets.huntForDemons(this));
+        // Hydes share its lava: the serpent hunts them, wild or tamed.
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, HydeEntity.class, 5, false, false, (LivingEntity l) -> true));
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ACTION, CinderAction.SWIM.ordinal());
         builder.define(ACTION_START, 0L);
-        builder.define(COLD, 0);
+        builder.define(COLD_ANCHOR, 0);
+        builder.define(COLD_TIME, 0L);
+        builder.define(COLD_RATE, 0);
         builder.define(LANDED, false);
+        builder.define(ALERT, false);
     }
     @Override public boolean isMultipartEntity() { return true; }
     @Override public CinderPart[] getParts() { return parts; }
@@ -110,337 +118,406 @@ public class CinderEntity extends Monster implements GeoEntity {
         super.setId(id);
         if (parts != null) for (int i = 0; i < parts.length; i++) parts[i].setId(id + i + 1);
     }
+
+    // Read-only view shared by both sides.
+
     public CinderAction action() { return CinderAction.fromId(entityData.get(ACTION)); }
-    public int coldTicks() { return entityData.get(COLD); }
     public boolean onLand() { return entityData.get(LANDED); }
     public boolean fullySubmerged() { return fullySubmerged; }
     public double immersedFraction() { return immersedFraction; }
-    public double actionTicks(float partialTick) { return Math.max(0, level().getGameTime() - entityData.get(ACTION_START) + partialTick); }
+    public CinderMotor motor() { return motor; }
+    /** Server: the authoritative cold. Client: the synced cold line, smooth between packets. */
+    public double coldTicks(float partialTick) {
+        if (!level().isClientSide) return vitals.coldTicks();
+        return new CinderVitals.ColdLine(entityData.get(COLD_ANCHOR), entityData.get(COLD_TIME), entityData.get(COLD_RATE))
+                .at(level().getGameTime(), partialTick);
+    }
+    public int coldTicks() { return (int)coldTicks(0); }
+    public float damageMultiplier() { return CinderVitals.damageMultiplier(coldTicks(0)); }
+    /** Server: its own action age, which never skips. Client: game time since the synced start. */
+    public double actionTicks(float partialTick) {
+        if (!level().isClientSide) return state.age();
+        return Math.max(0, level().getGameTime() - entityData.get(ACTION_START) + partialTick);
+    }
+    private CinderBody.State bodyState(float partialTick) {
+        return new CinderBody.State(action(), actionTicks(partialTick), level().getGameTime() + partialTick, onLand(), coldTicks(partialTick),
+                entityData.get(ALERT));
+    }
+    /** The rig pose at this frame: interpolated position and heading, the same body the hurtboxes use. */
     public float[] animationPose(float partialTick) {
-        return CinderRig.pose(action(), actionTicks(partialTick), coldTicks(), onLand());
+        // In the book the coil stays as laid: posed in the frame it was laid in, the renderer's turn turns all of it.
+        float heading = Float.isNaN(bookYaw) ? Mth.rotLerp(partialTick, yRotO, getYRot()) : bookYaw;
+        return body.pose(Mth.lerp(partialTick, xo, getX()), Mth.lerp(partialTick, yo, getY()), Mth.lerp(partialTick, zo, getZ()),
+                heading, Mth.lerp(partialTick, xRotO, getXRot()), partialTick, bodyState(partialTick));
     }
-    public float damageMultiplier() { return 1 - .7F * coldTicks() / CinderVitals.COLD_LIMIT; }
+    /** Top of the first solid block at or below y, for the body to lie on; NaN over a drop. */
+    private double groundSurface(double x, double y, double z) {
+        Level level = level();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(Mth.floor(x), Mth.floor(y), Mth.floor(z));
+        int bottom = Mth.floor(y - CinderTuning.GROUND_PROBE);
+        for (; pos.getY() >= bottom; pos.move(0, -1, 0)) {
+            if (!level.isLoaded(pos)) return Double.NaN;
+            var block = level.getBlockState(pos);
+            if (!block.getFluidState().isEmpty() && block.getFluidState().is(net.minecraft.tags.FluidTags.LAVA))
+                return pos.getY() + .5; // Lava under a stretch of body: it sinks into it, half submerged.
+            var shape = block.getCollisionShape(level, pos);
+            if (!shape.isEmpty()) {
+                double top = pos.getY() + shape.max(net.minecraft.core.Direction.Axis.Y);
+                if (top <= y) return top;
+            }
+        }
+        return Double.NaN;
+    }
 
-    private void begin(CinderAction next) {
-        if (action() == next) return;
-        entityData.set(ACTION, next.ordinal());
-        entityData.set(ACTION_START, level().getGameTime());
-        bitten.clear();
+    // The Grimmorium's bestiary: a copy that never ticks in a world.
+
+    /** Outer radius of the coil the book lays the body in, in blocks. */
+    public static final double COIL_RADIUS = 2.6;
+
+    /**
+     * Lays the body coiled at rest, as the book shows it: the head walks a spiral inward to where the Cinder stands,
+     * ending on the heading yaw, so the spine lies along it. A copy in the book never ticks, so nothing else lays it.
+     * Laid once; from then on it is posed in this heading's frame whatever its turn.
+     */
+    public void layCoiled(float yaw) {
+        bookYaw = yaw;
+        body.restart();
+        double inner = .8, gap = (COIL_RADIUS - inner) / (2 * Math.PI * 1.4), want = CinderBody.length() * 1.15;
+        java.util.List<double[]> path = new java.util.ArrayList<>();
+        double length = 0, theta = 0;
+        while (length < want) {
+            double r = inner + gap * theta;
+            path.add(new double[] {r * Math.cos(theta), r * Math.sin(theta)});
+            double step = .1 / Math.hypot(r, gap);
+            theta += step;
+            length += .1;
+        }
+        // Walked from the outside in: the head comes to rest in the middle of its own coil.
+        java.util.Collections.reverse(path);
+        // Turn the spiral so its last step points along the heading, and end it where the Cinder stands.
+        double[] end = path.get(path.size() - 1), before = path.get(path.size() - 2);
+        double along = Math.atan2(end[1] - before[1], end[0] - before[0]);
+        double r = Math.toRadians(yaw), fx = -Math.sin(r), fz = Math.cos(r);
+        double turn = Math.atan2(fz, fx) - along, c = Math.cos(turn), s = Math.sin(turn);
+        // Where the coil's middle lies from where the Cinder stands: the book turns it about that.
+        coilX = -end[0] * c + end[1] * s;
+        coilZ = -end[0] * s - end[1] * c;
+        CinderBody.State still = bodyState(0);
+        double[] last = null;
+        for (double[] p : path) {
+            double dx = p[0] - end[0], dz = p[1] - end[1];
+            double x = getX() + dx * c - dz * s, z = getZ() + dx * s + dz * c;
+            float heading = last == null ? yaw : (float) Math.toDegrees(Math.atan2(-(x - last[0]), z - last[1]));
+            body.tick(x, getY(), z, heading, still);
+            last = new double[] {x, z};
+        }
+        // Then rest, so the swimming eases down to its idle sway.
+        for (int i = 0; i < 40; i++) body.tick(getX(), getY(), getZ(), yaw, still);
     }
+
+    /** The book's clock for its copy: the body sways in place. */
+    public void restInBook() {
+        body.tick(getX(), getY(), getZ(), bookYaw, bodyState(0));
+    }
+
+    /** The heading the book laid the coil on; NaN for a Cinder in the world. */
+    private float bookYaw = Float.NaN;
+    private double coilX, coilZ;
+
+    /** The middle of the coil the book laid, from where the Cinder stands, in blocks along the world's x and z. */
+    public double coilX() { return coilX; }
+    public double coilZ() { return coilZ; }
+
+    public Vec3 headPosition() { return parts[0].position().add(0, parts[0].getBbHeight() / 2, 0); }
+    public Vec3 previousHeadPosition() { return previousHead == null ? headPosition() : previousHead; }
+
+    // Tick.
 
     @Override public void tick() {
         super.tick();
         if (parts == null) return;
+        if (!(level() instanceof ServerLevel server)) {
+            body.tick(getX(), getY(), getZ(), getYRot(), bodyState(0));
+            updateParts();
+            clientWake();
+            clientTelegraph();
+            return;
+        }
+        state.tick();
+        if (isAlive()) serverTick(server);
+        publish();
+        body.tick(getX(), getY(), getZ(), getYRot(), bodyState(0));
         updateParts();
-        if (!(level() instanceof ServerLevel server) || !isAlive()) return;
+    }
+
+    private void serverTick(ServerLevel server) {
         scanImmersion();
         vitals.tick(immersedFraction, fullySubmerged);
-        entityData.set(COLD, vitals.coldTicks());
-        if (vitals.shouldHeal()) heal(3);
+        if (vitals.shouldHeal()) heal(HEAL_AMOUNT);
         if (vitals.isTerminal()) {
             hurt(damageSources().genericKill(), Float.MAX_VALUE);
             return;
         }
-        if (vitals.shouldFreezeDamage()) hurt(damageSources().freeze(), 2);
+        if (vitals.shouldFreezeDamage()) hurt(damageSources().freeze(), FREEZE_DAMAGE);
         if (!isAlive()) return;
-        if (attackCooldown > 0) attackCooldown--;
-        if (hurtCooldown > 0) hurtCooldown--;
-        if (diveTicks > 0) diveTicks--;
-        // Keep the land pose across a small step or a short fall. Only real
-        // re-entry into lava releases it, not one lost ground-contact tick.
+        combat.tick();
+        // Keep the land pose across a small step or a short fall; only real re-entry into lava releases it.
+        // A strike in flight may skim a shore: it does not strand the serpent.
         boolean land = !isInLava() && (onGround() || onLand());
-        boolean previousLand = onLand();
-        entityData.set(LANDED, land);
-        if (!land) landPoseReady = false;
-        if (!isNoAi()) {
-            if (land && !previousLand && !action().attacking() && action() != CinderAction.HURT) begin(CinderAction.RISE);
-            think(server);
+        if (land != onLand() && !combat.flying()) {
+            motor.reset();
+            entityData.set(LANDED, land);
         }
-        bodyContact(server);
-        wake(server);
+        if (!onLand()) state.leftLand();
+        if (!isNoAi()) think(server);
+        combat.bodyContact(server, action().attacking());
     }
 
     private void updateParts() {
-        Vec3[] pose = CinderRig.parts(animationPose(0));
+        Vec3[] pose = CinderRig.parts(body.pose(getX(), getY(), getZ(), getYRot(), getXRot(), 0, bodyState(0)));
         previousHead = parts[0].position().add(0, parts[0].getBbHeight() / 2, 0);
         float angle = (180 - getYRot()) * Mth.DEG_TO_RAD;
         double cos = Math.cos(angle), sin = Math.sin(angle);
         for (int i = 0; i < parts.length; i++) {
             CinderPart part = parts[i];
             Vec3 p = pose[i];
-            Vec3 world = position().add(p.x * cos + p.z * sin, p.y, -p.x * sin + p.z * cos);
             part.xo = part.getX(); part.yo = part.getY(); part.zo = part.getZ();
-            part.setPos(world.x, world.y - part.getBbHeight() / 2, world.z);
+            part.setPos(getX() + p.x * cos + p.z * sin, getY() + p.y - part.getBbHeight() / 2, getZ() - p.x * sin + p.z * cos);
         }
         if (tickCount < 3 || previousHead.distanceToSqr(parts[0].position()) > 64) previousHead = headPosition();
     }
-    public Vec3 headPosition() { return parts[0].position().add(0, parts[0].getBbHeight() / 2, 0); }
+
+    /** Pushes the server state to the synced fields; each only sends when its value really changed. */
+    private void publish() {
+        long now = level().getGameTime();
+        entityData.set(ACTION, state.current().ordinal());
+        entityData.set(ACTION_START, now - state.age());
+        entityData.set(ALERT, getTarget() != null);
+        var line = new CinderVitals.ColdLine(entityData.get(COLD_ANCHOR), entityData.get(COLD_TIME), entityData.get(COLD_RATE));
+        if (!line.predicts(now, vitals.coldTicks(), vitals.rate())) {
+            entityData.set(COLD_ANCHOR, vitals.coldTicks());
+            entityData.set(COLD_TIME, now);
+            entityData.set(COLD_RATE, vitals.rate());
+        }
+    }
+
+    // Brain: decides what the Cinder wants; the state machine says whether it may.
+
+    private void think(ServerLevel server) {
+        LivingEntity target = validTarget();
+        CinderAction current = state.current();
+        if (current.locked()) {
+            runLocked(current);
+            return;
+        }
+        if (onLand()) thinkOnLand(target);
+        else if (isInLava()) thinkInLava(server, target);
+        // Otherwise ballistic flight, a fall or a ledge: keep the current loop and let physics act.
+    }
+
+    private LivingEntity validTarget() {
+        LivingEntity target = getTarget();
+        if (target != null && (!target.isAlive() || !canAttack(target) || distanceToSqr(target) > TARGET_LEASH * TARGET_LEASH)) {
+            setTarget(null);
+            return null;
+        }
+        return target;
+    }
+
+    private void runLocked(CinderAction current) {
+        int t = state.age();
+        if (current == CinderAction.RISE && isInLava()) { settle(); return; }
+        if (current.attacking()) {
+            CinderCombat.Result result = state.finished() ? CinderCombat.Result.DONE : combat.run(current, t);
+            if (state.current() != current) return; // A reaction cut in during the attack tick.
+            if (result == CinderCombat.Result.CONTINUE) return;
+            if (result == CinderCombat.Result.DONE) combat.finish(isInLava());
+            else combat.fail();
+            state.abort(rest());
+            return;
+        }
+        if (state.current() != current || !state.finished()) return;
+        switch (current) {
+            case HURT -> {
+                combat.dive(DIVE_AFTER_HURT);
+                // A recoil on land ends in the land pose: re-raising after every hit would keep it down forever.
+                if (onLand()) state.markRisen();
+            }
+            case RISE -> state.markRisen();
+            default -> {}
+        }
+        settle();
+    }
+
+    private CinderAction rest() {
+        return CinderStateMachine.locomotionFor(onLand(), state.risen(), coldTicks(0), getTarget() != null && !combat.retreating());
+    }
+
+    /** Moves into whatever resting state fits now; finished or aborted actions end here. */
+    private void settle() {
+        CinderAction rest = rest();
+        if (state.finished() || state.current() == CinderAction.RISE && !onLand()) state.abort(rest);
+        else state.request(rest);
+    }
+
+    private void thinkOnLand(LivingEntity target) {
+        settle();
+        if (state.current() == CinderAction.RISE) return;
+        boolean engage = target != null && combat.cooldown() <= LAND_ENGAGE_COOLDOWN
+                && headPosition().distanceToSqr(target.position()) < LAND_ENGAGE_RANGE * LAND_ENGAGE_RANGE;
+        if (engage) {
+            // Cobra stance: hold the ground and track the prey, strike once it is in front.
+            motor.face(target.position(), LAND_TRACK_TURN);
+            motor.look(target.getEyePosition(), STRIKE_PITCH_MAX);
+            // Prey beyond what the neck can reach round to: creep forward and swing the body after the head.
+            if (Math.abs(motor.headingError(target.position())) > HEAD_TWIST) motor.creep(CRAWL_SPEED * COBRA_CREEP);
+            motor.limitTwist(body.courseYaw(getYRot()), HEAD_TWIST);
+            if (combat.landStrikeInRange(target) && Math.abs(motor.headingError(target.position())) <= LAND_STRIKE_CONE
+                    && state.request(CinderAction.LAND_ATTACK)) combat.begin(target);
+            return;
+        }
+        motor.crawlToLava(coldTicks(0));
+        motor.limitTwist(body.courseYaw(getYRot()), HEAD_TWIST);
+    }
+
+    private void thinkInLava(ServerLevel server, LivingEntity target) {
+        settle();
+        CinderAction strike = combat.lavaStrike(target);
+        boolean lineUp = false;
+        if (strike != null) {
+            if (Math.abs(motor.headingError(target.position())) <= LAVA_STRIKE_CONE) {
+                if (state.request(strike)) { combat.begin(target); return; }
+            } else lineUp = true;
+        }
+        motor.swim(server, target, combat.retreating(), lineUp);
+        // In lava too the head cannot spin round on the spot: the body must swim the turn.
+        motor.limitTwist(body.courseYaw(getYRot()), HEAD_TWIST);
+    }
+
+    // Physics.
+
+    @Override public void travel(Vec3 input) {
+        if (combat.flying() && !level().isClientSide) {
+            // A strike in flight follows its path exactly; gravity and drag resume when it ends.
+            move(MoverType.SELF, getDeltaMovement());
+            return;
+        }
+        // Positions come from the server. Integrating velocity here as well fought the interpolation
+        // and made the body jitter and snap back, worst during the leap.
+        if (level().isClientSide) return;
+        // Inertia is intentional: the wind-up fixes a dodgeable trajectory.
+        Vec3 v = getDeltaMovement();
+        move(MoverType.SELF, v);
+        if (isInLava()) setDeltaMovement(v.x * LAVA_DRAG_H, v.y * LAVA_DRAG_V, v.z * LAVA_DRAG_H);
+        else if (onGround()) {
+            // Keep a small downward probe: a zero-Y move clears onGround and flickers the land state.
+            setDeltaMovement(v.x * GROUND_FRICTION, isNoGravity() ? v.y * .98 : -GRAVITY, v.z * GROUND_FRICTION);
+        } else setDeltaMovement(v.x * AIR_DRAG, isNoGravity() ? v.y * .98 : v.y - GRAVITY, v.z * AIR_DRAG);
+    }
+    /** A fifteen-block serpent is not shoved around by whoever brushes its root box. */
+    @Override public boolean isPushable() { return false; }
+    @Override public boolean isPushedByFluid() { return false; }
+    @Override public boolean causeFallDamage(float distance, float multiplier, DamageSource source) { return false; }
+
+    // Sensing.
 
     /** All corners, top and centre must be under the actual fluid surface. */
     private boolean covered(AABB box) {
-        for (double x : new double[]{box.minX + .05, box.maxX - .05}) {
-            for (double y : new double[]{box.minY + .05, box.maxY - .05}) {
-                for (double z : new double[]{box.minZ + .05, box.maxZ - .05}) if (!lavaAt(new Vec3(x,y,z))) return false;
-            }
-        }
+        for (double x : new double[]{box.minX + .05, box.maxX - .05})
+            for (double y : new double[]{box.minY + .05, box.maxY - .05})
+                for (double z : new double[]{box.minZ + .05, box.maxZ - .05}) if (!lavaAt(x, y, z)) return false;
         return true;
     }
-    private boolean lavaAt(Vec3 p) {
-        BlockPos pos = BlockPos.containing(p);
+    private boolean lavaAt(double x, double y, double z) {
+        BlockPos pos = BlockPos.containing(x, y, z);
         if (!level().hasChunkAt(pos)) return false;
         var fluid = level().getFluidState(pos);
-        return fluid.is(FluidTags.LAVA) && p.y < pos.getY() + fluid.getHeight(level(), pos);
+        return fluid.is(FluidTags.LAVA) && y < pos.getY() + fluid.getHeight(level(), pos);
     }
     private void scanImmersion() {
         int count = 0;
         boolean all = covered(getBoundingBox());
         for (CinderPart part : parts) {
-            if (lavaAt(part.position().add(0, part.getBbHeight() / 2, 0))) count++;
-            all &= covered(part.getBoundingBox());
+            if (lavaAt(part.getX(), part.getY() + part.getBbHeight() / 2, part.getZ())) count++;
+            if (all) all = covered(part.getBoundingBox());
         }
         immersedFraction = (double)count / parts.length;
         fullySubmerged = all;
     }
 
-    @Override public void travel(Vec3 input) {
-        // Inertia is intentional: the wind-up fixes a dodgeable trajectory.
-        Vec3 velocity = getDeltaMovement();
-        move(MoverType.SELF, velocity);
-        if (isInLava()) setDeltaMovement(velocity.multiply(.90, .85, .90));
-        // Keep a small downward probe on land. A zero-Y move clears onGround,
-        // which used to alternate LANDED and restart RISE every other tick.
-        else setDeltaMovement(velocity.x * .99, isNoGravity() ? velocity.y * .98 : (onGround() ? -.08 : velocity.y - .08), velocity.z * .99);
-        calculateEntityAnimation(false);
-    }
-
-    private void think(ServerLevel server) {
-        int t = (int)actionTicks(0);
-        if (getTarget() != null && (!getTarget().isAlive() || distanceToSqr(getTarget()) > 40 * 40
-                || (getTarget() instanceof Player p && (p.isCreative() || p.isSpectator())))) setTarget(null);
-        CinderAction current = action();
-        if (current == CinderAction.HURT) {
-            if (t >= current.ticks) { diveTicks = 80; resume(); }
-            return;
-        }
-        if (current == CinderAction.RISE) {
-            if (isInLava()) resume();
-            else if (t >= current.ticks) { landPoseReady = true; begin(CinderAction.LAND_IDLE); }
-            setDeltaMovement(getDeltaMovement().multiply(.8, 1, .8));
-            return;
-        }
-        if (current.attacking()) {
-            runAttack(current, t);
-            if (t >= current.ticks) {
-                diveTicks = isInLava() ? 70 : 0;
-                attackCooldown = 100 + random.nextInt(61);
-                resume();
-            }
-            return;
-        }
-        if (onLand()) {
-            if (getTarget() != null) face(getTarget().position(), 4);
-            begin(coldTicks() >= 200 ? CinderAction.COOLING : CinderAction.LAND_IDLE);
-            crawlBackToLava();
-            if (getTarget() != null && attackCooldown == 0 && headPosition().distanceToSqr(getTarget().getBoundingBox().getCenter()) < 4.5 * 4.5) startAttack(CinderAction.LAND_ATTACK);
-            return;
-        }
-        if (!isInLava()) return; // Ballistic flight, falling, or a ledge.
-        if (getTarget() != null && diveTicks == 0 && getHealth() > 12 && attackCooldown == 0 && hasLineOfSight(getTarget())) {
-            double d = distanceToSqr(getTarget());
-            if (d < 12 * 12 && getTarget().getY() - getY() <= 5) {
-                startAttack(getTarget().isInLava() ? CinderAction.DASH : CinderAction.LEAP);
-                return;
-            }
-        }
-        swim(server);
-    }
-
-    private void resume() {
-        if (onLand() && !landPoseReady) { landPoseReady = true; begin(CinderAction.RISE); }
-        else if (onLand()) begin(coldTicks() >= 200 ? CinderAction.COOLING : CinderAction.LAND_IDLE);
-        else begin(CinderAction.SWIM);
-    }
-    private void startAttack(CinderAction type) {
-        attackAim = getTarget().position().add(0, getTarget().getBbHeight() * .45, 0);
-        face(attackAim, 180);
-        begin(type);
-        playSound(SoundEvents.SKELETON_AMBIENT, .7F, .55F);
-    }
-
-    private void runAttack(CinderAction type, int t) {
-        if (attackAim == null) { resume(); return; }
-        if (type == CinderAction.LEAP) {
-            if (t < 7) setDeltaMovement(getDeltaMovement().scale(.65));
-            if (t == 7) {
-                Vec3 offset = CinderRig.parts(CinderRig.pose(type, 17, coldTicks(), false))[0];
-                double a = (180 - getYRot()) * Mth.DEG_TO_RAD;
-                offset = new Vec3(offset.x * Math.cos(a) + offset.z * Math.sin(a), offset.y, -offset.x * Math.sin(a) + offset.z * Math.cos(a));
-                Vec3 delta = attackAim.subtract(position().add(offset));
-                double steps = 10, horizontalSum = (1 - Math.pow(.99, steps)) / .01;
-                setDeltaMovement(Mth.clamp(delta.x / horizontalSum, -1.25, 1.25),
-                        Mth.clamp((delta.y + .04 * steps * (steps - 1)) / steps, .25, 1.1),
-                        Mth.clamp(delta.z / horizontalSum, -1.25, 1.25));
-                hasImpulse = true;
-                playSound(SoundEvents.GENERIC_SPLASH, 1.4F, .55F);
-            }
-            if (t >= 15 && t <= 21) bite(1, 0);
-        } else if (type == CinderAction.DASH) {
-            if (t == 3) {
-                Vec3 delta = attackAim.subtract(headPosition()).normalize();
-                setDeltaMovement(delta.scale(1.15));
-                hasImpulse = true;
-            }
-            int window = t == 6 ? 0 : t == 11 ? 1 : t == 16 ? 2 : -1;
-            if (window >= 0) { bitten.clear(); bite(.5F, window); }
-        } else if (type == CinderAction.LAND_ATTACK) {
-            setDeltaMovement(getDeltaMovement().multiply(.7, 1, .7));
-            if (t >= 10 && t <= 14) bite(.75F, 0);
-        }
-    }
-
-    private void bite(float multiplier, int window) {
+    /** Before a breach the lava over the head boils, so a watchful player sees where it will come out. */
+    private void clientTelegraph() {
+        CinderAction action = action();
+        if ((action != CinderAction.LEAP && action != CinderAction.DASH) || actionTicks(0) >= action.commit || !isAlive()) return;
+        BlockPos.MutableBlockPos p = BlockPos.containing(headPosition()).mutable();
+        int bottom = p.getY();
+        while (p.getY() < bottom + 4 && level().getFluidState(p).is(FluidTags.LAVA)) p.move(0, 1, 0);
+        if (p.getY() == bottom || level().getFluidState(p).is(FluidTags.LAVA)) return;
         Vec3 head = headPosition();
-        AABB swept = parts[0].getBoundingBox().inflate(.55).minmax(new AABB(previousHead, head).inflate(.65));
-        for (var victim : level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, swept,
-                e -> e != this && !(e instanceof CinderEntity) && e.isAlive() && !(e instanceof Player p && (p.isCreative() || p.isSpectator())))) {
-            if (bitten.contains(victim.getUUID()) || !clearRay(head, victim.getBoundingBox().getCenter())) continue;
-            bitten.add(victim.getUUID());
-            DamageSource source = new DamageSource(level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BITE), this);
-            if (victim.hurt(source, (float)getAttributeValue(Attributes.ATTACK_DAMAGE) * multiplier * damageMultiplier())) {
-                Vec3 toward = victim.position().subtract(position());
-                if (!victim.isInLava()) {
-                    BlockPos lava = findLava(victim.blockPosition(), 10, 4);
-                    if (lava != null) toward = Vec3.atCenterOf(lava).subtract(victim.position());
-                }
-                if (toward.horizontalDistanceSqr() > 1e-5) victim.knockback(.85 * damageMultiplier(), -toward.x, -toward.z);
-                playSound(SoundEvents.SKELETON_STEP, 1.2F, .6F);
-            }
-        }
-    }
-    private boolean clearRay(Vec3 from, Vec3 to) {
-        return level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
+        for (int n = 0; n < 2; n++) level().addParticle(ParticleTypes.LAVA, head.x + random.nextGaussian() * .5, p.getY() + .05,
+                head.z + random.nextGaussian() * .5, 0, 0, 0);
+        level().addParticle(ParticleTypes.LARGE_SMOKE, head.x + random.nextGaussian() * .4, p.getY() + .2, head.z + random.nextGaussian() * .4, 0, .03, 0);
     }
 
-    private void swim(ServerLevel server) {
-        boolean retreat = diveTicks > 0 || getHealth() < getMaxHealth() * .4F;
-        Vec3 destination;
-        if (!retreat && getTarget() != null) {
-            double angle = tickCount * .012 + getId();
-            destination = getTarget().position().add(Math.cos(angle) * 7, 0, Math.sin(angle) * 7);
-        } else {
-            if (roamPoint == null || --roamTicks <= 0 || position().distanceToSqr(roamPoint) < 4) {
-                roamTicks = 60 + random.nextInt(80);
-                BlockPos lava = findLava(blockPosition().offset(random.nextInt(17)-8, 0, random.nextInt(17)-8), 6, 5);
-                roamPoint = lava == null ? position() : Vec3.atCenterOf(lava);
-            }
-            destination = roamPoint;
-        }
-        BlockPos fluid = findLava(BlockPos.containing(destination), 4, 8);
-        if (fluid == null) fluid = blockPosition();
-        int surface = fluid.getY();
-        while (surface < fluid.getY() + 10 && server.hasChunkAt(new BlockPos(fluid.getX(), surface + 1, fluid.getZ()))
-                && server.getFluidState(new BlockPos(fluid.getX(), surface + 1, fluid.getZ())).is(FluidTags.LAVA)) surface++;
-        destination = new Vec3(fluid.getX() + .5, surface + 1 - (retreat ? 3.0 : 1.35 + .2*Math.sin(tickCount*.025)), fluid.getZ() + .5);
-        face(destination, retreat ? 2 : 1.5F);
-        Vec3 toward = destination.subtract(position());
-        double speed = retreat ? .23 : getTarget() != null ? .24 : .15;
-        begin(getTarget() != null && !retreat ? CinderAction.FAST : CinderAction.SWIM);
-        Vec3 desired = toward.lengthSqr() > .1 ? toward.normalize().scale(speed) : Vec3.ZERO;
-        // Do not push the head into a bank while it is cruising.
-        if (!server.noCollision(this, getBoundingBox().move(desired))) { roamPoint = null; desired = new Vec3(0, -.1, 0); }
-        setDeltaMovement(getDeltaMovement().scale(.8).add(desired.scale(.2)));
-    }
-
-    private void face(Vec3 at, float maximum) {
-        Vec3 delta = at.subtract(position());
-        float desired = (float)(Math.atan2(delta.z, delta.x) * Mth.RAD_TO_DEG) - 90;
-        setYRot(Mth.approachDegrees(getYRot(), desired, maximum));
-        yBodyRot = getYRot(); setYHeadRot(getYRot());
-    }
-    private void crawlBackToLava() {
-        if (--returnSearchTicks <= 0) {
-            returnSearchTicks = 40;
-            BlockPos lava = findLava(blockPosition(), 14, 5);
-            if (lava != null) {
-                var path = getNavigation().createPath(lava.above(), 1);
-                if (path != null && path.canReach()) getNavigation().moveTo(path, .1);
-                else getNavigation().stop();
-            } else getNavigation().stop();
-        }
-        var path = getNavigation().getPath();
-        if (path == null || path.isDone()) {
-            setDeltaMovement(getDeltaMovement().multiply(.65,1,.65));
-            return;
-        }
-        Vec3 toward = path.getNextEntityPos(this).subtract(position());
-        double horizontal = toward.horizontalDistance();
-        if (horizontal < .15) { path.advance(); return; }
-        double speed = .03 * Math.max(.3, 1 - coldTicks() / 850.0);
-        setDeltaMovement(toward.x / horizontal * speed, getDeltaMovement().y, toward.z / horizontal * speed);
-        face(path.getNextEntityPos(this), 1);
-    }
-    private BlockPos findLava(BlockPos origin, int radius, int vertical) {
-        BlockPos best = null; double distance = Double.MAX_VALUE;
-        for (int dx = -radius; dx <= radius; dx += 2) for (int dz = -radius; dz <= radius; dz += 2) {
-            for (int dy = -vertical; dy <= vertical; dy++) {
-                BlockPos pos = origin.offset(dx,dy,dz);
-                if (!level().hasChunkAt(pos) || !level().getFluidState(pos).is(FluidTags.LAVA)) continue;
-                double d = pos.distSqr(origin);
-                if (d < distance) { best = pos; distance = d; }
-            }
-        }
-        return best;
-    }
-
-    private void bodyContact(ServerLevel server) {
-        if (tickCount % 20 != 0 || action().attacking()) return;
-        Set<UUID> touched = new HashSet<>();
-        for (CinderPart part : parts) {
-            for (Player player : server.getEntitiesOfClass(Player.class, part.getBoundingBox(), p -> !p.isCreative() && !p.isSpectator())) {
-                if (touched.add(player.getUUID()) && clearRay(part.getBoundingBox().getCenter(), player.getBoundingBox().getCenter()))
-                    player.hurt(damageSources().mobAttack(this), 4 * damageMultiplier());
-            }
-        }
-    }
-    private void wake(ServerLevel server) {
-        if (tickCount % 5 != 0 || immersedFraction == 0) return;
+    /** The surface wake is cosmetic, so each client derives it from the parts it already positions. */
+    private void clientWake() {
+        if (tickCount % WAKE_INTERVAL != 0 || !isAlive()) return;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int i = 0; i < parts.length; i += 4) {
-            CinderPart part = parts[i]; BlockPos p = part.blockPosition();
-            int y = p.getY();
-            while (y < p.getY()+4 && server.getFluidState(new BlockPos(p.getX(),y,p.getZ())).is(FluidTags.LAVA)) y++;
-            if (server.getFluidState(new BlockPos(p.getX(),y-1,p.getZ())).is(FluidTags.LAVA)
-                    && !server.getFluidState(new BlockPos(p.getX(),y,p.getZ())).is(FluidTags.LAVA)) {
-                server.sendParticles(ParticleTypes.SMALL_FLAME, part.getX(), y + .03, part.getZ(), i == 0 ? 3 : 1, .18, .015, .18, .008);
-                if (i == 0) server.sendParticles(ParticleTypes.SMOKE, part.getX(), y+.1, part.getZ(), 1, .25,.02,.25,.01);
+            CinderPart part = parts[i];
+            p.set(part.getBlockX(), part.getBlockY(), part.getBlockZ());
+            int bottom = p.getY();
+            if (!level().getFluidState(p).is(FluidTags.LAVA)) continue;
+            while (p.getY() < bottom + 4 && level().getFluidState(p).is(FluidTags.LAVA)) p.move(0, 1, 0);
+            if (level().getFluidState(p).is(FluidTags.LAVA)) {
+                // Too deep for a wake: only now and then a bubble of lava pops over the head.
+                if (i == 0 && random.nextInt(6) == 0) {
+                    while (p.getY() < bottom + 12 && level().getFluidState(p).is(FluidTags.LAVA)) p.move(0, 1, 0);
+                    if (!level().getFluidState(p).is(FluidTags.LAVA))
+                        level().addParticle(ParticleTypes.LAVA, part.getX() + random.nextGaussian() * .6, p.getY() + .05,
+                                part.getZ() + random.nextGaussian() * .6, 0, 0, 0);
+                }
+                continue;
             }
+            double y = p.getY() + .03;
+            for (int n = 0; n < (i == 0 ? 3 : 1); n++) level().addParticle(ParticleTypes.SMALL_FLAME,
+                    part.getX() + random.nextGaussian() * .18, y + random.nextGaussian() * .015, part.getZ() + random.nextGaussian() * .18,
+                    random.nextGaussian() * .008, random.nextGaussian() * .008, random.nextGaussian() * .008);
+            if (i == 0) level().addParticle(ParticleTypes.SMOKE, part.getX() + random.nextGaussian() * .25, y + .07,
+                    part.getZ() + random.nextGaussian() * .25, 0, .01, 0);
         }
     }
+
+    // Damage and death.
 
     @Override public boolean hurt(DamageSource source, float amount) {
         boolean accepted = super.hurt(source, amount);
-        if (accepted && !level().isClientSide && isAlive() && source.getEntity() != null && hurtCooldown == 0) {
-            hurtCooldown = 25;
-            Vec3 away = position().subtract(source.getEntity().position()).normalize();
-            setDeltaMovement(away.x*.35, isInLava() ? -.08 : getDeltaMovement().y, away.z*.35);
-            begin(CinderAction.HURT);
+        if (accepted && !level().isClientSide && isAlive() && source.getEntity() != null && state.request(CinderAction.HURT)) {
+            combat.interrupt();
+            Vec3 away = position().subtract(source.getEntity().position());
+            if (away.horizontalDistanceSqr() > 1e-6) away = away.normalize();
+            setDeltaMovement(away.x * HURT_RECOIL, isInLava() ? HURT_SINK : getDeltaMovement().y, away.z * HURT_RECOIL);
         }
         return accepted;
     }
     @Override public void die(DamageSource source) {
-        if (!level().isClientSide) begin(CinderAction.DEATH);
+        if (!level().isClientSide) {
+            state.die();
+            combat.interrupt();
+            publish();
+        }
         super.die(source);
     }
     @Override protected void tickDeath() {
         deathTime++;
-        setDeltaMovement(Vec3.ZERO);
+        // Settle where it fell: a Cinder killed mid-leap drops instead of hanging in the air.
+        setDeltaMovement(0, getDeltaMovement().y, 0);
         if (deathTime >= CinderAction.DEATH.ticks && !level().isClientSide) remove(RemovalReason.KILLED);
     }
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.SKELETON_AMBIENT; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.SKELETON_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.SKELETON_DEATH; }
     @Override public int getAmbientSoundInterval() { return 180; }
-    @Override public boolean isPushedByFluid() { return false; }
-    @Override public boolean causeFallDamage(float distance, float multiplier, DamageSource source) { return false; }
     @Override public boolean isPickable() { return false; } // Use the actual head/body parts, not the root's empty box.
     @Override public boolean shouldRenderAtSqrDistance(double distance) {
         // Vanilla derives distance from the small head/root hitbox, which would
@@ -448,28 +525,40 @@ public class CinderEntity extends Monster implements GeoEntity {
         double range = 160 * getViewScale();
         return distance < range * range;
     }
-    @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) { /* shared sampled rig owns every bone */ }
+    /** No GeckoLib controllers: the procedural body owns every bone, see CinderModel. */
+    @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {}
     @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
+
+    // Persistence.
 
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("CinderCold", coldTicks());
+        tag.putInt("CinderCold", vitals.coldTicks());
         tag.putInt("CinderSoaked", vitals.soakedTicks());
-        tag.putInt("CinderAttackCooldown", attackCooldown);
+        tag.putInt("CinderAttackCooldown", combat.cooldown());
+        tag.putInt("CinderDive", combat.diveTicks());
+        tag.putString("CinderAction", state.current().name());
+        tag.putInt("CinderActionAge", state.age());
+        tag.putBoolean("CinderRisen", state.risen());
+        tag.putBoolean("CinderLanded", onLand());
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         vitals.restore(tag.getInt("CinderCold"), tag.getInt("CinderSoaked"));
-        entityData.set(COLD, vitals.coldTicks());
-        attackCooldown = Math.max(20, tag.getInt("CinderAttackCooldown"));
-        entityData.set(ACTION_START, level().getGameTime());
-        entityData.set(ACTION, CinderAction.SWIM.ordinal());
+        combat.restoreCooldown(tag.getInt("CinderAttackCooldown"));
+        combat.restoreDive(tag.getInt("CinderDive"));
+        state.restore(CinderAction.fromName(tag.getString("CinderAction"), CinderAction.SWIM),
+                tag.getInt("CinderActionAge"), tag.getBoolean("CinderRisen"));
+        entityData.set(LANDED, tag.getBoolean("CinderLanded"));
+        publish();
     }
 
     public static boolean checkCinderSpawnRules(EntityType<CinderEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (reason == MobSpawnType.SPAWN_EGG || reason == MobSpawnType.COMMAND || reason == MobSpawnType.SPAWNER) return true;
-        if (!(level instanceof ServerLevel server) || server.dimension() != OblivionDimension.LEVEL || server.getDifficulty() == Difficulty.PEACEFUL) return false;
-        return ProgressionHelper.hasReached(server, ProgressionHelper.SECOND_CIRCLE)
+        if (!(level instanceof ServerLevel server) || server.getDifficulty() == Difficulty.PEACEFUL) return false;
+        boolean oblivion = server.dimension() == OblivionDimension.LEVEL;
+        if (!oblivion && server.dimension() != net.minecraft.world.level.Level.NETHER) return false;
+        return (oblivion || ProgressionHelper.hasReached(server, ProgressionHelper.SECOND_CIRCLE))
                 && level.getFluidState(pos).is(FluidTags.LAVA) && level.getFluidState(pos.below()).is(FluidTags.LAVA);
     }
 }

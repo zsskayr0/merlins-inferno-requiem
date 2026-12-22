@@ -2,62 +2,53 @@ package dev.zsskayr.merlins_inferno.entity.cinder;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 import com.google.gson.Gson;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import net.minecraft.world.phys.Vec3;
 
-/** One pose sampler shared by the dedicated server's parts and the client renderer. */
+/**
+ * The Cinder's skeleton, shared by the dedicated server's hurtboxes and the client renderer. Poses are
+ * built procedurally by {@link CinderBody}; this class holds the bones and turns a pose into part positions.
+ *
+ * <p>A pose is six floats per bone: position offset (model pixels) and rotation (degrees, applied Z, Y, X
+ * like GeckoLib), relative to the parent.
+ */
 public final class CinderRig {
     public record Bone(String name, int parent, float[] pivot) {}
-    private record Clip(float length, boolean loop, int[] bones, float[][] frames) {}
-    private record File(float scale, Bone[] bones, int[] parts, Map<String, Clip> clips) {}
+    private record File(float scale, Bone[] bones, int[] parts) {}
     private static final File DATA = load();
+    /** Parts only reference bones up to this index, so the head's small bones are skipped on the server. */
+    private static final int PART_BONES;
+    static {
+        int last = 0;
+        for (int bone : DATA.parts) last = Math.max(last, bone);
+        PART_BONES = last + 1;
+    }
     private CinderRig() {}
     private static File load() {
         try (var reader = new InputStreamReader(Objects.requireNonNull(CinderRig.class.getResourceAsStream(
                 "/assets/merlins_inferno/cinder/cinder.rig.json")), StandardCharsets.UTF_8)) {
             File file = new Gson().fromJson(reader, File.class);
-            if (file.parts.length != 32 || file.clips.size() != 10) throw new IllegalStateException("Incomplete Cinder rig");
+            if (file.parts.length != 32) throw new IllegalStateException("Incomplete Cinder rig");
+            for (int i = 0; i < file.bones.length; i++)
+                if (file.bones[i].parent >= i) throw new IllegalStateException("Cinder bones must follow their parents");
             return file;
         } catch (Exception e) { throw new IllegalStateException("Cannot load shared Cinder rig", e); }
     }
     public static Bone[] bones() { return DATA.bones; }
     public static float scale() { return DATA.scale; }
     public static int partCount() { return DATA.parts.length; }
-
-    public static float[] sample(CinderAction action, double ticks) {
-        Clip c = DATA.clips.get(action.clip);
-        double frame = c.loop ? Math.max(0, ticks) % (c.frames.length - 1) : Math.max(0, Math.min(c.frames.length - 1, ticks));
-        int a = (int) frame, b = Math.min(a + 1, c.frames.length - 1);
-        float alpha = (float)(frame - a);
-        float[] result = new float[DATA.bones.length * 6];
-        for (int i = 0; i < c.bones.length; i++) {
-            for (int axis = 0; axis < 6; axis++) {
-                int index = i * 6 + axis;
-                result[c.bones[i] * 6 + axis] = c.frames[a][index] + (c.frames[b][index] - c.frames[a][index]) * alpha;
-            }
-        }
-        return result;
+    public static int bone(String name) {
+        for (int i = 0; i < DATA.bones.length; i++) if (DATA.bones[i].name.equals(name)) return i;
+        throw new IllegalArgumentException("No Cinder bone " + name);
     }
 
-    public static float[] pose(CinderAction action, double elapsed, int coldTicks, boolean onLand) {
-        float[] pose = sample(action, action == CinderAction.COOLING ? coldTicks : elapsed);
-        // A late land bite or recoil must not reset the cold clock or raise a dying head.
-        if (onLand && (action == CinderAction.LAND_ATTACK || action == CinderAction.HURT)) {
-            float[] baseline = sample(action == CinderAction.HURT ? CinderAction.SWIM : CinderAction.LAND_IDLE, 0);
-            float[] cold = sample(CinderAction.COOLING, coldTicks);
-            for (int i = 0; i < pose.length; i++) pose[i] += cold[i] - baseline[i];
-        }
-        return pose;
-    }
-
+    /** Part positions in the model frame (blocks, before the entity's yaw). Part 0 is the snout. */
     public static Vec3[] parts(float[] pose) {
-        Matrix4f[] transforms = new Matrix4f[DATA.bones.length];
-        for (int i = 0; i < DATA.bones.length; i++) {
+        Matrix4f[] transforms = new Matrix4f[PART_BONES];
+        for (int i = 0; i < PART_BONES; i++) {
             Bone bone = DATA.bones[i];
             float[] parentPivot = bone.parent < 0 ? new float[3] : DATA.bones[bone.parent].pivot;
             int k = i * 6;

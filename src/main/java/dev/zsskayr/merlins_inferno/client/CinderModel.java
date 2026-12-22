@@ -8,7 +8,7 @@ import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 
-/** Bone poses use the same clock and samples as server collision, including cooling during attacks. */
+/** Every bone comes from the entity's procedural body (CinderBody), the same one that places the server's hurtboxes. */
 public final class CinderModel extends GeoModel<CinderEntity> {
     private static ResourceLocation asset(String path) { return ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, path); }
     @Override public ResourceLocation getModelResource(CinderEntity entity) { return asset("geo/cinder.geo.json"); }

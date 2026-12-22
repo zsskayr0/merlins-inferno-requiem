@@ -1,0 +1,82 @@
+{
+  "_doc": "Cinder action clips, played over the procedural locomotion by CinderGestures. Times in ticks. Each channel is a list of [tick, value] keys, eased between (Catmull-Rom). Channels: lift (blocks the front rears up), coil (blocks of S-curve drawn into the neck), ripple (blocks of side-to-side jolt running head to tail; the swing itself is added by the code), roll (degrees the body rolls over, head to tail), droop (blocks the spine sags, head to tail), head_pitch (degrees, positive tips the snout down), jaw (degrees, negative opens). 'in'/'out' are the fade times. 'additive' clips play over the current one instead of replacing it. 'loop' clips repeat; others hold their last key. 'sync' clips start when the action did, so the server's timing and the pose agree.",
+  "clips": {
+    "rest": {
+      "length": 70, "loop": true, "in": 10, "out": 8,
+      "channels": {
+        "lift": [[0, 0.25], [35, 0.32], [70, 0.25]],
+        "head_pitch": [[0, 4], [35, 1], [70, 4]],
+        "jaw": [[0, 0], [30, -4], [45, -4], [70, 0]]
+      }
+    },
+    "slump": {
+      "length": 240, "in": 20, "out": 10, "sync": true,
+      "channels": {
+        "lift": [[0, 0.25], [120, 0.1], [240, 0.02]],
+        "droop": [[0, 0], [240, 0.12]],
+        "head_pitch": [[0, 4], [240, 14]],
+        "jaw": [[0, -2], [240, -9]]
+      }
+    },
+    "cobra": {
+      "length": 80, "loop": true, "in": 10, "out": 8,
+      "channels": {
+        "lift": [[0, 1.5], [40, 1.64], [80, 1.5]],
+        "coil": [[0, 0.22], [40, 0.32], [80, 0.22]],
+        "head_pitch": [[0, -2], [20, -6], [60, 3], [80, -2]],
+        "jaw": [[0, 0], [40, -5], [80, 0]]
+      }
+    },
+    "rise": {
+      "length": 40, "in": 4, "out": 10, "sync": true,
+      "channels": {
+        "lift": [[0, 0], [10, 0.25], [26, 1.75], [34, 1.42], [40, 1.5]],
+        "coil": [[0, 0], [22, 0.45], [40, 0.22]],
+        "head_pitch": [[0, 12], [20, 4], [30, -10], [40, -2]],
+        "jaw": [[0, 0], [24, -14], [34, -6], [40, 0]]
+      }
+    },
+    "land_strike": {
+      "length": 50, "in": 3, "out": 10, "sync": true,
+      "channels": {
+        "lift": [[0, 1.5], [7, 1.2], [11, 0.85], [24, 0.85], [40, 1.5]],
+        "coil": [[0, 0.25], [7, 0.75], [10, 0.05], [26, 0.05], [40, 0.25]],
+        "head_pitch": [[0, -2], [7, -14], [10, 4], [20, 0], [40, -2]],
+        "jaw": [[0, 0], [5, -6], [9, -34], [16, -34], [19, -2], [40, 0]]
+      }
+    },
+    "leap": {
+      "length": 70, "in": 3, "out": 10, "sync": true,
+      "channels": {
+        "coil": [[0, 0], [8, 0.35], [11, 0], [70, 0]],
+        "head_pitch": [[0, 0], [8, 14], [12, -8], [28, 0]],
+        "jaw": [[0, 0], [7, -8], [10, -34], [24, -34], [28, -4], [70, 0]]
+      }
+    },
+    "dash": {
+      "length": 60, "in": 2, "out": 10, "sync": true,
+      "channels": {
+        "coil": [[0, 0], [5, 0.3], [7, 0], [60, 0]],
+        "head_pitch": [[0, 0], [5, 10], [8, -6], [22, 0]],
+        "jaw": [[0, 0], [4, -8], [6, -34], [20, -34], [24, -4], [60, 0]]
+      }
+    },
+    "hurt": {
+      "length": 40, "in": 1, "out": 4, "sync": true, "additive": true,
+      "channels": {
+        "ripple": [[0, 0], [2, 0.6], [12, 0.25], [40, 0]],
+        "head_pitch": [[0, 0], [2, -22], [8, -6], [14, 0]],
+        "jaw": [[0, 0], [2, -16], [10, -4], [14, 0]]
+      }
+    },
+    "death": {
+      "length": 120, "in": 2, "out": 0, "sync": true,
+      "channels": {
+        "roll": [[0, 0], [20, 60], [50, 150], [120, 150]],
+        "droop": [[0, 0], [30, 0.45], [120, 0.45]],
+        "head_pitch": [[0, 0], [8, -18], [30, 18], [120, 22]],
+        "jaw": [[0, 0], [6, -26], [30, -20], [120, -22]]
+      }
+    }
+  }
+}

@@ -41,6 +41,29 @@ public final class CinderGameTests {
             h.assertTrue(c.action()!=dev.zsskayr.merlins_inferno.entity.cinder.CinderAction.RISE,"Crawling does not restart rise");h.succeed();
         });
     }
+    @GameTest(template="cinder_empty",timeoutTicks=140)
+    public static void reloadedStrandedCinderKeepsLandPose(GameTestHelper h) {
+        var c=spawn(h,false);c.setNoAi(false);c.setNoGravity(false);
+        for(int x=1;x<=36;x++)for(int z=1;z<=36;z++)h.getLevel().setBlock(h.absolutePos(new BlockPos(x,0,z)),Blocks.BASALT.defaultBlockState(),2);
+        h.runAtTickTime(80,()-> {
+            h.assertTrue(c.action()==dev.zsskayr.merlins_inferno.entity.cinder.CinderAction.LAND_IDLE,"Risen before the save");
+            CompoundTag saved=new CompoundTag();c.saveWithoutId(saved);c.readAdditionalSaveData(saved);
+        });
+        h.runAtTickTime(90,()-> {
+            h.assertTrue(c.onLand() && c.action()!=dev.zsskayr.merlins_inferno.entity.cinder.CinderAction.RISE,"Loading does not replay the rise");
+            h.succeed();
+        });
+    }
+    @GameTest(template="cinder_empty",timeoutTicks=80)
+    public static void huntsHydes(GameTestHelper h) {
+        var c=spawn(h,true);c.setNoAi(false);
+        var hyde=ModEntityTypes.HYDE.get().create(h.getLevel());
+        h.assertTrue(hyde!=null,"Hyde registered");
+        BlockPos pos=h.absolutePos(new BlockPos(18,6,22));
+        hyde.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);hyde.setNoAi(true);
+        h.getLevel().addFreshEntity(hyde);
+        h.succeedWhen(()->h.assertTrue(c.getTarget()==hyde,"Cinder hunts the Hyde"));
+    }
     private static CinderEntity spawn(GameTestHelper h, boolean lava) {
         var level = h.getLevel();
         if (lava) for (int x=1;x<=36;x++) for (int z=1;z<=36;z++) for (int y=1;y<=5;y++)
