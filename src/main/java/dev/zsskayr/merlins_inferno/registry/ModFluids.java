@@ -1,6 +1,11 @@
 package dev.zsskayr.merlins_inferno.registry;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -50,9 +55,27 @@ public final class ModFluids {
     });
 
     public static final DeferredHolder<Fluid, FlowingFluid> SOUL_LAVA = FLUIDS.register("soul_lava",
-            () -> new BaseFlowingFluid.Source(properties()));
+            () -> new BaseFlowingFluid.Source(properties()) {
+                @Override
+                protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
+                    return heldUnderLava(fluid) && super.canBeReplacedWith(state, level, pos, fluid, direction);
+                }
+            });
     public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_SOUL_LAVA = FLUIDS.register("flowing_soul_lava",
-            () -> new BaseFlowingFluid.Flowing(properties()));
+            () -> new BaseFlowingFluid.Flowing(properties()) {
+                @Override
+                protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
+                    return heldUnderLava(fluid) && super.canBeReplacedWith(state, level, pos, fluid, direction);
+                }
+            });
+
+    /**
+     * Lava never pours down into Soul Lava: in the Oblivion's trench the one lies on the other for a hundred blocks, and a
+     * single update at the line between them would otherwise eat the Soul Lava away from the top.
+     */
+    private static boolean heldUnderLava(Fluid fluid) {
+        return !fluid.is(FluidTags.LAVA);
+    }
 
     public static final DeferredBlock<LiquidBlock> SOUL_LAVA_BLOCK = ModBlocks.BLOCKS.register("soul_lava",
             () -> new SoulLavaBlock(SOUL_LAVA.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.LAVA)));
