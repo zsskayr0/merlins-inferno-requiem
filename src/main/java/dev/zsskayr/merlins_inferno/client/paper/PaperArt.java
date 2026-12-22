@@ -140,10 +140,15 @@ public class PaperArt {
 
     /** Any 16x16 mark, tinted, centred on a point. */
     public void icon(ResourceLocation texture, int cx, int cy, int size, int color) {
+        icon(texture, cx, cy, size, color, 16);
+    }
+
+    /** A square mark of any texture size, tinted, centred on a point. */
+    public void icon(ResourceLocation texture, int cx, int cy, int size, int color, int textureSize) {
         RenderSystem.enableBlend();
         RenderSystem.setShaderColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f,
                 (color & 255) / 255f, opacity);
-        g.blit(texture,cx-size/2,cy-size/2,size,size,0,0,16,16,16,16);
+        g.blit(texture,cx-size/2,cy-size/2,size,size,0,0,textureSize,textureSize,textureSize,textureSize);
         RenderSystem.setShaderColor(1,1,1,1);
     }
 

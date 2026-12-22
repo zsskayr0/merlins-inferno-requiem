@@ -20,26 +20,26 @@ public final class ModNetwork {
         event.registrar(PROTOCOL).playToServer(HydeOrderPayload.TYPE, HydeOrderPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     var player = context.player();
-                    if (player.level().getEntity(payload.entityId()) instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity hyde)
+                    if (player.level().getEntity(payload.entityId()) instanceof dev.zsskayr.merlins_inferno.entity.creature.CreatureMount hyde)
                         hyde.receiveOrder(player, payload.choice());
                 }));
         event.registrar(PROTOCOL).playToServer(HydeFeedPayload.TYPE, HydeFeedPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     var player = context.player();
-                    if (player.level().getEntity(payload.entityId()) instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity hyde)
+                    if (player.level().getEntity(payload.entityId()) instanceof dev.zsskayr.merlins_inferno.entity.creature.CreatureMount hyde)
                         hyde.feedFromCursor(player);
                 }));
         event.registrar(PROTOCOL).playToServer(HydeHuntingPayload.TYPE, HydeHuntingPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     var player = context.player();
-                    if (player.level().getEntity(payload.entityId()) instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity hyde)
+                    if (player.level().getEntity(payload.entityId()) instanceof dev.zsskayr.merlins_inferno.entity.creature.CreatureMount hyde)
                         hyde.requestHunting(player, payload.allow());
                 }));
         event.registrar(PROTOCOL).playToClient(HydePackPayload.TYPE, HydePackPayload.CODEC,
                 (payload, context) -> HydePackPayload.received = payload.entries());
         event.registrar(PROTOCOL).playToServer(HydeInputPayload.TYPE, HydeInputPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
-                    if (context.player().getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity hyde)
+                    if (context.player().getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.creature.CreatureMount hyde)
                         hyde.acceptInput(context.player(), payload.intent(), payload.flags());
                 }));
         event.registrar(PROTOCOL).playToServer(ForgeActionPayload.TYPE, ForgeActionPayload.CODEC,

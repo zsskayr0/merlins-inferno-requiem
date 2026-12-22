@@ -12,15 +12,30 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MountHudTest {
-    @Test void orderWheel() throws IOException {
-        for (String art : new String[]{"wheel", "active"}) texture("orders/" + art, 224, 224);
-        texture("orders/highlight", 224, 112);
+    @Test void orderBoard() throws IOException {
+        int w = HydeOrderWheel.BANNER_W, h = HydeOrderWheel.BANNER_H;
+        var banners = texture("orders/banners", 4 * w, 2 * h);
+        for (int i = 0; i < 4; i++) {
+            // Two points: cut away in the middle, whole at both sides. Grey lies under the colour, with the same outline.
+            assertEquals(0, banners.getRGB(w * i + w / 2, h - 1) >>> 24);
+            assertEquals(255, banners.getRGB(w * i, h - 1) >>> 24);
+            assertEquals(255, banners.getRGB(w * i + w - 1, h - 1) >>> 24);
+            for (int y = 0; y < h; y++)
+                for (int x = w * i; x < w * i + w; x++)
+                    assertEquals(banners.getRGB(x, y) >>> 24 > 0, banners.getRGB(x, y + h) >>> 24 > 0);
+        }
+        texture("orders/tag", 21, 14);
+        texture("orders/seal", 12, 13);
         texture("orders/icons", 96, 24);
-        assertEquals(-1, MountHudLayout.orderSector(10, 10, .5F));
-        assertEquals(0, MountHudLayout.orderSector(0, -50, 1));
-        assertEquals(1, MountHudLayout.orderSector(50, 0, 1));
-        assertEquals(2, MountHudLayout.orderSector(0, 50, 1));
-        assertEquals(3, MountHudLayout.orderSector(-50, 0, 1));
+        assertEquals(-1, MountHudLayout.order(0));
+        assertEquals(-1, MountHudLayout.order(-29));
+        for (int i = 0; i < 4; i++) {
+            // Every banner answers over all its width, and past the outer edge.
+            assertEquals(i, MountHudLayout.order(HydeOrderWheel.X[i] + 1));
+            assertEquals(i, MountHudLayout.order(HydeOrderWheel.X[i] + w - 1));
+        }
+        assertEquals(1, MountHudLayout.order(400));
+        assertEquals(3, MountHudLayout.order(-400));
         assertFalse(Order.GUARD.available(Friendship.TOLERANT));
         assertTrue(Order.GUARD.available(Friendship.FRIENDS));
         assertTrue(Order.FOLLOW.available(Friendship.UNEASY));
@@ -32,44 +47,70 @@ class MountHudTest {
         var image = ImageIO.read(url);
         assertEquals(width, image.getWidth(), key);
         assertEquals(height, image.getHeight(), key);
-        if (!key.startsWith("bars/")) assertEquals(0, image.getRGB(width - 1, 0) >>> 24, key);
+        if (!key.startsWith("ribbon/") && !key.startsWith("banner/") && !key.startsWith("orders/")) assertEquals(0, image.getRGB(width - 1, 0) >>> 24, key);
         assertTrue(image.getColorModel().hasAlpha(), key);
         return image;
     }
 
-    @Test void allPortraitsFitTheBaseFrame() throws IOException {
+    @Test void everyCoatHasItsClothAndSymbol() throws IOException {
         for (var coat : HydePhenotype.values()) {
-            var face = texture("portrait/hyde/" + coat.id(), 64, 64);
-            assertEquals(255, face.getRGB(32, 32) >>> 24);
-            String folder = "compass/";
-            var ring = texture(folder + "ring", 76, 76);
-            assertEquals(0, ring.getRGB(38, 38) >>> 24);
-            for (int y = 0; y < 64; y++) {
-                for (int x = 0; x < 64; x++) {
-                    if (Math.hypot(x - 31.5, y - 31.5) < 35) {
-                        assertEquals(255, (face.getRGB(x, y) | ring.getRGB(x + 6, y + 6)) >>> 24);
+            texture("banner/small/hyde/" + coat.id(), 27, 42);
+            cloth("hyde/" + coat.id());
+        }
+        for (var coat : KrandalVariant.values()) cloth("krandal/" + coat.id());
+        for (String beast : new String[]{"hyde", "krandal"}) {
+            var symbol = texture("symbol/" + beast, 256, 256);
+            // At 59px, from x 9, it keeps inside the banner's ruled line.
+            for (int y = 0; y < 256; y++)
+                for (int x = 0; x < 256; x++)
+                    if (symbol.getRGB(x, y) >>> 24 > 8) {
+                        double at = 9 + (x + .5) * 59 / 256 - 11;
+                        assertTrue(at > 4 && at < MountHud.BANNER_W - 4, beast + " " + x);
                     }
-                }
-            }
+            texture("symbol/charge/" + beast, 224, 224);
+            for (String icon : new String[]{"symbol/", "symbol/charge/"})
+                assertNotNull(MountHudTest.class.getResource("/assets/merlins_inferno/textures/gui/mount_hud/" + icon + beast + ".png.mcmeta"));
         }
-        texture("compass/panel", 208, 62);
         texture("compass/socket", 86, 8);
-        for (String action : new String[]{"jump", "dismount"}) {
-            var row = texture("compass/" + action + "_row", 142, 28);
-            var fill = texture("compass/" + action + "_fill", action.equals("jump") ? 104 : 102, 4);
-            if (action.equals("jump")) {
-                for (int x = 0; x < fill.getWidth(); x++)
-                    assertEquals(x % 18 < 14 ? 255 : 0, fill.getRGB(x, 2) >>> 24);
-            }
-            texture("compass/" + action + "_arc", 28, 840);
-            for (int y = 0; y < 14; y++) {
-                for (int x = 0; x < row.getWidth(); x++)
-                    assertEquals(row.getRGB(x, y) >>> 24, row.getRGB(x, 27-y) >>> 24);
-            }
-        }
-        for (String bar : new String[]{"health", "stamina"}) {
-            texture("compass/" + bar, 80, 4);
-        }
+        texture("compass/health", 80, 4);
+        texture("compass/stamina", 80, 4);
+        texture("pack/slip", 176, 68);
+        texture("ribbon/jump", 16, 16);
+        texture("ribbon/dismount", 16, 16);
+    }
+
+    /** A banner cut to a point, and a ribbon sheet whose two states have the same outline. */
+    private static void cloth(String coat) throws IOException {
+        var banner = ImageIO.read(MountHudTest.class.getResource("/assets/merlins_inferno/textures/gui/mount_hud/banner/" + coat + ".png"));
+        assertEquals(MountHud.BANNER_W, banner.getWidth(), coat);
+        assertEquals(MountHud.BANNER_H, banner.getHeight(), coat);
+        assertEquals(0, banner.getRGB(0, MountHud.BANNER_H - 1) >>> 24);
+        assertEquals(255, banner.getRGB(MountHud.BANNER_W / 2, MountHud.BANNER_H - 1) >>> 24);
+        int h = MountHud.RIBBON_H;
+        var ribbon = texture("ribbon/" + coat, MountHud.RIBBON_W, 2 * h);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < MountHud.RIBBON_W; x++)
+                assertEquals(ribbon.getRGB(x, y) >>> 24, ribbon.getRGB(x, y + h) >>> 24, coat);
+    }
+
+    @Test void ribbonsSlideOutAndKeepApart() {
+        assertEquals(0, MountHud.out(0));
+        assertEquals(MountHud.RIBBON_W, MountHud.out(1));
+        for (int i = 1; i <= 100; i++) assertTrue(MountHud.out(i / 100F) >= MountHud.out((i - 1) / 100F));
+        assertTrue(MountHud.RIBBON_X + MountHud.RIBBON_W + 1 <= MountHudLayout.WIDTH);
+        // Before it comes out, the whole of it lies under the page.
+        assertTrue(MountHud.RIBBON_X - MountHud.RIBBON_W >= 4 && MountHud.RIBBON_X + MountHud.RIBBON_UNDER <= 4 + MountHud.PAGE_W);
+        // Three rows, a pixel apart, all within the page's height.
+        assertTrue(MountHud.RIBBON_STEP > MountHud.RIBBON_H);
+        assertTrue(MountHud.RIBBON_Y > 4 && MountHud.RIBBON_Y + 2 * MountHud.RIBBON_STEP + MountHud.RIBBON_H <= 4 + MountHud.PAGE_H);
+    }
+
+    @Test void bannerFallsALittleTooFarThenRests() {
+        assertEquals(0, MountHud.fall(0), .0001);
+        assertEquals(1, MountHud.fall(1), .0001);
+        float most = 0;
+        for (int i = 0; i <= 100; i++) most = Math.max(most, MountHud.fall(i / 100F));
+        assertTrue(most > 1.01 && most < 1.06, "" + most);
     }
 
     @Test void scaledPanelStaysOnScreenAndClearOfHotbar() {

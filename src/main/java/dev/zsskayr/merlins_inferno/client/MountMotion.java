@@ -1,14 +1,47 @@
 package dev.zsskayr.merlins_inferno.client;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** One timeline per ride. Inputs are snapshots, all times in milliseconds. */
 final class MountMotion {
     final Meter health = new Meter(true), stamina = new Meter(false);
-    final Action jump = new Action(), exit = new Action();
-    float alpha, bond, intensity, stack;
+    final Action jump = new Action(), charge = new Action(), exit = new Action();
+    /** The actions whose ribbons are out, the newest first: it comes in at the top and pushes the others down. */
+    final List<Action> ribbons = new ArrayList<>();
+    float bond, intensity;
+    /** The entrance: the page slides in, its two sheets are squared up, the banner drops, the pack's slips follow. */
+    static final float SLIDE_MS = 380, SETTLE_AT = 320, SETTLE_MS = 300, BANNER_AT = 540, BANNER_MS = 380,
+            CARD_AT = 700, CARD_STEP_MS = 60, CARD_MS = 300, ENTRANCE_MS = CARD_AT + 3 * CARD_STEP_MS + CARD_MS;
+    /** Leaving is the entrance run backwards, a little faster. */
+    private static final float LEAVE = 1.5f;
+    /** A new ribbon waits until those under it have all but cleared the top. */
+    private static final float CLEARED = .85f, ROOM_MS = 180;
+    private float time;
     private int stage = -1;
     private long last = -1;
 
     static float unit(float x) { return Math.clamp(x, 0f, 1f); }
+
+    float slide() { return span(0, SLIDE_MS); }
+    float settle() { return span(SETTLE_AT, SETTLE_MS); }
+    float banner() { return span(BANNER_AT, BANNER_MS); }
+    float card(int index) { return span(CARD_AT + Math.min(index, 3) * CARD_STEP_MS, CARD_MS); }
+    /** Anything at all on the screen. */
+    boolean visible() { return time > 0; }
+    /** The page is in place and squared up: only then do ribbons come out of it. */
+    boolean ready() { return time >= SETTLE_AT + SETTLE_MS; }
+    private float span(float at, float length) { return unit((time - at) / length); }
+
+    /** How many ribbons down from the top this one lies; between two while it is being moved. */
+    float row(Action action) {
+        float row = 0;
+        for (Action above : ribbons) {
+            if (above == action) break;
+            row += above.room * above.room * (3 - 2 * above.room);
+        }
+        return row;
+    }
 
     private static float approach(float from, float to, float dt, float duration) {
         if (duration <= 0 || Math.abs(to - from) < .0001f) return to;
@@ -17,10 +50,19 @@ final class MountMotion {
 
     void update(long now, float strength, boolean riding, int friendship, float hp, float maxHp,
                 int energy, int capacity, boolean tired, float leap, float dismount) {
+        update(now, strength, riding, friendship, hp, maxHp, energy, capacity, tired, leap, -1, dismount);
+    }
+
+    void update(long now, float strength, boolean riding, int friendship, float hp, float maxHp,
+                int energy, int capacity, boolean tired, float leap, float run, float dismount) {
         float dt = last < 0 ? 0 : Math.max(0, now - last);
         last = now;
         intensity = strength;
-        alpha = strength == 0 ? (riding ? 1 : 0) : unit(alpha + dt / (riding ? 250 : -200));
+        // A stutter must not swallow the entrance. The ribbons slide in before the rest goes.
+        float step = strength == 0 ? ENTRANCE_MS : Math.min(dt, 100) / strength;
+        if (riding) time = Math.min(ENTRANCE_MS, time + step);
+        else if (strength == 0 || ribbons.isEmpty()) time = Math.max(0, time - step * LEAVE);
+        boolean open = riding && ready();
         if (riding) {
             health.update(hp, maxHp, false, dt, strength);
             stamina.update(energy, capacity, tired, dt, strength);
@@ -28,9 +70,27 @@ final class MountMotion {
             stage = friendship;
         }
         bond = unit(bond - dt / 480);
-        jump.update(riding ? leap : -1, false, dt, strength);
-        exit.update(riding ? dismount : -1, !riding && exit.fill >= .85f, dt, strength);
-        stack = jump.alpha;
+        ribbon(jump, open ? leap : -1, false, dt, strength);
+        ribbon(charge, open ? run : -1, false, dt, strength);
+        ribbon(exit, open ? dismount : -1, !riding && exit.fill >= .85f, dt, strength);
+    }
+
+    private void ribbon(Action a, float input, boolean completed, float dt, float strength) {
+        int at = ribbons.indexOf(a);
+        // Called again while it leaves from under another: it goes first, then comes back at the top.
+        if (at > 0 && !a.called()) input = -1;
+        if (at < 0 && input >= 0) {
+            a.room = ribbons.isEmpty() ? 1 : 0;
+            ribbons.add(0, a);
+        }
+        float move = strength == 0 ? 1 : dt / (ROOM_MS * strength);
+        if (input >= 0) a.room = unit(a.room + move);
+        a.update(input, completed, a.room >= CLEARED, dt, strength);
+        if (input < 0 && a.alpha < .25f) a.room = unit(a.room - move);
+        if (input < 0 && a.alpha == 0 && (a.room == 0 || ribbons.isEmpty() || ribbons.get(ribbons.size() - 1) == a)) {
+            a.room = 0;
+            ribbons.remove(a);
+        }
     }
 
     static final class Meter {
@@ -93,20 +153,22 @@ final class MountMotion {
     }
 
     static final class Action {
-        float alpha, fill, flash;
+        /** How far it is out, and how much of its row it holds. */
+        float alpha, room, fill, flash;
         private float last = -1;
 
         boolean fullyCharged() { return last >= 1; }
+        boolean called() { return last >= 0; }
 
-        void update(float input, boolean completed, float dt, float strength) {
+        void update(float input, boolean completed, boolean clear, float dt, float strength) {
             flash = unit(flash - dt / 190);
             if (input >= 0) {
                 if (input >= 1 && last < 1) flash = 1;
-                alpha = strength == 0 ? 1 : unit(alpha + dt / 150);
+                alpha = strength == 0 ? 1 : clear ? unit(alpha + dt / 260) : alpha;
                 fill = input >= 1 ? 1 : approach(fill, input, dt, 70 * strength);
             } else {
                 if (completed && last >= 0 && last < 1) flash = 1;
-                alpha = strength == 0 ? 0 : unit(alpha - dt / 200);
+                alpha = strength == 0 ? 0 : unit(alpha - dt / 220);
                 if (completed) fill = 1;
                 else if (flash == 0) fill = approach(fill, 0, dt, 115 * strength);
                 if (alpha == 0) fill = flash = 0;

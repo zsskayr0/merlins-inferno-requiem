@@ -41,6 +41,9 @@ public final class HydeInputBuffer {
     }
 
     public boolean chargeHeld(long now) { return fresh(now) && (held & CHARGE) != 0; }
+    /** The jump key as it is now, held or not: a swimmer rises for as long as it is down. */
+    public boolean jumpHeld(long now) { return fresh(now) && (held & 8) != 0; }
+    public boolean freeLook(long now) { return fresh(now) && freeLook; }
 
     /** How full the jump being held is, from 0 to 1, or -1 when none is. */
     public float charge(long now) {

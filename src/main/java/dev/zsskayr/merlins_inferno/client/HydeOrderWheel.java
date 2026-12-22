@@ -1,21 +1,28 @@
 package dev.zsskayr.merlins_inferno.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.math.Axis;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.client.paper.PaperArt;
+import dev.zsskayr.merlins_inferno.client.paper.PaperMotion;
+import dev.zsskayr.merlins_inferno.client.paper.PaperPiece;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour.Order;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePack;
 import dev.zsskayr.merlins_inferno.network.HydePackPayload;
 import dev.zsskayr.merlins_inferno.network.HydeOrderPayload;
 import dev.zsskayr.merlins_inferno.network.ProfileRequest;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship;
+import java.util.Locale;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.EntityHitResult;
@@ -29,22 +36,30 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
+/**
+ * The orders for a creature: its own page and banner in the middle, and a swallow-tailed banner for each order to its
+ * sides, grey until the mouse is on it. The order in force keeps its colour and a wax seal.
+ */
 @EventBusSubscriber(modid = Merlins_inferno.MODID, value = Dist.CLIENT)
 public final class HydeOrderWheel extends Screen {
     static final Order[] SECTORS = {Order.FOLLOW, Order.GUARD, Order.STAY, Order.WANDER};
-    private static final int[] X = {0, 55, 0, -55}, Y = {-59, 0, 59, 0};
-    private static final ResourceLocation WHEEL = texture("orders/wheel"), HIGHLIGHT = texture("orders/highlight"),
-            ICONS = texture("orders/icons");
-    private final CompassMotion motion = new CompassMotion(Util.getMillis());
+    /** Each order's left edge from the middle: wander and stay to one side, follow and guard to the other. */
+    static final int[] X = {44, 104, -99, -159};
+    static final int BANNER_W = 55, BANNER_H = 104;
+    private static final int TOP = -50, SHEET_W = 4 * BANNER_W, SHEET_H = 2 * BANNER_H;
+    private static final int LIT = 0xf2efe9, UNLIT = 0x96908a;
+    private static final ResourceLocation BANNERS = texture("orders/banners"),
+            TAG = texture("orders/tag"), SEAL = texture("orders/seal"), ICONS = texture("orders/icons");
+    private final OrderBoardMotion motion = new OrderBoardMotion();
+    /** The order just given, which takes the seal at once, and the banner the mouse was last on. */
+    private int given = -1, over = -1;
     private static HydeOrderWheel departing;
-    private static final String[] LABELS = {"Follow", "Guard", "Stay", "Wander"};
     private static final ResourceLocation FONT = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "fell_rm");
     private static Press pending;
     private final Press press;
-    private final ResourceLocation face;
 
     /** A pack press comes from the saddle: the order goes to the Hydes around the ridden one. */
-    private record Press(HydeEntity target, int button, long start, boolean pack) {
+    private record Press(CreatureMount target, int button, long start, boolean pack) {
         boolean valid(Minecraft mc) {
             return mc.isWindowActive() && mc.player != null && target.level() == mc.level
                     && (pack ? target.isAlive() && mc.player.getVehicle() == target : target.canReceiveOrder(mc.player));
@@ -60,7 +75,6 @@ public final class HydeOrderWheel extends Screen {
     private HydeOrderWheel(Press press) {
         super(press.target.getDisplayName());
         this.press = press;
-        face = texture("portrait/hyde/" + press.target.phenotype().id());
     }
 
     static ResourceLocation texture(String path) {
@@ -79,7 +93,7 @@ public final class HydeOrderWheel extends Screen {
         if (event.getAction() == GLFW.GLFW_RELEASE && pending != null && event.getButton() == pending.button) {
             Press click = pending;
             pending = null;
-            if (Util.getMillis() - click.start < CompassMotion.HOLD_MS && click.valid(mc) && mc.gameMode != null) {
+            if (Util.getMillis() - click.start < OrderBoardMotion.HOLD_MS && click.valid(mc) && mc.gameMode != null) {
                 if (reserved(mc)) return;
                 var result = mc.gameMode.interact(mc.player, click.target, InteractionHand.MAIN_HAND);
                 if (result.shouldSwing()) mc.player.swing(InteractionHand.MAIN_HAND);
@@ -88,7 +102,7 @@ public final class HydeOrderWheel extends Screen {
         }
         if (event.getAction() != GLFW.GLFW_PRESS || !mc.options.keyUse.matchesMouse(event.getButton())
                 || mc.player == null || mc.player.isUsingItem() || !mc.mouseHandler.isMouseGrabbed()
-                || !(mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof HydeEntity hyde)
+                || !(mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof CreatureMount hyde)
                 || !hyde.canReceiveOrder(mc.player)) return;
         event.setCanceled(true);
         if (reserved(mc)) {
@@ -100,23 +114,22 @@ public final class HydeOrderWheel extends Screen {
         pending = new Press(hyde, event.getButton(), Util.getMillis(), false);
     }
 
-    private static void inspect(HydeEntity hyde) {
+    private static void inspect(CreatureMount hyde) {
         PacketDistributor.sendToServer(new ProfileRequest(hyde.getUUID(), 0, ""));
     }
 
     @SubscribeEvent
     static void tickPress(RenderFrameEvent.Pre event) {
-        if (departing != null && departing.motion.finished(Util.getMillis())) departing = null;
+        if (departing != null && departing.motion.finished()) departing = null;
         if (pending == null) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen != null || !pending.valid(mc)
                 || GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), pending.button) != GLFW.GLFW_PRESS) {
             pending = null;
-        } else if (Util.getMillis() - pending.start >= CompassMotion.HOLD_MS) {
+        } else if (Util.getMillis() - pending.start >= OrderBoardMotion.HOLD_MS) {
             Press held = pending;
             pending = null;
-            departing = null;
-            mc.setScreen(new HydeOrderWheel(held));
+            open(mc, held);
         }
     }
 
@@ -128,14 +141,32 @@ public final class HydeOrderWheel extends Screen {
     @SubscribeEvent
     static void packKey(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen != null || mc.player == null || !(mc.player.getVehicle() instanceof HydeEntity hyde)
-                || !hyde.mayRide(mc.player) || !Screen.hasShiftDown()
-                || HydePackPayload.received.stream().noneMatch(entry -> entry.distance() <= HydePack.RANGE)) return;
-        boolean pressed = false;
-        while (mc.options.keyInventory.consumeClick()) pressed = true;
+        if (mc.screen != null || mc.player == null || !(mc.player.getVehicle() instanceof CreatureMount hyde)
+                || hyde.getFirstPassenger() != mc.player || !hyde.mayRide(mc.player)) return;
+        // Either way in: the orders key by itself, or Shift and the inventory key.
+        boolean own = false, pressed = false;
+        while (HydeControls.ORDERS.consumeClick()) own = pressed = true;
+        // In the saddle the orders key is only that: on the key that drops what is held, nothing is dropped.
+        if (HydeControls.ORDERS.same(mc.options.keyDrop)) while (mc.options.keyDrop.consumeClick()) { }
+        boolean heard = HydePackPayload.received.stream().anyMatch(entry -> entry.distance() <= HydePack.RANGE);
+        if (heard && Screen.hasShiftDown()) while (mc.options.keyInventory.consumeClick()) pressed = true;
         if (!pressed) return;
+        if (!heard) {
+            // The key did work: there is simply nobody to order.
+            if (own) mc.player.displayClientMessage(Component.translatable("message.merlins_inferno.mount.no_pack"), true);
+            return;
+        }
+        open(mc, new Press(hyde, -1, Util.getMillis(), true));
+    }
+
+    private static void open(Minecraft mc, Press press) {
         departing = null;
-        mc.setScreen(new HydeOrderWheel(new Press(hyde, -1, Util.getMillis(), true)));
+        mc.setScreen(new HydeOrderWheel(press));
+        sound(SoundEvents.BOOK_PAGE_TURN, 1.1F, .8F);
+    }
+
+    private static void sound(SoundEvent sound, float pitch, float volume) {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
     }
 
     @Override public boolean mouseClicked(double x, double y, int button) {
@@ -146,13 +177,13 @@ public final class HydeOrderWheel extends Screen {
         }
         if (!press.pack) return super.mouseClicked(x, y, button);
         int i = selection(x, y);
-        if (i >= 0) press.send(minecraft, SECTORS[i].ordinal());
+        if (i >= 0) give(i);
         onClose();
         return true;
     }
 
     @Override public boolean keyPressed(int key, int scan, int modifiers) {
-        if (press.pack && minecraft.options.keyInventory.matches(key, scan)) {
+        if (press.pack && (minecraft.options.keyInventory.matches(key, scan) || HydeControls.ORDERS.matches(key, scan))) {
             onClose();
             return true;
         }
@@ -165,24 +196,31 @@ public final class HydeOrderWheel extends Screen {
         if (!press.valid(minecraft)) onClose();
     }
 
-    private float scale() { return Math.min(1F, Math.min(width, height) / 224F); }
-
-    private int selection(double x, double y) {
-        return MountHudLayout.orderSector(x - width / 2, y - height / 2, scale());
+    /** The seal comes down on the order as it is given. */
+    private void give(int i) {
+        if (!press.valid(minecraft)) return;
+        press.send(minecraft, SECTORS[i].ordinal());
+        given = i;
+        sound(SoundEvents.BOOK_PUT, 1.15F, .9F);
     }
+
+    private float scale() { return Math.min(1F, Math.min(width / 344F, height / 220F)); }
+
+    private int selection(double x, double y) { return MountHudLayout.order((x - width / 2) / scale()); }
 
     @Override public boolean mouseReleased(double x, double y, int button) {
         if (press.pack || button != press.button) return false;
         int i = selection(x, y);
-        if (i >= 0 && SECTORS[i].available(press.target.friendship())) press.send(minecraft, SECTORS[i].ordinal());
+        if (i >= 0 && SECTORS[i].available(press.target.friendship())) give(i);
         onClose();
         return true;
     }
 
     @Override public void onClose() {
         if (press.valid(minecraft)) {
-            motion.close(Util.getMillis());
+            motion.close();
             departing = this;
+            if (given < 0) sound(SoundEvents.BOOK_PAGE_TURN, .9F, .5F);
         }
         super.onClose();
     }
@@ -199,13 +237,6 @@ public final class HydeOrderWheel extends Screen {
         departing.draw(event.getGuiGraphics(), -1, Util.getMillis());
     }
 
-    private static void pointer(GuiGraphics g, ResourceLocation image, float sector, int height) {
-        g.pose().pushPose();
-        g.pose().mulPose(Axis.ZP.rotationDegrees(90 * sector));
-        g.blit(image, -112, -112, 0, 0, 224, height, 224, height);
-        g.pose().popPose();
-    }
-
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         draw(g, selection(mouseX, mouseY), Util.getMillis());
     }
@@ -214,80 +245,104 @@ public final class HydeOrderWheel extends Screen {
         // Each packmate answers by its own trust, and they may not agree on one current order.
         Friendship stage = press.pack ? Friendship.BONDED : press.target.friendship();
         Order active = press.pack ? null : press.target.activeOrder();
-        int hover = selected >= 0 && SECTORS[selected].available(stage) ? selected : -1;
-        motion.update(now, hover, hover < 0 ? 0 : accent(SECTORS[hover]));
-        float ring = motion.expansion();
-        float opacity = motion.labels();
+        int current = given;
+        for (int i = 0; i < SECTORS.length && given < 0; i++) if (SECTORS[i] == active) current = i;
+        boolean locked = selected >= 0 && !SECTORS[selected].available(stage);
+        motion.update(now, PaperMotion.weight(), selected, locked, current);
+        if (selected != over && !motion.closing()) {
+            over = selected;
+            // Each a little apart in pitch, as so many sheets of paper.
+            if (selected >= 0) sound(SoundEvents.BOOK_PAGE_TURN, locked ? 1.2F : 1.55F + .07F * selected, locked ? .25F : .4F);
+        }
+
         var pose = g.pose();
         pose.pushPose();
         pose.translate(width / 2, height / 2, 0);
         pose.scale(scale(), scale(), 1);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+        // The raised one last, over its neighbours.
+        for (int i = 0; i < SECTORS.length; i++) if (i != selected) banner(g, i, i == current, !SECTORS[i].available(stage));
+        if (selected >= 0) banner(g, selected, selected == current, locked);
+
+        float in = motion.page(), page = in * in * (3 - 2 * in), below = 14 * (1 - PaperMotion.out(in));
         pose.pushPose();
-        float radius = .27F + .73F * ring;
-        pose.scale(radius, radius, 1);
-        RenderSystem.setShaderColor(1, 1, 1, ring);
-        g.blit(WHEEL, -112, -112, 0, 0, 224, 224, 224, 224);
-        if (motion.hover() > 0 && opacity > 0) {
-            int color = motion.tint();
-            RenderSystem.setShaderColor((color >> 16 & 255) / 255F, (color >> 8 & 255) / 255F,
-                    (color & 255) / 255F, motion.hover() * opacity);
-            pointer(g, HIGHLIGHT, motion.turns(), 112);
+        pose.translate(0, below, 0);
+        var back = PaperPiece.ORDERS_BACK;
+        if (back.present()) MountHud.shadow(g, back.texture, -38, -50, back.width, back.height, .27F * page);
+        back.draw(g, -40, -52, 0, page);
+        PaperPiece.ORDERS.draw(g, -39, -54, 0, page);
+        RenderSystem.enableBlend();
+        if (!press.pack) {
+            Component inspect = MountHud.styled("LMB · Inspect", MountHud.ITALIC);
+            MountHud.write(g, font, inspect, -font.width(inspect) * 8.5F / 32, 45, 8.5F, Math.round(255 * page), PaperArt.MUTED & 0xffffff);
         }
         pose.popPose();
-        RenderSystem.setShaderColor(1, 1, 1, motion.portrait());
-        g.blit(face, -27, -27, 54, 54, 0, 0, 64, 64, 64, 64);
-        RenderSystem.setShaderColor(1, 1, 1, opacity);
-        for (int i = 0; i < SECTORS.length; i++) {
-            if (SECTORS[i] != active) continue;
-            g.pose().pushPose();
-            g.pose().mulPose(Axis.ZP.rotationDegrees(90 * i));
-            for (int y = -4; y <= 4; y++) {
-                int w = 4 - Math.abs(y);
-                g.fill(-w, y - 96, w + 1, y - 95, 0xff16161b);
-                if (w > 0) g.fill(1 - w, y - 96, w, y - 95, accent(active));
-            }
-            g.pose().popPose();
+        float drop = motion.beast();
+        if (drop > 0) {
+            pose.pushPose();
+            pose.translate(0, -60 * (1 - MountHud.fall(drop)), 0);
+            MountHud.beast(g, press.target, -27, -59, PaperMotion.unit(drop * 3));
+            pose.popPose();
         }
         for (int i = 0; i < SECTORS.length; i++) {
-            int color = commandColor(i, stage);
-            RenderSystem.setShaderColor((color >> 16 & 255) / 255F, (color >> 8 & 255) / 255F, (color & 255) / 255F, opacity);
-            // The banner has a narrower silhouette. Align the bottom of each sprite above its label.
-            int size = SECTORS[i] == Order.GUARD ? 22 : 20;
-            g.blit(ICONS, X[i] - size / 2, Y[i] + 3 - size, size, size,
-                    24 * i + 4, 3, 16, 16, 96, 24);
+            boolean closed = !SECTORS[i].available(stage);
+            float shown = motion.name(i), size = closed ? 14 : 19;
+            int alpha = Math.round(255 * shown);
+            if (alpha < 4) continue;
+            Component name = Component.translatable("gui.merlins_inferno.orders." + (closed ? "locked" : SECTORS[i].name().toLowerCase(Locale.ROOT)))
+                    .withStyle(s -> s.withFont(FONT));
+            pose.pushPose();
+            pose.translate(0, 82 + 5 * (1 - shown), 0);
+            pose.scale(size / 16, size / 16, 1);
+            g.drawString(font, name, -font.width(name) / 2, -7, FastColor.ARGB32.color(alpha, closed ? 0xffbeb8b0 : accent(SECTORS[i])), true);
+            pose.popPose();
         }
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
-        int alpha = Math.round(255 * opacity);
-        if (alpha < 4) {
-            pose.popPose();
-            return;
-        }
-        for (int i = 0; i < SECTORS.length; i++) {
-            Component text = Component.literal(LABELS[i]).withStyle(s -> s.withFont(FONT));
-            pose.pushPose();
-            pose.translate(X[i], Y[i] + 16, 0);
-            float zoom = Math.min(.81F, 48F / Math.max(1, font.width(text)));
-            pose.scale(zoom, zoom, 1);
-            g.drawString(font, text, -font.width(text) / 2, -7, FastColor.ARGB32.color(alpha, commandColor(i, stage)), true);
-            pose.popPose();
-        }
-        if (!press.pack) {
-            pose.pushPose();
-            pose.translate(0, 26, 0);
-            pose.scale(.54F, .54F, 1);
-            Component inspect = Component.literal("LMB · Inspect").withStyle(s -> s.withFont(FONT));
-            g.drawString(font, inspect, -font.width(inspect) / 2, -5, FastColor.ARGB32.color(alpha, 0xffdedede), true);
-            pose.popPose();
-        }
-        if (selected >= 0 && !SECTORS[selected].available(stage)) {
-            Component hint = Component.translatable("gui.merlins_inferno.orders.locked").withStyle(s -> s.withFont(FONT));
-            pose.scale(.55F, .55F, 1);
-            g.drawString(font, hint, 100 - font.width(hint) / 2, 42, FastColor.ARGB32.color(alpha, 0xffbdbdbd), true);
-        }
         pose.popPose();
+    }
+
+    /** One order's banner about its own middle, so it grows to all sides as it rises. */
+    private void banner(GuiGraphics g, int i, boolean current, boolean locked) {
+        float in = motion.dropped(i == 0 || i == 2), lift = motion.lift(i), heat = motion.heat(i), zoom = 1 + .12F * lift;
+        if (in <= 0) return;
+        // It drops into its place whole, as the creature's own does.
+        float shown = PaperMotion.unit(in * 2.5F), seen = shown * (locked && !current ? .55F : 1);
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(X[i] + BANNER_W / 2F, TOP + BANNER_H / 2F - 7 * lift - 30 * (1 - MountHud.fall(in)), 0);
+        pose.scale(zoom, zoom, 1);
+        pose.translate(-BANNER_W / 2F, -BANNER_H / 2F, 0);
+        pose.pushPose();
+        pose.translate(2 + 1.5F * lift, 3 + 3 * lift, 0);
+        RenderSystem.setShaderColor(0, 0, 0, .34F * (.6F + .4F * heat) * seen);
+        cloth(g, i, 0);
+        pose.popPose();
+        if (current) {
+            RenderSystem.setShaderColor(1, 1, 1, shown);
+            g.blit(TAG, 17, -8, 0, 0, 21, 14, 21, 14);
+        }
+        RenderSystem.setShaderColor(1, 1, 1, seen);
+        if (heat < 1) cloth(g, i, BANNER_H);
+        if (heat > 0) {
+            RenderSystem.setShaderColor(1, 1, 1, heat * seen);
+            cloth(g, i, 0);
+        }
+        int ink = FastColor.ARGB32.lerp(heat, 0xff000000 | UNLIT, 0xff000000 | LIT);
+        pose.pushPose();
+        pose.translate(11.5F, 22, 0);
+        RenderSystem.setShaderColor((ink >> 16 & 255) / 255F, (ink >> 8 & 255) / 255F, (ink & 255) / 255F, seen);
+        g.blit(ICONS, 0, 0, 32, 32, 24 * i + 4, 3, 16, 16, 96, 24);
+        pose.popPose();
+        RenderSystem.setShaderColor(1, 1, 1, shown);
+        if (current) g.blit(SEAL, 22, -6, 0, 0, 12, 13, 12, 13);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+        pose.popPose();
+    }
+
+    private static void cloth(GuiGraphics g, int i, int row) {
+        g.blit(BANNERS, 0, 0, BANNER_W * i, row, BANNER_W, BANNER_H, SHEET_W, SHEET_H);
     }
 
     static int accent(Order order) {
@@ -297,12 +352,5 @@ public final class HydeOrderWheel extends Screen {
             case STAY -> 0xfff2bc61;
             case WANDER -> 0xff87beeb;
         };
-    }
-
-    private int commandColor(int i, Friendship stage) {
-        if (!SECTORS[i].available(stage)) return 0xff888888;
-        float t = motion.emphasis(i);
-        int bright = FastColor.ARGB32.lerp(.18F, accent(SECTORS[i]), 0xffffffff);
-        return FastColor.ARGB32.lerp(t, 0xffcccccc, bright);
     }
 }

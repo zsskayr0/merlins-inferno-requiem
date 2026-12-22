@@ -1,6 +1,6 @@
 package dev.zsskayr.merlins_inferno.menu;
 
-import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.registry.ModMenuTypes;
 import dev.zsskayr.merlins_inferno.registry.ModItems;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -20,7 +20,7 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
     private static final int INVENTORY_START = 2;
     private static final int HOTBAR_START = INVENTORY_START + 27;
 
-    public final HydeEntity creature;
+    public final CreatureMount creature;
     private final DataSlot youth, armorYouth;
     private final DataSlot shared = DataSlot.standalone(), required = DataSlot.standalone();
     public String bondProgress() { return shared.get()+" / "+required.get()+" shared experiences"; }
@@ -31,17 +31,17 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
         this(id, inv, resolve(inv, buf));
     }
 
-    private static HydeEntity resolve(Inventory inv, RegistryFriendlyByteBuf buf) {
+    private static CreatureMount resolve(Inventory inv, RegistryFriendlyByteBuf buf) {
         var entity = inv.player.level().getEntity(buf.readVarInt());
         var uuid = buf.readUUID();
-        return entity instanceof HydeEntity h && uuid.equals(h.getUUID()) ? h : null;
+        return entity instanceof CreatureMount h && uuid.equals(h.getUUID()) ? h : null;
     }
 
     /**
      * Slot places are measured from the corner of the screen's right-hand sheet. Personality and traits are read from the
      * creature itself, which syncs them.
      */
-    public CreatureProfileMenu(int id, Inventory inv, HydeEntity h) {
+    public CreatureProfileMenu(int id, Inventory inv, CreatureMount h) {
         super(ModMenuTypes.PROFILE.get(), id);
         creature = h;
         // The client gets vanilla slot sync. The server works directly against BODY.
@@ -78,7 +78,7 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
         addSlot(new Slot(saddle, 0, 16, 38) {
             @Override public int getMaxStackSize() { return 1; }
             @Override public boolean mayPlace(ItemStack stack) {
-                return creature != null && youthSeconds() == 0 && stack.is(ModItems.HYDE_SADDLE.get());
+                return creature != null && youthSeconds() == 0 && creature.isSaddleItem(stack);
             }
         });
         for (int row=0; row<4; row++) for (int col=0; col<9; col++)
@@ -89,7 +89,7 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
         addDataSlot(shared);
         addDataSlot(required);
         if (h != null && !h.level().isClientSide) {
-            female.set(h.kin().sex(h.getUUID()) == dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeSocial.Sex.FEMALE ? 1 : 0);
+            female.set(h.female() ? 1 : 0);
             youth.set(h.youthSeconds());
             armorYouth.set(h.armorYouthSeconds());
         }
@@ -126,7 +126,8 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
         if (index < INVENTORY_START) {
             if (!moveItemStackTo(stack, INVENTORY_START, slots.size(), true)) return ItemStack.EMPTY;
         } else {
-            Slot equipment = getSlot(stack.is(ModItems.HYDE_SADDLE.get()) ? SADDLE_SLOT : ARMOR_SLOT);
+            // A second saddle goes to the other place, on a mount that has a use for one there.
+            Slot equipment = getSlot(creature.isSaddleItem(stack) && !getSlot(SADDLE_SLOT).hasItem() ? SADDLE_SLOT : ARMOR_SLOT);
             if (!equipment.hasItem() && equipment.mayPlace(stack)) {
                 equipment.setByPlayer(stack.split(1));
             } else if (!(index < HOTBAR_START ? moveItemStackTo(stack, HOTBAR_START, slots.size(), false)

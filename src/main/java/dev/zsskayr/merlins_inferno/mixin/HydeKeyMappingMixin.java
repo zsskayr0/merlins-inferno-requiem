@@ -17,6 +17,8 @@ public abstract class HydeKeyMappingMixin {
     private List<KeyMapping> merlins_inferno$mountedKeys(List<KeyMapping> matches, InputConstants.Key key, boolean releasing) {
         if (!releasing && matches.size() > 1) {
             for (KeyMapping binding : matches) {
+                // The bite shares the attack button: the rider still swings his own weapon while the Hyde bites.
+                if (binding == HydeControls.BITE) return matches;
                 if (binding.getKeyConflictContext() == HydeControls.Mounted.INSTANCE && binding.getKey().equals(key)) {
                     return matches.stream().filter(m -> m.getKeyConflictContext() == HydeControls.Mounted.INSTANCE).toList();
                 }

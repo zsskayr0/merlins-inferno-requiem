@@ -2,12 +2,13 @@ package dev.zsskayr.merlins_inferno.client;
 
 /** Window pixels, so both texture edges and font glyphs stay on the physical pixel grid. */
 record MountHudLayout(int left, int top, int pixels) {
-    static final int WIDTH = 242, HEIGHT = 142;
+    /** The page, its banner's point and a ribbon all the way out. */
+    static final int WIDTH = 324, HEIGHT = 97;
 
-    /** Clockwise from the top. The portrait at the center cancels selection. */
-    static int orderSector(double dx, double dy, float scale) {
-        if (Math.hypot(dx, dy) < 30 * scale) return -1;
-        return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+    /** The order whose banner lies that far to the side of the middle, however high; the creature's page cancels. */
+    static int order(double dx) {
+        if (Math.abs(dx) < 30) return -1;
+        return dx > 0 ? dx < 101.5 ? 0 : 1 : dx > -101.5 ? 2 : 3;
     }
 
     static MountHudLayout place(int width, int height, double gui, double scale, int dx, int dy, int hotbarInset) {

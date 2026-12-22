@@ -1,7 +1,7 @@
 package dev.zsskayr.merlins_inferno.network;
 
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
-import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.menu.CreatureProfileMenu;
 import io.netty.buffer.ByteBuf;
 import java.util.UUID;
@@ -22,7 +22,7 @@ public record ProfileRequest(UUID target, int session, String name) implements C
     @Override public Type<ProfileRequest> type() { return TYPE; }
 
     void handle(ServerPlayer owner) {
-        if (!(owner.serverLevel().getEntity(target) instanceof HydeEntity h)) return;
+        if (!(owner.serverLevel().getEntity(target) instanceof CreatureMount h)) return;
         if (session == 0 && h.canReceiveOrder(owner)) {
             h.openProfile(owner);
         } else if (owner.containerMenu instanceof CreatureProfileMenu menu && menu.containerId == session

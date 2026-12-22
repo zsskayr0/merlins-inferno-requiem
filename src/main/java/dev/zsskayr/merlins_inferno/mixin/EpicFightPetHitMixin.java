@@ -1,7 +1,7 @@
 package dev.zsskayr.merlins_inferno.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,6 +14,6 @@ public class EpicFightPetHitMixin {
     @ModifyReturnValue(method = "isTargetInvulnerable", at = @At("RETURN"))
     private boolean merlins_inferno$spareOwnHyde(boolean invulnerable, Entity target) {
         Entity self = ((LivingEntityPatch<?>)(Object)this).getOriginal();
-        return invulnerable || target instanceof HydeEntity hyde && self.getUUID().equals(hyde.getOwnerUUID());
+        return invulnerable || target instanceof CreatureMount hyde && self.getUUID().equals(hyde.getOwnerUUID());
     }
 }

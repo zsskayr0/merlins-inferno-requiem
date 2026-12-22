@@ -6,10 +6,10 @@ import dev.zsskayr.merlins_inferno.client.inspection.InspectionCamera;
 import dev.zsskayr.merlins_inferno.client.paper.Paper;
 import dev.zsskayr.merlins_inferno.client.paper.PaperMotion;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureStat;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Trait;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeAttack;
-import dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeEffort;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion.Jump;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeTuning;
@@ -151,7 +151,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
      * (1), which also sets how dark it is; {@code arc} draws it out sideways, in sheet widths. It is written with
      * {@code chapter}, or left bare when that is -1.
      */
-    private void leftSheet(GuiGraphics g, float k, float arc, int chapter, ProfileArt a, HydeEntity h, float slide) {
+    private void leftSheet(GuiGraphics g, float k, float arc, int chapter, ProfileArt a, CreatureMount h, float slide) {
         g.pose().pushPose();
         g.pose().translate(leftX + slide + Mth.lerp(k, 0, -3) * scale + arc * LEFT_W * .34F * scale,
                 leftY + Mth.lerp(k, 0, 3) * scale + Math.abs(arc) * 6 * scale, 0);
@@ -165,7 +165,10 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
             page = chapter;
             identity(a, h);
             if (page == 0) profile(a, h);
-            else if (page == 1) attributes(a, h);
+            else if (page == 1) {
+                if (h instanceof HydeEntity hyde) attributes(a, hyde);
+                else readings(a, h);
+            }
             else behavior(a, h);
             page = shown;
         }
@@ -175,7 +178,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     // ---- drawing
 
     @Override public void render(GuiGraphics g, int x, int y, float dt) {
-        HydeEntity h = menu.creature;
+        CreatureMount h = menu.creature;
         if (h == null || h.isRemoved()) return;
         long now = Util.getMillis();
         float weight = weight();
@@ -309,7 +312,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
 
     // ---- the head of every page, between the sheet's flourishes
 
-    private void identity(ProfileArt a, HydeEntity h) {
+    private void identity(ProfileArt a, CreatureMount h) {
         boolean female = menu.sex().equals("Female"), hover = over(a, NAME);
         String name = editing != null ? editing + "|" : h.hasCustomName() ? h.getCustomName().getString()
                 : h.getType().getDescription().getString();
@@ -324,8 +327,8 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         a.text(name, left + 13, 14 + Math.round(9 * (1 - wide / (float) Math.max(1, natural))), 17, editing == null ? INK : RED, false, room);
         a.icon(Mark.EDIT, left + 19 + wide, 20, 9, hover ? INK : MUTED);
         if (hover) tip = editing == null ? name.equals(full) ? "Rename" : full : "Enter to save \u00b7 Esc to cancel";
-        a.centered(title(h.phenotype()) + " " + h.getType().getDescription().getString() + " \u00b7 "
-                + Component.translatable(h.ageStage().translationKey()).getString(), center, 30, 11, MUTED, true, 110);
+        a.centered((h instanceof HydeEntity hyde ? title(hyde.phenotype()) : h.coatName().getString()) + " " + h.getType().getDescription().getString() + " \u00b7 "
+                + Component.translatable(h.ageStageKey()).getString(), center, 30, 11, MUTED, true, 110);
         a.rule(IN, 43, OUT - IN, 0xff8f7a64);
         if (over(a, AGE)) {
             int days = (int) Math.floor(h.ageDays()), grown = (int) Math.floor(h.growthProgress() * 100);
@@ -338,7 +341,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     /** Where the writing starts, right of the marks. */
     private static final int TEXT = 33;
 
-    private void profile(ProfileArt a, HydeEntity h) {
+    private void profile(ProfileArt a, CreatureMount h) {
         String personality = h.personality().translationKey();
         String manner = Component.translatable(personality + ".desc").getString().replace('\n', ' ');
         // The page at its tightest, from the first line down. What the sheet has left over is let in as air: first where
@@ -346,7 +349,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         int held = 124 + 10 * a.count(manner, OUT - TEXT) - 5;
         for (Trait t : h.individuality().traits()) {
             held += 19;
-            for (Component stat : traitStats(t)) held += 10 * a.count(stat.getString(), OUT - TEXT);
+            for (Component stat : traitStats(h, t)) held += 10 * a.count(stat.getString(), OUT - TEXT);
         }
         float spare = LEFT_H - 18 - 48 - held, air = Mth.clamp(spare / 21, 0, 1), ease = Mth.clamp((spare - 21) / 12, 0, 1);
         int y = 48 + Math.round(3 * ease), step = 25 + Math.round(4 * air);
@@ -386,7 +389,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         a.g.pose().popPose();
     }
 
-    private void bond(ProfileArt a, HydeEntity h, int top) {
+    private void bond(ProfileArt a, CreatureMount h, int top) {
         a.text(title(h.friendship()), TEXT, top, 13, RED, false, 50);
         for (int i = 0; i < 5; i++) {
             boolean lit = i <= h.friendship().ordinal();
@@ -402,22 +405,22 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     }
 
     /** Each trait with its mark and what it changes written under its name. */
-    private void traits(ProfileArt a, HydeEntity h, int y, int gap) {
+    private void traits(ProfileArt a, CreatureMount h, int y, int gap) {
         for (Trait t : h.individuality().traits()) {
             a.trait(t.id(), 21, y + 9, 16);
             a.text(Component.translatable(t.translationKey()).getString(), TEXT, y, 14, t.negative() ? MUTED : INK, false, OUT - TEXT);
             y += 14;
-            for (Component stat : traitStats(t))
+            for (Component stat : traitStats(h, t))
                 y += 10 * a.lines(stat.getString(), TEXT, y, OUT - TEXT, stat.getStyle().getColor().getValue() | 0xff000000);
             y += gap;
         }
     }
 
-    private static List<Component> traitStats(Trait t){
+    private static List<Component> traitStats(CreatureMount h, Trait t){
         var lines=new ArrayList<Component>();
         t.effects().forEach((stat,amount)->{
             String value=stat.flat?signed(amount):signed(amount*100)+"%";
-            lines.add(Component.literal(value+" ").append(Component.translatable("stat.merlins_inferno."+stat.id()))
+            lines.add(Component.literal(value+" ").append(Component.translatable(h.statKey(stat)))
                     .withStyle(st->st.withColor((stat.favourable(amount)?GREEN:RED)&0xffffff)));
         });
         return lines;
@@ -471,18 +474,48 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
                 reading("Charge",CreatureStat.CHARGE_COST,t,HydeTuning.BASE_CHARGE_COST/10d,t.chargeCost()/10d,
                         n->number(n)+" + "+number(n/(HydeTuning.BASE_CHARGE_COST/10d)*burn)+"/s")};
         a.text("Condition", IN, 51, 13, RED, false, 150);
+        grown(a, h);
         for (int i = 0; i < left.length; i++) stat(a, 65 + i * 11, h, left[i]);
         a.text("Movement", IN, 173, 13, RED, false, 150);
         for (int i = 0; i < right.length; i++) stat(a, 187 + i * 11, h, right[i]);
         a.centered("On ordinary ground, without roads.", LEFT_W / 2, 294, 9, MUTED, true, 120);
     }
 
+    /** How old it is and how long, in plain figures, at the head of the page. */
+    private static void grown(ProfileArt a, CreatureMount h) {
+        int days = (int) Math.floor(h.ageDays());
+        a.right(days + (days == 1 ? " day" : " days") + String.format(java.util.Locale.ROOT, " \u00b7 %.1f blocks long", h.bodyLength()),
+                OUT, 54, 10, MUTED, true, 100);
+    }
+
+    /** The same page for a species that states its own readings (CreatureMount#readings). */
+    private void readings(ProfileArt a, CreatureMount h) {
+        a.text("Condition", IN, 51, 13, RED, false, 150);
+        grown(a, h);
+        int y = 65;
+        for (var r : h.readings(false)) {
+            stat(a, y, h, reading(r, h));
+            y += 11;
+        }
+        a.text("Movement", IN, 173, 13, RED, false, 150);
+        y = 187;
+        for (var r : h.readings(true)) {
+            stat(a, y, h, reading(r, h));
+            y += 11;
+        }
+    }
+
+    private static Reading reading(dev.zsskayr.merlins_inferno.entity.creature.ProfileReading r, CreatureMount h) {
+        return new Reading(r.label(), r.stat(), r.base(), r.stat() == null ? r.base() : h.traitSheet().apply(r.stat(), r.base()),
+                r.total(), n -> String.format(java.util.Locale.ROOT, r.pattern(), number(n)));
+    }
+
     /** Base, each trait, anything else, and the result: the order they are applied in. */
-    private static List<Component> breakdown(HydeEntity h, Reading r) {
+    private static List<Component> breakdown(CreatureMount h, Reading r) {
         var parts = new ArrayList<Component>();
         parts.add(Component.literal(r.label));
         parts.add(source("Base", r.format.apply(r.base)));
-        if (r.stat != null) for (var c : h.tuning().sheet().contributions(r.stat))
+        if (r.stat != null) for (var c : h.traitSheet().contributions(r.stat))
             parts.add(source(Component.translatable(c.trait().translationKey()).getString(),
                     r.stat.flat ? signed(c.amount()) : signed(c.amount() * 100) + "%"));
         double other = r.total - r.traited;
@@ -498,7 +531,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     private static String number(double n) { return String.format(java.util.Locale.ROOT,"%.1f",n).replaceFirst("[.]0$",""); }
 
     /** Green where the traits help, red where they hinder. Hovered, a reading lists where it comes from. */
-    private void stat(ProfileArt a, int y, HydeEntity h, Reading r) {
+    private void stat(ProfileArt a, int y, CreatureMount h, Reading r) {
         boolean hover = a.over(IN, y, OUT - IN, 11);
         if (hover) {
             a.g.fill(IN - 3, y, OUT + 3, y + 11, a.tint(0x22a32a25));
@@ -511,7 +544,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         if (previous != null && !previous.equals(value)) flashes.put(r.label, now);
         float t = MountMotion.unit((now - flashes.getOrDefault(r.label, now - 500)) / 450F);
         int rest = INK;
-        if (r.stat != null && h.tuning().sheet().modifies(r.stat)) rest = r.stat.favourable(r.traited - r.base) ? GREEN : RED;
+        if (r.stat != null && h.traitSheet().modifies(r.stat)) rest = r.stat.favourable(r.traited - r.base) ? GREEN : RED;
         a.right(value, OUT, y, 10.5F, FastColor.ARGB32.lerp((1 - t) * weight(), rest, 0xffd0443c), false, 66);
     }
 
@@ -520,7 +553,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     private static final String[] ORDERS = {"Travel alongside your companion.", "Follow and assist attacks from Loyal onward.",
             "Remain here and defend at close range.", "Roam around the current location."};
 
-    private void behavior(ProfileArt a, HydeEntity h) {
+    private void behavior(ProfileArt a, CreatureMount h) {
         for (int i = 0; i < 4; i++) {
             var order = HydeOrderWheel.SECTORS[i];
             int y = orderY(i);
@@ -564,12 +597,13 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
             }
             boolean flash = weight > 0 && now - equipTime[slot.index] < 200;
             a.panel(x - 4, y - 4, 24, 24, flash || worn ? RED : hover ? INK : MUTED, flash ? 0xffe3a79b : 0xffdccba8);
-            if (!worn) a.icon(saddle ? Mark.SADDLE : Mark.ARMOR, x + 8, y + 8, 16, hover ? INK : MUTED);
+            if (!worn) a.icon(saddle || !(menu.creature instanceof HydeEntity) ? Mark.SADDLE : Mark.ARMOR, x + 8, y + 8, 16, hover ? INK : MUTED);
             int youth = saddle ? menu.youthSeconds() : menu.armorYouthSeconds();
-            a.text(saddle ? "Saddle" : "Armor", x + 28, y - 3, 13, INK, false, 114);
+            boolean hyde = menu.creature instanceof HydeEntity;
+            a.text(saddle ? "Saddle" : hyde ? "Armor" : "Second seat or pack", x + 28, y - 3, 13, INK, false, 114);
             a.note(worn ? slot.getItem().getHoverName().getString() : youth > 0 ? saddle ? "From Teen" : "From Young Adult" : "None",
                     x + 28, y + 10, 114);
-            if (!worn && hover) tip = youth > 0 ? saddle ? "From Teen" : "From Young Adult" : saddle ? "Hyde saddle" : "Hyde armor";
+            if (!worn && hover) tip = youth > 0 ? saddle ? "From Teen" : "From Young Adult" : saddle ? "Monster Saddle" : hyde ? "Hyde armor" : "Monster Saddle or Chest";
         }
         a.rule(10, 93, RIGHT_W - 20, 0xff8f7a64);
         a.text("Inventory", 9, 95, 13, INK, false, 100);
@@ -605,7 +639,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
 
     /** Its owner holds something it eats over the creature itself. */
     private boolean offering(double x, double y) {
-        return HydeDiet.hunger(menu.getCarried()) > 0 && menu.creature.isOwnedBy(minecraft.player) && !onSheet(x, y)
+        return menu.creature.foodValue(menu.getCarried()) > 0 && menu.creature.isOwnedBy(minecraft.player) && !onSheet(x, y)
                 && InspectionCamera.over(2 * x / width - 1, 1 - 2 * y / height);
     }
 
