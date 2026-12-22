@@ -204,10 +204,16 @@ public final class ModEntityTypes {
                     .fireImmune()
                     .clientTrackingRange(10)
                     .build(Merlins_inferno.MODID + ":gevriel"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.celestial.LightBoltEntity>> LIGHT_BOLT = ENTITY_TYPES.register("light_bolt",
+            () -> EntityType.Builder.<dev.zsskayr.merlins_inferno.entity.celestial.LightBoltEntity>of(dev.zsskayr.merlins_inferno.entity.celestial.LightBoltEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(1)
+                    .build(Merlins_inferno.MODID + ":light_bolt"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.celestial.MikhaelEntity>> MIKHAEL = ENTITY_TYPES.register("mikhael",
             () -> EntityType.Builder.of(dev.zsskayr.merlins_inferno.entity.celestial.MikhaelEntity::new, MobCategory.MONSTER)
-                    .sized(0.72F, 2.34F)
-                    .eyeHeight(2.1F)
+                    .sized(dev.zsskayr.merlins_inferno.entity.celestial.mikhael.MikhaelTuning.WIDTH,
+                            dev.zsskayr.merlins_inferno.entity.celestial.mikhael.MikhaelTuning.HEIGHT)
+                    .eyeHeight(dev.zsskayr.merlins_inferno.entity.celestial.mikhael.MikhaelTuning.EYE_HEIGHT)
                     .fireImmune()
                     .clientTrackingRange(10)
                     .build(Merlins_inferno.MODID + ":mikhael"));

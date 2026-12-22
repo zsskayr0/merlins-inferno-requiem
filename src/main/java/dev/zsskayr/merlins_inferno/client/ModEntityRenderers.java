@@ -67,7 +67,8 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntityTypes.EXCALIBUR_AWAKENING.get(), ExcaliburAwakeningRenderer::new);
         // Placeholders until the Celestials' own models exist (one renderer each, so each can be swapped alone).
         event.registerEntityRenderer(ModEntityTypes.GEVRIEL.get(), context -> new CelestialPlaceholderRenderer<>(context, 1.0F));
-        event.registerEntityRenderer(ModEntityTypes.MIKHAEL.get(), context -> new CelestialPlaceholderRenderer<>(context, 1.2F));
+        event.registerEntityRenderer(ModEntityTypes.MIKHAEL.get(), dev.zsskayr.merlins_inferno.client.mikhael.MikhaelRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.LIGHT_BOLT.get(), dev.zsskayr.merlins_inferno.client.mikhael.LightBoltRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.DRYING_RACK.get(), DryingRackRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.TOMB.get(), FuneraryRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.SARCOPHAGUS.get(), FuneraryRenderer::new);
