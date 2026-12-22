@@ -1,25 +1,45 @@
 {
-  "type": "merlins_inferno:haunted_tree",
+  "type": "merlins_inferno:structure_paste",
   "config": {
-    "log": {
-      "Name": "merlins_inferno:haunted_log",
-      "Properties": {
-        "axis": "y"
-      }
-    },
-    "leaves": {
-      "Name": "merlins_inferno:haunted_leaves",
-      "Properties": {
-        "distance": "1",
-        "persistent": "true",
-        "waterlogged": "false"
-      }
-    },
-    "min_height": 16,
-    "max_height": 28,
-    "decor": {
-      "Name": "merlins_inferno:oblivion_shroomlight"
-    },
-    "decor_chance": 0.02
+    "structures": [
+      "merlins_inferno:haunted_tree/oak_12",
+      "merlins_inferno:haunted_tree/oak_12_r1",
+      "merlins_inferno:haunted_tree/oak_12_r2",
+      "merlins_inferno:haunted_tree/oak_12_r3",
+      "merlins_inferno:haunted_tree/oak_10",
+      "merlins_inferno:haunted_tree/oak_10_r1",
+      "merlins_inferno:haunted_tree/oak_10_r2",
+      "merlins_inferno:haunted_tree/oak_10_r3",
+      "merlins_inferno:haunted_tree/oak_11",
+      "merlins_inferno:haunted_tree/oak_11_r1",
+      "merlins_inferno:haunted_tree/oak_11_r2",
+      "merlins_inferno:haunted_tree/oak_11_r3",
+      "merlins_inferno:haunted_tree/oak_13",
+      "merlins_inferno:haunted_tree/oak_13_r1",
+      "merlins_inferno:haunted_tree/oak_13_r2",
+      "merlins_inferno:haunted_tree/oak_13_r3",
+      "merlins_inferno:haunted_tree/big_dark_oak_1",
+      "merlins_inferno:haunted_tree/big_dark_oak_1_r1",
+      "merlins_inferno:haunted_tree/big_dark_oak_1_r2",
+      "merlins_inferno:haunted_tree/big_dark_oak_1_r3",
+      "merlins_inferno:haunted_tree/big_dark_oak_2",
+      "merlins_inferno:haunted_tree/big_dark_oak_2_r1",
+      "merlins_inferno:haunted_tree/big_dark_oak_2_r2",
+      "merlins_inferno:haunted_tree/big_dark_oak_2_r3",
+      "merlins_inferno:haunted_tree/dark_oak_7",
+      "merlins_inferno:haunted_tree/dark_oak_7_r1",
+      "merlins_inferno:haunted_tree/dark_oak_7_r2",
+      "merlins_inferno:haunted_tree/dark_oak_7_r3",
+      "merlins_inferno:haunted_tree/dark_oak_8",
+      "merlins_inferno:haunted_tree/dark_oak_8_r1",
+      "merlins_inferno:haunted_tree/dark_oak_8_r2",
+      "merlins_inferno:haunted_tree/dark_oak_8_r3",
+      "merlins_inferno:haunted_tree/dark_oak_9",
+      "merlins_inferno:haunted_tree/dark_oak_9_r1",
+      "merlins_inferno:haunted_tree/dark_oak_9_r2",
+      "merlins_inferno:haunted_tree/dark_oak_9_r3"
+    ],
+    "max_unevenness": 6,
+    "clearance": 1
   }
 }

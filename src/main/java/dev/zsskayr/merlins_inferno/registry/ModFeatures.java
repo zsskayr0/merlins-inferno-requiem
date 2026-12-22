@@ -73,11 +73,6 @@ public final class ModFeatures {
             FEATURES.register("giant_chain", () -> new dev.zsskayr.merlins_inferno.worldgen.feature.GiantChainFeature(
                     dev.zsskayr.merlins_inferno.worldgen.feature.GiantChainFeature.Config.CODEC));
 
-    // The Haunted Forest's twisting, weeping trees.
-    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.HauntedTreeFeature> HAUNTED_TREE =
-            FEATURES.register("haunted_tree", () -> new dev.zsskayr.merlins_inferno.worldgen.feature.HauntedTreeFeature(
-                    dev.zsskayr.merlins_inferno.worldgen.feature.HauntedTreeFeature.Config.CODEC));
-
     private ModFeatures() {
     }
 
