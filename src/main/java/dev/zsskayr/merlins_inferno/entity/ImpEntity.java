@@ -175,7 +175,17 @@ public class ImpEntity extends Monster implements GeoEntity {
         if (spawnType == MobSpawnType.SPAWNER) {
             return true;
         }
-        return level.getBlockState(pos).isAir() && isNearSurface(level, pos) && !isOverLava(level, pos);
+        return level.getBlockState(pos).isAir() && isNearSurface(level, pos) && !isOverLava(level, pos) && !crowdsTheDeep(level, pos);
+    }
+
+    /** In the Scalding Deep the only air is the halls under the Soul Lava, and nothing else spawns there: a few imps, not a swarm. */
+    private static final int DEEP_IMPS = 2, DEEP_REACH = 48;
+    private static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> SCALDING_DEEP = net.minecraft.resources.ResourceKey.create(
+            net.minecraft.core.registries.Registries.BIOME, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("merlins_inferno", "scalding_deep"));
+
+    private static boolean crowdsTheDeep(ServerLevelAccessor level, BlockPos pos) {
+        return level.getBiome(pos).is(SCALDING_DEEP)
+                && level.getEntitiesOfClass(ImpEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(DEEP_REACH)).size() >= DEEP_IMPS;
     }
 
     /**
