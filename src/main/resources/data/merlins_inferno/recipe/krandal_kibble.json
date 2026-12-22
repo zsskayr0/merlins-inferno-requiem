@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MFM",
+    "DBD",
+    "MFM"
+  ],
+  "key": {
+    "M": [
+      {
+        "item": "minecraft:cod"
+      },
+      {
+        "item": "minecraft:salmon"
+      }
+    ],
+    "F": {
+      "item": "merlins_inferno:devil_flesh"
+    },
+    "D": {
+      "item": "merlins_inferno:demon_blood"
+    },
+    "B": {
+      "item": "minecraft:bone_block"
+    }
+  },
+  "result": {
+    "id": "merlins_inferno:krandal_kibble",
+    "count": 1
+  }
+}

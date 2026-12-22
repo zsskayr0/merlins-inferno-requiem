@@ -95,6 +95,11 @@ public final class MountHud {
     }
 
     @SubscribeEvent
+        register(ModEntityTypes.KRANDAL.get(), dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity.class,
+                "krandal", krandal -> krandal.variant().id());
+        registerCharge(ModEntityTypes.KRANDAL.get(), "krandal", "roll");
+        InspectionRig.register(ModEntityTypes.KRANDAL.get(), dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity.class,
+                krandal -> new InspectionRig(5.8, 8.8, 1.5, 2.4, 4.6, 1.3));
     static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         shown = new WeakReference<>(null);
         motion = new MountMotion();

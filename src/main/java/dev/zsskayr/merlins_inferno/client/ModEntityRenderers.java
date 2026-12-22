@@ -57,6 +57,7 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntityTypes.TEMPLAR.get(), TemplarRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.CINDER.get(), CinderRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.HYDE.get(), HydeRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.KRANDAL.get(), KrandalRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SACRED_PRIEST.get(), SacredPriestRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.ANDRAS.get(), AndrasRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.OSTARA.get(), OstaraRenderer::new);
@@ -100,6 +101,15 @@ public final class ModEntityRenderers {
                 return this.renderer;
             }
         }, ModItems.PANDORA_BOX.get());
+        event.registerItem(new IClientItemExtensions() {
+            private KrandalShieldRenderer renderer;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (this.renderer == null) this.renderer = new KrandalShieldRenderer();
+                return this.renderer;
+            }
+        }, ModItems.KRANDAL_SCUTE_SHIELD.get());
         event.registerItem(ZaeldrisPose.INSTANCE, ModItems.ZAELDRIS.get());
         event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
             @Override public net.minecraft.resources.ResourceLocation getStillTexture() {
@@ -165,6 +175,7 @@ public final class ModEntityRenderers {
         // before Epic Fight builds its patched renderers (its AddLayers listener runs after client setup)
         if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
             dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightWingsCompat.register();
+            dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightCloakCompat.register();
             dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightHaloCompat.register();
         }
         event.enqueueWork(() -> {
@@ -177,6 +188,8 @@ public final class ModEntityRenderers {
                 ItemProperties.register(bow.get(), ResourceLocation.withDefaultNamespace("pulling"), (stack, level, entity, seed) ->
                         entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
             }
+            ItemProperties.register(ModItems.KRANDAL_SCUTE_SHIELD.get(), ResourceLocation.withDefaultNamespace("blocking"),
+                    (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1F : 0F);
             ItemProperties.register(ModItems.CHAMPION_SEEKER.get(), ResourceLocation.withDefaultNamespace("angle"),
                     (stack, level, entity, seed) -> {
                         if (!(entity instanceof LivingEntity holder)) {

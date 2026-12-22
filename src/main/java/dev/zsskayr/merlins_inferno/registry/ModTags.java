@@ -81,6 +81,10 @@ public final class ModTags {
         public static final TagKey<EntityType<?>> RIGID_MOBS = TagKey.create(Registries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "rigid_mobs"));
 
+        /** What a hungry Krandal takes, in the lava or on its banks. */
+        public static final TagKey<EntityType<?>> KRANDAL_PREY = TagKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "krandal_prey"));
+
         /** The meat animals a wild Hyde hunts. */
         public static final TagKey<EntityType<?>> HYDE_PREY = TagKey.create(Registries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_prey"));
@@ -97,6 +101,10 @@ public final class ModTags {
          */
         public static final TagKey<EntityType<?>> DEMON = TagKey.create(Registries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "demon"));
+
+        /** The Celestial bosses (Gevriel, Mikhael): prey of the Infernal route's mobs. */
+        public static final TagKey<EntityType<?>> CELESTIALS = TagKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "celestials"));
 
         /**
          * Mobs allowed to spread Sanctified by melee when they carry it (see

@@ -1,0 +1,80 @@
+{
+  "category": "elites",
+  "circle": 2,
+  "order": 3,
+  "route": "infernal",
+  "icon": "merlins_inferno:krandal_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:krandal"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "armour",
+        "danger"
+      ],
+      "danger": 5,
+      "notes": {
+        "damage": "nature.bite"
+      }
+    },
+    {
+      "type": "rubric",
+      "key": "habitat"
+    },
+    {
+      "type": "rubric",
+      "title": "taming_title",
+      "key": "taming"
+    },
+    {
+      "type": "heading",
+      "key": "mount"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:krandal_kibble",
+        "merlins_inferno:monster_saddle",
+        "minecraft:chest",
+        "merlins_inferno:soul_vessel"
+      ]
+    },
+    {
+      "type": "rubric",
+      "key": "growth"
+    },
+    {
+      "type": "rubric",
+      "title": "riding_title",
+      "key": "riding"
+    },
+    {
+      "type": "rubric",
+      "title": "bond_title",
+      "key": "bond"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:krandal_scute",
+        "merlins_inferno:devil_flesh",
+        "merlins_inferno:monster_leather",
+        "merlins_inferno:demon_blood",
+        "merlins_inferno:infernal_essence",
+        "merlins_inferno:daedric_essence"
+      ]
+    }
+  ]
+}

@@ -56,6 +56,7 @@ public class Merlins_inferno {
         dev.zsskayr.merlins_inferno.attachment.ProgressionHelper.init();
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet::register);
+        modEventBus.addListener(dev.zsskayr.merlins_inferno.entity.krandal.KrandalDiet::register);
         modEventBus.addListener(ModDataGenerators::gatherData);
         modEventBus.addListener(dev.zsskayr.merlins_inferno.compat.framedblocks.FramedBlocksCompat::enqueue);
         if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
@@ -121,6 +122,8 @@ public class Merlins_inferno {
         NeoForge.EVENT_BUS.register(new DebtCollectorHandler());
         NeoForge.EVENT_BUS.register(new VigilsSorrowHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.EbonyArmorHandler());
+        NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.KrandalShieldHandler());
+        NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.HydeCloakHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.SkyboundHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.RouteHome());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.LuminiteCombatHandler());
@@ -148,6 +151,7 @@ public class Merlins_inferno {
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.MonsterLeatherDropHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.OstaraSpawnHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.CinderSpawnHandler());
+        NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.KrandalSpawner());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.EdenweedHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.mark.prophet.ProphetHandler());
 

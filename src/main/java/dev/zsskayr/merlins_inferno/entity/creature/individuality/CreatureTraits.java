@@ -15,6 +15,8 @@ import java.util.Set;
  */
 public final class CreatureTraits {
     public static final String HYDE = "hyde";
+    /** The Krandal reads the same traits: the charge is its roll, the climb its dive, the jump its breach. */
+    public static final String KRANDAL = "krandal";
     /** Every creature has one or two. */
     public static final int MIN = 1, MAX = 2;
     private static final Map<String, Trait> BY_ID = new LinkedHashMap<>();
@@ -29,7 +31,7 @@ public final class CreatureTraits {
     public static final Trait RELENTLESS = positive("relentless", "charge", Map.of(CHARGE_COST, -.15));
     public static final Trait RESILIENT = positive("resilient", "toughness", Map.of(ARMOR_TOUGHNESS, 2D, HEALING, .10));
     /** Climbing and footing: a creature of the ground. */
-    public static final Trait SUREFOOTED = register(new Trait("surefooted", false, "verticality", Set.of(HYDE),
+    public static final Trait SUREFOOTED = register(new Trait("surefooted", false, "verticality", Set.of(HYDE, KRANDAL),
             Map.of(CLIMB_COST, -.15, GRIP, .25)));
     public static final Trait SECOND_WIND = positive("second_wind", "recovery", Map.of(STAMINA_RECOVERY, .20));
 

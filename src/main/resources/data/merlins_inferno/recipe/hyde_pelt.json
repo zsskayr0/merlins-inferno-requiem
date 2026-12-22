@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "merlins_inferno:hyde_fur"
+    },
+    "L": {
+      "item": "merlins_inferno:monster_leather"
+    }
+  },
+  "pattern": [
+    " F ",
+    "FLF",
+    " F "
+  ],
+  "result": {
+    "count": 1,
+    "id": "merlins_inferno:hyde_pelt"
+  }
+}

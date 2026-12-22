@@ -44,7 +44,7 @@ public final class HydeChaseCamera {
     /** The Hyde being ridden, the player in wing flight, or nothing to chase. */
     private static Entity candidate(Minecraft mc) {
         if (mc.player == null) return null;
-        if (mc.player.getVehicle() instanceof HydeEntity hyde) return hyde;
+        if (mc.player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.creature.CreatureMount mount) return mount;
         return flying(mc.player) ? mc.player : null;
     }
 
@@ -115,6 +115,13 @@ public final class HydeChaseCamera {
         return (detached ? 4F : 1.5F) * hyde.motion().bank(partial);
     }
 
+    /** A body fourteen blocks long needs the chase views further back to be seen whole. */
+    private static float reach() {
+        // And the faster it goes the further the view falls behind it, coming back in as it slows.
+        return subject instanceof dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity krandal
+                ? 2F * krandal.getScale() * (1 + dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.VIEW_BACK * krandal.rush(1)) : 1F;
+    }
+
     private static float exitDistance() {
         return previous.isFirstPerson() ? FIRST_PERSON : VANILLA_THIRD_PERSON;
     }
@@ -138,7 +145,7 @@ public final class HydeChaseCamera {
         double now = event.getCamera().getEntity().tickCount + (double)partial;
         double dt = Mth.clamp(now - lastFrame, 0, 4);
         lastFrame = now;
-        distance += ((leaving ? exitDistance() : DISTANCE[mode]) - distance) * (float)(1 - Math.exp(-dt / 3));
+        distance += ((leaving ? exitDistance() : DISTANCE[mode] * reach()) - distance) * (float)(1 - Math.exp(-dt / 3));
     }
 
     // NeoForge applies the vanilla obstruction checks after this event.

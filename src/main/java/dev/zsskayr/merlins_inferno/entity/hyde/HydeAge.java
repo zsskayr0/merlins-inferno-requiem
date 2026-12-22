@@ -23,6 +23,18 @@ public final class HydeAge {
     /** Older than this only counts days; nothing about the body changes. */
     public static final long MAX_AGE = 100_000 * DAY;
 
+    /** A tamed one that is Friends or closer sheds a tuft now and then: one tick in this many, thirty hours of its day on average. */
+    public static final int SHED_EVERY = 30_000;
+    /** Tufts a tamed one leaves as it comes into a stage: the coat it outgrew. None while it is young. */
+    public static int moult(Stage into) {
+        return switch (into) {
+            case BABY, CHILD, TEEN -> 0;
+            case YOUNG_ADULT -> 2;
+            case ADULT -> 3;
+            case SENIOR -> 4;
+        };
+    }
+
     public enum Stage {
         BABY(0), CHILD(3), TEEN(8), YOUNG_ADULT(15), ADULT(25), SENIOR(60);
 

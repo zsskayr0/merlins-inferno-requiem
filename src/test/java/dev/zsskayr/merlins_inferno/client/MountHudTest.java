@@ -3,6 +3,7 @@ package dev.zsskayr.merlins_inferno.client;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour.Order;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship;
+import dev.zsskayr.merlins_inferno.entity.krandal.KrandalVariant;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import javax.imageio.ImageIO;

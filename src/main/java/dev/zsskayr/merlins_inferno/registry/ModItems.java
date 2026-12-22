@@ -166,6 +166,19 @@ public final class ModItems {
     public static final DeferredItem<Item> DEMON_BLOOD = ITEMS.registerSimpleItem("demon_blood", new Item.Properties().fireResistant());
     public static final DeferredItem<Item> INFERNAL_SINEW = ITEMS.registerSimpleItem("infernal_sinew", new Item.Properties().fireResistant());
     public static final DeferredItem<Item> MONSTER_LEATHER = ITEMS.registerSimpleItem("monster_leather", new Item.Properties());
+    /** A tuft a tamed Hyde sheds as it grows, and now and then once it is Friends with its owner. */
+    public static final DeferredItem<Item> HYDE_FUR = ITEMS.registerSimpleItem("hyde_fur", new Item.Properties().fireResistant());
+    /** The whole skin, fur and all: off a grown Hyde that died, or made up of shed fur on Monster Leather. */
+    public static final DeferredItem<Item> HYDE_PELT = ITEMS.registerSimpleItem("hyde_pelt", new Item.Properties().fireResistant());
+    /** Two pelts on the back: see {@link dev.zsskayr.merlins_inferno.item.HydeCloak}. */
+    public static final DeferredItem<Item> HYDE_CLOAK = ITEMS.registerSimpleItem("hyde_cloak", new Item.Properties().stacksTo(1).fireResistant());
+    /** A plate of the bony armour off a Krandal's back: one to an animal old enough to carry a rider. */
+    public static final DeferredItem<Item> KRANDAL_SCUTE = ITEMS.registerSimpleItem("krandal_scute", new Item.Properties().fireResistant());
+    /** A slab of that back on a slab of Blightstone: see {@link dev.zsskayr.merlins_inferno.item.KrandalShieldItem}. */
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.KrandalShieldItem> KRANDAL_SCUTE_SHIELD =
+            ITEMS.registerItem("krandal_scute_shield", props -> new dev.zsskayr.merlins_inferno.item.KrandalShieldItem(
+                    props.durability(dev.zsskayr.merlins_inferno.item.KrandalShieldItem.DURABILITY).fireResistant()
+                            .attributes(dev.zsskayr.merlins_inferno.item.KrandalShieldItem.weight())));
     public static final DeferredItem<Item> DEVIL_FLESH = ITEMS.registerSimpleItem("devil_flesh", new Item.Properties().fireResistant());
     public static final DeferredItem<Item> SOUL_LAVA_CRYSTAL = ITEMS.registerSimpleItem("soul_lava_crystal", new Item.Properties().fireResistant().stacksTo(16));
     public static final DeferredItem<BlockItem> SOUL_MAGMA_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SOUL_MAGMA);
@@ -762,11 +775,19 @@ public final class ModItems {
             props -> new DeferredSpawnEggItem(ModEntityTypes.OSTARA, 0x5FA85F, 0xF2B8D0, props));
     public static final DeferredItem<DeferredSpawnEggItem> DRUID_SPAWN_EGG = ITEMS.registerItem("druid_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.DRUID, 0x4A6B3D, 0xC9A66B, props));
-    public static final DeferredItem<Item> HYDE_SADDLE =
-            ITEMS.registerSimpleItem("hyde_saddle", new Item.Properties().stacksTo(1));
+    /** One saddle for every mount of the mod; it was the Hyde Saddle, and saddles saved under that name still load. */
+    public static final DeferredItem<Item> MONSTER_SADDLE =
+            ITEMS.registerSimpleItem("monster_saddle", new Item.Properties().stacksTo(1));
+    static {
+        ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_saddle"),
+                MONSTER_SADDLE.getId());
+    }
     /** A day of growth for a tamed Hyde, fed by hand (see HydeEntity#mobInteract). */
     public static final DeferredItem<Item> HYDE_KIBBLE =
             ITEMS.registerSimpleItem("hyde_kibble", new Item.Properties().stacksTo(16));
+    /** The Krandal's: some days of growth at a mouthful, for an animal that grows for a thousand of them. */
+    public static final DeferredItem<Item> KRANDAL_KIBBLE =
+            ITEMS.registerSimpleItem("krandal_kibble", new Item.Properties().stacksTo(16));
 
     // Hyde armor: one item covers the whole creature. The numbers live in item.CreatureArmor.
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.CreatureArmorItem> DEMONBLOOD_HYDE_ARMOR =
@@ -775,6 +796,9 @@ public final class ModItems {
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.CreatureArmorItem> EBONY_HYDE_ARMOR =
             ITEMS.registerItem("ebony_hyde_armor", props -> new dev.zsskayr.merlins_inferno.item.CreatureArmorItem(
                     dev.zsskayr.merlins_inferno.item.CreatureArmor.EBONY_HYDE, props));
+
+    public static final DeferredItem<DeferredSpawnEggItem> KRANDAL_SPAWN_EGG = ITEMS.registerItem("krandal_spawn_egg",
+            props -> new DeferredSpawnEggItem(ModEntityTypes.KRANDAL, 0x2A3A34, 0x58D6C0, props));
 
     public static final DeferredItem<DeferredSpawnEggItem> HYDE_SPAWN_EGG = ITEMS.registerItem("hyde_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.HYDE, 0x302C38, 0xD65942, props));

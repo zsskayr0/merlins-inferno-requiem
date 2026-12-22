@@ -79,7 +79,7 @@ import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** Ground mount. The server owns physics; no client-supplied vehicle position is accepted. */
-public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.merlins_inferno.entity.creature.MountVitals,
+public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.CreatureMount implements GeoEntity,
         dev.zsskayr.merlins_inferno.vessel.VesselCreature, HasCustomInventoryScreen {
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> WALL = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BOOLEAN);
@@ -249,6 +249,18 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         return individuality;
     }
     public Personality personality() { return individuality().personality(); }
+    // ---- the shared mount contract (CreatureMount): what the profile, the wheel and the HUD ask of any species
+    @Override public dev.zsskayr.merlins_inferno.entity.creature.individuality.StatSheet traitSheet() { return tuning().sheet(); }
+    @Override public net.minecraft.network.chat.Component coatName() {
+        return net.minecraft.network.chat.Component.translatable("phenotype.merlins_inferno.hyde." + phenotype().id());
+    }
+    @Override public String portrait() { return "portrait/hyde/" + phenotype().id(); }
+    @Override public String ageStageKey() { return ageStage().translationKey(); }
+    @Override public boolean female() {
+        return kin.sex(getUUID()) == dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeSocial.Sex.FEMALE;
+    }
+    @Override public boolean isSaddleItem(ItemStack stack) { return stack.is(ModItems.MONSTER_SADDLE.get()); }
+    @Override public int foodValue(ItemStack stack) { return dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet.hunger(stack); }
     /** This Hyde's own numbers, on either side. */
     public HydeTuning tuning() { return effort.tuning(); }
 
@@ -322,6 +334,8 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     public double ageDays() { return dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.days(ageTicks()); }
     public dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.Stage ageStage() { return dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.Stage.of(ageTicks()); }
     public double growthProgress() { return dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.growthProgress(ageTicks()); }
+    /** Nose to tail: the model is 5.5 blocks long on a grown one of the reference size. */
+    @Override public double bodyLength() { return 5.5 * getScale(); }
     /** Carries a rider, a saddle and armor: from Teen on. */
     public boolean rideable() { return dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.rideable(ageTicks()); }
     public boolean armorable() { return dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.armorable(ageTicks()); }
@@ -471,6 +485,9 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     @Override public int mountStamina() { return stamina(); }
     @Override public int mountMaxStamina() { return level().isClientSide ? entityData.get(MAX_RESERVE) : effort.capacity() / 10; }
     @Override public boolean mountExhausted() { return entityData.get(WINDED); }
+    @Override public float mountChargeProgress() {
+        return movementState() == HydeMovementState.CHARGE ? mountStamina() / (float)Math.max(1, mountMaxStamina()) : -1;
+    }
     public String debugStatus() {
         return behaviour.status() + " " + individuality().encode() + " SP=" + stamina()
                 + String.format(java.util.Locale.ROOT, " hunger=%.1f calm=%d %s", vitals.hunger(), vitals.calmTicks(), ground().id()) + " fatigue=" + effort.fatigue()
@@ -488,6 +505,13 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         if (!young() && !owned() && stage == dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.Stage.YOUNG_ADULT) behaviour.wildlife().grownUp();
         if (owned() && getOwner() instanceof Player owner && owner.distanceToSqr(this) < 48 * 48)
             HydeBehaviour.tell(owner, "stage", getDisplayName(), net.minecraft.network.chat.Component.translatable(stage.translationKey()));
+        if (owned()) shed(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.moult(stage));
+    }
+    /** Tufts of its coat, left where it stands. Only a tamed one's are ever found: see {@code HydeAge#moult}. */
+    private void shed(int tufts) {
+        if (tufts <= 0) return;
+        spawnAtLocation(new ItemStack(ModItems.HYDE_FUR.get(), tufts), getBbHeight() * .6F);
+        playSound(net.minecraft.sounds.SoundEvents.ARMADILLO_BRUSH, .8F, getVoicePitch());
     }
     /**
      * Hyde Kibble: one more day of growth, nothing else. No healing, no breath, no cure and no friendship: maxima move
@@ -749,7 +773,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
     public boolean hasSaddle() { return !entityData.get(SADDLE).isEmpty(); }
     public ItemStack getSaddleItem() { return entityData.get(SADDLE).copy(); }
     public void setSaddleItem(ItemStack stack) {
-        entityData.set(SADDLE, stack.is(ModItems.HYDE_SADDLE.get()) ? stack.copyWithCount(1) : ItemStack.EMPTY);
+        entityData.set(SADDLE, stack.is(ModItems.MONSTER_SADDLE.get()) ? stack.copyWithCount(1) : ItemStack.EMPTY);
     }
 
     /** Worn armor comes back like a horse's tack: whatever killed it, and with mob loot off too. */
@@ -829,7 +853,7 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
         } else if (!mayRide(player)) return InteractionResult.PASS;
         else if (stack.is(ModItems.HYDE_KIBBLE.get())) {
             if (!level().isClientSide) feedKibble(player, stack);
-        } else if (stack.is(ModItems.HYDE_SADDLE.get())) {
+        } else if (stack.is(ModItems.MONSTER_SADDLE.get())) {
             if (!level().isClientSide && !hasSaddle()) {
                 if (!rideable()) HydeBehaviour.tell(player, "mature");
                 else {
@@ -960,6 +984,8 @@ public class HydeEntity extends TamableAnimal implements GeoEntity, dev.zsskayr.
                 } else if ((tickCount + getId()) % dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth.REFRESH == 0) refreshYouth();
                 liveVitals();
                 if (owned()) dev.zsskayr.merlins_inferno.entity.hyde.HydeBreeding.tick(this);
+                if (owned() && !young() && friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal()
+                        && getRandom().nextInt(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.SHED_EVERY) == 0) shed(1);
             }
         }
         if (level().isClientSide) {

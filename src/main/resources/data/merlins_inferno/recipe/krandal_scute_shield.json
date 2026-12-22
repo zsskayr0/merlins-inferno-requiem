@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": {
+      "item": "merlins_inferno:krandal_scute"
+    },
+    "B": {
+      "item": "merlins_inferno:blightstone"
+    },
+    "E": {
+      "item": "merlins_inferno:ebony_bar"
+    }
+  },
+  "pattern": [
+    "SBS",
+    "SES",
+    "SBS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "merlins_inferno:krandal_scute_shield"
+  }
+}

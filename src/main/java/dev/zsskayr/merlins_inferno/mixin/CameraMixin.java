@@ -61,8 +61,15 @@ public abstract class CameraMixin {
         if (player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity hyde) {
             target = dev.zsskayr.merlins_inferno.client.HydeChaseCamera.drift(hyde, partialTick);
         }
+        if (player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity krandal) {
+            target = krandal.sway(partialTick);
+        }
         double liftTarget = dev.zsskayr.merlins_inferno.client.WingsBank.banking(player)
                 ? 2.3 * dev.zsskayr.merlins_inferno.client.WingsBank.cameraShare(player) * dev.zsskayr.merlins_inferno.client.WingsBank.PITCH_CAMERA_SIGN * dev.zsskayr.merlins_inferno.client.WingsBank.pitchFraction(player, partialTick) : 0;
+        if (player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity krandal) {
+            liftTarget = krandal.heave(partialTick) + dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.VIEW_OVER
+                    * krandal.getScale() * Math.abs(Math.sin(krandal.pitch(partialTick)));
+        }
         double ease = 1 - Math.exp(-elapsed / (dev.zsskayr.merlins_inferno.client.WingsBank.onHalo(player) ? 6.0 : 1.5)); // a light smoothing, about 1.5 ticks: responsive but no jitter
         merlins_inferno$cameraDrift = Mth.lerp(ease, merlins_inferno$cameraDrift, target);
         merlins_inferno$cameraLift = Mth.lerp(ease, merlins_inferno$cameraLift, liftTarget);

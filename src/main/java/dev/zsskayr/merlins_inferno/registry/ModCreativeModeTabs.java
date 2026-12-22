@@ -151,6 +151,11 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.INFERNAL_SINEW.get());
                         output.accept(ModItems.DEVIL_FLESH.get());
                         output.accept(ModItems.MONSTER_LEATHER.get());
+                        output.accept(ModItems.HYDE_FUR.get());
+                        output.accept(ModItems.HYDE_PELT.get());
+                        output.accept(ModItems.HYDE_CLOAK.get());
+                        output.accept(ModItems.KRANDAL_SCUTE.get());
+                        output.accept(ModItems.KRANDAL_SCUTE_SHIELD.get());
                         output.accept(ModItems.WITHERED_BONE.get());
                         output.accept(ModItems.YMIRS_BLOOD_CRYSTAL.get());
                         output.accept(ModFluids.YMIRS_BLOOD_BUCKET.get());
@@ -177,8 +182,10 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.DEMONBLOOD_BOOTS.get());
                         output.accept(ModItems.DRUID_SPAWN_EGG.get());
                         output.accept(ModItems.HYDE_SPAWN_EGG.get());
-                        output.accept(ModItems.HYDE_SADDLE.get());
+                        output.accept(ModItems.KRANDAL_SPAWN_EGG.get());
+                        output.accept(ModItems.MONSTER_SADDLE.get());
                         output.accept(ModItems.HYDE_KIBBLE.get());
+                        output.accept(ModItems.KRANDAL_KIBBLE.get());
                         output.accept(ModItems.DEMONBLOOD_HYDE_ARMOR.get());
                         output.accept(ModItems.EBONY_HYDE_ARMOR.get());
                         output.accept(ModItems.IMP_SPAWN_EGG.get());

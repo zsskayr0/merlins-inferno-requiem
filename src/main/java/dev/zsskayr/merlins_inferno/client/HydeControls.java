@@ -3,6 +3,8 @@ package dev.zsskayr.merlins_inferno.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
+import dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeCruise;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeCruise.Gait;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeInputBuffer;
@@ -30,7 +32,7 @@ public final class HydeControls {
         INSTANCE;
         @Override public boolean isActive() {
             Minecraft mc = Minecraft.getInstance();
-            return mc.player != null && mc.player.getVehicle() instanceof HydeEntity
+            return mc.player != null && mc.player.getVehicle() instanceof CreatureMount
                     && mc.screen == null && mc.isWindowActive();
         }
         @Override public boolean conflicts(IKeyConflictContext other) {
@@ -65,12 +67,14 @@ public final class HydeControls {
     public static final KeyMapping GLIDE = key("glide", GLFW.GLFW_KEY_UNKNOWN);
     public static final KeyMapping CHARGE = key("ram", GLFW.GLFW_KEY_V);
     public static final KeyMapping CRUISE = key("cruise", GLFW.GLFW_KEY_CAPS_LOCK);
+    /** A key of its own for the order wheel in the saddle. Shift and the inventory key open it as well. */
+    public static final KeyMapping ORDERS = key("orders", GLFW.GLFW_KEY_Q);
     public static final KeyMapping CHASE = new KeyMapping("key.merlins_inferno.hyde_chase", Chasing.INSTANCE,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, "key.categories.merlins_inferno.hyde");
-    private static final KeyMapping[] KEYS = {DISMOUNT, DRIFT, SPRINT, WALK, BRAKE, BITE, FREE_LOOK, GLIDE, CHARGE, CHASE, CRUISE};
+    private static final KeyMapping[] KEYS = {DISMOUNT, DRIFT, SPRINT, WALK, BRAKE, BITE, FREE_LOOK, GLIDE, CHARGE, CHASE, CRUISE, ORDERS};
     private static final int HOLD_TICKS = 10;
     private static int heldTicks;
-    private static HydeEntity mount;
+    private static CreatureMount mount;
     /** Ctrl held this long is a sprint; anything shorter is the tap that starts a run. */
     private static final int SPRINT_HOLD_TICKS = 4;
     private static int sprintTicks;
@@ -89,13 +93,20 @@ public final class HydeControls {
     }
 
     @SubscribeEvent static void movement(MovementInputUpdateEvent event) {
-        if (!(event.getEntity().getVehicle() instanceof HydeEntity hyde)) return;
+        if (!(event.getEntity().getVehicle() instanceof CreatureMount hyde)) return;
         if (mount != hyde) {
             heldTicks = 0;
             drainClicks(Minecraft.getInstance().options.keyJump);
         }
         mount = hyde;
+        int before = heldTicks;
         heldTicks = DISMOUNT.isDown() ? Math.min(HOLD_TICKS, heldTicks + 1) : 0;
+        // A tap on the key Epic Fight also uses for its mode switch is that switch; holding it still dismounts.
+        if (before > 0 && before < HOLD_TICKS && heldTicks == 0 && Minecraft.getInstance().screen == null
+                && net.neoforged.fml.ModList.get().isLoaded("epicfight")
+                && dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightModeCompat.sharesKey(DISMOUNT.getKey())) {
+            dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightModeCompat.toggle();
+        }
         // Vanilla sends this bit to the server in the passenger input packet.
         event.getInput().shiftKeyDown = heldTicks == HOLD_TICKS;
     }
@@ -128,6 +139,12 @@ public final class HydeControls {
             }
         }
         if (mc.player == null || mc.player.getVehicle() != cruising) cruise = null;
+        // The Krandal reads the same keys its own way (KrandalControls); nothing below is the Hyde's any less.
+        if (mc.player != null && mc.player.getVehicle() instanceof KrandalEntity krandal) {
+            KrandalControls.tick(mc, krandal, active);
+            return;
+        }
+        KrandalControls.left();
         if (mc.player == null || !(mc.player.getVehicle() instanceof HydeEntity hyde)) return;
         // Open menus send neutral intent, so a held input cannot keep accelerating in the background.
         float forward = active ? (mc.options.keyUp.isDown() ? 1 : 0) - (mc.options.keyDown.isDown() ? 1 : 0) : 0;
@@ -202,6 +219,15 @@ public final class HydeControls {
     @SubscribeEvent static void camera(ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || event.getCamera().getEntity() != mc.player) return;
+        // The Krandal's view never rolls with it, least of all through its roll: only the chase distance is kept.
+        if (mc.player.getVehicle() instanceof KrandalEntity krandal) {
+            HydeChaseCamera.updateZoom(event, krandal);
+            // The view leans with it into a turn, a share of what the body does. Its roll never turns the view.
+            float lean = net.minecraft.util.Mth.clamp(krandal.bank((float) event.getPartialTick()) * dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.VIEW_ROLL,
+                    -dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.VIEW_ROLL_MOST, dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.VIEW_ROLL_MOST);
+            event.setRoll(event.getRoll() + WingsBank.CAMERA_SIGN * lean);
+            return;
+        }
         if (!(mc.player.getVehicle() instanceof HydeEntity hyde)) {
             HydeChaseCamera.updateZoom(event, mc.player);
             return;
@@ -211,7 +237,7 @@ public final class HydeControls {
         event.setRoll(event.getRoll() + WingsBank.CAMERA_SIGN * roll);
     }
 
-    static float dismountProgress(HydeEntity hyde) {
+    static float dismountProgress(CreatureMount hyde) {
         return mount == hyde && heldTicks > 0 ? heldTicks / (float) HOLD_TICKS : -1;
     }
 }

@@ -1,0 +1,30 @@
+{
+  "_comment": "How wild Krandals are drawn: the Hyde's rules (one personality, one or two traits, the first always a strength), with this animal's leanings. It is an ambush hunter: more of them aggressive or cautious than curious, and more explosive or powerful than tireless. Weights are relative; 0 removes an option. Coat has no say here.",
+  "personality_weights": {
+    "bold": 10,
+    "calm": 8,
+    "aggressive": 14,
+    "cautious": 12,
+    "curious": 6
+  },
+  "trait_weights": {
+    "athletic": 10,
+    "robust": 10,
+    "tireless": 7,
+    "powerful": 14,
+    "explosive": 14,
+    "nimble": 10,
+    "relentless": 12,
+    "resilient": 10,
+    "surefooted": 10,
+    "second_wind": 10,
+    "fragile": 10,
+    "sluggish": 12,
+    "easily_winded": 10,
+    "frail": 10,
+    "clumsy": 10,
+    "restless": 7
+  },
+  "second_trait_chance": 0.4,
+  "flaw_chance": 0.35
+}

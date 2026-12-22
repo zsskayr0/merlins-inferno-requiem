@@ -32,6 +32,13 @@ public class EbonyArmorHandler {
                 && entity.getItemBySlot(EquipmentSlot.FEET).is(ModItems.EBONY_BOOTS.get());
     }
 
+    /** Fire never takes on a full set, nor on whoever a Krandal carries through its lava, nor under a Hyde Cloak. */
+    public static boolean neverAlight(net.minecraft.world.entity.Entity entity) {
+        return entity instanceof LivingEntity living && (wearsFullSet(living)
+                || living.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity
+                || living instanceof Player player && dev.zsskayr.merlins_inferno.item.HydeCloak.wearing(player));
+    }
+
     /** Applies (or clears) the set's weight for this instant. */
     public static void refresh(Player player) {
         boolean fullSet = wearsFullSet(player);

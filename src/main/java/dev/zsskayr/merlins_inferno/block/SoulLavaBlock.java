@@ -24,7 +24,8 @@ import net.minecraft.world.level.material.FlowingFluid;
  * and no armour but a full set of Ebony keeps a living body whole in it. It also demonifies whoever it touches, see
  * {@link DemonifiedWard} for what keeps that off.
  * <p>
- * Two kinds are spared. Whatever is tagged {@code merlins_inferno:soul_lava_dwellers} lives in it (the Cinder). And a
+ * Two kinds are spared. Whatever is tagged {@code merlins_inferno:soul_lava_dwellers} lives in it (the Cinder, the
+ * Krandal), and so does whoever rides one. And a
  * creature that walks on lava (the Hyde, a strider) walks on this too, unharmed for as long as it stays on top: once it
  * is under, it burns like anything else.
  */
@@ -64,6 +65,10 @@ public class SoulLavaBlock extends LiquidBlock {
 
     private static boolean spared(LivingEntity living, BlockState state) {
         if (living.getType().is(ModTags.EntityTypes.SOUL_LAVA_DWELLERS)) {
+            return true;
+        }
+        // Whoever rides a dweller goes where it goes.
+        if (living.getVehicle() != null && living.getVehicle().getType().is(ModTags.EntityTypes.SOUL_LAVA_DWELLERS)) {
             return true;
         }
         return living.canStandOnFluid(state.getFluidState())

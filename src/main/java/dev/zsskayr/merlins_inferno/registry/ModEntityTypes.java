@@ -42,6 +42,15 @@ public final class ModEntityTypes {
                     .sized(1.35F, 1.55F).eyeHeight(1.3F).fireImmune().clientTrackingRange(12).updateInterval(1)
                     .build(Merlins_inferno.MODID + ":hyde"));
 
+    // The hunter of the Oblivion's Soul Lava trenches. Its box is the torso; head, neck, hips and tail are parts.
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity>> KRANDAL =
+            ENTITY_TYPES.register("krandal", () -> EntityType.Builder
+                    .of(dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity::new, MobCategory.CREATURE)
+                    .sized(dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.WIDTH,
+                            dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.HEIGHT)
+                    .eyeHeight(1.5F).fireImmune().clientTrackingRange(12).updateInterval(1)
+                    .build(Merlins_inferno.MODID + ":krandal"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.BenchSeatEntity>> BENCH_SEAT =
             ENTITY_TYPES.register("bench_seat", () -> EntityType.Builder
                     .of(dev.zsskayr.merlins_inferno.entity.BenchSeatEntity::new, MobCategory.MISC)

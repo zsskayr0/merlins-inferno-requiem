@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "item": "merlins_inferno:hyde_pelt"
+    },
+    "E": {
+      "item": "merlins_inferno:ebony_bar"
+    },
+    "L": {
+      "item": "merlins_inferno:monster_leather"
+    }
+  },
+  "pattern": [
+    "PEP",
+    "L L",
+    "L L"
+  ],
+  "result": {
+    "count": 1,
+    "id": "merlins_inferno:hyde_cloak"
+  }
+}

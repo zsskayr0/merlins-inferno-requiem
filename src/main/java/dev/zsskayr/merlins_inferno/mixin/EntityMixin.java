@@ -21,4 +21,13 @@ public class EntityMixin {
             cir.setReturnValue(EdenweedSight.outlineColor(self));
         }
     }
+
+    /**
+     * What cannot burn is never set alight, on either side: a full set of Ebony, and whoever rides a Krandal. Refusing the
+     * damage alone left the flames drawn on them for as long as they stood in lava.
+     */
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "setRemainingFireTicks", at = @At("HEAD"), argsOnly = true)
+    private int merlins_inferno$neverAlight(int ticks) {
+        return ticks > 0 && dev.zsskayr.merlins_inferno.event.EbonyArmorHandler.neverAlight((Entity) (Object) this) ? 0 : ticks;
+    }
 }

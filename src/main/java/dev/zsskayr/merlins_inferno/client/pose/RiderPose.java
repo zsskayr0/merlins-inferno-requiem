@@ -11,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.joml.Vector3f;
 
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity;
 
 /**
  * Puts {@link RiderStance} on a player riding a Hyde. The renderer leans the whole figure about the hips; here the legs and
@@ -40,6 +41,7 @@ public final class RiderPose {
 
     /** How far the whole figure leans forward, in radians. A wall has its own tilt, which takes over. */
     public static float lean(LivingEntity entity) {
+        if (entity.getVehicle() instanceof KrandalEntity krandal) return KrandalRiderPose.lean(entity, krandal);
         if (!(entity.getVehicle() instanceof HydeEntity hyde)) return 0;
         return RiderStance.lean(fold(entity, hyde)) * (1 - hyde.wallAmount(1));
     }
@@ -56,6 +58,10 @@ public final class RiderPose {
         model.hat.zRot = 0;
         // the hand flag is only trusted in first person: if another mod cancels the hand's draw, it would never be cleared
         if (firstPersonHand && net.minecraft.client.Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
+        if (entity.getVehicle() instanceof KrandalEntity krandal) {
+            KrandalRiderPose.apply(model, entity, krandal);
+            return;
+        }
         if (!(entity.getVehicle() instanceof HydeEntity hyde)) return;
 
         float fold = fold(entity, hyde) * (1 - hyde.wallAmount(1));
@@ -72,7 +78,7 @@ public final class RiderPose {
         else turnBack(model.leftArm, lean);
     }
 
-    private static boolean free(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm, HumanoidModel.ArmPose pose) {
+    static boolean free(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm, HumanoidModel.ArmPose pose) {
         if (pose != HumanoidModel.ArmPose.EMPTY && pose != HumanoidModel.ArmPose.ITEM) return false;
         InteractionHand hand = entity.getMainArm() == arm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         if (model.attackTime > 0 && entity.swingingArm == hand) return false;
@@ -80,7 +86,7 @@ public final class RiderPose {
     }
 
     /** {@code side} is 1 for the right limb and -1 for its mirror on the left. */
-    private static void arm(ModelPart arm, int side, float fold) {
+    static void arm(ModelPart arm, int side, float fold) {
         RiderStance.Arm reach = RiderStance.arm(fold, side, arm.x, arm.y, arm.z);
         arm.xRot = reach.xRot();
         arm.yRot = reach.yRot();
@@ -88,7 +94,7 @@ public final class RiderPose {
         bend(arm, reach.bend(), RiderStance.ELBOW);
     }
 
-    private static void leg(ModelPart leg, int side, float lean) {
+    static void leg(ModelPart leg, int side, float lean) {
         leg.xRot = RiderStance.LEG_PITCH;
         leg.yRot = side * RiderStance.LEG_TURN;
         leg.zRot = side * RiderStance.LEG_OUT;
@@ -97,14 +103,14 @@ public final class RiderPose {
     }
 
     /** Takes the figure's lean out of one part, leaving it facing as it would on an upright body. */
-    private static void turnBack(ModelPart part, float lean) {
+    static void turnBack(ModelPart part, float lean) {
         Vector3f angles = RiderStance.turnedBack(part.xRot, part.yRot, part.zRot, lean);
         part.xRot = angles.x;
         part.yRot = angles.y;
         part.zRot = angles.z;
     }
 
-    private static void bend(ModelPart part, float radians, float joint) {
+    static void bend(ModelPart part, float radians, float joint) {
         ((Bendable) (Object) part).merlins_inferno$bend(radians, joint);
     }
 }
