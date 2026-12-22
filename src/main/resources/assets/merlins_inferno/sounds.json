@@ -294,5 +294,78 @@
     "sounds": [
       { "name": "merlins_inferno:item/scroll_of_forsaken_oath/forsake" }
     ]
+  },
+  "entity.gevriel.beam_charge": {
+    "subtitle": "subtitles.merlins_inferno.entity.gevriel.beam_charge",
+    "sounds": [
+      { "name": "minecraft:block.beacon.activate", "type": "event", "pitch": 0.6, "volume": 1.0 }
+    ]
+  },
+  "entity.gevriel.beam_lock": {
+    "subtitle": "subtitles.merlins_inferno.entity.gevriel.beam_lock",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.resonate", "type": "event", "pitch": 1.5, "volume": 1.0 }
+    ]
+  },
+  "entity.gevriel.beam_fire": {
+    "subtitle": "subtitles.merlins_inferno.entity.gevriel.beam_fire",
+    "sounds": [
+      { "name": "minecraft:block.beacon.power_select", "type": "event", "pitch": 0.55, "volume": 1.0 },
+      { "name": "minecraft:entity.firework_rocket.large_blast_far", "type": "event", "pitch": 0.5, "volume": 0.9 }
+    ]
+  },
+  "entity.gevriel.beam_impact": {
+    "subtitle": "subtitles.merlins_inferno.entity.gevriel.beam_impact",
+    "sounds": [
+      { "name": "minecraft:block.respawn_anchor.charge", "type": "event", "pitch": 1.4, "volume": 0.8 }
+    ]
+  },
+  "entity.gevriel.blade_charge": {
+    "subtitle": "subtitles.merlins_inferno.entity.gevriel.blade_charge",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_cluster.place", "type": "event", "pitch": 1.4, "volume": 1.0 }
+    ]
+  },
+  "entity.gevriel.blade_warn": {
+    "subtitle": "subtitles.merlins_inferno.entity.gevriel.blade_warn",
+    "sounds": [
+      { "name": "minecraft:item.trident.return", "type": "event", "pitch": 0.75, "volume": 1.0 }
+    ]
+  },
+  "entity.gevriel.blade_release": {
+    "subtitle": "subtitles.merlins_inferno.entity.gevriel.blade_release",
+    "sounds": [
+      { "name": "minecraft:item.trident.riptide_1", "type": "event", "pitch": 1.3, "volume": 1.0 }
+    ]
+  },
+  "entity.gevriel.blade_hit": {
+    "subtitle": "subtitles.merlins_inferno.entity.gevriel.blade_hit",
+    "sounds": [
+      { "name": "minecraft:item.trident.hit", "type": "event", "pitch": 1.2, "volume": 1.0 }
+    ]
+  },
+  "entity.gevriel.palm": {
+    "subtitle": "subtitles.merlins_inferno.entity.gevriel.palm",
+    "sounds": [
+      { "name": "minecraft:entity.player.attack.knockback", "type": "event", "pitch": 0.7, "volume": 1.0 }
+    ]
+  },
+  "entity.gevriel.descent_mark": {
+    "subtitle": "subtitles.merlins_inferno.entity.gevriel.descent_mark",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.chime", "type": "event", "pitch": 0.6, "volume": 1.0 }
+    ]
+  },
+  "entity.gevriel.descent_impact": {
+    "subtitle": "subtitles.merlins_inferno.entity.gevriel.descent_impact",
+    "sounds": [
+      { "name": "minecraft:item.mace.smash_ground_heavy", "type": "event", "pitch": 0.8, "volume": 1.0 }
+    ]
+  },
+  "entity.gevriel.phase": {
+    "subtitle": "subtitles.merlins_inferno.entity.gevriel.phase",
+    "sounds": [
+      { "name": "minecraft:entity.ender_dragon.flap", "type": "event", "pitch": 0.6, "volume": 1.0 }
+    ]
   }
 }

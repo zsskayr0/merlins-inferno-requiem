@@ -199,8 +199,9 @@ public final class ModEntityTypes {
     // their models exist. Hunters are never saved to disk (CelestialBossEntity#shouldBeSaved).
     public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.celestial.GevrielEntity>> GEVRIEL = ENTITY_TYPES.register("gevriel",
             () -> EntityType.Builder.of(dev.zsskayr.merlins_inferno.entity.celestial.GevrielEntity::new, MobCategory.MONSTER)
-                    .sized(0.6F, 1.95F)
-                    .eyeHeight(1.74F)
+                    // Sized to the model at GevrielMotion.SCALE, levitation included.
+                    .sized(1.1F, 3.9F)
+                    .eyeHeight(3.6F)
                     .fireImmune()
                     .clientTrackingRange(10)
                     .build(Merlins_inferno.MODID + ":gevriel"));

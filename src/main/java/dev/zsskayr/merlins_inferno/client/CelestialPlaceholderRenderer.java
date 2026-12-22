@@ -12,8 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import dev.zsskayr.merlins_inferno.entity.celestial.CelestialBossEntity;
 
 /**
- * Temporary look for Gevri'el and Mîkha'el: the vanilla zombie's model and texture, scaled per boss. Each boss registers its
- * own instance, so either can be swapped for its GeckoLib renderer alone once the definitive model exists.
+ * Temporary look for Mikha'el until his own model is ready.
  */
 public class CelestialPlaceholderRenderer<T extends CelestialBossEntity> extends HumanoidMobRenderer<T, CelestialPlaceholderRenderer.Model<T>> {
     private static final ResourceLocation ZOMBIE = ResourceLocation.withDefaultNamespace("textures/entity/zombie/zombie.png");

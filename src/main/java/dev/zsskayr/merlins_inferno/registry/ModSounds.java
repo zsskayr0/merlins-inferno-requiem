@@ -53,6 +53,20 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUL_VESSEL_CAPTURE = register("item.soul_vessel.capture");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUL_VESSEL_RELEASE = register("item.soul_vessel.release");
 
+    // Gevri'el's fight (mapped to vanilla sounds in sounds.json until his own recordings exist).
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEVRIEL_BEAM_CHARGE = register("entity.gevriel.beam_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEVRIEL_BEAM_LOCK = register("entity.gevriel.beam_lock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEVRIEL_BEAM_FIRE = register("entity.gevriel.beam_fire");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEVRIEL_BEAM_IMPACT = register("entity.gevriel.beam_impact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEVRIEL_BLADE_CHARGE = register("entity.gevriel.blade_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEVRIEL_BLADE_WARN = register("entity.gevriel.blade_warn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEVRIEL_BLADE_RELEASE = register("entity.gevriel.blade_release");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEVRIEL_BLADE_HIT = register("entity.gevriel.blade_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEVRIEL_PALM = register("entity.gevriel.palm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEVRIEL_DESCENT_MARK = register("entity.gevriel.descent_mark");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEVRIEL_DESCENT_IMPACT = register("entity.gevriel.descent_impact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEVRIEL_PHASE = register("entity.gevriel.phase");
+
     private ModSounds() {
     }
 
