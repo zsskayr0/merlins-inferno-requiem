@@ -69,9 +69,10 @@ public class CovenantScreen extends Screen {
     /** The ink the route's own name is written in. */
     public static int ink(Route route) {
         return switch (route) {
-            case INFERNAL -> 0xff8a2a22;
-            case MUNDANE -> 0xff4d5f34;
-            case ANGELICAL -> 0xff36598f;
+            // The emblems' hues, a shade darker so they still read on paper.
+            case INFERNAL -> 0xff8c3a48;
+            case MUNDANE -> 0xff2e7060;
+            case ANGELICAL -> 0xff34688c;
         };
     }
 
