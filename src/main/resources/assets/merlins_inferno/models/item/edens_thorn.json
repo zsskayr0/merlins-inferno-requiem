@@ -7,12 +7,6 @@
   "perspectives": {
     "gui": {
       "parent": "merlins_inferno:item/edens_thorn_icon"
-    },
-    "ground": {
-      "parent": "merlins_inferno:item/edens_thorn_icon"
-    },
-    "fixed": {
-      "parent": "merlins_inferno:item/edens_thorn_icon"
     }
   }
 }
