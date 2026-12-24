@@ -187,6 +187,75 @@ class HydeMotionTest {
         for (int i = 0; i < 14; i++) assertEquals("brake_hard", sample(BRAKE, .4F, 0));
     }
 
+    private static HydeMotion aged(double days) {
+        var m = new HydeMotion();
+        m.age(days, false);
+        m.persona(new HydeLife.Persona(3, java.util.Set.of("calm", days < 3 ? "baby" : days < 8 ? "child" : "teen", "wild")));
+        return m;
+    }
+    private static String play(HydeMotion m, HydeMovementState state, float speed, double dy) {
+        m.tick(state, speed, 0, dy, 0);
+        return m.clip();
+    }
+
+    @Test void aCubGoesItsOwnWayAndGrowsOutOfIt() {
+        String[][] expected = {{"baby_walk", "baby_run"}, {"child_walk", "child_run"}, {"walk", "run"}};
+        double[] days = {1, 6, 14};
+        for (int i = 0; i < days.length; i++) {
+            var m = aged(days[i]);
+            for (int t = 0; t < 40; t++) play(m, IDLE, 0, 0);
+            for (int t = 0; t < 30; t++) play(m, WALK, .1F, 0);
+            assertTrue(m.clip().startsWith(expected[i][0]), m.clip());
+            for (int t = 0; t < 30; t++) play(m, RUN, .42F, 0);
+            assertTrue(m.clip().startsWith(expected[i][1]), m.clip());
+        }
+        // As fast as the ground goes by, for legs of its length.
+        var m = aged(1);
+        for (int t = 0; t < 30; t++) play(m, RUN, .45F, 0);
+        var run = HydeLibrary.clip("baby_run");
+        assertEquals(.45, m.rate() * run.stride() * HydeAge.stride(1, false) / run.ticks(), 1e-3);
+    }
+
+    @Test void aYoungLeapLastsUntilTheGroundComes() {
+        for (double day : new double[]{5, 12}) {
+            var m = aged(day);
+            for (int t = 0; t < 30; t++) play(m, RUN, .4F, 0);
+            assertEquals(0, m.lift(1), 1e-6);
+            String leap = day < 8 ? "child_leap" : "teen_leap";
+            for (int t = 0; t < 10; t++) assertEquals(leap, play(m, JUMP, .4F, .4 - .08 * t));
+            assertTrue(m.lift(1) > .9);
+            if (day > 8) for (int t = 0; t < 20; t++) assertEquals("teen_glide", play(m, GLIDE, .5F, -.1));
+            assertEquals(day < 8 ? "child_land" : "teen_land", play(m, LANDING, .3F, 0));
+            for (int t = 0; t < 20; t++) play(m, IDLE, 0, 0);
+            assertEquals(0, m.lift(1), 1e-6);
+        }
+    }
+
+    /** Round after its tail a whole number of times; called away in the middle it ends facing as it did, and never jumps there. */
+    @Test void itsTailIsChasedRoundAndTheWorldEndsWhereItBegan() {
+        boolean whole = false, broken = false;
+        for (int seed = 1; seed < 12; seed++) {
+            var m = aged(1);
+            m.persona(new HydeLife.Persona(seed, java.util.Set.of("curious", "baby", "tiny", "wild", "restless")));
+            int chasing = 0;
+            for (int t = 0; t < 30000; t++) {
+                boolean away = seed % 2 == 0 && chasing > 45;
+                float was = m.spin(1);
+                play(m, away ? WALK : IDLE, away ? .1F : 0, 0);
+                assertTrue(Math.abs(Math.IEEEremainder(m.spin(0) - was, 360)) < 1e-3, "it jumped");
+                assertTrue(Math.abs(m.spin(1) - m.spin(0)) < 100);
+                if (m.clip().equals("baby_chase")) chasing++;
+                else {
+                    if (chasing > 60) whole = true;
+                    else if (chasing > 40) broken = true;
+                    if (chasing == 0) assertTrue(Math.abs(m.spin(1)) < 180);
+                    chasing = 0;
+                }
+            }
+        }
+        assertTrue(whole && broken);
+    }
+
     @Test void yawWrapDoesNotFlipBank() {
         motion.tick(GLIDE, .4F, 179, -.1, 0);
         motion.tick(GLIDE, .4F, -179, -.1, 0);

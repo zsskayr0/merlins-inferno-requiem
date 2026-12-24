@@ -190,7 +190,7 @@ public final class HydeLife {
             left = HydeLibrary.ticks(clip) + fade;
             return clip;
         }
-        return hold(posture == Posture.CHIN ? "sleep_chin" : posture == Posture.SIDE ? "sleep_side" : "sleep_curl", 4);
+        return hold(posture == Posture.CHIN ? "sleep_chin" : posture == Posture.SIDE ? "sleep_side" : persona.is("tiny") ? "baby_sleep" : "sleep_curl", 4);
     }
 
     private String rouse() {
@@ -258,6 +258,13 @@ public final class HydeLife {
         return clip;
     }
 
+    /** A baby that pulled up too fast: over its own hands and down on its chin. Most of the time it only stops. */
+    boolean trip() {
+        if (random.nextInt(3) != 0) return false;
+        after("baby_trip", 1);
+        return true;
+    }
+
     /** It lifts its muzzle from the pool it was drinking at. */
     String rise() {
         after("drink_rise", 3);
@@ -317,6 +324,8 @@ public final class HydeLife {
         begin(name, blend);
         gesture = true;
         left = HydeLibrary.ticks(name) + blend;
+        // Round and round, and then the world goes on without it.
+        if (name.equals("baby_chase")) then = "baby_dizzy";
         return clip;
     }
     private String pass(String name, Posture to, int blend) {

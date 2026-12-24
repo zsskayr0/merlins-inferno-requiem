@@ -318,6 +318,22 @@ class KrandalRulesTest {
         assertTrue(28 < KrandalClip.DEATH_ROLL_LEFT.ticks);
         assertEquals(KrandalClip.DEATH_ROLL_LEFT.ticks, KrandalClip.DEATH_ROLL_RIGHT.ticks);
     }
+    @Test void itComesOutATadpoleOfTwoBlocksAndEndsAtThirty() {
+        assertEquals(2, KrandalAge.length(0), 1e-9);
+        assertEquals(30, KrandalAge.length(KrandalAge.OLDEST), 1e-9);
+        assertEquals(30, KrandalAge.length(5000), 1e-9);
+        assertEquals(260, KrandalAge.drawnAge() / (double) KrandalAge.DAY, 1);
+        assertEquals(1, KrandalAge.scale(KrandalAge.drawnAge(), false), 1e-6);
+        assertEquals(.9, KrandalAge.scale(KrandalAge.drawnAge(), true), 1e-6);
+        assertEquals(KrandalAge.scale(8 * KrandalAge.DAY, false), KrandalAge.scale(8 * KrandalAge.DAY, true), 1e-9);
+        for (boolean female : new boolean[]{false, true}) for (double before = 0, day = 0; day <= 1000; day += .25) {
+            double now = KrandalAge.scale(Math.round(day * KrandalAge.DAY), female);
+            assertTrue(now >= before && (day == 0 || now - before < .02), "day " + day + " " + before + " -> " + now);
+            before = now;
+        }
+        assertTrue(KrandalAge.tadpole(7.9) && !KrandalAge.tadpole(8));
+    }
+
     @Test void aTamedOneShedsMoreTheOlderTheStageAndNothingBeforeItIsYoung() {
         int last = 0;
         for (KrandalAge.Stage stage : KrandalAge.Stage.values()) {

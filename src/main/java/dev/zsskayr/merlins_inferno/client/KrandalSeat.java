@@ -42,13 +42,17 @@ public final class KrandalSeat {
     private KrandalSeat() {}
 
     /** Called once the frame's clip is on the bones. The first rider lies on the thorax, the second sits on the body. */
-    static void track(KrandalEntity krandal, GeoBone root, GeoBone body, GeoBone thorax) {
+    static void track(KrandalEntity krandal, dev.zsskayr.merlins_inferno.client.ages.Aged aged, GeoBone root, GeoBone body, GeoBone thorax) {
         Matrix4f back = bone(bone(new Matrix4f(), root), body);
         Matrix4f chest = bone(new Matrix4f(back), thorax);
         float yaw = krandal.yBodyRot * Mth.DEG_TO_RAD;
-        SEATS.put(krandal, new Sample(krandal.tickCount,
-                place(chest, new Vector3f(0, (float) KrandalTuning.SEAT_HEIGHT, (float) -KrandalTuning.SEAT_AHEAD), yaw),
-                place(back, new Vector3f(0, (float) KrandalTuning.PILLION_HEIGHT, (float) KrandalTuning.PILLION_BACK), yaw)));
+        Vector3f front = new Vector3f(0, (float) KrandalTuning.SEAT_HEIGHT, (float) -KrandalTuning.SEAT_AHEAD),
+                behind = new Vector3f(0, (float) KrandalTuning.PILLION_HEIGHT, (float) KrandalTuning.PILLION_BACK);
+        SEATS.put(krandal, new Sample(krandal.tickCount, place(chest, on(aged, "thorax", front), front, yaw), place(back, on(aged, "body", behind), behind, yaw)));
+    }
+    /** Where that place is on the back of this one: the seat itself is where a grown one's is, at its size. */
+    private static Vector3f on(dev.zsskayr.merlins_inferno.client.ages.Aged aged, String bone, Vector3f p) {
+        return aged == null ? new Vector3f(p) : aged.on(bone, p.x * 16, p.y * 16, p.z * 16).div(16);
     }
 
     /** One bone's part in where its children end up, as GeckoLib's renderer works it out (model space, blocks). */
@@ -59,8 +63,8 @@ public final class KrandalSeat {
     }
 
     /** The model faces -z and is drawn turned to the body's yaw: half a turn and that yaw carry its axes to the world's. */
-    private static Place place(Matrix4f moved, Vector3f rest, float yaw) {
-        Vector3f now = moved.transformPosition(new Vector3f(rest)).sub(rest);
+    private static Place place(Matrix4f moved, Vector3f on, Vector3f rest, float yaw) {
+        Vector3f now = moved.transformPosition(on).sub(rest);
         Vec3 shift = new Vec3(-now.x, now.y, -now.z).yRot(-yaw);
         Quaternionf toWorld = new Quaternionf().rotationY(Mth.PI - yaw);
         Quaternionf turn = new Quaternionf(toWorld).mul(moved.getNormalizedRotation(new Quaternionf())).mul(toWorld.conjugate());

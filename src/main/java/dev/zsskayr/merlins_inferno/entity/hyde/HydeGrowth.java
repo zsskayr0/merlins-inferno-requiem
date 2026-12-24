@@ -34,7 +34,7 @@ public final class HydeGrowth {
     public static final int REFRESH = 100;
 
     private long age = HydeAge.ADULT_AGE;
-    private boolean cramped;
+    private boolean cramped, female;
 
     public long age() { return age; }
     public HydeAge.Stage stage() { return HydeAge.Stage.of(age); }
@@ -42,6 +42,9 @@ public final class HydeGrowth {
     public boolean rideable() { return HydeAge.rideable(age); }
     /** Its body is smaller than its age because there was no room to grow. */
     public boolean cramped() { return cramped; }
+
+    /** Which sex it is, since the two do not grow to the same size. Known by its kin; told before {@link #apply}. */
+    public void female(boolean female) { this.female = female; }
 
     /** One tick lived (more under {@code /hyde age rate}). Returns the stage just entered, or null. */
     public HydeAge.Stage tick() {
@@ -100,7 +103,9 @@ public final class HydeGrowth {
     }
 
     /** The size the age calls for, which the body may not have reached yet. */
-    public double targetScale() { return HydeAge.scale(age); }
+    public double targetScale() { return size(age); }
+    /** And the size it will be at another. */
+    public double size(long ticks) { return HydeAge.scale(ticks, female); }
 
     private boolean body(LivingEntity mob) {
         double target = targetScale(), current = factor(mob, Attributes.SCALE);

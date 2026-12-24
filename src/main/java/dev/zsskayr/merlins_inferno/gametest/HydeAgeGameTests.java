@@ -50,6 +50,8 @@ public final class HydeAgeGameTests {
     private static HydeEntity owned(GameTestHelper h, ServerPlayer owner, long age) {
         HydeEntity hyde = h.spawn(ModEntityTypes.HYDE.get(), 4, 2, 4);
         hyde.configureDevelopmentMount(owner);
+        // The reference body is a male's: a female is a little smaller.
+        hyde.kin().sex(dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeSocial.Sex.MALE);
         hyde.setAge(age);
         return hyde;
     }
@@ -69,6 +71,16 @@ public final class HydeAgeGameTests {
             h.assertTrue(near(hyde.getBbHeight(), 1.55 * scale, 1e-3), "height at day " + day + ": " + hyde.getBbHeight());
             h.assertTrue(near(hyde.getEyeHeight(), 1.3 * scale, 1e-3), "eyes at day " + day + ": " + hyde.getEyeHeight());
         }
+        h.succeed();
+    }
+
+    @GameTest(template = "bench_empty")
+    public static void aGrownFemaleIsATenthSmaller(GameTestHelper h) {
+        floor(h);
+        HydeEntity hyde = owned(h, player(h, "age_female"), HydeAge.ADULT_AGE);
+        hyde.kin().sex(dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeSocial.Sex.FEMALE);
+        hyde.refreshYouth();
+        h.assertTrue(near(hyde.getScale(), HydeAge.FEMALE, 1e-3), "scale " + hyde.getScale());
         h.succeed();
     }
 

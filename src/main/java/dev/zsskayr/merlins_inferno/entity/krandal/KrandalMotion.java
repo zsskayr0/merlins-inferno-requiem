@@ -9,6 +9,7 @@ import dev.zsskayr.merlins_inferno.entity.krandal.KrandalLocomotion.Medium;
  * combat or networking. Three layers, the first that applies wins: death; an action the server named (a blow, a
  * reaction, a call, a step of the submission); and its movement, where this class finds the passages by itself (setting
  * off, pulling up, diving, surfacing, hauling out) and otherwise the loop that fits its medium, pace, turn and mood.
+ * A young one is asked for the same things and does them its own way: see {@link #own}.
  */
 public final class KrandalMotion {
     /** One tick of what is synced. {@code heat} is standing on or beside lava; {@code seed} varies the idles per animal. */
@@ -30,6 +31,93 @@ public final class KrandalMotion {
     private Medium medium = Medium.LAND, footing = Medium.LAND;
     private Band band = Band.STILL;
     private double rate = 1, lastPace, climb;
+    /** Days old, grown until told; blocks it goes at the pace of its size, and blocks a stride of its legs is long, the drawn model's being 1. */
+    private double days = 260, going = 1, legs = 1;
+    private int running, clipAge, shownSerial, wink = -1, nextWink = 40;
+    private KrandalClip shown;
+    private float previousLift, lift, previousSpin, spin, previousShut, shut;
+    private final java.util.Random random = new java.util.Random();
+
+    /** How old and how large it is: what it does in its own way, and how far a stride of it goes. */
+    public void age(double days, boolean female, double scale) {
+        this.days = days;
+        going = KrandalAge.pace(scale);
+        legs = scale * KrandalAge.stride(days, female);
+    }
+    // Where one way of doing a thing gives way to the next.
+    private static final double SWIMS_AS_TADPOLE = 6.5, LIES_AS_TADPOLE = 7.4, HATCHLING = 11.8, SMALL = 15, SETTLED = 16, YOUNG = 30, JUVENILE = 34.4;
+    private boolean tad() { return KrandalAge.tadpole(days); }
+
+    /** The clip a young one has for what a grown one does with this; the same one when it does it as they do. */
+    private KrandalClip own(KrandalClip grown) {
+        if (days >= JUVENILE) return grown;
+        boolean hatch = days < HATCHLING;
+        return switch (grown) {
+            case WALK_SLOW, WALK, SPRINT, BACKPEDAL, STEP_UP, STEP_DOWN -> tad() ? TAD_SWIM : grown == BACKPEDAL ? grown : hatch ? HATCH_WALK : JUV_WALK;
+            case SWIM_SLOW, SWIM, SWIM_FAST, BANK_LEFT, BANK_RIGHT, CARVE_LEFT, CARVE_RIGHT, SWIM_UP, SWIM_DOWN ->
+                    tad() && grown == SWIM_FAST ? TAD_DART : days < SWIMS_AS_TADPOLE ? TAD_SWIM : hatch ? HATCH_SWIM : JUV_SWIM;
+            case TURN_LEFT, TURN_RIGHT -> tad() ? TAD_SWIM : grown;
+            case IDLE, IDLE_SCENT, IDLE_HEAT, IDLE_TWITCH, TAMED_IDLE -> days < LIES_AS_TADPOLE ? TAD_IDLE : days < SETTLED ? HATCH_IDLE : grown;
+            case SURFACE_IDLE, SUBMERGED_IDLE -> days < LIES_AS_TADPOLE ? TAD_IDLE : grown;
+            case BELLY_REST, REST_WATCH -> days < LIES_AS_TADPOLE ? TAD_SLEEP : days < SETTLED ? HATCH_SLEEP : grown;
+            case ROAR, GROWL -> tad() ? TAD_CALL : days < SMALL ? HATCH_SQUEAK : days < YOUNG ? JUV_ROAR : grown;
+            case SURVEY, TRACK -> tad() ? TAD_LOOK : days < SMALL ? HATCH_LOOK : days < YOUNG ? JUV_LOOK : grown;
+            case DEATH_ROLL_LEFT, DEATH_ROLL_RIGHT -> tad() ? HATCH_ROLL : days < YOUNG ? JUV_ROLL : grown;
+            default -> grown;
+        };
+    }
+    /** Between the walk and the run of a young one: whichever is nearer its own pace. */
+    private KrandalClip young(KrandalClip loop, double pace) {
+        if (loop != HATCH_WALK && loop != JUV_WALK) return loop;
+        KrandalClip run = loop == HATCH_WALK ? HATCH_RUN : JUV_RUN;
+        return pace * going / legs > Math.sqrt(loop.pace() * run.pace()) * (clip == run ? .9 : 1.3) ? run : loop;
+    }
+    /** What a young one gets up to by itself between one while and the next, or null. */
+    private KrandalClip whim(boolean lava) {
+        if (days >= YOUNG || lava && !tad() || random.nextInt(3) == 0) return null;
+        int roll = random.nextInt(10);
+        return roll < 4 ? own(SURVEY) : roll < 7 ? tad() ? TAD_PLAY : HATCH_PLAY : roll < 9 ? own(ROAR) : tad() ? TAD_CHASE : HATCH_CHASE;
+    }
+
+    /** 0 on the ground, 1 where nothing holds its feet: what the body of another age is stood on. Drawing only. */
+    public float lift(float partial) { return previousLift + partial * (lift - previousLift); }
+    /** Degrees the whole of it has gone round after its own tail. Drawing only. */
+    public float spin(float partial) { return previousSpin + partial * (spin - previousSpin); }
+    /** How far its eyes are shut, 0 to 1. Drawing only. */
+    public float shut(float partial) { return previousShut + partial * (shut - previousShut); }
+
+    /** What goes with the clip under way and is not in it. */
+    private void carry(Frame f) {
+        if (clip != shown || serial != shownSerial) {
+            shown = clip;
+            shownSerial = serial;
+            clipAge = -blend();
+        } else clipAge++;
+        previousLift = lift;
+        lift += .3F * ((f.medium() == Medium.LAND ? 0 : 1) - lift);
+        if (Math.abs(lift - Math.round(lift)) < .01F) lift = Math.round(lift);
+        previousSpin = spin;
+        float turn = clip == HATCH_CHASE ? -360 : clip == TAD_CHASE ? -720 : 0;
+        if (turn != 0) spin = turn * Math.clamp(clipAge / (float) clip.ticks, 0, 1);
+        else if (spin != 0) {
+            // Done, it faces as it did. Called away half round, it swings on to there the short way.
+            float left = (float) Math.IEEEremainder(spin, 360);
+            previousSpin = left;
+            spin = Math.abs(left) < 1 ? 0 : left * .6F;
+        }
+        previousShut = shut;
+        if (days >= YOUNG) shut = 0;
+        else if (clip == HATCH_SLEEP || clip == TAD_SLEEP) shut += .25F * (1 - shut);
+        else {
+            if (wink < 0 && --nextWink <= 0) wink = 0;
+            shut = wink < 0 ? Math.max(0, shut - .5F) : wink == 0 ? .6F : wink < 3 ? 1 : .4F;
+            if (wink >= 0 && ++wink > 3) {
+                wink = -1;
+                nextWink = 40 + random.nextInt(60);
+            }
+        }
+    }
+
 
     public KrandalClip clip() { return clip; }
     /** Changes whenever the same clip has to start over. */
@@ -41,13 +129,17 @@ public final class KrandalMotion {
      */
     public int blend() { return fullTurn(previous) ? 0 : blend; }
     public static boolean fullTurn(KrandalClip clip) {
-        return clip == TAIL_SPIN || clip == DEATH_ROLL_LEFT || clip == DEATH_ROLL_RIGHT;
+        return clip == TAIL_SPIN || clip == DEATH_ROLL_LEFT || clip == DEATH_ROLL_RIGHT || clip == JUV_ROLL;
     }
     public boolean acting() { return left > 0 && !passage; }
 
     public void tick(Frame seen) {
-        if (dead) return;
         Frame f = seen.footed();
+        settle(seen, f);
+        carry(f);
+    }
+    private void settle(Frame seen, Frame f) {
+        if (dead) return;
         // Settling onto the bed or lifting off it is no hauling out or in: the loops meet as they are.
         boolean settled = f.bed() != bed;
         bed = f.bed();
@@ -58,7 +150,9 @@ public final class KrandalMotion {
             return;
         }
         climb += .3 * (f.climb() - climb);
-        Band now = band(f.medium(), f.pace());
+        // Fast or slow for its size.
+        double pace = f.pace() / going;
+        Band now = band(f.medium(), pace);
         if (settled) band = now;
         if (!started) {
             // First sight of it: straight into its loop, no passage it was never seen to begin.
@@ -72,10 +166,13 @@ public final class KrandalMotion {
         if (f.action() != lastAction) {
             lastAction = f.action();
             KrandalClip named = f.action() == 0 ? null : KrandalClip.of((f.action() & 0xff) - 1);
-            if (named != null) set(named, named.group == Group.COMBAT ? 2 : 4, false, named.ticks);
-            else if (!passage) left = 0;
+            if (named != null) set(own(named), named.group == Group.COMBAT ? 2 : 4, false, own(named).ticks);
+            // A young one's lasts as long as it lasts, whatever the grown one's would have.
+            else if (!passage && clip.group != Group.YOUNG) left = 0;
         }
         KrandalClip crossing = left > 0 && !passage ? null : passage(f, now);
+        // The passages from one gait to the next are a grown animal's; a tadpole has none at all.
+        if (days < JUVENILE && crossing != null && (crossing.group != Group.CROSSING || days < HATCHLING)) crossing = null;
         if (crossing != null) set(crossing, 4, true, crossing.ticks);
         else if (left > 0 && --left > 0) {
             // A passage is dropped as soon as what it led to is gone; an action plays out.
@@ -86,11 +183,45 @@ public final class KrandalMotion {
             left = 0;
         }
         if (left == 0) {
-            KrandalClip loop = loop(f, now);
+            KrandalClip loop = days < JUVENILE ? youth(f, now, pace) : loop(f, now);
+            if (left > 0) {
+                remember(f, now);
+                return;
+            }
             if (loop != clip) set(loop, f.medium().lava() ? 5 : loop.stride != 0 && clip.stride != 0 ? 4 : 7, false, 0);
-            rate = rate(loop, Math.abs(f.pace()));
+            rate = rate(loop, Math.abs(pace));
         }
+        running = clip == HATCH_RUN ? running + 1 : 0;
         remember(f, now);
+    }
+
+    /** A young one's loop, or, with {@link #left} set, something it does once: a whim, what comes of one, a fall. */
+    private KrandalClip youth(Frame f, Band now, double pace) {
+        boolean still = now == Band.STILL && Math.abs(f.turned()) <= 1, calm = f.mood() == KrandalMood.NEUTRAL || f.mood() == KrandalMood.TAMED;
+        if (still && (clip == TAD_CHASE || clip == HATCH_CHASE)) {
+            once(clip == TAD_CHASE ? TAD_DIZZY : HATCH_DIZZY, 3);
+            return clip;
+        }
+        if (now == Band.STILL && running > 14 && days < SMALL && f.medium() == Medium.LAND && random.nextInt(3) == 0) {
+            once(HATCH_TRIP, 1);
+            return clip;
+        }
+        KrandalClip grown = loop(f, now), loop = young(own(grown), Math.abs(pace));
+        boolean waiting = loop == TAD_IDLE || loop == HATCH_IDLE || loop == IDLE || loop == IDLE_SCENT || loop == IDLE_HEAT || loop == IDLE_TWITCH || loop == TAMED_IDLE;
+        if (!still || !calm || !waiting || clip != loop) {
+            whims = 0;
+            return loop;
+        }
+        if (++whims < 60 || whims % 40 != 0) return loop;
+        KrandalClip whim = whim(f.medium().lava());
+        if (whim == null) return loop;
+        whims = 0;
+        once(whim, 5);
+        return clip;
+    }
+    private int whims;
+    private void once(KrandalClip what, int blendTicks) {
+        set(what, blendTicks, false, what.ticks + blendTicks);
     }
 
     private void remember(Frame f, Band now) {
@@ -231,9 +362,12 @@ public final class KrandalMotion {
     }
 
     /** A gait plays as fast as the ground goes by under it, within what still reads as the same gait. */
-    private static double rate(KrandalClip loop, double pace) {
+    private double rate(KrandalClip loop, double pace) {
         double natural = Math.abs(loop.pace());
-        if (natural > 0) return Math.max(.5, Math.min(2.2, pace / natural));
+        // On its feet a stride is as long as its legs are; in the lava a small one's tail only beats the faster for going faster than it does.
+        if (loop == TAD_SWIM || loop == HATCH_SWIM || loop == JUV_SWIM) return Math.clamp(pace / KrandalTuning.SWIM, .7, 1.6);
+        if (loop == TAD_DART) return Math.clamp(pace / KrandalTuning.SWIM_FAST, .8, 1.45);
+        if (natural > 0) return Math.max(.5, Math.min(2.2, pace * going / (natural * legs)));
         return switch (loop) {
             case SWIM_SLOW -> Math.max(.6, Math.min(1.4, pace / KrandalTuning.SWIM_SLOW));
             case SWIM, BANK_LEFT, BANK_RIGHT -> Math.max(.7, Math.min(1.35, pace / KrandalTuning.SWIM));

@@ -1,6 +1,9 @@
 package dev.zsskayr.merlins_inferno.client;
 
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.client.ages.Aged;
+import dev.zsskayr.merlins_inferno.client.ages.AgedModel;
+import dev.zsskayr.merlins_inferno.client.ages.MountAges;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity;
 import net.minecraft.util.Mth;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalVariant;
@@ -8,15 +11,14 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.model.GeoModel;
 
 /**
- * One rig and one animation library (Motion 01, 87 clips) for the three coats. Nothing is posed in code: the entity's
- * controller picks the clip and the clip is played as authored.
+ * One rig and one animation library (Motion 01, 87 clips, and the young ones' own) for all coats and ages. Nothing is
+ * posed in code: the entity's controller picks the clip and the clip is played as authored, on the body of its age.
  */
-public final class KrandalModel extends GeoModel<KrandalEntity> {
+public final class KrandalModel extends AgedModel<KrandalEntity> {
     private static final ResourceLocation MODEL = asset("geo/krandal.geo.json");
-    private static final ResourceLocation ANIMATION = asset("animations/krandal.animation.json");
+    private static final ResourceLocation ANIMATION = asset("animations/krandal.animation.json"), YOUNG = asset("animations/krandal_young.animation.json");
     private static final Map<KrandalVariant, ResourceLocation> COATS = new EnumMap<>(KrandalVariant.class);
 
     static {
@@ -24,30 +26,41 @@ public final class KrandalModel extends GeoModel<KrandalEntity> {
             COATS.put(variant, asset("textures/entity/krandal/" + variant.id() + ".png"));
     }
 
+    public KrandalModel() { super(MODEL, MountAges.KRANDAL); }
+
     private static ResourceLocation asset(String path) {
         return ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, path);
     }
 
-    @Override public ResourceLocation getModelResource(KrandalEntity entity) { return MODEL; }
-    @Override public ResourceLocation getTextureResource(KrandalEntity entity) { return COATS.get(entity.variant()); }
+    @Override public Aged aged(KrandalEntity entity) { return MountAges.KRANDAL.of(entity.ageDays(), entity.female()); }
+    @Override public ResourceLocation getTextureResource(KrandalEntity entity) {
+        Aged aged = aged(entity);
+        ResourceLocation coat = COATS.get(entity.variant());
+        return aged == null ? coat : aged.skin(coat);
+    }
     @Override public ResourceLocation getAnimationResource(KrandalEntity entity) { return ANIMATION; }
+    @Override public ResourceLocation[] getAnimationResourceFallbacks(KrandalEntity entity) { return new ResourceLocation[]{YOUNG}; }
+    @Override protected double lift(KrandalEntity entity, float partial) { return entity.motion().lift(partial); }
 
     /** Added to what the clip gives the bone this frame. Only for bones every clip keys: nothing is left behind on those. */
     private void add(String name, float pitch) {
         getBone(name).ifPresent(bone -> bone.setRotX(bone.getRotX() + pitch));
     }
 
-    /** Nothing is posed here: the clips are played as authored. The riders are only told where the body has gone. */
-    @Override public void setCustomAnimations(KrandalEntity entity, long instanceId, AnimationState<KrandalEntity> state) {
-        super.setCustomAnimations(entity, instanceId, state);
-        var root = getBone("root").orElse(null);
+    @Override protected void before(KrandalEntity entity, Aged aged, AnimationState<KrandalEntity> state) {
         var body = getBone("body").orElse(null);
-        var thorax = getBone("thorax").orElse(null);
         var mc = net.minecraft.client.Minecraft.getInstance();
         // Seen from its own back through the rider's eyes, the roll is not turned: the animal stays level under the
         // view, for that one player. Everyone else, and the same player from outside, sees it go round.
         if (body != null && mc.player != null && mc.player.getVehicle() == entity && mc.options.getCameraType().isFirstPerson())
             body.setRotZ(0);
+    }
+
+    /** The clips are played as authored. The whole of it goes with its line and the ground, and the riders are told where the body has gone. */
+    @Override protected void after(KrandalEntity entity, Aged aged, AnimationState<KrandalEntity> state) {
+        var root = getBone("root").orElse(null);
+        var body = getBone("body").orElse(null);
+        var thorax = getBone("thorax").orElse(null);
         if (root != null && body != null) {
             // The whole animal is tipped to the line it is really swimming. Whatever tilt the clip gives the body is
             // taken back out, so the two never add up; turned on the root, a roll still turns about its own length.
@@ -86,6 +99,8 @@ public final class KrandalModel extends GeoModel<KrandalEntity> {
             root.setPosX(-up * (float) Math.sin(bank));
             root.setPosY(y - up * (float) Math.cos(bank) + drop / size * 16);
             root.setPosZ(z - along);
+            // Round after its own tail, a young one.
+            root.setRotY(entity.motion().spin(state.getPartialTick()) * Mth.DEG_TO_RAD);
         }
         if (entity.mood() == dev.zsskayr.merlins_inferno.entity.krandal.KrandalMood.REST && !entity.isVehicle()) {
             // Lying flat out, the tail stirs now and then: a slow sweep to one side and back, at no set time. Added
@@ -103,6 +118,6 @@ public final class KrandalModel extends GeoModel<KrandalEntity> {
             }
         }
         if (!entity.isVehicle()) return;
-        if (root != null && body != null && thorax != null) KrandalSeat.track(entity, root, body, thorax);
+        if (root != null && body != null && thorax != null) KrandalSeat.track(entity, aged, root, body, thorax);
     }
 }

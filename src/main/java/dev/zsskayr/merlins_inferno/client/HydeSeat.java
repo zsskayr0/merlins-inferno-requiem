@@ -30,13 +30,14 @@ public final class HydeSeat {
     private static final float GLANCE_MS = 110;
     private HydeSeat() {}
 
-    static void track(HydeEntity hyde, GeoBone body) {
+    static void track(HydeEntity hyde, dev.zsskayr.merlins_inferno.client.ages.Aged aged, GeoBone body) {
         if (!hyde.isVehicle()) return;
-        // saddle_anchor (0,23.2,2) relative to body pivot (0,19,1).
-        Vector3f delta = new Vector3f(0, 4.2F, 1)
-                .rotateX(body.getRotX()).rotateY(body.getRotY()).rotateZ(body.getRotZ())
-                .add(-body.getPosX(), body.getPosY() - 4.2F, body.getPosZ() - 1);
-        Vec3 offset = new Vec3(-delta.x, delta.y, -delta.z).scale(1.0 / 16)
+        // saddle_anchor (0,23.2,2), where the logical seat is, against where it is on the back of this one, as it is posed.
+        Vector3f joint = new Vector3f(body.getPivotX(), body.getPivotY(), body.getPivotZ());
+        Vector3f delta = (aged == null ? new Vector3f(0, 23.2F, 2) : aged.on("body", 0, 23.2F, 2)).sub(joint)
+                .rotateX(body.getRotX()).rotateY(body.getRotY()).rotateZ(body.getRotZ()).add(joint)
+                .add(-body.getPosX(), body.getPosY() - 23.2F, body.getPosZ() - 2);
+        Vec3 offset = new Vec3(-delta.x, delta.y, -delta.z).scale(hyde.getScale() / 16)
                 .yRot(-hyde.yBodyRot * Mth.DEG_TO_RAD);
         SEATS.put(hyde, new Sample(hyde.tickCount, offset));
     }

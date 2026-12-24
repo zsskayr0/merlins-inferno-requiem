@@ -36,18 +36,19 @@ class KrandalMotionTest {
     }
     private void name(KrandalClip clip) { action = (action >> 8) + 1 << 8 | clip.ordinal() + 1; }
 
-    private static JsonObject animations() throws IOException {
-        try (var in = KrandalMotionTest.class.getResourceAsStream("/assets/merlins_inferno/animations/krandal.animation.json")) {
+    private static JsonObject animations(String file) throws IOException {
+        try (var in = KrandalMotionTest.class.getResourceAsStream("/assets/merlins_inferno/animations/" + file + ".animation.json")) {
             assertNotNull(in);
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("animations");
         }
     }
 
     @Test void theAnimationFileHoldsExactlyTheEightySevenClipsAtTheirLengths() throws IOException {
-        JsonObject animations = animations();
-        assertEquals(87, KrandalClip.count());
+        JsonObject animations = animations("krandal");
         assertEquals(87, animations.size());
         for (KrandalClip clip : KrandalClip.values()) {
+            if (clip.group == Group.YOUNG) continue;
+            assertTrue(clip.ordinal() < 87, "the first keep their numbers: " + clip);
             JsonObject a = animations.getAsJsonObject(clip.animation());
             assertNotNull(a, clip.id());
             assertEquals(a.get("animation_length").getAsDouble() * 20, clip.ticks, .51, clip.id());
@@ -59,6 +60,50 @@ class KrandalMotionTest {
             }
             assertTrue(clip.cue < clip.ticks, clip.id());
         }
+    }
+
+    @Test void theYoungOnesClipsAreThereToo() throws IOException {
+        JsonObject animations = animations("krandal_young");
+        int young = 0;
+        for (KrandalClip clip : KrandalClip.values()) if (clip.group == Group.YOUNG) {
+            young++;
+            double ticks = animations.getAsJsonObject(clip.animation()).get("animation_length").getAsDouble() * 20;
+            if (clip == HATCH_CHASE || clip == TAD_CHASE) assertTrue(clip.ticks > ticks * 2, "round and round");
+            else assertEquals(ticks, clip.ticks, .51, clip.id());
+        }
+        assertEquals(27, young);
+        assertEquals(27, animations.size());
+    }
+
+    /** From the egg to the grown one: everything made for a young one is played by one, and nothing of it by a grown one. */
+    @Test void eachAgeHasItsWays() {
+        Set<KrandalClip> done = EnumSet.noneOf(KrandalClip.class);
+        for (double day : new double[]{1, 7, 9, 13, 20, 32, 60}) {
+            KrandalMotion m = new KrandalMotion();
+            double size = KrandalAge.scale(Math.round(day * KrandalAge.DAY), false), going = KrandalAge.pace(size);
+            m.age(day, false, size);
+            Set<KrandalClip> here = EnumSet.noneOf(KrandalClip.class);
+            int serial = 0;
+            for (int round = 0; round < 40; round++) {
+                serial++;
+                boolean lava = round % 2 == 0;
+                Medium at = lava ? Medium.DEEP : Medium.LAND;
+                KrandalClip named = new KrandalClip[]{ROAR, SURVEY, DEATH_ROLL_LEFT, BITE}[round / 2 % 4];
+                int action = serial << 8 | named.ordinal() + 1;
+                for (int i = 0; i < 700; i++) {
+                    double pace = i < 400 ? 0 : i < 500 ? lava ? KrandalTuning.SWIM : round % 4 == 1 ? KrandalTuning.CREEP : KrandalTuning.WALK : i < 600 ? lava ? KrandalTuning.SWIM_FAST : KrandalTuning.LAND_SPRINT : 0;
+                    m.tick(new Frame(at, pace * going, 0, 0, 0, round % 5 == 4 ? KrandalMood.REST : KrandalMood.NEUTRAL, false, i > 640 ? action : (serial - 1) << 8, false, 3));
+                    here.add(m.clip());
+                    assertTrue(Math.abs(m.spin(1) - m.spin(0)) < 100 && m.shut(1) >= 0 && m.shut(1) <= 1);
+                }
+            }
+            if (day < 8) assertTrue(here.stream().noneMatch(c -> c.id().startsWith("hatch_") && !Set.of(HATCH_SWIM, HATCH_ROLL).contains(c) || c == WALK || c == SPRINT), here.toString());
+            if (day > 35) assertTrue(here.stream().noneMatch(c -> c.group == Group.YOUNG), here.toString());
+            done.addAll(here);
+        }
+        Set<KrandalClip> missing = EnumSet.noneOf(KrandalClip.class);
+        for (KrandalClip clip : KrandalClip.values()) if (clip.group == Group.YOUNG && !done.contains(clip)) missing.add(clip);
+        assertEquals(Set.of(), missing);
     }
 
     @Test void theModelAndTheThreeCoatsAreThere() throws IOException {
@@ -223,6 +268,8 @@ class KrandalMotionTest {
             if ((clip.group == Group.LAND || clip.group == Group.LAVA || clip.group == Group.CROSSING)
                     && !EnumSet.of(LIE_DOWN, RISE, UNDERWATER_BURST, SNAP_TURN_LEFT, SNAP_TURN_RIGHT, BREACH).contains(clip))
                 played.add(clip);
+        // A young one's are what it makes of those (eachAgeHasItsWays).
+        for (KrandalClip clip : KrandalClip.values()) if (clip.group == Group.YOUNG) played.add(clip);
         played.add(DEATH_LAND);
         played.add(DEATH_DEEP);
         Set<KrandalClip> idle = EnumSet.allOf(KrandalClip.class);

@@ -94,7 +94,25 @@ public final class HydeAge {
     private static final Curve BOUND = new Curve(
             new double[]{0, 3, 8, 15, 25}, new double[]{.35, .45, .70, .90, 1});
 
+    // ---- the two sexes. Newborn they are alike; from two days to twenty the female falls a little behind, and stays so.
+
+    /** What a grown female measures, the male being 1. */
+    public static final double FEMALE = .90;
+    /** How far apart the sexes are, 0 to 1. */
+    private static double apart(double days) {
+        double t = Math.clamp((Math.log(1 + days / 4) - Math.log(1.5)) / (Math.log(6) - Math.log(1.5)), 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+    public static double scale(long ticks, boolean female) { return scale(ticks) * (female ? 1 - (1 - FEMALE) * apart(days(ticks)) : 1); }
+
+    /** How long its legs are for its size, a grown male's being 1: a stride is by that much longer. Read off the bodies its ages are drawn with. */
+    private static final double[] AGES = {0, 3, 8, 15, 25, 60, 90};
+    private static final Curve STRIDE = new Curve(AGES, new double[]{.981, 1.075, 1.124, 1.050, 1, .979, .944}),
+            HER_STRIDE = new Curve(AGES, new double[]{.981, 1.077, 1.160, 1.112, 1.064, 1.046, 1.011});
+    public static double stride(double days, boolean female) { return (female ? HER_STRIDE : STRIDE).at(days); }
+
     public static double days(long ticks) { return ticks / (double) DAY; }
+    /** A male's size; see {@link #scale(long, boolean)}. */
     public static double scale(long ticks) { return SCALE.at(days(ticks)); }
     public static double health(long ticks) { return HEALTH.at(days(ticks)); }
     public static double stamina(long ticks) { return STAMINA.at(days(ticks)); }
@@ -159,10 +177,10 @@ public final class HydeAge {
     }
 
     /** Monotone cubic Hermite (PCHIP) through the points, flat at the last one and constant past both ends. */
-    static final class Curve {
+    public static final class Curve {
         private final double[] x, y, m;
 
-        Curve(double[] x, double[] y) {
+        public Curve(double[] x, double[] y) {
             this.x = x;
             this.y = y;
             int n = x.length;
@@ -181,7 +199,7 @@ public final class HydeAge {
             m[n - 1] = 0; // it settles: no kink where the curve stops
         }
 
-        double at(double t) {
+        public double at(double t) {
             if (t <= x[0]) return y[0];
             int last = x.length - 1;
             if (t >= x[last]) return y[last];

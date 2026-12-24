@@ -270,7 +270,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
     private void grow(boolean atOnce) {
         var scale = getAttribute(Attributes.SCALE);
         if (scale == null) return;
-        double target = KrandalAge.scale(lived), now = scale.getBaseValue();
+        double target = KrandalAge.scale(lived, female()), now = scale.getBaseValue();
         if (atOnce) {
             // Read back or newly made: whoever called puts its traits and its health on top of this.
             scale.setBaseValue(target);
@@ -321,7 +321,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
             return;
         }
         long next = Math.min(oldest, lived + KrandalAge.KIBBLE_DAYS * KrandalAge.DAY);
-        if (!level().noCollision(this, getType().getDimensions().scale((float) KrandalAge.scale(next))
+        if (!level().noCollision(this, getType().getDimensions().scale((float) KrandalAge.scale(next, female()))
                 .makeBoundingBox(position()).deflate(.05))) {
             KrandalBehaviour.tell(player, "no_room");
             return;
@@ -347,6 +347,8 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         // One plate off its back comes away whole, whatever its size, once it is grown enough to be worth the taking.
         if (rideable()) spawnAtLocation(new ItemStack(ModItems.KRANDAL_SCUTE.get()));
     }
+    /** Still without arms: it keeps to the lava. */
+    public boolean tadpole() { return KrandalAge.tadpole(ageDays()); }
     /** Old enough to carry a rider and a saddle. */
     public boolean rideable() { return KrandalAge.rideable(ageDays()); }
     /** The point the drawn body tips about (the body bone's pivot): blocks ahead of its middle, and over its feet. */
@@ -1085,6 +1087,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         // Out of the lava there is no line to hold: nothing is left over once it has eased out.
         if (!free && Math.abs(pitchNow) < .01F) pitchNow = 0;
         boolean heat = getFluidHeight(FluidTags.LAVA) > 0 || level().getFluidState(blockPosition().below()).is(FluidTags.LAVA);
+        motion.age(ageDays(), female(), getScale());
         motion.tick(new KrandalMotion.Frame(medium(), entityData.get(PACE), entityData.get(LIFT),
                 Mth.wrapDegrees(getYRot() - yRotO), getY() - yo, mood(), isDeadOrDying(), entityData.get(ACTION), heat, getId(), onBed()));
     }
@@ -1148,6 +1151,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
 
     /** Dry ground to climb onto, just ahead and no higher than it can heave itself. */
     private boolean bankAhead() {
+        if (tadpole()) return false;
         float yaw = getYRot() * Mth.DEG_TO_RAD;
         int base = Mth.floor(surface);
         for (double reach : new double[]{1.8, 2.6}) {

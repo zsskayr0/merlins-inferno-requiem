@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.client.ages.Aged;
+import dev.zsskayr.merlins_inferno.client.ages.AgedRenderer;
 import dev.zsskayr.merlins_inferno.item.CreatureArmor;
 import dev.zsskayr.merlins_inferno.item.CreatureArmorItem;
 import java.io.IOException;
@@ -54,11 +56,17 @@ public final class CreatureArmorLayer<T extends Mob & GeoAnimatable> extends Geo
         GeoCube plate = plates.computeIfAbsent(armor, CreatureArmorLayer::loadPlates).get(bone.getName());
         if (plate == null) return;
 
+        Aged aged = aged(creature);
+        if (aged != null) plate = aged.worn(plate, bone.getName());
         RenderType type = RenderType.entityCutoutNoCull(asset(texturePrefix(armor) + "_geometry.png"));
         pose.pushPose();
         getRenderer().renderCube(pose, plate, buffers.getBuffer(type), light, overlay, -1);
         pose.popPose();
     }
+
+    /** The body it has at its age, which what it wears is fitted to; null for the one the armor was made on. */
+    @SuppressWarnings("unchecked")
+    private Aged aged(T creature) { return getRenderer() instanceof AgedRenderer<?> ages ? ((AgedRenderer<T>) ages).aged(creature) : null; }
 
     private static Map<String, GeoCube> loadPlates(CreatureArmor armor) {
         ResourceLocation path = asset("geometry/" + armor.species() + "_armor/" + armor.material() + ".json");
@@ -90,6 +98,8 @@ public final class CreatureArmorLayer<T extends Mob & GeoAnimatable> extends Geo
         BakedGeoModel extra = GeckoLibCache.getBakedModels()
                 .get(asset("geo/" + armor.species() + "_armor/" + armor.material() + ".geo.json"));
         if (extra == null) return;
+        Aged aged = aged(creature);
+        if (aged != null) extra = aged.worn(extra);
         follow(extra.topLevelBones(), model);
         draw(pose, creature, extra, RenderType.entityCutoutNoCull(asset(folder + "_geometry.png")), buffers,
                 partialTick, light, overlay);

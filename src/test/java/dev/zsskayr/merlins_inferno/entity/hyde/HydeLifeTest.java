@@ -30,7 +30,7 @@ class HydeLifeTest {
     }
 
     @Test void everyPooledClipExistsAndEveryTagIsReal() {
-        Set<String> tags = new HashSet<>(Set.of("wild", "tame", "near", "tired", "ridden", "equipped", "night"));
+        Set<String> tags = new HashSet<>(Set.of("tiny", "wild", "tame", "near", "tired", "ridden", "equipped", "night"));
         for (var p : Personality.values()) tags.add(p.id());
         for (var t : CreatureTraits.forSpecies(CreatureTraits.HYDE)) tags.add(t.id());
         for (var s : HydeAge.Stage.values()) tags.add(s.id());
@@ -53,12 +53,36 @@ class HydeLifeTest {
             for (boolean ridden : new boolean[]{false, true}) for (boolean equipped : new boolean[]{false, true}) {
                 Set<String> tags = new HashSet<>(Set.of(p.id(), age.id(), f.name().toLowerCase(), "tame", "near"));
                 if (ridden) tags.add("ridden");
+                if (age == HydeAge.Stage.BABY && equipped) tags.add("tiny");
                 if (equipped) tags.add("equipped");
                 for (String pool : new String[]{"stand", "lie", "sleep", "ambient_stand", "ambient_sit", "ambient_lie", "threat", "bite",
                         "eat", "food_stand", "refuse_stand", "refuse_sit", "refuse_lie", "pet_stand", "greet_stand", "greet_sit", "greet_lie", "walk", "land", "gait"})
                     assertFalse(HydeLibrary.weights(pool, tags).isEmpty(), pool + " " + tags);
                 if (equipped) assertFalse(HydeLibrary.weights("sleep", tags).containsKey("sleep_side"));
             }
+    }
+
+    /** What only a young one does is only done young, and all of it is: the days when it is tiny, a baby, a child. */
+    @Test void youngOnesHaveWaysOfTheirOwn() {
+        Set<String> all = new HashSet<>();
+        for (int seed = 1; seed < 6; seed++) {
+            var life = new HydeLife();
+            life.persona(who(seed, "curious", "baby", "tiny", "wild"));
+            var baby = watch(life, IDLE, 60000);
+            all.addAll(baby);
+            for (int i = 0; i < baby.size() - 1; i++) if (baby.get(i).equals("baby_chase")) assertEquals("baby_dizzy", baby.get(i + 1));
+            assertFalse(baby.contains("idle"));
+            var asleep = watch(life, LIE, 60000);
+            assertTrue(asleep.contains("baby_sleep"));
+            assertFalse(asleep.contains("sleep_curl") || asleep.contains("sleep_side") || asleep.contains("sleep_chin"));
+            var other = new HydeLife();
+            other.persona(who(seed, "curious", "child", "wild"));
+            all.addAll(watch(other, IDLE, 60000));
+            var grown = new HydeLife();
+            grown.persona(who(seed, "curious", "adult", "wild"));
+            assertTrue(watch(grown, IDLE, 60000).stream().noneMatch(c -> c.startsWith("baby_") || c.startsWith("child_")));
+        }
+        assertTrue(all.containsAll(Set.of("baby_idle", "baby_look", "baby_play", "baby_hop", "baby_howl", "baby_chase", "baby_dizzy", "child_look", "child_roar")), all.toString());
     }
 
     @Test void standingForHoursNeverRepeatsItselfAtOnce() {

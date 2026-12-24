@@ -15,11 +15,10 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import com.mojang.math.Axis;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /** GeckoLib resolves the eye glowmask from the first coat that each is painted on: all have the same eyes. */
-public final class HydeRenderer extends GeoEntityRenderer<HydeEntity> {
+public final class HydeRenderer extends dev.zsskayr.merlins_inferno.client.ages.AgedRenderer<HydeEntity> {
     public HydeRenderer(EntityRendererProvider.Context context) {
         super(context, new HydeModel());
         // Order matters: coat, its glow, then worn gear. A saddle layer belongs before the armor.
@@ -40,14 +39,17 @@ public final class HydeRenderer extends GeoEntityRenderer<HydeEntity> {
 
     /** Asleep, dead or blinking: the skin closes over the eyes, which stop glowing (scripts/hyde/life_lids.py). */
     private static final class Eyelids extends GeoRenderLayer<HydeEntity> {
-        private Eyelids(GeoRenderer<HydeEntity> renderer) { super(renderer); }
+        private final HydeRenderer hydes;
+        private Eyelids(HydeRenderer renderer) {
+            super(renderer);
+            hydes = renderer;
+        }
 
         @Override public void render(PoseStack pose, HydeEntity hyde, BakedGeoModel model, RenderType type,
                                      MultiBufferSource buffers, VertexConsumer buffer, float partialTick,
                                      int light, int overlay) {
             if (type == null || hyde.isInvisible() || !hyde.motion().eyesShut()) return;
-            RenderType lids = RenderType.entityCutoutNoCull(HydePaint.lids(hyde.coat()));
-            getRenderer().reRender(model, pose, buffers, hyde, lids, buffers.getBuffer(lids), partialTick, light, overlay, -1);
+            hydes.over(pose, hyde, model, HydePaint.lids(hyde.coat()), buffers, partialTick, light, overlay);
         }
     }
 

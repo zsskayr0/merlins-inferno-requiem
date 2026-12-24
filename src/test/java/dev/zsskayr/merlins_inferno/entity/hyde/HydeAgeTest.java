@@ -43,6 +43,14 @@ class HydeAgeTest {
     }
 
     @Test
+    void theFemaleFallsALittleBehindAndStaysSo() {
+        assertEquals(HydeAge.scale(DAY), HydeAge.scale(DAY, true), 1e-9, "newborn they are alike");
+        assertEquals(.90, HydeAge.scale(HydeAge.ADULT_AGE, true), 1e-9);
+        assertEquals(1, HydeAge.scale(HydeAge.ADULT_AGE, false), 0);
+        assertMonotoneAndSmooth(t -> HydeAge.scale(t, true), .0035, "her scale");
+    }
+
+    @Test
     void healthAndStaminaHitTheirStageValues() {
         double[] days = {0, 3, 8, 15, 25, 60};
         double[] health = {.20, .35, .60, .85, 1, 1.25};

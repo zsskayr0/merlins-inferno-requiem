@@ -291,6 +291,7 @@ public final class KrandalBehaviour {
             double angle = random.nextDouble() * Math.PI * 2, radius = 4 + random.nextDouble() * range;
             BlockPos spot = BlockPos.containing(centre.getX() + Math.cos(angle) * radius, mob.getY(), centre.getZ() + Math.sin(angle) * radius);
             boolean lava = inFluid(spot) || inFluid(spot.below()) || inFluid(spot.above());
+            if (!lava && mob.tadpole() && mob.medium().lava()) return;
             // Mostly it keeps to the lava; a spot of dry ground is somewhere to lie.
             if (!lava && (mob.medium().lava() ? random.nextInt(6) != 0 : false)) return;
             // Mostly down where it lives; now and then up to the surface to look about.

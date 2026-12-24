@@ -100,6 +100,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     private static final EntityDataAccessor<String> INDIVIDUALITY = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.STRING);
     /** Age in hundredths of a day, and the reserve's maximum in stamina points, for the client (see HydeGrowth). */
     private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> FEMALE = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> MAX_RESERVE = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.INT);
     /** Whole points of hunger and the owner's hunting switch, for the profile. */
     private static final EntityDataAccessor<Byte> HUNGER = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BYTE);
@@ -204,6 +205,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         super.defineSynchedData(builder);
         builder.define(RESERVE, HydeEffort.CAPACITY / 10);
         builder.define(AGE, (int)(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.ADULT_AGE / AGE_UNIT));
+        builder.define(FEMALE, false);
         builder.define(MAX_RESERVE, HydeEffort.CAPACITY / 10);
         builder.define(HUNGER, (byte) 80);
         builder.define(HUNTING, false);
@@ -261,6 +263,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     @Override public String portrait() { return "portrait/hyde/" + phenotype().draw; }
     @Override public String ageStageKey() { return ageStage().translationKey(); }
     @Override public boolean female() {
+        if (level().isClientSide) return entityData.get(FEMALE);
         return kin.sex(getUUID()) == dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeSocial.Sex.FEMALE;
     }
     @Override public boolean isSaddleItem(ItemStack stack) { return stack.is(ModItems.MONSTER_SADDLE.get()); }
@@ -500,7 +503,9 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     /** Body and numbers brought in line with the age, and the client told. Cheap when nothing changed. */
     public void refreshYouth() {
         if (level().isClientSide) return;
+        growth.female(female());
         growth.apply(this, effort);
+        entityData.set(FEMALE, female());
         entityData.set(AGE, (int)Math.min(Integer.MAX_VALUE, growth.age() / AGE_UNIT));
         entityData.set(MAX_RESERVE, effort.capacity() / 10);
     }
@@ -528,7 +533,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
             return;
         }
         long next = Math.min(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.GROWTH_CAP, age + dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.DAY);
-        double size = dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.scale(next);
+        double size = growth.size(next);
         if (size > getScale() + 1e-3 && !dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth.room(this, size)) {
             HydeBehaviour.tell(player, "no_room");
             return;
@@ -651,6 +656,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
             tags.add(personality().id());
             for (Trait trait : individuality().traits()) tags.add(trait.id());
             tags.add(ageStage().id());
+            if (ageDays() < 4.5) tags.add("tiny");
             tags.add(owned() ? "tame" : "wild");
             if (owned()) tags.add(friendship().name().toLowerCase(java.util.Locale.ROOT));
             motion.persona(new HydeLife.Persona(getId(), java.util.Set.copyOf(tags)));
@@ -985,7 +991,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
                 if (entered != null) {
                     refreshYouth();
                     grewInto(entered);
-                } else if ((tickCount + getId()) % dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth.REFRESH == 0) refreshYouth();
+                } else if ((tickCount + getId()) % dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth.REFRESH == 0 || entityData.get(FEMALE) != female()) refreshYouth();
                 liveVitals();
                 if (owned()) dev.zsskayr.merlins_inferno.entity.hyde.HydeBreeding.tick(this);
                 if (owned() && !young() && friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal()
@@ -1011,6 +1017,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
             live(owner);
             if (entityData.get(BITING)) motion.bite();
             motion.terrain(grounded ? visualSupport(.85) : 0, grounded ? visualSupport(-.97) : 0, flare);
+            motion.age(ageDays(), female());
             // Legs as long as the body: a cub at the same pace takes more, shorter strides.
             motion.tick(visual, speed / Math.max(.25F, getScale()), getYRot(), getY() - yo, hurtTime);
             gaze(owner);
@@ -1672,12 +1679,16 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     }
 
     private static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(
-            Merlins_inferno.MODID, "animations/hyde.animation.json");
+            Merlins_inferno.MODID, "animations/hyde.animation.json"), YOUNG_ANIMATIONS = ResourceLocation.fromNamespaceAndPath(
+            Merlins_inferno.MODID, "animations/hyde_young.animation.json");
 
     private static int clipTicks(String name) {
-        var library = software.bernie.geckolib.cache.GeckoLibCache.getBakedAnimations().get(ANIMATIONS);
-        var clip = library == null ? null : library.getAnimation("animation.hyde." + name);
-        return clip == null ? 0 : (int)Math.ceil(clip.length());
+        for (ResourceLocation file : new ResourceLocation[]{ANIMATIONS, YOUNG_ANIMATIONS}) {
+            var library = software.bernie.geckolib.cache.GeckoLibCache.getBakedAnimations().get(file);
+            var clip = library == null ? null : library.getAnimation("animation.hyde." + name);
+            if (clip != null) return (int)Math.ceil(clip.length());
+        }
+        return 0;
     }
 
     private static String availableClip(String name) {

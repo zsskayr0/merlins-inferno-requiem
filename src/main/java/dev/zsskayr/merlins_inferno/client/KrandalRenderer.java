@@ -3,14 +3,19 @@ package dev.zsskayr.merlins_inferno.client;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import dev.zsskayr.merlins_inferno.client.ages.AgedRenderer;
 
-/** The model as approved, at its own size: nothing scaled, tinted or layered over it. */
-public final class KrandalRenderer extends GeoEntityRenderer<KrandalEntity> {
+/** The model as approved, with the body of its age: a tadpole at first. */
+public final class KrandalRenderer extends AgedRenderer<KrandalEntity> {
     public KrandalRenderer(EntityRendererProvider.Context context) {
         super(context, new KrandalModel());
         shadowRadius = 1.6F;
     }
+
+    /** A shadow as wide as the body. */
+    @Override protected float getShadowRadius(KrandalEntity krandal) { return super.getShadowRadius(krandal) * krandal.getScale(); }
+    /** A young one blinks, and sleeps with its eyes shut. */
+    @Override protected float shut(KrandalEntity krandal, float partial) { return krandal.motion().shut(partial); }
 
     /** It goes down by its own death clips: nothing tips it over, and it does not stay red for all of it. */
     @Override protected float getDeathMaxRotation(KrandalEntity krandal) { return 0; }

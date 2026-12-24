@@ -30,6 +30,57 @@ public final class HydeMotion {
     private double dryTicks;
     private double stridePhase;
     private String drying;
+    /** Days old: grown until told. Its legs for its size, for the length of a stride. */
+    private double days = 25, legs = 1;
+    private int running, clipAge, shownSerial;
+    private String shown = "";
+    private float previousLift, lift, previousSpin, spin;
+
+    /** How old it is: which gaits it has, and how far they carry it. */
+    public void age(double days, boolean female) {
+        this.days = days;
+        legs = HydeAge.stride(days, female);
+    }
+    /** Its first days, and those of a cub: until then it walks and runs in its own way. */
+    private static final double WADDLES = 2.24, BOUNDS = 10.5;
+    private String youth() { return days < WADDLES ? "baby" : days < BOUNDS ? "child" : null; }
+    /** Between the walk and the run of a young one: whichever is nearer its own pace. */
+    private String youngGait(String who, boolean ran) {
+        var walk = HydeLibrary.clip(who + "_walk");
+        var run = HydeLibrary.clip(who + "_run");
+        double middle = Math.sqrt(walk.stride() / walk.ticks() * run.stride() / run.ticks()) * (ran ? .85 : 1.1);
+        return who + (speed / legs > middle ? "_run" : "_walk");
+    }
+    private static boolean runs(String clip) { return clip.endsWith("_run") && (clip.startsWith("baby") || clip.startsWith("child")); }
+
+    /** 0 on the ground, 1 where nothing holds its feet: what the body of another age is stood on. Drawing only. */
+    public float lift(float partial) { return previousLift + partial * (lift - previousLift); }
+    /** Degrees the whole of it has gone round after its own tail. Drawing only. */
+    public float spin(float partial) { return previousSpin + partial * (spin - previousSpin); }
+
+    /** What the clip under way does with the whole of it, after everything else has been settled. */
+    private void carry(HydeMovementState state) {
+        String playing = clip();
+        if (!playing.equals(shown) || serial() != shownSerial) {
+            shown = playing;
+            shownSerial = serial();
+            clipAge = -blend();
+        } else clipAge++;
+        var playedClip = HydeLibrary.clip(playing);
+        previousLift = lift;
+        lift += .4F * ((state == JUMP || state == GLIDE || state.swimming() ? 1 : 0) - lift);
+        if (playedClip != null && playedClip.air() != null)
+            lift = Math.max(state == JUMP ? lift : 0, playedClip.air()[Math.clamp(clipAge, 0, playedClip.air().length - 1)]);
+        if (lift < .01F) lift = 0;
+        previousSpin = spin;
+        if (playedClip != null && playedClip.turn() != 0) spin = playedClip.turn() * Math.clamp(clipAge / (float) playedClip.ticks(), 0, 1);
+        else if (spin != 0) {
+            // Done, it faces as it did. Called away half round, it swings on to there the short way.
+            float left = (float) Math.IEEEremainder(spin, 360);
+            previousSpin = left;
+            spin = Math.abs(left) < 1 ? 0 : left * .6F;
+        }
+    }
 
     /** Client-only terrain probes in blocks; interpolate between ticks just like the mount. */
     public void terrain(float front, float back, boolean approachingGround) {
@@ -84,6 +135,10 @@ public final class HydeMotion {
     }
 
     public void tick(HydeMovementState state, float velocity, float facing, double dy, int hurt) {
+        settle(state, velocity, facing, dy, hurt);
+        carry(state);
+    }
+    private void settle(HydeMovementState state, float velocity, float facing, double dy, int hurt) {
         if (dead) {
             // The fall has the body to itself: what was laid over it fades out.
             previousTurn = turn;
@@ -145,8 +200,12 @@ public final class HydeMotion {
             }
             descent = state == GLIDE ? (float)Math.max(0, -dy) : Math.max(descent, (float) -dy);
             falling |= state == GLIDE || dy < -.035 || air > 9;
-            if (state == GLIDE) clip = flare && dy <= 0 ? "fall" : "glide";
+            boolean cub = days >= 3 && days < 8, teen = days >= 8 && days < 15;
+            if (state == GLIDE) clip = flare && dy <= 0 ? "fall" : teen ? "teen_glide" : "glide";
+            // A young one's leap is all one thing until the ground comes, unless that is a long way.
+            else if (air > 1 && air < 16 && (clip.equals("child_leap") || clip.equals("teen_leap"))) { }
             else if (falling) clip = air > 26 && descent > .7 ? "fall_long" : "fall";
+            else if (air == 1 && runningLaunch && (cub || teen)) clip = cub ? "child_leap" : "teen_leap";
             else if (air == 1) clip = heldAge <= 4 && held >= (life.persona().is("explosive") ? .6F : .8F) ? "jump_high"
                     : runningLaunch ? "jump_run" : "jump";
             recovery = 0;
@@ -156,8 +215,9 @@ public final class HydeMotion {
             air = 0;
         } else if (air >= 3 || (state == LANDING && last != LANDING)) {
             boolean hard = descent > .33;
-            clip = hard ? "landing_heavy" : speed > .15 ? "landing" : life.pick("land");
-            recovery = speed > .15 ? 4 : hard ? 10 : clip.equals("stumble") ? 17 : 7;
+            boolean leapt = before.equals("child_leap") || before.equals("teen_leap") || before.equals("teen_glide");
+            clip = leapt ? before.startsWith("teen") ? "teen_land" : "child_land" : hard ? "landing_heavy" : speed > .15 ? "landing" : life.pick("land");
+            recovery = leapt ? HydeLibrary.ticks(clip) : speed > .15 ? 4 : hard ? 10 : clip.equals("stumble") ? 17 : 7;
             air = 0;
         } else {
             air = 0;
@@ -177,6 +237,7 @@ public final class HydeMotion {
                     if (eating > 0 && ate) life.swallow();
                     // Only a head that got as far as the pool comes up dripping.
                     else if (drinking > HydeLibrary.ticks("drink_reach")) life.rise();
+                    else if (state == IDLE && running > 14 && days < 3 && life.trip()) { /* Down it goes. */ }
                     // Its wind is back. One still blowing only straightens into its panting, slowly.
                     else if (state == IDLE && spent(before) && !life.winded()) life.recover(before.equals("exhausted_extreme") ? 9 : 6);
                     eating = 0;
@@ -195,6 +256,7 @@ public final class HydeMotion {
                 if (state == BRAKE && last != BRAKE) recovery = clip.equals("brake_hard") ? 13 : 8;
             }
         }
+        running = runs(clip) ? running + 1 : state == BRAKE ? running : 0;
         if (state != EAT && state != IDLE && state != SIT && state != LIE) eating = 0;
         if (state != DRINK) drinking = 0;
         if (state != EXHAUSTED) easing = 0;
@@ -221,7 +283,10 @@ public final class HydeMotion {
             case "run" -> cadence(.55, 55);
             case "sprint" -> cadence(.45, 79);
             case "drift_left", "drift_right" -> .68 + speed * .72;
-            default -> 1;
+            default -> {
+                var own = youth() == null ? null : HydeLibrary.clip(gait);
+                yield own == null || own.stride() == 0 || state == GLIDE ? 1 : Math.clamp(speed * own.ticks() / (own.stride() * legs), .4, 2.2);
+            }
         };
     }
 
@@ -249,6 +314,8 @@ public final class HydeMotion {
             case WALK, TROT, RUN, SPRINT -> { }
             default -> { return base; }
         }
+        String who = youth();
+        if (who != null) return youngGait(who, running > 0);
         if ((state == RUN || state == SPRINT) && moving <= 12 && push == 0 && !life.persona().is("sluggish") && !life.wounded()) {
             moving = 1000;
             push = 7;
@@ -273,7 +340,7 @@ public final class HydeMotion {
 
     private static float clamp(float x) { return Math.max(-1, Math.min(1, x)); }
     private double cadence(double duration, double stride) {
-        return Math.max(.34, Math.min(1.75, speed * 320 * duration / stride));
+        return Math.max(.34, Math.min(1.75, speed * 320 * duration / (stride * legs)));
     }
     public float turn(float partial) { return previousTurn + partial * (turn - previousTurn); }
     public float load(float partial) { return previousLoad + partial * (load - previousLoad); }
@@ -325,7 +392,7 @@ public final class HydeMotion {
         if (dryTicks > 0) drying = candidate;
         wetTicks = 0;
     }
-    public boolean eyesShut() { return staged.startsWith("sleep_") || staged.isEmpty() && expression.eyesShut(); }
+    public boolean eyesShut() { return staged.startsWith("sleep_") || staged.equals("baby_sleep") || staged.isEmpty() && expression.eyesShut(); }
     public String clip() { return !staged.isEmpty() ? staged : drying != null ? drying : clip; }
     /** Moves on whenever the same clip has to start over. */
     public int serial() { return serial + (drying != null || !staged.isEmpty() ? 0 : life.serial()); }
