@@ -1,0 +1,72 @@
+{
+  "variants": {
+    "species=blossoming": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/blossoming"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/blossoming",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/blossoming",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/blossoming",
+        "y": 270
+      }
+    ],
+    "species=round": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/round"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/round",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/round",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/round",
+        "y": 270
+      }
+    ],
+    "species=spreading": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/spreading"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/spreading",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/spreading",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/spreading",
+        "y": 270
+      }
+    ],
+    "species=twiggy": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/twiggy"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/twiggy",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/twiggy",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_shrub/twiggy",
+        "y": 270
+      }
+    ]
+  }
+}

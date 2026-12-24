@@ -1,0 +1,89 @@
+{
+  "variants": {
+    "species=briar_rose": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/briar_rose"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/briar_rose",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/briar_rose",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/briar_rose",
+        "y": 270
+      }
+    ],
+    "species=marsh_iris": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/marsh_iris"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/marsh_iris",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/marsh_iris",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/marsh_iris",
+        "y": 270
+      }
+    ],
+    "species=snowdrop": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/snowdrop"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/snowdrop",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/snowdrop",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/snowdrop",
+        "y": 270
+      }
+    ],
+    "species=wild_daisies": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/wild_daisies"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/wild_daisies",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/wild_daisies",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/wild_daisies",
+        "y": 270
+      }
+    ],
+    "species=wild_lavender": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/wild_lavender"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/wild_lavender",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/wild_lavender",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/wild_lavender",
+        "y": 270
+      }
+    ]
+  }
+}

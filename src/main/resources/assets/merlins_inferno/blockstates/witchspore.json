@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "merlins_inferno:block/witchspore"
-    }
+    "": [
+      {
+        "model": "merlins_inferno:block/fae_flora/witchspore"
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/witchspore",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/witchspore",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/witchspore",
+        "y": 270
+      }
+    ]
   }
 }

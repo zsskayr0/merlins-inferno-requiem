@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "half=lower": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/foxglove_lower"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/foxglove_lower",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/foxglove_lower",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/foxglove_lower",
+        "y": 270
+      }
+    ],
+    "half=upper": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/foxglove_upper"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/foxglove_upper",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/foxglove_upper",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wildflowers/foxglove_upper",
+        "y": 270
+      }
+    ]
+  }
+}

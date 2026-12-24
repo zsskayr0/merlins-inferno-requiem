@@ -119,18 +119,18 @@ public final class WitchlightCollection {
     public static final DeferredItem<BlockItem> WITCHLIGHT_CANDELABRUM_ITEM = ModItems.ITEMS.registerSimpleBlockItem(WITCHLIGHT_CANDELABRUM);
 
     // --- Fae Flora ---
-    // Gloommire: Deathbell, two blocks high: a stem that bends over like a crook and drops a cascade of tiered violet petals.
-    public static final DeferredBlock<FaeTallHerbBlock> DEATHBELL = ModBlocks.BLOCKS.registerBlock("deathbell", FaeTallHerbBlock::new,
+    // Gloommire: Deathbell, two blocks high: a dark, crooked stem that drops cascades of tiered violet petals.
+    public static final DeferredBlock<FaeTallHerbBlock> DEATHBELL = ModBlocks.BLOCKS.registerBlock("deathbell", props -> new FaeTallHerbBlock(props, 13),
             floraProperties(MapColor.COLOR_PURPLE, SoundType.GRASS));
     public static final DeferredItem<DoubleHighBlockItem> DEATHBELL_ITEM = ModItems.ITEMS.registerItem("deathbell",
             props -> new DoubleHighBlockItem(DEATHBELL.get(), props));
-    // Emerald Grove: Queen's Veil, two blocks high: a sinuous glaucous stem with broad, pointed, drooping leaves fading
-    // sage -> ivory -> lilac, bowing over at the top into hanging leaves. Bone meal drops a copy, like vanilla tall flowers.
-    public static final DeferredBlock<FaeTallHerbBlock> QUEENS_VEIL = ModBlocks.BLOCKS.registerBlock("queens_veil", FaeTallHerbBlock::new,
+    // Emerald Grove: Queen's Veil, two blocks high: a sinuous glaucous stem with three tiers of leaves that fall like
+    // cloth, fading sage -> ivory -> lilac, under a crown of petals with golden pearls. Bone meal drops a copy, like vanilla tall flowers.
+    public static final DeferredBlock<FaeTallHerbBlock> QUEENS_VEIL = ModBlocks.BLOCKS.registerBlock("queens_veil", props -> new FaeTallHerbBlock(props, 16),
             floraProperties(MapColor.PLANT, SoundType.GRASS));
     public static final DeferredItem<DoubleHighBlockItem> QUEENS_VEIL_ITEM = ModItems.ITEMS.registerItem("queens_veil",
             props -> new DoubleHighBlockItem(QUEENS_VEIL.get(), props));
-    // Sporebloom: Witchspore, a cluster of Witchlight-green caps with purple and red gills and white spots, faintly glowing.
+    // Sporebloom: Witchspore, a leaning cluster of boxy Witchlight-green caps with white spots and purple gills, glowing and shedding spores.
     public static final DeferredBlock<FaeMushroomBlock> WITCHSPORE = ModBlocks.BLOCKS.registerBlock("witchspore", FaeMushroomBlock::new,
             floraProperties(MapColor.COLOR_CYAN, SoundType.FUNGUS).randomTicks().lightLevel(state -> 3));
     public static final DeferredItem<BlockItem> WITCHSPORE_ITEM = ModItems.ITEMS.registerSimpleBlockItem(WITCHSPORE);

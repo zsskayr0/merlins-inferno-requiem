@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "merlins_inferno:water_lily",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "merlins_inferno:water_lily",
+              "properties": [
+                "species"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "merlins_inferno:blocks/water_lily"
+}

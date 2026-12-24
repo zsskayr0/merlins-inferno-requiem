@@ -599,6 +599,26 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CASCADE_GRASS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CASCADE_GRASS);
     public static final DeferredItem<BlockItem> PINK_GRASS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.PINK_GRASS);
     public static final DeferredItem<BlockItem> TALL_PINK_GRASS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.TALL_PINK_GRASS);
+    public static final DeferredItem<BlockItem> WILD_GRASS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.WILD_GRASS);
+    public static final DeferredItem<DoubleHighBlockItem> TALL_WILD_GRASS_ITEM = ITEMS.registerItem("tall_wild_grass",
+            props -> new DoubleHighBlockItem(ModBlocks.TALL_WILD_GRASS.get(), props));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.block.flora.FloraItem> WILDFLOWERS_ITEM = ITEMS.registerItem("wildflowers",
+            props -> new dev.zsskayr.merlins_inferno.block.flora.FloraItem(props, ModBlocks.WILDFLOWERS.get(), ModBlocks.TALL_WILDFLOWERS.get()));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.block.flora.FloraItem> WILD_FERN_ITEM = ITEMS.registerItem("wild_fern",
+            props -> new dev.zsskayr.merlins_inferno.block.flora.FloraItem(props, ModBlocks.WILD_FERN.get()));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.block.flora.FloraItem> REEDS_ITEM = ITEMS.registerItem("reeds",
+            props -> new dev.zsskayr.merlins_inferno.block.flora.FloraItem(props, ModBlocks.REEDS.get()));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.block.flora.FloraItem> WILD_SHRUB_ITEM = ITEMS.registerItem("wild_shrub",
+            props -> new dev.zsskayr.merlins_inferno.block.flora.FloraItem(props, ModBlocks.WILD_SHRUB.get()));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.block.flora.FloraItem> RIVER_WEED_ITEM = ITEMS.registerItem("river_weed",
+            props -> new dev.zsskayr.merlins_inferno.block.flora.FloraItem(props, ModBlocks.RIVER_WEED.get(), ModBlocks.TALL_RIVER_WEED.get()));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.block.flora.WaterLilyBlock.LilyItem> WATER_LILY_ITEM = ITEMS.registerItem("water_lily",
+            props -> new dev.zsskayr.merlins_inferno.block.flora.WaterLilyBlock.LilyItem(props, ModBlocks.WATER_LILY.get()));
+    public static final DeferredItem<BlockItem> RIVER_PEBBLES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.RIVER_PEBBLES);
+    public static final DeferredItem<BlockItem> MOSSY_RIVER_PEBBLES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_RIVER_PEBBLES);
+    public static final DeferredItem<BlockItem> MURKY_RIVER_PEBBLES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MURKY_RIVER_PEBBLES);
+    public static final DeferredItem<BlockItem> PALE_RIVER_PEBBLES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.PALE_RIVER_PEBBLES);
+    public static final DeferredItem<BlockItem> DARK_RIVER_PEBBLES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_RIVER_PEBBLES);
     public static final DeferredItem<BlockItem> CASCADE_BLOSSOM_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CASCADE_BLOSSOM);
     public static final DeferredItem<BlockItem> SUN_FLOWER_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SUN_FLOWER);
     public static final DeferredItem<BlockItem> ARGANITE_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ARGANITE_STAIRS);

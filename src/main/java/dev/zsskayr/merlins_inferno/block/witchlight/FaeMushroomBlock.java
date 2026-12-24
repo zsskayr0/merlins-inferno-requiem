@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
@@ -14,13 +15,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import dev.zsskayr.merlins_inferno.registry.ModParticles;
+
 /**
  * Fae mushroom: lives on dirt and fungal soils in any light, or on any solid block in the dark, and creeps to nearby spots on its
  * own like a vanilla mushroom (at most five in a 9x3x9 box). Bone meal plants one more nearby.
  */
 public class FaeMushroomBlock extends FaeHerbBlock {
     public static final MapCodec<FaeMushroomBlock> CODEC = simpleCodec(FaeMushroomBlock::new);
-    private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 12, 13);
+    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
 
     public FaeMushroomBlock(Properties properties) {
         super(properties);
@@ -34,6 +37,14 @@ public class FaeMushroomBlock extends FaeHerbBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
+    }
+
+    /** Spores drift up from the caps, more of them in the dark. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (random.nextInt(level.getMaxLocalRawBrightness(pos) < 8 ? 3 : 8) != 0) return;
+        level.addParticle(ModParticles.WITCHSPORE.get(), pos.getX() + random.nextDouble(), pos.getY() + 0.5 + random.nextDouble() * 0.5,
+                pos.getZ() + random.nextDouble(), 0, 0, 0);
     }
 
     @Override

@@ -158,6 +158,7 @@ public final class ModEntityRenderers {
         event.registerSpriteSet(ModParticles.FALLEN_FEATHER.get(), FeatherParticle.Provider::new);
         event.registerSpriteSet(ModParticles.WITCHLIGHT_FLAME_TYPE, net.minecraft.client.particle.FlameParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SMALL_WITCHLIGHT_FLAME_TYPE, net.minecraft.client.particle.FlameParticle.SmallFlameProvider::new);
+        event.registerSpriteSet(ModParticles.WITCHSPORE.get(), SporeParticle::provider);
     }
 
     /**
@@ -190,6 +191,11 @@ public final class ModEntityRenderers {
             }
             ItemProperties.register(ModItems.KRANDAL_SCUTE_SHIELD.get(), ResourceLocation.withDefaultNamespace("blocking"),
                     (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1F : 0F);
+            for (var flora : java.util.List.of(ModItems.WILDFLOWERS_ITEM, ModItems.WILD_FERN_ITEM, ModItems.REEDS_ITEM, ModItems.WILD_SHRUB_ITEM,
+                    ModItems.RIVER_WEED_ITEM, ModItems.WATER_LILY_ITEM)) {
+                ItemProperties.register(flora.get(), ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "species"),
+                        (stack, level, entity, seed) -> flora.get().modelIndex(stack));
+            }
             ItemProperties.register(ModItems.CHAMPION_SEEKER.get(), ResourceLocation.withDefaultNamespace("angle"),
                     (stack, level, entity, seed) -> {
                         if (!(entity instanceof LivingEntity holder)) {

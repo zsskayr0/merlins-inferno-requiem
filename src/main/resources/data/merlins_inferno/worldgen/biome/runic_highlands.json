@@ -76,12 +76,11 @@
       "merlins_inferno:evergarden/runic_highlands_spruce",
       "merlins_inferno:evergarden/runic_highlands_pine",
       "merlins_inferno:evergarden/runic_highlands_oak",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_badlands",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "merlins_inferno:evergarden/wild_grass"
     ],
     [
       "minecraft:freeze_top_layer"

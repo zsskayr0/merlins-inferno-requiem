@@ -54,6 +54,10 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SMALL_WITCHLIGHT_FLAME = PARTICLE_TYPES.register("small_witchlight_flame",
             () -> SMALL_WITCHLIGHT_FLAME_TYPE);
 
+    // Spores rising from a Witchspore (client.SporeParticle).
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WITCHSPORE = PARTICLE_TYPES.register("witchspore",
+            () -> new SimpleParticleType(false));
+
     private ModParticles() {
     }
 

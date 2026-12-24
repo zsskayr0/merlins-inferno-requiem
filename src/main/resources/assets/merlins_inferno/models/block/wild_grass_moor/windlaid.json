@@ -1,0 +1,15 @@
+{
+  "loader": "neoforge:obj",
+  "model": "merlins_inferno:models/block/wild_grass_moor/windlaid.obj",
+  "flip_v": false,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "grass": "merlins_inferno:block/wild_grass_moor",
+    "seeds": "merlins_inferno:block/wild_grass_moor_heads",
+    "particle": "minecraft:block/short_grass"
+  }
+}

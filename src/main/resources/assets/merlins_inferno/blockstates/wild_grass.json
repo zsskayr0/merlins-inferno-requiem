@@ -1,0 +1,681 @@
+{
+  "variants": {
+    "moor=false,snow=0": [
+      {
+        "model": "merlins_inferno:block/wild_grass/sparse",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/sparse",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/sparse",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/sparse",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/medium",
+        "weight": 4
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/medium",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/medium",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/medium",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/dense",
+        "weight": 2
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/dense",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/dense",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/dense",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/leaning",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/leaning",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/leaning",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/leaning",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/open",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/open",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/open",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/open",
+        "weight": 3,
+        "y": 270
+      }
+    ],
+    "moor=true,snow=0": [
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/tussock",
+        "weight": 4
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/tussock",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/tussock",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/tussock",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/wiry",
+        "weight": 4
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/wiry",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/wiry",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/wiry",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/windlaid",
+        "weight": 4
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/windlaid",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/windlaid",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/windlaid",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/sedge",
+        "weight": 4
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/sedge",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/sedge",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/sedge",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/cotton",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/cotton",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/cotton",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_moor/cotton",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/sparse",
+        "weight": 2
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/sparse",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/sparse",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/sparse",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/medium",
+        "weight": 2
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/medium",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/medium",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/medium",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/dense",
+        "weight": 1
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/dense",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/dense",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/dense",
+        "weight": 1,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/leaning",
+        "weight": 2
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/leaning",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/leaning",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/leaning",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/open",
+        "weight": 2
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/open",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/open",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/open",
+        "weight": 2,
+        "y": 270
+      }
+    ],
+    "snow=1": [
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_1",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_1",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_1",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_1",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_1",
+        "weight": 4
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_1",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_1",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_1",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_1",
+        "weight": 2
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_1",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_1",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_1",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_1",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_1",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_1",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_1",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_1",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_1",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_1",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_1",
+        "weight": 3,
+        "y": 270
+      }
+    ],
+    "snow=2": [
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_2",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_2",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_2",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_2",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_2",
+        "weight": 4
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_2",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_2",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_2",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_2",
+        "weight": 2
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_2",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_2",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_2",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_2",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_2",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_2",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_2",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_2",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_2",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_2",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_2",
+        "weight": 3,
+        "y": 270
+      }
+    ],
+    "snow=3": [
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_3",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_3",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_3",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_3",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_3",
+        "weight": 4
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_3",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_3",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_3",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_3",
+        "weight": 2
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_3",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_3",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_3",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_3",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_3",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_3",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_3",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_3",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_3",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_3",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_3",
+        "weight": 3,
+        "y": 270
+      }
+    ],
+    "snow=4": [
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_4",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_4",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_4",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_sparse_4",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_4",
+        "weight": 4
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_4",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_4",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_medium_4",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_4",
+        "weight": 2
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_4",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_4",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_dense_4",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_4",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_4",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_4",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_leaning_4",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_4",
+        "weight": 3
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_4",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_4",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass/snowy_open_4",
+        "weight": 3,
+        "y": 270
+      }
+    ]
+  }
+}

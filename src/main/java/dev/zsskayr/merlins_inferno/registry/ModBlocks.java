@@ -552,6 +552,55 @@ public final class ModBlocks {
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.TallPinkGrassBlock> TALL_PINK_GRASS = BLOCKS.registerBlock("tall_pink_grass",
             dev.zsskayr.merlins_inferno.block.TallPinkGrassBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).noCollission().instabreak().replaceable().sound(SoundType.GRASS));
+    // --- Wild Grass: the Evergarden's own ground cover, tinted by the biome. Two blocks, five shapes each (weighted models). ---
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.WildGrassBlock> WILD_GRASS = BLOCKS.registerBlock("wild_grass",
+            dev.zsskayr.merlins_inferno.block.WildGrassBlock::new, wildGrassProperties().offsetType(BlockBehaviour.OffsetType.XYZ));
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.TallWildGrassBlock> TALL_WILD_GRASS = BLOCKS.registerBlock("tall_wild_grass",
+            dev.zsskayr.merlins_inferno.block.TallWildGrassBlock::new, wildGrassProperties().offsetType(BlockBehaviour.OffsetType.XZ));
+
+    /** Same as vanilla short and tall grass. */
+    private static BlockBehaviour.Properties wildGrassProperties() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollission().instabreak()
+                .sound(SoundType.GRASS).ignitedByLava().pushReaction(PushReaction.DESTROY);
+    }
+
+    // --- Wild flora: four families of decorative plants, one item each; the plant is a block state. ---
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.FloraBlock.Wildflowers> WILDFLOWERS = BLOCKS.registerBlock("wildflowers",
+            dev.zsskayr.merlins_inferno.block.flora.FloraBlock.Wildflowers::new, wildFloraProperties());
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.TallFloraBlock.TallWildflowers> TALL_WILDFLOWERS = BLOCKS.registerBlock("tall_wildflowers",
+            dev.zsskayr.merlins_inferno.block.flora.TallFloraBlock.TallWildflowers::new, wildFloraProperties());
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.FloraBlock.WildFern> WILD_FERN = BLOCKS.registerBlock("wild_fern",
+            dev.zsskayr.merlins_inferno.block.flora.FloraBlock.WildFern::new, wildFloraProperties().replaceable());
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.TallFloraBlock.Reeds> REEDS = BLOCKS.registerBlock("reeds",
+            dev.zsskayr.merlins_inferno.block.flora.TallFloraBlock.Reeds::new, wildFloraProperties());
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.FloraBlock.WildShrub> WILD_SHRUB = BLOCKS.registerBlock("wild_shrub",
+            dev.zsskayr.merlins_inferno.block.flora.FloraBlock.WildShrub::new, wildFloraProperties());
+
+    // --- River flora and bed of the Evergarden: two families more, and the pebbles they grow on. ---
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.RiverWeedBlock> RIVER_WEED = BLOCKS.registerBlock("river_weed", dev.zsskayr.merlins_inferno.block.flora.RiverWeedBlock::new, riverWeedProperties());
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.RiverWeedBlock.Tall> TALL_RIVER_WEED = BLOCKS.registerBlock("tall_river_weed", dev.zsskayr.merlins_inferno.block.flora.RiverWeedBlock.Tall::new, riverWeedProperties());
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.WaterLilyBlock> WATER_LILY = BLOCKS.registerBlock("water_lily", dev.zsskayr.merlins_inferno.block.flora.WaterLilyBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().sound(SoundType.LILY_PAD).noOcclusion().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<Block> RIVER_PEBBLES = BLOCKS.registerSimpleBlock("river_pebbles", riverBedProperties());
+    public static final DeferredBlock<Block> MOSSY_RIVER_PEBBLES = BLOCKS.registerSimpleBlock("mossy_river_pebbles", riverBedProperties());
+    public static final DeferredBlock<Block> MURKY_RIVER_PEBBLES = BLOCKS.registerSimpleBlock("murky_river_pebbles", riverBedProperties().mapColor(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<Block> PALE_RIVER_PEBBLES = BLOCKS.registerSimpleBlock("pale_river_pebbles", riverBedProperties().mapColor(MapColor.SAND));
+    public static final DeferredBlock<Block> DARK_RIVER_PEBBLES = BLOCKS.registerSimpleBlock("dark_river_pebbles", riverBedProperties().mapColor(MapColor.COLOR_GRAY));
+
+    private static BlockBehaviour.Properties riverWeedProperties() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable().noCollission().instabreak().offsetType(BlockBehaviour.OffsetType.XZ)
+                .sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY);
+    }
+
+    private static BlockBehaviour.Properties riverBedProperties() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.SNARE).strength(.6F).sound(SoundType.GRAVEL);
+    }
+
+    private static BlockBehaviour.Properties wildFloraProperties() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().offsetType(BlockBehaviour.OffsetType.XZ)
+                .sound(SoundType.GRASS).ignitedByLava().pushReaction(PushReaction.DESTROY);
+    }
+
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.CascadeFlowerBlock> CASCADE_BLOSSOM = BLOCKS.registerBlock("cascade_blossom",
             dev.zsskayr.merlins_inferno.block.CascadeFlowerBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).noCollission().instabreak().sound(SoundType.GRASS));

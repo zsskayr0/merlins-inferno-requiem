@@ -1,0 +1,15 @@
+{
+  "loader": "neoforge:obj",
+  "model": "merlins_inferno:models/block/wild_flora/reeds/soft_rush_lower.obj",
+  "flip_v": false,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "leaves": "merlins_inferno:block/wild_flora_leaves",
+    "colours": "merlins_inferno:block/wild_flora_colours",
+    "particle": "minecraft:block/short_grass"
+  }
+}

@@ -1,10 +1,38 @@
 {
   "variants": {
-    "half=lower": {
-      "model": "merlins_inferno:block/queens_veil_bottom"
-    },
-    "half=upper": {
-      "model": "merlins_inferno:block/queens_veil_top"
-    }
+    "half=lower": [
+      {
+        "model": "merlins_inferno:block/fae_flora/queens_veil_lower"
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/queens_veil_lower",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/queens_veil_lower",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/queens_veil_lower",
+        "y": 270
+      }
+    ],
+    "half=upper": [
+      {
+        "model": "merlins_inferno:block/fae_flora/queens_veil_upper"
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/queens_veil_upper",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/queens_veil_upper",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/queens_veil_upper",
+        "y": 270
+      }
+    ]
   }
 }

@@ -1,10 +1,38 @@
 {
   "variants": {
-    "half=lower": {
-      "model": "merlins_inferno:block/deathbell_bottom"
-    },
-    "half=upper": {
-      "model": "merlins_inferno:block/deathbell_top"
-    }
+    "half=lower": [
+      {
+        "model": "merlins_inferno:block/fae_flora/deathbell_lower"
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/deathbell_lower",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/deathbell_lower",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/deathbell_lower",
+        "y": 270
+      }
+    ],
+    "half=upper": [
+      {
+        "model": "merlins_inferno:block/fae_flora/deathbell_upper"
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/deathbell_upper",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/deathbell_upper",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/fae_flora/deathbell_upper",
+        "y": 270
+      }
+    ]
   }
 }

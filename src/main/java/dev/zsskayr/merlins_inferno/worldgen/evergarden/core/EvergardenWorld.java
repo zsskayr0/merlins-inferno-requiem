@@ -914,16 +914,26 @@ public final class EvergardenWorld {
         if (c.water == Column.WATER_RIVER || c.water == Column.WATER_LAKE) {
             return EvergardenBiome.RIVER;
         }
+        return landBiome(c, c.top, beachable);
+    }
+
+    /** The biome of the land a river's or lake's column lies in, read at the height the ground would have without it. */
+    static EvergardenBiome banks(Column c) {
+        return landBiome(c, Math.max(c.top, (int) Math.floor(floorY(c.elevation))), true);
+    }
+
+    private static EvergardenBiome landBiome(Column c, int top, boolean beachable) {
+        double t = c.temperature;
         // Vestra is the tropical coast: it needs warmth, so it never turns up on the icy shores
-        boolean volcanicShore = c.volcano > 0 && c.top <= 70 && t > 0.0;
+        boolean volcanicShore = c.volcano > 0 && top <= 70 && t > 0.0;
         boolean warmShore = t > 0.12 && c.region < 0.15;
-        if (volcanicShore || (warmShore && c.top <= 68 && c.elevation < 0.03 && c.volcano == 0)) {
+        if (volcanicShore || (warmShore && top <= 68 && c.elevation < 0.03 && c.volcano == 0)) {
             return EvergardenBiome.VESTRA;
         }
         if (c.marsh > 0.4) {
             return EvergardenBiome.GLOOMMIRE;
         }
-        if (c.volcano == 0 && c.top <= 65 && c.elevation < 0.014) {
+        if (c.volcano == 0 && top <= 65 && c.elevation < 0.014) {
             return !beachable ? EvergardenBiome.STONY_SHORE : t < -0.5 ? EvergardenBiome.SNOWY_BEACH : EvergardenBiome.BEACH;
         }
         if (!beachable && c.volcano == 0 && c.elevation < 0.01) {
@@ -934,7 +944,7 @@ public final class EvergardenWorld {
         if (c.grove > 0 && c.volcano == 0) {
             return EvergardenBiome.EMERALD_GROVE;
         }
-        if (c.belt > 0.7 || c.top > 150) {
+        if (c.belt > 0.7 || top > 150) {
             return EvergardenBiome.RUNIC_HIGHLANDS;
         }
         if (t < -0.4) {

@@ -1,0 +1,14 @@
+{
+  "loader": "neoforge:obj",
+  "model": "merlins_inferno:models/block/river_flora/river_weed/ribbon.obj",
+  "flip_v": false,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "colours": "merlins_inferno:block/river_flora",
+    "particle": "minecraft:block/seagrass"
+  }
+}

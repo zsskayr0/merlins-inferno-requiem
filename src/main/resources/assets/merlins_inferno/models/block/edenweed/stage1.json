@@ -1,0 +1,14 @@
+{
+  "loader": "neoforge:obj",
+  "model": "merlins_inferno:models/block/edenweed/stage1.obj",
+  "flip_v": false,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "plant": "merlins_inferno:block/edenweed",
+    "particle": "merlins_inferno:block/edenweed_bush_stage3"
+  }
+}

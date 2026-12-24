@@ -40,7 +40,9 @@ public class EdenweedBushBlock extends BushBlock {
     public static final int MAX_AGE = 3;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
     private static final int PICKED_AGE = 1;
-    private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
+    /** By age. The flowers stand higher than the block, but the outline may not. */
+    private static final VoxelShape[] SHAPES = {Block.box(2.0, 0.0, 2.0, 14.0, 7.0, 14.0), Block.box(1.0, 0.0, 1.0, 15.0, 13.0, 15.0),
+            Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0), Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0)};
     /** Neon green: the "magic trichomes". */
     private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(0.35F, 1.0F, 0.3F), 0.8F);
 
@@ -61,7 +63,7 @@ public class EdenweedBushBlock extends BushBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return SHAPES[state.getValue(AGE)];
     }
 
     @Override
@@ -104,7 +106,7 @@ public class EdenweedBushBlock extends BushBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(AGE) >= MAX_AGE && random.nextInt(4) == 0) {
-            level.addParticle(GLOW, pos.getX() + 0.2 + random.nextDouble() * 0.6, pos.getY() + 0.3 + random.nextDouble() * 0.6,
+            level.addParticle(GLOW, pos.getX() + 0.2 + random.nextDouble() * 0.6, pos.getY() + 0.5 + random.nextDouble() * 0.9,
                     pos.getZ() + 0.2 + random.nextDouble() * 0.6, 0.0, 0.02, 0.0);
         }
     }

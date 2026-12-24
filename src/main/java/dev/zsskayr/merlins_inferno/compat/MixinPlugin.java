@@ -21,6 +21,7 @@ public final class MixinPlugin implements IMixinConfigPlugin {
         if (name.startsWith("Ae2")) return present("ae2");
         if (name.startsWith("EpicFight")) return present("epicfight");
         if (name.startsWith("Emi")) return present("emi");
+        if (name.equals("IrisFloraWindMixin")) return present("iris") && FloraWindTarget.fits(targetClassName);
         if (name.startsWith("Iris")) return present("iris");
         return true;
     }

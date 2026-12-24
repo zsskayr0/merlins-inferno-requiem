@@ -1,0 +1,123 @@
+{
+  "variants": {
+    "species=budding": [
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/budding"
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/budding",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/budding",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/budding",
+        "y": 270
+      }
+    ],
+    "species=gloom_lily": [
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/gloom_lily"
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/gloom_lily",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/gloom_lily",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/gloom_lily",
+        "y": 270
+      }
+    ],
+    "species=gloom_pads": [
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/gloom_pads"
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/gloom_pads",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/gloom_pads",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/gloom_pads",
+        "y": 270
+      }
+    ],
+    "species=in_bloom": [
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/in_bloom"
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/in_bloom",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/in_bloom",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/in_bloom",
+        "y": 270
+      }
+    ],
+    "species=pads": [
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/pads"
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/pads",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/pads",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/pads",
+        "y": 270
+      }
+    ],
+    "species=vestra_lily": [
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/vestra_lily"
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/vestra_lily",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/vestra_lily",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/vestra_lily",
+        "y": 270
+      }
+    ],
+    "species=vestra_pads": [
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/vestra_pads"
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/vestra_pads",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/vestra_pads",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/water_lily/vestra_pads",
+        "y": 270
+      }
+    ]
+  }
+}

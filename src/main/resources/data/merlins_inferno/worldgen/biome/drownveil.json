@@ -70,16 +70,14 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_tall_grass_2",
       "merlins_inferno:evergarden/drownveil_oak",
       "merlins_inferno:evergarden/drownveil_spruce",
-      "minecraft:flower_plains",
-      "minecraft:patch_grass_plain",
       "minecraft:patch_dead_bush",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "merlins_inferno:evergarden/wild_grass"
     ],
     [
       "minecraft:freeze_top_layer"

@@ -34,6 +34,10 @@ public final class ModFeatures {
     public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.EverspringTreesFeature> EVERSPRING_TREES =
             FEATURES.register("everspring_trees", dev.zsskayr.merlins_inferno.worldgen.feature.EverspringTreesFeature::new);
 
+    // The Evergarden's grass: one pass per chunk, laid by its own terrain (see WildGrass).
+    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.WildGrassFeature> WILD_GRASS =
+            FEATURES.register("wild_grass", dev.zsskayr.merlins_inferno.worldgen.feature.WildGrassFeature::new);
+
     public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature> BEE_NEST =
             FEATURES.register("bee_nest", () -> new dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature());
 

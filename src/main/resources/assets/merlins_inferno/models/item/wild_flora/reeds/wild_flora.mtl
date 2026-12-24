@@ -1,0 +1,5 @@
+newmtl leaves
+neoforge_TintIndex 0
+map_Kd #leaves
+newmtl colours
+map_Kd #colours

@@ -1,0 +1,28 @@
+{
+  "values": {
+    "merlins_inferno:wild_grass": {
+      "chance": 0.3
+    },
+    "merlins_inferno:tall_wild_grass": {
+      "chance": 0.5
+    },
+    "merlins_inferno:wildflowers": {
+      "chance": 0.65
+    },
+    "merlins_inferno:wild_fern": {
+      "chance": 0.65
+    },
+    "merlins_inferno:reeds": {
+      "chance": 0.65
+    },
+    "merlins_inferno:wild_shrub": {
+      "chance": 0.65
+    },
+    "merlins_inferno:river_weed": {
+      "chance": 0.3
+    },
+    "merlins_inferno:water_lily": {
+      "chance": 0.65
+    }
+  }
+}

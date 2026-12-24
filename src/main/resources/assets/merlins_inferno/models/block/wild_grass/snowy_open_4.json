@@ -1,0 +1,28 @@
+{
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "minecraft:block/short_grass"
+  },
+  "children": {
+    "plant": {
+      "loader": "neoforge:obj",
+      "model": "merlins_inferno:models/block/wild_grass/snowy_open_4.obj",
+      "flip_v": false,
+      "shade_quads": false,
+      "automatic_culling": false,
+      "emissive_ambient": false,
+      "ambientocclusion": false,
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "grass": "merlins_inferno:block/wild_grass_snowy_4",
+        "snow": "merlins_inferno:block/wild_grass_snow_4",
+        "clump": "merlins_inferno:block/wild_grass_snow_clump",
+        "particle": "minecraft:block/short_grass"
+      }
+    },
+    "snow": {
+      "parent": "minecraft:block/snow_height2"
+    }
+  }
+}

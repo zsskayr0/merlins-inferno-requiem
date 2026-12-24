@@ -65,15 +65,13 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_large_fern",
       "merlins_inferno:evergarden/frostpine_woods_sprucepack",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_taiga_2",
       "minecraft:brown_mushroom_taiga",
       "minecraft:red_mushroom_taiga",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_pumpkin",
-      "minecraft:patch_berry_rare"
+      "minecraft:patch_berry_rare",
+      "merlins_inferno:evergarden/wild_grass"
     ],
     [
       "minecraft:freeze_top_layer"

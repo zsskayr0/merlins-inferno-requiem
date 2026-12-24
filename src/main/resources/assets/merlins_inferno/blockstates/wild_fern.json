@@ -1,0 +1,72 @@
+{
+  "variants": {
+    "species=broad": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/broad"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/broad",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/broad",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/broad",
+        "y": 270
+      }
+    ],
+    "species=crown": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/crown"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/crown",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/crown",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/crown",
+        "y": 270
+      }
+    ],
+    "species=leaning": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/leaning"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/leaning",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/leaning",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/leaning",
+        "y": 270
+      }
+    ],
+    "species=unfurling": [
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/unfurling"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/unfurling",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/unfurling",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/wild_fern/unfurling",
+        "y": 270
+      }
+    ]
+  }
+}

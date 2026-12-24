@@ -1,0 +1,15 @@
+{
+  "loader": "neoforge:obj",
+  "model": "merlins_inferno:models/block/tall_wild_grass/dense_upper.obj",
+  "flip_v": false,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "grass": "merlins_inferno:block/tall_wild_grass",
+    "seeds": "merlins_inferno:block/tall_wild_grass_seeds",
+    "particle": "minecraft:block/tall_grass_top"
+  }
+}

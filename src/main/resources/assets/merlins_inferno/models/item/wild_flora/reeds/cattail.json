@@ -1,0 +1,120 @@
+{
+  "loader": "neoforge:obj",
+  "model": "merlins_inferno:models/item/wild_flora/reeds/cattail.obj",
+  "flip_v": false,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "leaves": "merlins_inferno:block/wild_flora_leaves",
+    "colours": "merlins_inferno:block/wild_flora_colours",
+    "particle": "minecraft:block/short_grass"
+  },
+  "gui_light": "front",
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        35,
+        0
+      ],
+      "translation": [
+        -1.128,
+        -2.849,
+        0.0
+      ],
+      "scale": [
+        0.466,
+        0.466,
+        0.466
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0.0,
+        -3.055,
+        0.0
+      ],
+      "scale": [
+        0.399,
+        0.399,
+        0.399
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        1.091,
+        0.0
+      ],
+      "scale": [
+        0.249,
+        0.249,
+        0.249
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        10.182,
+        0.0
+      ],
+      "scale": [
+        0.498,
+        0.498,
+        0.498
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        1.9,
+        1.0
+      ],
+      "scale": [
+        0.274,
+        0.274,
+        0.274
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        25,
+        0
+      ],
+      "translation": [
+        1.13,
+        1.909,
+        1.13
+      ],
+      "scale": [
+        0.299,
+        0.299,
+        0.299
+      ]
+    }
+  }
+}

@@ -5,6 +5,11 @@
     "merlins_inferno:grave_sand",
     "merlins_inferno:monazite_sand",
     "merlins_inferno:mire_soil",
+    "merlins_inferno:river_pebbles",
+    "merlins_inferno:mossy_river_pebbles",
+    "merlins_inferno:murky_river_pebbles",
+    "merlins_inferno:pale_river_pebbles",
+    "merlins_inferno:dark_river_pebbles",
     "merlins_inferno:quicksilt"
   ]
 }

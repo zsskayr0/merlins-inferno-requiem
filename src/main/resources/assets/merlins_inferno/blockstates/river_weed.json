@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "species=ribbon": [
+      {
+        "model": "merlins_inferno:block/river_flora/river_weed/ribbon"
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/river_weed/ribbon",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/river_weed/ribbon",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/river_weed/ribbon",
+        "y": 270
+      }
+    ],
+    "species=water_feather": [
+      {
+        "model": "merlins_inferno:block/river_flora/river_weed/water_feather"
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/river_weed/water_feather",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/river_weed/water_feather",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/river_flora/river_weed/water_feather",
+        "y": 270
+      }
+    ]
+  }
+}

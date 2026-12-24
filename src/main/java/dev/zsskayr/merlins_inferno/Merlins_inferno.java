@@ -201,6 +201,13 @@ public class Merlins_inferno {
         fire.setFlammable(ModBlocks.BRIARWOOD_LEAVES.get(), 30, 60);
         fire.setFlammable(ModBlocks.PINK_ASHWOOD_LEAVES.get(), 30, 60);
         fire.setFlammable(ModBlocks.BLUE_SPRUCE_LEAVES.get(), 30, 60);
+        fire.setFlammable(ModBlocks.WILD_GRASS.get(), 60, 100);
+        fire.setFlammable(ModBlocks.TALL_WILD_GRASS.get(), 60, 100);
+        fire.setFlammable(ModBlocks.WILDFLOWERS.get(), 60, 100);
+        fire.setFlammable(ModBlocks.TALL_WILDFLOWERS.get(), 60, 100);
+        fire.setFlammable(ModBlocks.WILD_FERN.get(), 60, 100);
+        fire.setFlammable(ModBlocks.REEDS.get(), 60, 100);
+        fire.setFlammable(ModBlocks.WILD_SHRUB.get(), 60, 100);
     }
 
     @SubscribeEvent

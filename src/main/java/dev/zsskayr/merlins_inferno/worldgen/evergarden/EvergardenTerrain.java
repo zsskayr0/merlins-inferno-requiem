@@ -5,6 +5,9 @@ import java.util.Arrays;
 import dev.zsskayr.merlins_inferno.worldgen.elysium.ElysiumSeed;
 import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Column;
 import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.EvergardenWorld;
+import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.RiverBed;
+import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.WildFlora;
+import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.WildGrass;
 
 /**
  * The Evergarden of the running world, and a per-thread cache of the columns chunk generation keeps asking about:
@@ -13,6 +16,11 @@ import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.EvergardenWorld;
 public final class EvergardenTerrain {
     private static final int SIZE = 4096;
     private static volatile EvergardenWorld current;
+    private static volatile WildGrass grass;
+    private static volatile Flowers flowers;
+
+    private record Flowers(EvergardenWorld world, WildFlora flora, RiverBed bed) {
+    }
 
     private static final class Cache {
         EvergardenWorld world;
@@ -34,6 +42,37 @@ public final class EvergardenTerrain {
             current = world;
         }
         return world;
+    }
+
+    /** Where grass grows in the running world. */
+    public static WildGrass grass() {
+        EvergardenWorld world = world();
+        WildGrass field = grass;
+        if (field == null || field.world() != world) {
+            field = new WildGrass(world);
+            grass = field;
+        }
+        return field;
+    }
+
+    /** Where the wild flora grows in the running world. */
+    public static WildFlora flora() {
+        return flowers().flora();
+    }
+
+    /** The bed of its rivers. */
+    public static RiverBed riverBed() {
+        return flowers().bed();
+    }
+
+    private static Flowers flowers() {
+        EvergardenWorld world = world();
+        Flowers field = flowers;
+        if (field == null || field.world() != world) {
+            field = new Flowers(world, new WildFlora(world.seed()), new RiverBed(world.seed()));
+            flowers = field;
+        }
+        return field;
     }
 
     /** The column at a block position. The returned object belongs to the cache: read it, do not keep it. */

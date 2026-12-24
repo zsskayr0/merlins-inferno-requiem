@@ -1,0 +1,158 @@
+{
+  "loader": "neoforge:obj",
+  "model": "merlins_inferno:models/item/wild_flora/wildflowers/wild_daisies.obj",
+  "flip_v": false,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "leaves": "merlins_inferno:block/wild_flora_leaves",
+    "colours": "merlins_inferno:block/wild_flora_colours",
+    "particle": "minecraft:block/short_grass"
+  },
+  "gui_light": "front",
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        35,
+        0
+      ],
+      "translation": [
+        -0.377,
+        0.83,
+        0.0
+      ],
+      "scale": [
+        0.818,
+        0.818,
+        0.818
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0.0,
+        0.438,
+        0.0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        3.274,
+        0.0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        14.547,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        4.301,
+        1.0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        25,
+        0
+      ],
+      "translation": [
+        1.13,
+        4.528,
+        1.13
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.125
+      },
+      "model": "merlins_inferno:item/wild_flora/wildflowers/wild_daisies"
+    },
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.25
+      },
+      "model": "merlins_inferno:item/wild_flora/wildflowers/foxglove"
+    },
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.375
+      },
+      "model": "merlins_inferno:item/wild_flora/wildflowers/wild_lavender"
+    },
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.5
+      },
+      "model": "merlins_inferno:item/wild_flora/wildflowers/marsh_iris"
+    },
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.625
+      },
+      "model": "merlins_inferno:item/wild_flora/wildflowers/snowdrop"
+    },
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.75
+      },
+      "model": "merlins_inferno:item/wild_flora/wildflowers/briar_rose"
+    }
+  ]
+}

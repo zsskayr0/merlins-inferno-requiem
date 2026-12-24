@@ -76,10 +76,6 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_large_fern",
-      "minecraft:forest_flowers",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
@@ -87,7 +83,8 @@
       "merlins_inferno:evergarden/grove_stones",
       "merlins_inferno:evergarden/grove_bee_nests",
       "merlins_inferno:evergarden/queens_veil_patch",
-        "merlins_inferno:evergarden/edenweed_patch"
+        "merlins_inferno:evergarden/edenweed_patch",
+        "merlins_inferno:evergarden/wild_grass"
     ],
     [
       "minecraft:freeze_top_layer"

@@ -1,0 +1,5 @@
+newmtl plant
+map_Kd #plant
+newmtl glow
+Ka 0.66667 0.66667 0.66667
+map_Kd #plant

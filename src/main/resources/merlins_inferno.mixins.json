@@ -4,6 +4,7 @@
   "plugin": "dev.zsskayr.merlins_inferno.compat.MixinPlugin",
   "mixins": [
     "BaseFireBlockMixin",
+    "BlockPropertiesAccessor",
     "BlockStateBaseMixin",
     "EpicFightPetHitMixin",
     "EntitySoulLavaMixin",
@@ -13,6 +14,7 @@
     "LivingEntityMixin",
     "OverworldBiomeBuilderMixin",
     "PlayerMixin",
+    "SnowyDirtBlockMixin",
     "WitherRoseBlockMixin"
   ],
   "client": [
@@ -43,6 +45,7 @@
     "Ae2FacadeAccessMixin",
     "Ae2FacadeBuilderMixin",
     "IrisGrassAliasesMixin",
+    "IrisFloraWindMixin",
     "IrisLightAliasesMixin",
     "IrisBeltLanternMixin",
     "IrisDimensionAliasesMixin"

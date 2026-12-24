@@ -1,0 +1,106 @@
+{
+  "variants": {
+    "half=lower,species=cattail": [
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/cattail_lower"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/cattail_lower",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/cattail_lower",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/cattail_lower",
+        "y": 270
+      }
+    ],
+    "half=lower,species=plume_reed": [
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/plume_reed_lower"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/plume_reed_lower",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/plume_reed_lower",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/plume_reed_lower",
+        "y": 270
+      }
+    ],
+    "half=lower,species=soft_rush": [
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/soft_rush_lower"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/soft_rush_lower",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/soft_rush_lower",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/soft_rush_lower",
+        "y": 270
+      }
+    ],
+    "half=upper,species=cattail": [
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/cattail_upper"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/cattail_upper",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/cattail_upper",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/cattail_upper",
+        "y": 270
+      }
+    ],
+    "half=upper,species=plume_reed": [
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/plume_reed_upper"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/plume_reed_upper",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/plume_reed_upper",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/plume_reed_upper",
+        "y": 270
+      }
+    ],
+    "half=upper,species=soft_rush": [
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/soft_rush_upper"
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/soft_rush_upper",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/soft_rush_upper",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_flora/reeds/soft_rush_upper",
+        "y": 270
+      }
+    ]
+  }
+}

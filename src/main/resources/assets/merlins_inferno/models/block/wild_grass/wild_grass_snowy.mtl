@@ -1,0 +1,7 @@
+newmtl grass
+neoforge_TintIndex 0
+map_Kd #grass
+newmtl snow
+map_Kd #snow
+newmtl clump
+map_Kd #clump

@@ -1,0 +1,163 @@
+{
+  "loader": "neoforge:obj",
+  "model": "merlins_inferno:models/item/river_flora/water_lily/in_bloom.obj",
+  "flip_v": false,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "colours": "merlins_inferno:block/river_flora",
+    "particle": "merlins_inferno:block/water_lily_particle"
+  },
+  "gui_light": "front",
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        35,
+        0
+      ],
+      "translation": [
+        1.134,
+        4.389,
+        0.0
+      ],
+      "scale": [
+        0.79,
+        0.79,
+        0.79
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0.0,
+        4.215,
+        0.0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        5.634,
+        0.0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        19.269,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        6.898,
+        1.0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        25,
+        0
+      ],
+      "translation": [
+        1.13,
+        7.361,
+        1.13
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.125
+      },
+      "model": "merlins_inferno:item/river_flora/water_lily/in_bloom"
+    },
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.25
+      },
+      "model": "merlins_inferno:item/river_flora/water_lily/pads"
+    },
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.375
+      },
+      "model": "merlins_inferno:item/river_flora/water_lily/budding"
+    },
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.5
+      },
+      "model": "merlins_inferno:item/river_flora/water_lily/gloom_lily"
+    },
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.625
+      },
+      "model": "merlins_inferno:item/river_flora/water_lily/gloom_pads"
+    },
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.75
+      },
+      "model": "merlins_inferno:item/river_flora/water_lily/vestra_lily"
+    },
+    {
+      "predicate": {
+        "merlins_inferno:species": 0.875
+      },
+      "model": "merlins_inferno:item/river_flora/water_lily/vestra_pads"
+    }
+  ]
+}

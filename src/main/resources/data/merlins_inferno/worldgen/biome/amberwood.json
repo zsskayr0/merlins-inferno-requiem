@@ -76,12 +76,10 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:forest_flowers",
       "merlins_inferno:evergarden/amberwood_trees",
       "merlins_inferno:evergarden/amberwood_understory",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest",
-      "minecraft:patch_sugar_cane"
+      "minecraft:patch_sugar_cane",
+      "merlins_inferno:evergarden/wild_grass"
     ],
     [
       "minecraft:freeze_top_layer"
