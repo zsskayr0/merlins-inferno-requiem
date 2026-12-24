@@ -4,7 +4,7 @@ import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.ecology.Territory;
 import dev.zsskayr.merlins_inferno.ecology.TerritoryRegistry;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
-import dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeCoat;
 import dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeSocial.Role;
 import dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeSocial.Sex;
 import dev.zsskayr.merlins_inferno.registry.ModEntityTypes;
@@ -113,7 +113,7 @@ public final class HydeEcology {
         var members = social.members(random, habitat.twinChance());
         int room = Math.max(1, capacity(site, habitat));
         if (members.size() > room) members = members.subList(0, room);
-        HydePhenotype motherCoat = habitat.rollPhenotype(random), fatherCoat = habitat.rollPhenotype(random);
+        HydeCoat motherCoat = habitat.rollCoat(random), fatherCoat = habitat.rollCoat(random);
         for (int i = 0; i < members.size(); i++) {
             var member = members.get(i);
             HydeEntity hyde = ModEntityTypes.HYDE.get().create(level.getLevel());
@@ -125,9 +125,8 @@ public final class HydeEcology {
             kin.sex(member.sex());
             kin.settle(territory, member.role(), anchor, radius, site, social.id());
             boolean sired = social == HydeSocial.FAMILY || social == HydeSocial.PACK;
-            hyde.setPhenotype(switch (member.role()) {
-                case CUB, ADULT -> sired ? habitat.cubPhenotype(motherCoat, fatherCoat, random)
-                        : member.role() == Role.CUB ? habitat.cubPhenotype(motherCoat, null, random) : motherCoat;
+            hyde.setCoat(switch (member.role()) {
+                case CUB, ADULT -> sired || member.role() == Role.CUB ? HydeCoat.young(motherCoat, fatherCoat, random) : motherCoat;
                 case MATE -> member.sex() == Sex.FEMALE ? motherCoat : fatherCoat;
                 default -> motherCoat;
             });
@@ -275,7 +274,7 @@ public final class HydeEcology {
         var random = hyde.getRandom();
         boolean young = type == MobSpawnType.NATURAL ? random.nextFloat() < habitat.juvenileChance() : random.nextInt(3) == 0;
         hyde.setWildAge(young ? Role.JUVENILE : Role.WANDERER);
-        hyde.setPhenotype(habitat.rollPhenotype(random));
+        hyde.setCoat(habitat.rollCoat(random));
         hyde.kin().sex(Sex.of(random));
         hyde.kin().role(young ? Role.JUVENILE : Role.WANDERER);
     }
@@ -375,8 +374,9 @@ public final class HydeEcology {
         if (!level.noCollision(cub)) return;
         cub.finalizeSpawn(level, level.getCurrentDifficultyAt(mother.blockPosition()), MobSpawnType.BREEDING, null);
         cub.setAge(0); // born today
-        HydePhenotype father = kin.mate() != null && level.getEntity(kin.mate()) instanceof HydeEntity mate ? mate.phenotype() : null;
-        cub.setPhenotype(habitat.cubPhenotype(mother.phenotype(), father, cub.getRandom()));
+        // A father who is not here to ask is as any of the land.
+        HydeCoat father = kin.mate() != null && level.getEntity(kin.mate()) instanceof HydeEntity mate ? mate.coat() : habitat.rollCoat(cub.getRandom());
+        cub.setCoat(HydeCoat.young(mother.coat(), father, cub.getRandom()));
         cub.kin().sex(Sex.of(cub.getRandom()));
         cub.kin().parents(mother.getUUID(), kin.mate());
         cub.kin().settle(t.id(), Role.CUB, t.anchor(), t.radius(), t.site(), HydeSocial.FAMILY.id());

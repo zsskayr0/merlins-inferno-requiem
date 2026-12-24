@@ -18,12 +18,13 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
-/** GeckoLib resolves the eye glowmask from the individual coat texture. */
+/** GeckoLib resolves the eye glowmask from the first coat that each is painted on: all have the same eyes. */
 public final class HydeRenderer extends GeoEntityRenderer<HydeEntity> {
     public HydeRenderer(EntityRendererProvider.Context context) {
         super(context, new HydeModel());
         // Order matters: coat, its glow, then worn gear. A saddle layer belongs before the armor.
         addRenderLayer(new AutoGlowingGeoLayer<>(this) {
+            @Override protected ResourceLocation getTextureResource(HydeEntity hyde) { return HydePaint.drawing(hyde.coat()); }
             @Override public void render(PoseStack pose, HydeEntity hyde, BakedGeoModel model, RenderType type,
                                          MultiBufferSource buffers, VertexConsumer buffer, float partialTick,
                                          int light, int overlay) {
@@ -45,7 +46,7 @@ public final class HydeRenderer extends GeoEntityRenderer<HydeEntity> {
                                      MultiBufferSource buffers, VertexConsumer buffer, float partialTick,
                                      int light, int overlay) {
             if (type == null || hyde.isInvisible() || !hyde.motion().eyesShut()) return;
-            RenderType lids = RenderType.entityCutoutNoCull(getTextureResource(hyde).withPath(p -> p.replace(".png", "_lids.png")));
+            RenderType lids = RenderType.entityCutoutNoCull(HydePaint.lids(hyde.coat()));
             getRenderer().reRender(model, pose, buffers, hyde, lids, buffers.getBuffer(lids), partialTick, light, overlay, -1);
         }
     }

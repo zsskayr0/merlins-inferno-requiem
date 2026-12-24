@@ -61,8 +61,7 @@ public final class HydeBreedingGameTests {
         h.assertTrue(cub.owned() && cub.isOwnedBy(owner), "the cub is its mother's owner's");
         h.assertTrue(cub.ageStage() == HydeAge.Stage.BABY && cub.young(), "born today");
         h.assertTrue(female.getUUID().equals(cub.kin().mother()) && male.getUUID().equals(cub.kin().father()), "it knows its parents");
-        h.assertTrue(cub.phenotype() == female.phenotype() || cub.phenotype() == male.phenotype()
-                || HydeHabitat.DEFAULT.inheritChance() < 1, "a coat from its parents");
+        h.assertTrue(java.util.List.of(female.coat().coat, female.coat().carried, male.coat().coat, male.coat().carried).contains(cub.phenotype()), "a coat from its parents");
         h.assertTrue(!HydeBreeding.pair(HydeBreeding.parent(female), HydeBreeding.parent(cub)), "never with her own young");
         h.succeed();
     }

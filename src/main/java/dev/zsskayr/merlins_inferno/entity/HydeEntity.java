@@ -38,6 +38,7 @@ import dev.zsskayr.merlins_inferno.entity.hyde.HydeLibrary;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLife;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeMotion;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeMovementState;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeCoat;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -215,7 +216,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         builder.define(WALL, false);
         builder.define(STATE, 0); builder.define(SPEED, 0F); builder.define(MEMBRANE, 0F);
         builder.define(DRIFT, 0F);
-        builder.define(PHENOTYPE, HydePhenotype.BASALT.id());
+        builder.define(PHENOTYPE, HydeCoat.of(HydePhenotype.BASALT).id());
         builder.define(FRIENDSHIP, (byte) CreatureBond.Friendship.UNEASY.ordinal());
         builder.define(ACTIVE_ORDER, (byte) HydeBehaviour.Order.STAY.ordinal());
         builder.define(SADDLE, ItemStack.EMPTY);
@@ -233,11 +234,14 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
-    public HydePhenotype phenotype() { return HydePhenotype.fromId(entityData.get(PHENOTYPE)); }
-
-    public void setPhenotype(HydePhenotype phenotype) {
-        if (!level().isClientSide) entityData.set(PHENOTYPE, phenotype.id());
+    /** All its colours, with what it carries of its parents'. */
+    public HydeCoat coat() { return HydeCoat.byId(entityData.get(PHENOTYPE)); }
+    public void setCoat(HydeCoat coat) {
+        if (!level().isClientSide) entityData.set(PHENOTYPE, coat.id());
     }
+    public HydePhenotype phenotype() { return coat().coat; }
+    /** The plainest of that coat. */
+    public void setPhenotype(HydePhenotype phenotype) { setCoat(HydeCoat.of(phenotype)); }
 
     public HydeMovementState movementState() { return HydeMovementState.fromId(entityData.get(STATE)); }
     public float groundSpeed() { return entityData.get(SPEED); }
@@ -252,9 +256,9 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     // ---- the shared mount contract (CreatureMount): what the profile, the wheel and the HUD ask of any species
     @Override public dev.zsskayr.merlins_inferno.entity.creature.individuality.StatSheet traitSheet() { return tuning().sheet(); }
     @Override public net.minecraft.network.chat.Component coatName() {
-        return net.minecraft.network.chat.Component.translatable("phenotype.merlins_inferno.hyde." + phenotype().id());
+        return net.minecraft.network.chat.Component.translatable(phenotype().translationKey());
     }
-    @Override public String portrait() { return "portrait/hyde/" + phenotype().id(); }
+    @Override public String portrait() { return "portrait/hyde/" + phenotype().draw; }
     @Override public String ageStageKey() { return ageStage().translationKey(); }
     @Override public boolean female() {
         return kin.sex(getUUID()) == dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeSocial.Sex.FEMALE;
@@ -734,7 +738,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         behaviour.resettle();
     }
     @Override public net.minecraft.network.chat.Component vesselVariant() {
-        return net.minecraft.network.chat.Component.translatable("phenotype.merlins_inferno.hyde." + phenotype().id());
+        return net.minecraft.network.chat.Component.translatable(phenotype().translationKey());
     }
     /** Lava is ground to a Hyde. */
     @Override public double vesselSurface(Level level, BlockPos floor) {

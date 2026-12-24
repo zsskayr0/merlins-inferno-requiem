@@ -3,6 +3,7 @@ package dev.zsskayr.merlins_inferno.entity.hyde.ecology;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.entity.hyde.HydeCoat;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -41,7 +42,7 @@ public record HydeHabitat(
         int minY, int maxY, int maxBlockLight, int minCircle,
         float wandererChance, float juvenileChance, int wandererSpacing, int tamedClearance,
         int[] socialWeights, float twinChance, float vacantDenChance,
-        int[] phenotypeWeights, float inheritChance,
+        int[] phenotypeWeights,
         int territoryRadius, int rangeRadius,
         long recolonizeCooldown, float recolonizeChance, int settlerMinDistance, int settlerMaxDistance,
         int disturbanceLimit, long residentTimeout,
@@ -63,7 +64,7 @@ public record HydeHabitat(
             SURFACE_TAG, 132, 290, 7, 2,
             .45F, .25F, 64, 48,
             new int[] {0, 0, 25, 20, 40, 15}, .35F, .1F,
-            new int[] {1, 1, 1}, .9F,
+            java.util.Arrays.stream(HydePhenotype.values()).mapToInt(p -> p.odds).toArray(),
             20, 40,
             3L * DAY, .35F, 40, 112,
             6, 7L * DAY,
@@ -78,29 +79,8 @@ public record HydeHabitat(
 
     public HydeSocial rollSocial(RandomSource random) { return HydeSocial.roll(socialWeights, random); }
 
-    /** No coat is better or rarer by default: every weight is 1 until design decides otherwise. */
-    public HydePhenotype rollPhenotype(RandomSource random) {
-        var coats = HydePhenotype.values();
-        int total = 0;
-        for (int i = 0; i < coats.length; i++) total += i < phenotypeWeights.length ? Math.max(0, phenotypeWeights[i]) : 0;
-        if (total <= 0) return coats[random.nextInt(coats.length)];
-        int pick = random.nextInt(total);
-        for (int i = 0; i < coats.length; i++) {
-            pick -= i < phenotypeWeights.length ? Math.max(0, phenotypeWeights[i]) : 0;
-            if (pick < 0) return coats[i];
-        }
-        return coats[0];
-    }
-
-    /**
-     * Provisional heredity, until a genetic model exists: a cub takes one parent's coat (either, evenly) with
-     * {@code inheritChance}, otherwise the habitat's roll. Keeps families coherent without fixing any rule.
-     */
-    public HydePhenotype cubPhenotype(HydePhenotype mother, HydePhenotype father, RandomSource random) {
-        if (random.nextFloat() >= inheritChance) return rollPhenotype(random);
-        if (father == null) return mother;
-        return random.nextBoolean() ? mother : father;
-    }
+    /** The colours of one born here of parents nobody knows. No coat is better than another, but some are rarer. */
+    public HydeCoat rollCoat(RandomSource random) { return HydeCoat.wild(phenotypeWeights, random); }
 
     // ---- loading
 
@@ -164,7 +144,7 @@ public record HydeHabitat(
                 GsonHelper.getAsInt(wander, "spacing", d.wandererSpacing), GsonHelper.getAsInt(wander, "tamed_clearance", d.tamedClearance),
                 social, GsonHelper.getAsFloat(groups, "twin_chance", d.twinChance),
                 GsonHelper.getAsFloat(groups, "vacant_den_chance", d.vacantDenChance),
-                coats, GsonHelper.getAsFloat(groups, "inherit_chance", d.inheritChance),
+                coats,
                 GsonHelper.getAsInt(territory, "den_radius", d.territoryRadius), GsonHelper.getAsInt(territory, "range_radius", d.rangeRadius),
                 GsonHelper.getAsLong(territory, "recolonize_cooldown", d.recolonizeCooldown),
                 GsonHelper.getAsFloat(territory, "recolonize_chance", d.recolonizeChance),

@@ -24,8 +24,9 @@
     },
     "twin_chance": 0.35,
     "vacant_den_chance": 0.1,
-    "phenotype_weights": {"basalt": 1, "quartz": 1, "carmite": 1},
-    "inherit_chance": 0.9
+    "phenotype_weights": {
+      "basalt": 14, "jet": 9, "ash": 13, "quartz": 8, "umber": 13, "russet": 9, "dun": 9, "carmite": 8, "slate": 6, "midnight": 4, "moss": 4, "pine": 3
+    }
   },
   "territory": {
     "den_radius": 20,

@@ -10,9 +10,6 @@ import software.bernie.geckolib.model.GeoModel;
 /** One rig and animation library for all coats. The entity's locomotion controller selects the animation clip. */
 public final class HydeModel extends GeoModel<HydeEntity> {
     private static final ResourceLocation MODEL = asset("geo/hyde.geo.json");
-    private static final ResourceLocation BASALT = asset("textures/entity/hyde/hyde.png");
-    private static final ResourceLocation QUARTZ = asset("textures/entity/hyde/quartz.png");
-    private static final ResourceLocation CARMITE = asset("textures/entity/hyde/carmite.png");
     private static final ResourceLocation ANIMATION = asset("animations/hyde.animation.json");
 
     private static ResourceLocation asset(String path) {
@@ -20,13 +17,7 @@ public final class HydeModel extends GeoModel<HydeEntity> {
     }
 
     @Override public ResourceLocation getModelResource(HydeEntity entity) { return MODEL; }
-    @Override public ResourceLocation getTextureResource(HydeEntity entity) {
-        return switch (entity.phenotype()) {
-            case BASALT -> BASALT;
-            case QUARTZ -> QUARTZ;
-            case CARMITE -> CARMITE;
-        };
-    }
+    @Override public ResourceLocation getTextureResource(HydeEntity entity) { return HydePaint.body(entity.coat()); }
     @Override public ResourceLocation getAnimationResource(HydeEntity entity) { return ANIMATION; }
 
     /** Gathering for a bound: the deepest frame of the landing animation, as far as the jump is charged. */

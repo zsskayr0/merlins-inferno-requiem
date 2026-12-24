@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
  * Tamed Hydes having young. Nothing is fed or clicked for it: a grown male and female of the same owner, left at home
  * together (Stay or Wander), fed and out of any fight, pair up on their own. The female carries for the habitat's
  * gestation, gives birth at her side and rests for its birth interval. The cub is its mother's owner's from the first
- * tick, takes a coat from its parents under the same rule as the wild and knows both of them.
+ * tick, takes its colours from both parents, as in the wild, and knows both of them.
  *
  * <p>The times and the chance are the habitat's ({@code life} in {@code hyde_habitat}), shared with the dens. Close kin
  * do not pair: a parent with its young, or two with a parent in common.
@@ -99,7 +99,7 @@ public final class HydeBreeding {
     public static void carry(HydeEntity female, HydeEntity male, HydeHabitat habitat) {
         var kin = female.kin();
         kin.gestation(Math.max(1, habitat.gestation()));
-        kin.litter(male.getUUID(), habitat.cubPhenotype(female.phenotype(), male.phenotype(), female.getRandom()).id());
+        kin.litter(male.getUUID(), HydeCoat.young(female.coat(), male.coat(), female.getRandom()).id());
         kin.mate(male.getUUID());
         male.kin().mate(female.getUUID());
         hearts(female);
@@ -120,7 +120,7 @@ public final class HydeBreeding {
             return false;
         }
         var kin = mother.kin();
-        cub.setPhenotype(kin.litterCoat().isEmpty() ? mother.phenotype() : HydePhenotype.fromId(kin.litterCoat()));
+        cub.setCoat(kin.litterCoat().isEmpty() ? mother.coat() : HydeCoat.byId(kin.litterCoat()));
         cub.kin().sex(Sex.of(cub.getRandom()));
         cub.kin().role(Role.JUVENILE);
         cub.kin().parents(mother.getUUID(), kin.sire());

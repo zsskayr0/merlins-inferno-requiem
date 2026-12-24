@@ -97,34 +97,17 @@ class HydeHabitatTest {
     }
 
     @Test
-    void coatsAreEvenByDefaultAndFollowWeights() {
+    void coatsFollowTheWeights() {
         var random = RandomSource.create(11);
-        var even = new EnumMap<HydePhenotype, Integer>(HydePhenotype.class);
+        var met = new EnumMap<HydePhenotype, Integer>(HydePhenotype.class);
         int n = 30_000;
-        for (int i = 0; i < n; i++) even.merge(HydeHabitat.DEFAULT.rollPhenotype(random), 1, Integer::sum);
-        for (HydePhenotype p : HydePhenotype.values()) {
-            assertEquals(1.0 / HydePhenotype.values().length, even.getOrDefault(p, 0) / (double) n, .015, p.id());
-        }
+        for (int i = 0; i < n; i++) met.merge(HydeHabitat.DEFAULT.rollCoat(random).coat, 1, Integer::sum);
+        for (HydePhenotype p : HydePhenotype.values()) assertEquals(p.odds / 100.0, met.getOrDefault(p, 0) / (double) n, .015, p.id());
         var json = JsonParser.parseString("{\"groups\":{\"phenotype_weights\":{\"basalt\":0,\"quartz\":0}}}").getAsJsonObject();
-        var onlyOne = HydeHabitat.parse(ID, json);
-        for (int i = 0; i < 200; i++) {
-            var coat = onlyOne.rollPhenotype(random);
-            assertNotEquals(HydePhenotype.fromId("basalt"), coat);
-            assertNotEquals(HydePhenotype.fromId("quartz"), coat);
+        var without = HydeHabitat.parse(ID, json);
+        for (int i = 0; i < 2000; i++) {
+            var coat = without.rollCoat(random);
+            for (var one : new HydePhenotype[]{coat.coat, coat.carried}) assertTrue(one != HydePhenotype.BASALT && one != HydePhenotype.QUARTZ);
         }
-    }
-
-    @Test
-    void cubsMostlyTakeAParentsCoat() {
-        var random = RandomSource.create(5);
-        var basalt = HydePhenotype.fromId("basalt");
-        var quartz = HydePhenotype.fromId("quartz");
-        int inherited = 0, n = 10_000;
-        for (int i = 0; i < n; i++) {
-            var coat = HydeHabitat.DEFAULT.cubPhenotype(basalt, quartz, random);
-            if (coat == basalt || coat == quartz) inherited++;
-        }
-        // 90% inherit outright, and two thirds of the rest roll a parent's coat anyway.
-        assertEquals(.9 + .1 * 2 / 3.0, inherited / (double) n, .015);
     }
 }

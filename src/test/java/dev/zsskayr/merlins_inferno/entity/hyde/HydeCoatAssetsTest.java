@@ -28,6 +28,7 @@ class HydeCoatAssetsTest {
         }
         assertTrue(lit > 0);
         for (var coat : HydePhenotype.values()) {
+            if (!coat.isFirst()) continue; // painted on one of those three
             var stem = coat == HydePhenotype.BASALT ? "hyde" : coat.id();
             var atlas = read(stem);
             var mask = read(stem + "_glowmask");
