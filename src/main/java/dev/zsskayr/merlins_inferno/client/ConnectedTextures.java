@@ -37,6 +37,17 @@ public final class ConnectedTextures {
             if (model != null) event.getModels().put(key, new PolishedTarmacModel(model, roadLines));
         }
         wrapTarmacWear(event);
+        wrapMark(event, ModBlocks.SOLAR_SCORCH.get(), 2, 2, "solar_scorch/hot", "solar_scorch/ember", "solar_scorch/ash");
+        var rime = new net.minecraft.client.renderer.texture.TextureAtlasSprite[4];
+        for (int i = 0; i < rime.length; i++) rime[i] = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "block/boreal_frost/leaves_" + i)));
+        for (Block leaves : BuiltInRegistries.BLOCK) {
+            if (!(leaves instanceof net.minecraft.world.level.block.LeavesBlock)) continue;
+            for (BlockState state : leaves.getStateDefinition().getPossibleStates()) {
+                event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (key, model) -> new StruckLeavesModel(model, rime));
+            }
+        }
+        wrapMark(event, ModBlocks.BOREAL_FROST.get(), 1, 0, "boreal_frost/ice", "boreal_frost/rime", "boreal_frost/wet");
         var monaziteBlend = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "block/monazite_sand_blend")));
         for (BlockState state : ModBlocks.MONAZITE_SAND.get().getStateDefinition().getPossibleStates()) {
@@ -95,6 +106,17 @@ public final class ConnectedTextures {
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, looks[i].texture)));
         event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(net.minecraft.world.level.block.Blocks.GRAVEL.defaultBlockState()),
                 (key, model) -> new RiverBedModel(model, sheets));
+    }
+
+    /** What a breath leaves on the land: a sheet for each of its stages, those from {@code clear} on seen through, those from {@code dull} on no longer shining. */
+    private static void wrapMark(ModelEvent.ModifyBakingResult event, Block mark, int clear, int dull, String... stages) {
+        var sheets = new net.minecraft.client.renderer.texture.TextureAtlasSprite[stages.length];
+        for (int i = 0; i < stages.length; i++) sheets[i] = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "block/" + stages[i])));
+        for (BlockState state : mark.getStateDefinition().getPossibleStates()) {
+            event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (key, model) -> new BreathMarkModel(model, sheets, clear, dull,
+                    mark == ModBlocks.SOLAR_SCORCH.get() ? fire -> event.getModels().get(BlockModelShaper.stateToModelLocation(fire)) : null));
+        }
     }
 
     /** The cracks and holes of worn tarmac, over the top face of the four tarmacs (after Polished Tarmac got its lines above). */

@@ -212,6 +212,16 @@
       "type": "minecraft:directory",
       "source": "block/cement/wear",
       "prefix": "block/cement/wear/"
+    },
+    {
+      "type": "minecraft:directory",
+      "source": "block/solar_scorch",
+      "prefix": "block/solar_scorch/"
+    },
+    {
+      "type": "minecraft:directory",
+      "source": "block/boreal_frost",
+      "prefix": "block/boreal_frost/"
     }
   ]
 }
