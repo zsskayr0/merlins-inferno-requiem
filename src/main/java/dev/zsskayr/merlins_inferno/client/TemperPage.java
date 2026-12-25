@@ -38,7 +38,7 @@ final class TemperPage {
     /** The mark of the word it goes by. A creature without scales keeps the mask. */
     static void word(ProfileArt a, TemperChart chart, Individuality is, int cx, int cy, int size) {
         if (is.temperament() != null) icon(a, chart, is.shown().id(), cx, cy, size);
-        else a.icon(Mark.MASK, cx, cy, size, INK);
+        else a.icon(Mark.MASK.plain(), cx, cy, size, INK);
     }
     static String name(Scale scale) { return Component.translatable("temperament.merlins_inferno." + scale.name().toLowerCase(Locale.ROOT)).getString(); }
 

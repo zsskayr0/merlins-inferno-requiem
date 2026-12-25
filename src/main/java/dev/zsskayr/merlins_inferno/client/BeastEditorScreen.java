@@ -309,7 +309,7 @@ public final class BeastEditorScreen extends Screen {
                 a.g.fill(LEFT_W + 1, y + 1, LEFT_W + 3, y + TAB_H - 1, 0x1c000000);
             }
             // The plain marks, not the coloured ones: they are tinted to the ribbon.
-            if (length > 30) a.icon(MARKS[i].plain(), LEFT_W + length - 29, y + 10, 14, active || hover ? CREAM : 0xffd6bf9c);
+            if (length > 30) a.icon(MARKS[i].plain(), LEFT_W + length - 29, y + 10, MARKS[i] == Mark.MASK ? 12 : 14, active || hover ? CREAM : 0xffd6bf9c);
             if (active && length > a.ribbonOpen(TABS[i]) - 6) a.right(TABS[i], LEFT_W + length - 38, y + 6, 11, CREAM, false, 99);
         }
     }

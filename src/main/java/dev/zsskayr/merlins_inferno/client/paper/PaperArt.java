@@ -145,6 +145,10 @@ public class PaperArt {
             texture = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "textures/gui/creature_profile/"
                     + (coloured ? "raven/" : "") + name().toLowerCase(Locale.ROOT) + ".png");
         }
+        /** The one-colour drawing of it, to be tinted, for where the coloured art would stand out from its neighbours. */
+        public ResourceLocation plain() {
+            return ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "textures/gui/creature_profile/" + name().toLowerCase(Locale.ROOT) + ".png");
+        }
     }
 
     public void icon(Mark mark, int cx, int cy, int size, int color) {
