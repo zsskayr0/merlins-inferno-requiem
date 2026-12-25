@@ -25,6 +25,8 @@ public final class HydeChaseCamera {
     private static CameraType previous;
     private static int mode;
     private static float distance;
+    /** How far it is in the first of the views, 0 to 1, easing as the distance does. */
+    private static float first;
     /** Zooming back to the previous view before handing the camera over to it. */
     private static boolean leaving;
     /** Closer than this the camera would be inside the rider, so first person swaps in here. */
@@ -48,8 +50,37 @@ public final class HydeChaseCamera {
         return flying(mc.player) ? mc.player : null;
     }
 
+    /** Ticks the views outlast what they followed while the player is in the air: from the saddle to the wings, or caught out of a fall. */
+    static final int BETWEEN = 40;
+    private static int between;
+
+    enum Next { KEEP, PASS_ON, WAIT, RESTORE }
+    /** What becomes of the views: they go with the player from the wings to a saddle, from one to another and back, as they are. */
+    static Next next(boolean alive, boolean somebody, boolean same, boolean airborne, int waited) {
+        if (!alive) return Next.RESTORE;
+        if (somebody) return same ? Next.KEEP : Next.PASS_ON;
+        return airborne && waited < BETWEEN ? Next.WAIT : Next.RESTORE;
+    }
+    private static void passTo(Entity other) {
+        if (other == subject) return;
+        subject = other;
+        lastYaw = other.getYRot();
+        previousLean = lean = 0;
+    }
+
     static void tick(Minecraft mc, boolean cycle) {
         Entity current = candidate(mc);
+        if (subject != null && mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK) {
+            var player = mc.player;
+            between = current == null ? between + 1 : 0;
+            Next next = next(player != null && player.isAlive() && (current == null || current.isAlive()), current != null, current == subject,
+                    player != null && !player.onGround() && !player.isInWater() && !player.isPassenger(), between);
+            if (next == Next.RESTORE) {
+                restore(mc);
+                return;
+            }
+            if (next != Next.KEEP) passTo(next == Next.WAIT ? player : current);
+        }
         if (subject != null) {
             previousLean = lean;
             // Only the Hyde leans the view here; wing flight has its own bank.
@@ -62,8 +93,7 @@ public final class HydeChaseCamera {
             }
             if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
                 subject = null; // Respect a manual perspective change (F5).
-            } else if (current != subject || !subject.isAlive()
-                    || leaving && Math.abs(distance - exitDistance()) < .2F) {
+            } else if (leaving && Math.abs(distance - exitDistance()) < .2F) {
                 restore(mc);
                 return;
             }
@@ -75,7 +105,9 @@ public final class HydeChaseCamera {
             previousLean = lean = 0;
             previous = mc.options.getCameraType();
             mode = 0;
+            first = 0;
             leaving = false;
+            between = 0;
             distance = previous.isFirstPerson() ? FIRST_PERSON : VANILLA_THIRD_PERSON;
             lastFrame = mc.player.tickCount;
             perspective(mc, CameraType.THIRD_PERSON_BACK);
@@ -117,10 +149,17 @@ public final class HydeChaseCamera {
 
     /** A body fourteen blocks long needs the chase views further back to be seen whole. */
     private static float reach() {
+        if (subject instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern) return dev.zsskayr.merlins_inferno.client.wyvern.WyvernView.reach(wyvern);
         // And the faster it goes the further the view falls behind it, coming back in as it slows.
         return subject instanceof dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity krandal
                 ? 2F * krandal.getScale() * (1 + dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.VIEW_BACK * krandal.rush(1)) : 1F;
     }
+
+    /** Whether the chase views are on for this one. */
+    public static boolean chasing(Entity entity) { return entity != null && entity == subject; }
+
+    /** How much of the first, closest view it is in; none without the chase views. */
+    public static float closest(Entity entity) { return chasing(entity) ? first : 0; }
 
     private static float exitDistance() {
         return previous.isFirstPerson() ? FIRST_PERSON : VANILLA_THIRD_PERSON;
@@ -146,11 +185,15 @@ public final class HydeChaseCamera {
         double dt = Mth.clamp(now - lastFrame, 0, 4);
         lastFrame = now;
         distance += ((leaving ? exitDistance() : DISTANCE[mode] * reach()) - distance) * (float)(1 - Math.exp(-dt / 3));
+        first += ((mode == 0 && !leaving ? 1 : 0) - first) * (float)(1 - Math.exp(-dt / 3));
     }
 
     // NeoForge applies the vanilla obstruction checks after this event.
     @SubscribeEvent static void distance(CalculateDetachedCameraDistanceEvent event) {
-        var player = Minecraft.getInstance().player;
+        Minecraft mc = Minecraft.getInstance();
+        var player = mc.player;
+        // mounted since the last tick: not one frame is seen from anywhere else
+        if (subject != null && mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK && candidate(mc) instanceof Entity current) passTo(current);
         if (subject != null && player != null && event.getCamera().getEntity() == player
                 && (subject == player || player.getVehicle() == subject) && !event.isCameraFlipped()) {
             event.setDistance(distance);

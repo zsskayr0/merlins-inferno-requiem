@@ -7,7 +7,9 @@ import dev.zsskayr.merlins_inferno.client.ages.MountAges;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.cache.object.GeoBone;
 
 /** One rig and animation library for all coats and ages. The entity's locomotion controller selects the animation clip. */
 public final class HydeModel extends AgedModel<HydeEntity> {
@@ -59,15 +61,19 @@ public final class HydeModel extends AgedModel<HydeEntity> {
     /** Where it looks, how it carries its head, its ears and its breath: over whatever clip is playing. */
     private void express(HydeEntity entity, float partial) {
         var e = entity.motion().expression();
+        var says = HydeSigns.of(entity, partial);
+        // what it means to say goes before whatever it was looking at
+        float own = 1 - (float) says.toward();
         float breath = e.panting(partial), pant = Mth.sin((entity.tickCount + partial) * 1.15F) * breath;
-        yaw("neck", e.yaw(partial) * .45F);
-        yaw("head", e.yaw(partial) * .55F);
-        pitch("neck", e.neck(partial) + e.pitch(partial) * .4F);
-        pitch("head", e.head(partial) + e.pitch(partial) * .6F + pant * .8F);
+        yaw("neck", e.yaw(partial) * .45F * own);
+        yaw("head", e.yaw(partial) * .55F * own);
+        pitch("neck", e.neck(partial) + e.pitch(partial) * .4F * own);
+        pitch("head", e.head(partial) + e.pitch(partial) * .6F * own + pant * .8F);
         pitch("jaw", breath * 9 + pant * 4);
         // The rig's _L side is the one on its right.
         pitch("ear_L", e.ears(partial) + e.ear(true, partial));
         pitch("ear_R", e.ears(partial) + e.ear(false, partial));
+        HydeSigns.lay(says, name -> getBone(name).orElse(null));
     }
 
     private static float bank(HydeEntity entity, float partial) { return entity.motion().turn(partial) * (2 + 10 * entity.getPatagiumOpen(partial)) * Mth.DEG_TO_RAD; }
@@ -96,14 +102,61 @@ public final class HydeModel extends AgedModel<HydeEntity> {
         });
     }
 
-    /** The slope it stands on tips all of it, whatever length its legs have. */
-    @Override protected void after(HydeEntity entity, Aged aged, AnimationState<HydeEntity> state) {
-        float partial = state.getPartialTick();
+    /** Its legs, hip, knee and paw, in the order the footing counts its paws: the rig's _L side is the one on its right. */
+    private static final String[][] LEGS = {{"front_L", "forearm_L", "hand_L"}, {"front_R", "forearm_R", "hand_R"},
+            {"hind_L", "shin_L", "foot_L"}, {"hind_R", "shin_R", "foot_R"}};
+    /** The most a paw is bent up or down from the clip, in blocks. */
+    private static final float BENT_UP = .7F, BENT_DOWN = .3F;
+
+    /**
+     * The body lies to the slope it stands on, the neck giving most of it back so the head stays level; then each paw
+     * finds its own block under it, and the tail the ground behind.
+     */
+    private void stand(HydeEntity entity, Aged aged, float partial) {
+        var footing = entity.footing();
+        float pitch = (float)footing.pitch(partial), roll = (float)footing.roll(partial), plant = (float)footing.plant(partial);
+        // the model is drawn at the Hyde's own scale: model units to the block
+        float units = 16 / Math.max(.05F, entity.getScale());
+        GeoBone[][] legs = new GeoBone[LEGS.length][3];
+        Vector3f[] flat = new Vector3f[LEGS.length];
+        for (int i = 0; i < LEGS.length; i++) {
+            for (int j = 0; j < 3; j++) legs[i][j] = getBone(LEGS[i][j]).orElse(null);
+            if (legs[i][2] != null) flat[i] = HydeLegs.joint(legs[i][2]);
+        }
         getBone("body").ifPresent(body -> {
-            body.setRotX(body.getRotX() - entity.motion().pitch(partial));
-            body.setPosY(body.getPosY() + entity.motion().height(partial));
+            body.setRotX(body.getRotX() + pitch);
+            body.setRotZ(body.getRotZ() + roll);
+            body.setPosY(body.getPosY() + (float)footing.up(partial) * units);
             HydeSeat.track(entity, aged, body);
         });
+        turn("neck", -pitch * .55F, -roll * .6F);
+        turn("head", -pitch * .25F, -roll * .3F);
+        float tail = (float)footing.tail(partial) / 3;
+        for (String joint : new String[]{"tail", "tail_2", "tail_3"}) turn(joint, -tail, 0);
+        for (int i = 0; i < LEGS.length; i++) {
+            if (flat[i] == null || legs[i][0] == null || legs[i][1] == null) continue;
+            Vector3f now = HydeLegs.joint(legs[i][2]);
+            // where the paw is drawn is where its ground is read next
+            footing.paw(i, now.x / units, -now.z / units);
+            if (plant <= .01F) continue;
+            float rise = flat[i].y + (float)footing.ground(i, partial) * units - now.y;
+            HydeLegs.reach(legs[i][0], legs[i][1], legs[i][2], Mth.clamp(rise, -BENT_DOWN * units, BENT_UP * units) * plant);
+            // the paw lies level on its block, not along the back
+            legs[i][2].setRotX(legs[i][2].getRotX() - pitch * plant);
+            legs[i][2].setRotZ(legs[i][2].getRotZ() - roll * plant);
+        }
+    }
+
+    private void turn(String name, float pitch, float roll) {
+        getBone(name).ifPresent(bone -> {
+            bone.setRotX(bone.getRotX() + pitch);
+            bone.setRotZ(bone.getRotZ() + roll);
+        });
+    }
+
+    @Override protected void after(HydeEntity entity, Aged aged, AnimationState<HydeEntity> state) {
+        float partial = state.getPartialTick();
+        stand(entity, aged, partial);
         // Round after its own tail: no clip turns the root, so it is set and never added to.
         float spin = entity.motion().spin(partial) * Mth.DEG_TO_RAD;
         if (aged != null || spin != 0) getBone("root").ifPresent(root -> root.setRotY(spin));

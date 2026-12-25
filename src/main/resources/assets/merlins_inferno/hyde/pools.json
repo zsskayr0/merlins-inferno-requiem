@@ -131,6 +131,26 @@
     "stumble":        {"weight": 5, "baby": 0.8, "only": ["clumsy", "baby"]}
   },
 
+  "roar_stand": {
+    "roar":           {"weight": 10, "baby": 0, "child": 0},
+    "child_roar":     {"weight": 10, "only": ["child"]},
+    "baby_howl":      {"weight": 10, "only": ["baby"]}
+  },
+  "play_stand": {
+    "play_bow":       {"weight": 8, "curious": 1.4, "bold": 1.2, "aggressive": 0.6, "calm": 1.3, "senior": 0.5, "baby": 0},
+    "pounce":         {"weight": 4, "explosive": 1.6, "aggressive": 1.8, "bold": 1.4, "calm": 0.3, "senior": 0.2, "baby": 0},
+    "head_toss":      {"weight": 3, "teen": 2, "bold": 1.4, "calm": 0.8, "baby": 0},
+    "baby_play":      {"weight": 10, "only": ["baby"]},
+    "baby_hop":       {"weight": 6, "only": ["baby"]},
+    "baby_chase":     {"weight": 4, "only": ["baby", "child"]}
+  },
+  "joy_stand": {
+    "head_toss":      {"weight": 5, "bold": 1.6, "aggressive": 1.4, "baby": 0},
+    "play_bow":       {"weight": 3, "curious": 1.8, "calm": 0.6, "senior": 0.4, "baby": 0},
+    "nuzzle":         {"weight": 4, "calm": 1.6, "cautious": 1.4, "bonded": 1.5, "aggressive": 0.4, "only": ["friends", "loyal", "bonded"], "needs": ["near"]},
+    "baby_hop":       {"weight": 6, "only": ["baby"]}
+  },
+
   "gap": { "pace": {"curious": 0.6, "cautious": 0.75, "aggressive": 0.9, "calm": 1.4, "baby": 0.5, "child": 0.6, "teen": 0.75, "senior": 1.35, "restless": 0.75, "sluggish": 1.2} },
   "doze": { "pace": {"calm": 0.6, "cautious": 1.7, "aggressive": 1.4, "curious": 1.2, "baby": 0.5, "child": 0.8, "senior": 0.6, "night": 0.5, "uneasy": 1.6, "wild": 1.2, "bonded": 0.8, "restless": 1.5, "tired": 0.6} }
 }

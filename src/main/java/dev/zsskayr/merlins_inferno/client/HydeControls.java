@@ -28,7 +28,8 @@ import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = Merlins_inferno.MODID, value = Dist.CLIENT)
 public final class HydeControls {
-    public enum Mounted implements IKeyConflictContext {
+    /** Anybody on its back, the one who is only taken along on a wyvern as well. */
+    public enum Aboard implements IKeyConflictContext {
         INSTANCE;
         @Override public boolean isActive() {
             Minecraft mc = Minecraft.getInstance();
@@ -36,9 +37,33 @@ public final class HydeControls {
                     && mc.screen == null && mc.isWindowActive();
         }
         @Override public boolean conflicts(IKeyConflictContext other) {
+            return other == this || other instanceof Mounted || other instanceof Species || other == KeyConflictContext.IN_GAME;
+        }
+    }
+
+    public enum Mounted implements IKeyConflictContext {
+        INSTANCE;
+        @Override public boolean isActive() {
+            var player = Minecraft.getInstance().player;
+            return Aboard.INSTANCE.isActive() && !(player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern && wyvern.behind(player));
+        }
+        @Override public boolean conflicts(IKeyConflictContext other) {
             // NeoForge suppresses unmodified bindings while Ctrl, Shift or Alt is held
             // unless the context participates in IN_GAME. These keys are controls themselves.
-            return other == this || other == KeyConflictContext.IN_GAME;
+            return other == this || other instanceof Species || other instanceof Aboard || other == KeyConflictContext.IN_GAME;
+        }
+    }
+
+    /** Keys only one of them reads: the same button may serve each its own way. */
+    public enum Species implements IKeyConflictContext {
+        HYDE, WYVERN;
+        @Override public boolean isActive() {
+            Minecraft mc = Minecraft.getInstance();
+            return Mounted.INSTANCE.isActive() && (this == HYDE ? mc.player.getVehicle() instanceof HydeEntity
+                    : mc.player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity);
+        }
+        @Override public boolean conflicts(IKeyConflictContext other) {
+            return other == this || other == Mounted.INSTANCE || other == Aboard.INSTANCE || other == KeyConflictContext.IN_GAME;
         }
     }
 
@@ -47,7 +72,7 @@ public final class HydeControls {
         INSTANCE;
         @Override public boolean isActive() {
             Minecraft mc = Minecraft.getInstance();
-            return Mounted.INSTANCE.isActive() || mc.player != null && mc.screen == null && mc.isWindowActive()
+            return Aboard.INSTANCE.isActive() || mc.player != null && mc.screen == null && mc.isWindowActive()
                     && HydeChaseCamera.flying(mc.player);
         }
         @Override public boolean conflicts(IKeyConflictContext other) {
@@ -55,8 +80,8 @@ public final class HydeControls {
         }
     }
 
-    public static final KeyMapping DISMOUNT = key("dismount", GLFW.GLFW_KEY_R);
-    public static final KeyMapping DRIFT = key("drift", GLFW.GLFW_KEY_LEFT_SHIFT);
+    public static final KeyMapping DISMOUNT = key("dismount", GLFW.GLFW_KEY_R, Aboard.INSTANCE);
+    public static final KeyMapping DRIFT = key("drift", GLFW.GLFW_KEY_LEFT_SHIFT, Species.HYDE);
     public static final KeyMapping SPRINT = key("sprint", GLFW.GLFW_KEY_LEFT_CONTROL);
     public static final KeyMapping WALK = key("walk", GLFW.GLFW_KEY_LEFT_SHIFT);
     public static final KeyMapping BRAKE = key("brake", GLFW.GLFW_KEY_LEFT_ALT);
@@ -67,12 +92,14 @@ public final class HydeControls {
     public static final KeyMapping GLIDE = key("glide", GLFW.GLFW_KEY_UNKNOWN);
     public static final KeyMapping CHARGE = key("ram", GLFW.GLFW_KEY_V);
     public static final KeyMapping CRUISE = key("cruise", GLFW.GLFW_KEY_CAPS_LOCK);
+    /** A wyvern's fire. */
+    public static final KeyMapping BREATH = key("breath", GLFW.GLFW_KEY_B, Species.WYVERN);
     /** A key of its own for the order wheel in the saddle. Shift and the inventory key open it as well. */
     public static final KeyMapping ORDERS = key("orders", GLFW.GLFW_KEY_Q);
     public static final KeyMapping CHASE = new KeyMapping("key.merlins_inferno.hyde_chase", Chasing.INSTANCE,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, "key.categories.merlins_inferno.hyde");
-    private static final KeyMapping[] KEYS = {DISMOUNT, DRIFT, SPRINT, WALK, BRAKE, BITE, FREE_LOOK, GLIDE, CHARGE, CHASE, CRUISE, ORDERS};
-    private static final int HOLD_TICKS = 10;
+    private static final KeyMapping[] KEYS = {DISMOUNT, DRIFT, SPRINT, WALK, BRAKE, BITE, FREE_LOOK, GLIDE, CHARGE, CHASE, CRUISE, ORDERS, BREATH};
+    public static final int HOLD_TICKS = 10;
     private static int heldTicks;
     private static CreatureMount mount;
     /** Ctrl held this long is a sprint; anything shorter is the tap that starts a run. */
@@ -84,8 +111,11 @@ public final class HydeControls {
     private static HydeEntity cruising;
 
     private HydeControls() {}
-    private static KeyMapping key(String name, int code) {
-        return new KeyMapping("key.merlins_inferno.hyde_" + name, Mounted.INSTANCE,
+    /** Whether this is one of the saddle's own keys. */
+    public static boolean mounted(KeyMapping key) { return key.getKeyConflictContext() instanceof Aboard || key.getKeyConflictContext() instanceof Mounted || key.getKeyConflictContext() instanceof Species; }
+    private static KeyMapping key(String name, int code) { return key(name, code, Mounted.INSTANCE); }
+    private static KeyMapping key(String name, int code, IKeyConflictContext context) {
+        return new KeyMapping("key.merlins_inferno.hyde_" + name, context,
                 InputConstants.Type.KEYSYM, code, "key.categories.merlins_inferno.hyde");
     }
     @SubscribeEvent static void register(RegisterKeyMappingsEvent event) {
@@ -130,7 +160,7 @@ public final class HydeControls {
         Minecraft mc = Minecraft.getInstance();
         boolean active = Mounted.INSTANCE.isActive();
         HydeChaseCamera.tick(mc, drainClicks(CHASE) && Chasing.INSTANCE.isActive());
-        if (!active && mount != null) {
+        if (!Aboard.INSTANCE.isActive() && mount != null) {
             mount = null;
             heldTicks = 0;
             for (KeyMapping key : KEYS) {
@@ -139,6 +169,13 @@ public final class HydeControls {
             }
         }
         if (mc.player == null || mc.player.getVehicle() != cruising) cruise = null;
+        if (mc.player != null && mc.player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern) {
+            if (wyvern.behind(mc.player)) dev.zsskayr.merlins_inferno.client.wyvern.WyvernControls.left();
+            else dev.zsskayr.merlins_inferno.client.wyvern.WyvernControls.tick(mc, wyvern, active);
+            KrandalControls.left();
+            return;
+        }
+        dev.zsskayr.merlins_inferno.client.wyvern.WyvernControls.left();
         // The Krandal reads the same keys its own way (KrandalControls); nothing below is the Hyde's any less.
         if (mc.player != null && mc.player.getVehicle() instanceof KrandalEntity krandal) {
             KrandalControls.tick(mc, krandal, active);
@@ -161,7 +198,7 @@ public final class HydeControls {
         running = active && !swimming && forward > 0 && !BRAKE.isDown() && (running || tapped);
         boolean sprinting = swimming ? tapped : running && sprintTicks >= SPRINT_HOLD_TICKS;
         boolean walking = WALK.isDown() && !running && !swimming;
-        boolean charging = active && CHARGE.isDown();
+        boolean charging = (drainClicks(CHARGE) || CHARGE.isDown()) && active;
         if (drainClicks(CRUISE) && active) {
             Gait gait = cruise != null ? null : charging ? Gait.CHARGE : sprinting ? Gait.SPRINT : running ? Gait.RUN
                     : forward > 0 ? walking ? Gait.WALK : Gait.TROT : coasting(hyde.movementState());
@@ -212,13 +249,18 @@ public final class HydeControls {
 
     private static void announce(Minecraft mc, Gait gait) {
         String key = "message.merlins_inferno.hyde.cruise_";
-        mc.gui.setOverlayMessage(gait == null ? Component.translatable(key + "off") : Component.translatable(key + "on",
-                Component.translatable(key + gait.name().toLowerCase(Locale.ROOT))), false);
+        MountNotice.say(gait == null ? Component.translatable(key + "off") : Component.translatable(key + "on",
+                Component.translatable(key + gait.name().toLowerCase(Locale.ROOT))));
     }
 
     @SubscribeEvent static void camera(ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || event.getCamera().getEntity() != mc.player) return;
+        if (mc.player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern) {
+            HydeChaseCamera.updateZoom(event, wyvern);
+            dev.zsskayr.merlins_inferno.client.wyvern.WyvernView.angles(event, wyvern);
+            return;
+        }
         // The Krandal's view never rolls with it, least of all through its roll: only the chase distance is kept.
         if (mc.player.getVehicle() instanceof KrandalEntity krandal) {
             HydeChaseCamera.updateZoom(event, krandal);
@@ -235,6 +277,7 @@ public final class HydeControls {
         HydeChaseCamera.updateZoom(event, hyde);
         float roll = HydeChaseCamera.roll(hyde, (float)event.getPartialTick(), event.getCamera().isDetached());
         event.setRoll(event.getRoll() + WingsBank.CAMERA_SIGN * roll);
+        HydeView.tremble(event, hyde);
     }
 
     static float dismountProgress(CreatureMount hyde) {
