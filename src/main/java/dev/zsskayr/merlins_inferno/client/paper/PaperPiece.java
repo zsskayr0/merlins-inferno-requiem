@@ -23,6 +23,10 @@ public enum PaperPiece {
     PLATE(300, 118, 1), PLATE_BACK(304, 126, 1),
     /** The page over the world while riding, bare where the banner and the numbers lie, and the one under it. */
     MOUNT(226, 70, 1), MOUNT_BACK(228, 72, 1),
+    /** A bare slip of the same, hanging from under that page. */
+    MOUNT_SLIP(166, 32, 1),
+    /** The same with all its edges torn, on its own, for the wings worn. */
+    WINGS_SLIP(166, 28, 1),
     /** The small page in the middle of the orders, and the one under it. */
     ORDERS(78, 112, 1), ORDERS_BACK(80, 114, 1),
     /** The stamp at rest, then coming down, striking (frames 7-9) and lifting away. */
@@ -130,9 +134,9 @@ public enum PaperPiece {
     private void fallback(GuiGraphics g, int x, int y, int w, int h, int frame, float opacity) {
         int alpha = Math.round(255 * opacity) << 24;
         switch (this) {
-            case SHEET, SHEET_BACK, BANNER, BANNER_BACK, PLATE, PLATE_BACK, MOUNT, MOUNT_BACK, ORDERS, ORDERS_BACK -> {
+            case SHEET, SHEET_BACK, BANNER, BANNER_BACK, PLATE, PLATE_BACK, MOUNT, MOUNT_BACK, MOUNT_SLIP, WINGS_SLIP, ORDERS, ORDERS_BACK -> {
                 g.fill(x, y, x + w, y + h, alpha | Paper.LINE & 0xffffff);
-                g.fill(x + 1, y + 1, x + w - 1, y + h - 1, alpha | (this == SHEET || this == BANNER || this == PLATE || this == MOUNT || this == ORDERS ? Paper.SHEET : Paper.UNDER) & 0xffffff);
+                g.fill(x + 1, y + 1, x + w - 1, y + h - 1, alpha | (this == SHEET || this == BANNER || this == PLATE || this == MOUNT || this == MOUNT_SLIP || this == WINGS_SLIP || this == ORDERS ? Paper.SHEET : Paper.UNDER) & 0xffffff);
             }
             case HIGHLIGHT -> {
                 int red = alpha | PaperArt.RED & 0xffffff, l = Math.min(w, h) * 7 / 16;

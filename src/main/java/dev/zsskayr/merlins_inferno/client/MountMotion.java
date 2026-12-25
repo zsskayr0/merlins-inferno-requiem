@@ -6,10 +6,17 @@ import java.util.List;
 /** One timeline per ride. Inputs are snapshots, all times in milliseconds. */
 final class MountMotion {
     final Meter health = new Meter(true), stamina = new Meter(false);
-    final Action jump = new Action(), charge = new Action(), exit = new Action();
+    final Action jump = new Action(), charge = new Action(), fire = new Action(), trip = new Action(), let = new Action(), exit = new Action(), rested = new Action();
     /** The actions whose ribbons are out, the newest first: it comes in at the top and pushes the others down. */
     final List<Action> ribbons = new ArrayList<>();
     float bond, intensity;
+    /** That what had to rest can be used again; to be told before each update. */
+    float again = -1;
+    /** The slip that tells how fast it flies; it has to be told before each update, or it goes back in. */
+    final SpeedGauge.State gauge = new SpeedGauge.State();
+    /** On the journey's ribbon: how far its words have given way to the hand on the reins, and how full the hold has it. */
+    float reins, grip;
+    private float firm;
     /** The entrance: the page slides in, its two sheets are squared up, the banner drops, the pack's slips follow. */
     static final float SLIDE_MS = 380, SETTLE_AT = 320, SETTLE_MS = 300, BANNER_AT = 540, BANNER_MS = 380,
             CARD_AT = 700, CARD_STEP_MS = 60, CARD_MS = 300, ENTRANCE_MS = CARD_AT + 3 * CARD_STEP_MS + CARD_MS;
@@ -20,6 +27,19 @@ final class MountMotion {
     private float time;
     private int stage = -1;
     private long last = -1;
+
+    /** How long its emblem takes to be hatched when it goes out of sight, and to be itself again. */
+    static final float VEILS = 300;
+    private float veil;
+    private long veiledAt = -1;
+    /** How much of its emblem is only hatching by now, eased. */
+    float veil() { return veil * veil * (3 - 2 * veil); }
+    /** One that is already out of sight when it is mounted has it so from the start. */
+    void veil(long now, boolean unseen, float strength) {
+        float to = unseen ? 1 : 0, step = Math.min(250, now - veiledAt) / VEILS;
+        veil = veiledAt < 0 || strength == 0 ? to : unit(veil + (unseen ? step : -step) / strength);
+        veiledAt = now;
+    }
 
     static float unit(float x) { return Math.clamp(x, 0f, 1f); }
 
@@ -43,7 +63,7 @@ final class MountMotion {
         return row;
     }
 
-    private static float approach(float from, float to, float dt, float duration) {
+    static float approach(float from, float to, float dt, float duration) {
         if (duration <= 0 || Math.abs(to - from) < .0001f) return to;
         return to + (from - to) * (float)Math.exp(-3 * dt / duration);
     }
@@ -55,13 +75,18 @@ final class MountMotion {
 
     void update(long now, float strength, boolean riding, int friendship, float hp, float maxHp,
                 int energy, int capacity, boolean tired, float leap, float run, float dismount) {
+        update(now, strength, riding, friendship, hp, maxHp, energy, capacity, tired, leap, run, -1, -1, -1, dismount);
+    }
+
+    void update(long now, float strength, boolean riding, int friendship, float hp, float maxHp,
+                int energy, int capacity, boolean tired, float leap, float run, float blow, float journey, float leave, float dismount) {
         float dt = last < 0 ? 0 : Math.max(0, now - last);
         last = now;
         intensity = strength;
         // A stutter must not swallow the entrance. The ribbons slide in before the rest goes.
         float step = strength == 0 ? ENTRANCE_MS : Math.min(dt, 100) / strength;
         if (riding) time = Math.min(ENTRANCE_MS, time + step);
-        else if (strength == 0 || ribbons.isEmpty()) time = Math.max(0, time - step * LEAVE);
+        else if (strength == 0 || ribbons.isEmpty() && gauge.out == 0) time = Math.max(0, time - step * LEAVE);
         boolean open = riding && ready();
         if (riding) {
             health.update(hp, maxHp, false, dt, strength);
@@ -70,16 +95,38 @@ final class MountMotion {
             stage = friendship;
         }
         bond = unit(bond - dt / 480);
+        gauge.update(open, dt, strength);
         ribbon(jump, open ? leap : -1, false, dt, strength);
         ribbon(charge, open ? run : -1, false, dt, strength);
+        ribbon(fire, open ? blow : -1, false, dt, strength);
+        ribbon(rested, open ? again : -1, false, dt, strength);
+        ribbon(trip, open ? journey : -1, false, dt, strength);
+        boolean way = open && journey >= 0;
+        takeReins(way ? leave : -1, dt, strength);
+        // With no journey's ribbon to tell it on, the hold that ends a cruise has one of its own.
+        ribbon(let, open && !way ? leave : -1, false, dt, strength);
         ribbon(exit, open ? dismount : -1, !riding && exit.fill >= .85f, dt, strength);
+    }
+
+    /** The hold fills the journey's ribbon; done, it stays full for a moment before the way ahead comes back. */
+    private void takeReins(float hold, float dt, float strength) {
+        if (hold >= 1 && firm == 0) trip.flash = 1;
+        firm = hold >= 1 ? 200 : Math.max(0, firm - dt);
+        boolean held = hold >= 0 || firm > 0;
+        reins = strength == 0 ? held ? 1 : 0 : unit(reins + (held ? dt / 100 : -dt / 140) / strength);
+        if (held) grip = firm > 0 ? 1 : approach(grip, hold, dt, 70 * strength);
+        else if (reins == 0) grip = 0;
     }
 
     private void ribbon(Action a, float input, boolean completed, float dt, float strength) {
         int at = ribbons.indexOf(a);
         // Called again while it leaves from under another: it goes first, then comes back at the top.
-        if (at > 0 && !a.called()) input = -1;
-        if (at < 0 && input >= 0) {
+        if (at > 0 && !a.called() && a != let) input = -1;
+        // the hold that ends a cruise hangs under any other, at once: it is over too soon to wait for room
+        if (at < 0 && input >= 0 && a == let) {
+            a.room = 1;
+            ribbons.add(a);
+        } else if (at < 0 && input >= 0) {
             a.room = ribbons.isEmpty() ? 1 : 0;
             ribbons.add(0, a);
         }

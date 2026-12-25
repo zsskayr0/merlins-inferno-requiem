@@ -5,10 +5,23 @@ record MountHudLayout(int left, int top, int pixels) {
     /** The page, its banner's point and a ribbon all the way out. */
     static final int WIDTH = 324, HEIGHT = 97;
 
-    /** The order whose banner lies that far to the side of the middle, however high; the creature's page cancels. */
-    static int order(double dx) {
-        if (Math.abs(dx) < 30) return -1;
-        return dx > 0 ? dx < 101.5 ? 0 : 1 : dx > -101.5 ? 2 : 3;
+    /** The order whose banner lies there from the middle of the board, or -1; the room it rises into is its own too. */
+    static int order(double dx, double dy) {
+        if (dy < HydeOrderWheel.TOP - 14 || dy >= HydeOrderWheel.TOP + HydeOrderWheel.BANNER_H + 4) return -1;
+        for (int i = 0; i < 4; i++) if (dx >= HydeOrderWheel.X[i] - 2 && dx < HydeOrderWheel.X[i] + HydeOrderWheel.BANNER_W + 2) return i;
+        return -1;
+    }
+    /** The creature's own page, between them. */
+    static boolean page(double dx, double dy) { return Math.abs(dx) <= 40 && dy >= -60 && dy < 62; }
+
+    /** The same banners to the sides of the wyverns' sheet, clear of it: their left edges from its middle, and their top from its own. */
+    static final int[] ASIDE = {92, 152, -147, -207};
+    static final int ASIDE_TOP = 98, ASIDE_WIDE = 2 * 207 + 14;
+    /** The one of those under the mouse, or -1; the room it rises into is its own too. */
+    static int aside(double dx, double y) {
+        if (y < ASIDE_TOP - 14 || y >= ASIDE_TOP + HydeOrderWheel.BANNER_H + 4) return -1;
+        for (int i = 0; i < 4; i++) if (dx >= ASIDE[i] - 2 && dx < ASIDE[i] + HydeOrderWheel.BANNER_W + 2) return i;
+        return -1;
     }
 
     static MountHudLayout place(int width, int height, double gui, double scale, int dx, int dy, int hotbarInset) {
