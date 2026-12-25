@@ -17,6 +17,8 @@ public final class CreatureTraits {
     public static final String HYDE = "hyde";
     /** The Krandal reads the same traits: the charge is its roll, the climb its dive, the jump its breach. */
     public static final String KRANDAL = "krandal";
+    /** The wyverns' first. Its climb is the climb of its wings, its charge everything it does by force: strike, breath, charge. */
+    public static final String SOLSTICE = "solstice";
     /** Every creature has one or two. */
     public static final int MIN = 1, MAX = 2;
     private static final Map<String, Trait> BY_ID = new LinkedHashMap<>();
