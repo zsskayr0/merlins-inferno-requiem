@@ -79,11 +79,20 @@ With [Patchouli](https://modrinth.com/mod/patchouli) installed you get a guide b
 3. *(Optional)* Download **Patchouli** for the in-game guide.
 4. Drop the mod's `.jar` into your `mods` folder and launch.
 
+**Playing with Photon shaders?** Set *Lighting → Ambient Occlusion → Shader AO* to **SSAO**. The default, GTAO, leaves a dark grain on creatures that move.
+
 Available in English and Brazilian Portuguese.
 
 ## Credits
 
 The ten imported conifers in Frostpine Woods were adapted from Bealzechan's SprucePack.
+
+The wyvern's sounds are mixed and slowed down from recordings on Freesound. Two of them are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+
+- [Lion Roar](https://freesound.org/s/212764/) by [qubodup](https://freesound.org/people/qubodup/)
+- [Dragon Spit Fire 1 WAV](https://freesound.org/s/423009/) by [OGsoundFX](https://freesound.org/people/OGsoundFX/)
+
+The others are CC0.
 
 ## License
 

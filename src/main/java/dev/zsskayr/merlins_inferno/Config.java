@@ -28,6 +28,48 @@ public class Config {
             .defineInRange("tarmacWearChance", 0.04, 0.0, 1.0);
     public static volatile double tarmacWearChance = 0.04;
 
+    // --- What the wyverns' breath does to the land: see entity.wyvern.WyvernGrief. ---
+    static {
+        BUILDER.comment("What the breath of each wyvern may do to blocks, tamed or wild. The mobGriefing game rule and land claims are still obeyed. The breath hurts creatures either way.")
+                .push("wyvernBreath");
+    }
+    private static final ModConfigSpec.BooleanValue SOLSTICE_GRIEFING = BUILDER
+            .comment("The Solstice's fire sets blocks alight, melts snow, ice and, while it is hot, stone, and burns grass to coarse dirt. Without it, it only leaves a mark that fades.")
+            .define("solsticeGriefing", false);
+    private static final ModConfigSpec.BooleanValue TEMPEST_GRIEFING = BUILDER
+            .comment("The Tempest's gusts tear off leaves and plants, which drop what they would by hand, and put out fires. Held long enough on one place, they strip its grass down to dirt.")
+            .define("tempestGriefing", false);
+    private static final ModConfigSpec.BooleanValue BOREAL_GRIEFING = BUILDER
+            .comment("The Boreal's frost raises walls of ice, shuts creatures in it, freezes water over and kills grass and flowers. The ice melts by itself. Without it, they are still frozen in place, and frost still whitens the land.")
+            .define("borealGriefing", true);
+    private static final ModConfigSpec.BooleanValue VERDANT_GRIEFING = BUILDER
+            .comment("The Verdant's breath brings the land into leaf, for good. Without it, it still roots creatures.")
+            .define("verdantGriefing", true);
+    static {
+        BUILDER.pop();
+    }
+    public static volatile boolean solsticeGriefing = false, tempestGriefing = false, borealGriefing = true, verdantGriefing = true;
+
+    // --- What the Krandal's roll does to the land: see entity.krandal.KrandalGrief. ---
+    static {
+        BUILDER.comment("What the Krandal's roll may do to blocks, tamed or wild. The mobGriefing game rule and land claims are still obeyed. Containers and other blocks with data are never broken.")
+                .push("krandalRoll");
+    }
+    private static final ModConfigSpec.BooleanValue KRANDAL_ROLL_GRIEFING = BUILDER
+            .comment("The roll breaks through the blocks in front of it, from its feet up.")
+            .define("krandalRollGriefing", true);
+    private static final ModConfigSpec.DoubleValue KRANDAL_ROLL_MAX_HARDNESS = BUILDER
+            .comment("The hardest block the roll breaks: dirt is 0.5, stone 1.5, logs 2, deepslate 3, iron blocks 5, obsidian 50.")
+            .defineInRange("krandalRollMaxHardness", 3.0, 0.0, 100.0);
+    private static final ModConfigSpec.BooleanValue KRANDAL_ROLL_DROPS = BUILDER
+            .comment("Whether what the roll breaks drops as items.")
+            .define("krandalRollDrops", true);
+    static {
+        BUILDER.pop();
+    }
+    public static volatile boolean krandalRollGriefing = true, krandalRollDrops = true;
+    public static volatile double krandalRollMaxHardness = 3.0;
+
     // --- Sin Counter and celestial pursuit (Gevri'el, Mikha'el): see celestial.CelestialPursuit. All values are provisional. ---
     static {
         BUILDER.comment("The Sin Counter (world-wide, from Circle II on): killing the faithful of El wakes the celestial pursuit.")
@@ -126,6 +168,13 @@ public class Config {
         monaziteDepositAttempts = MONAZITE_ATTEMPTS.get();
         monaziteDepositSize = MONAZITE_SIZE.get();
         tarmacWearChance = TARMAC_WEAR_CHANCE.get();
+        solsticeGriefing = SOLSTICE_GRIEFING.get();
+        tempestGriefing = TEMPEST_GRIEFING.get();
+        borealGriefing = BOREAL_GRIEFING.get();
+        verdantGriefing = VERDANT_GRIEFING.get();
+        krandalRollGriefing = KRANDAL_ROLL_GRIEFING.get();
+        krandalRollMaxHardness = KRANDAL_ROLL_MAX_HARDNESS.get();
+        krandalRollDrops = KRANDAL_ROLL_DROPS.get();
         celestialPursuit = new dev.zsskayr.merlins_inferno.celestial.PursuitSettings(SIN_THRESHOLD.get(),
                 dev.zsskayr.merlins_inferno.celestial.PursuitSettings.parseWeights(SIN_WEIGHTS.get()), DEFAULT_SIN_WEIGHT.get(),
                 CHANCE_CURVE.get().stream().map(Number::doubleValue).toList(), CHANCE_STEP.get(), CHANCE_MAX.get(),
