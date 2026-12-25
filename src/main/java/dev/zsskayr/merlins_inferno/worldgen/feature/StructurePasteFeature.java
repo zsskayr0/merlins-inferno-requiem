@@ -64,6 +64,10 @@ public class StructurePasteFeature extends Feature<StructurePasteConfiguration> 
         BlockPos origin = context.origin();
         StructurePasteConfiguration config = context.config();
 
+        if (dev.zsskayr.merlins_inferno.worldgen.structure.CirceHousePiece.keepsClear(level, origin)) {
+            return false; // no tree in her yard, nor through her roof
+        }
+
         ResourceLocation chosen = config.structures().get(random.nextInt(config.structures().size()));
         StructureTemplateManager templateManager = level.getLevel().getServer().getStructureManager();
         StructureTemplate template = templateManager.getOrCreate(chosen);

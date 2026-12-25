@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1128879683,
+    "spacing": 18,
+    "separation": 10
+  },
+  "structures": [
+    {
+      "structure": "merlins_inferno:circe_house",
+      "weight": 1
+    }
+  ]
+}
