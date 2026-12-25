@@ -2,14 +2,20 @@ package dev.zsskayr.merlins_inferno.client;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeCoat;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype;
+import dev.zsskayr.merlins_inferno.entity.krandal.KrandalCoat;
+import dev.zsskayr.merlins_inferno.entity.krandal.KrandalDye;
+import dev.zsskayr.merlins_inferno.entity.krandal.KrandalVariant;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.Set;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
-/** What a Hyde's textures are painted from, and that each part takes its own colour. */
+/** What the Hyde's and the Krandal's textures are painted from, and that each part takes its own colour. */
 class CoatPaintTest {
     private static final String AT = "/assets/merlins_inferno/textures/entity/";
 
@@ -22,8 +28,14 @@ class CoatPaintTest {
             return pixels;
         }
     }
+    static JsonObject ramps() throws IOException {
+        try (var in = new InputStreamReader(CoatPaintTest.class.getResourceAsStream(AT + "krandal/ramps.json"))) { return JsonParser.parseReader(in).getAsJsonObject(); }
+    }
     static int[][] hyde(HydeCoat coat) throws IOException {
         return HydePaint.paint(image("hyde/" + coat.coat.draw + "_map"), image("hyde/" + (coat.coat.draw.equals("basalt") ? "hyde" : coat.coat.draw)), coat);
+    }
+    static int[][] krandal(KrandalCoat coat) throws IOException {
+        return KrandalPaint.paint(image("krandal/" + coat.markings.id() + "_map"), image("krandal/" + coat.markings.id()), ramps(), coat);
     }
 
     @Test void aFirstHydeIsPaintedAsItsOwnTexture() throws IOException {
@@ -56,6 +68,31 @@ class CoatPaintTest {
         for (int y = 0; y < glow.length; y++) for (int x = 0; x < glow[y].length; x++) {
             if (glow[y][x] >>> 24 != 0) assertTrue(body[y][x] == 0 && lids[y][x] >>> 24 == 255);
             assertEquals(first[y][x] >>> 24, lids[y][x] >>> 24, x + " " + y);
+        }
+    }
+
+    @Test void aFirstKrandalPaintedIsAllButItsOwnTexture() throws IOException {
+        for (var kind : new KrandalVariant[]{KrandalVariant.MIRE, KrandalVariant.TERRACOTTA}) {
+            int[][] own = image("krandal/" + kind.id()), painted = krandal(KrandalCoat.of(kind));
+            assertEquals(own.length, painted.length);
+            long off = 0, all = 0;
+            for (int y = 0; y < own.length; y++) for (int x = 0; x < own[y].length; x++) {
+                assertEquals(own[y][x] >>> 24, painted[y][x] >>> 24);
+                if (own[y][x] >>> 24 == 0) continue;
+                for (int by = 0; by < 24; by += 8) off += Math.abs((own[y][x] >> by & 255) - (painted[y][x] >> by & 255));
+                all += 3;
+            }
+            assertTrue(off / (double) all < .3, kind + " " + off / (double) all);
+        }
+    }
+    @Test void eachPartOfAKrandalTakesItsColour() throws IOException {
+        var coat = KrandalCoat.of(KrandalVariant.MIRE);
+        int[][] before = krandal(coat);
+        for (var part : KrandalDye.Part.values()) {
+            int[][] after = krandal(coat.with(part, KrandalDye.of(part).get(part == KrandalDye.Part.EYES ? 4 : 29)));
+            int changed = 0;
+            for (int y = 0; y < before.length; y++) for (int x = 0; x < before[y].length; x++) if (before[y][x] != after[y][x]) changed++;
+            assertTrue(changed > 20 && changed < before.length * before.length / 2, part + " " + changed);
         }
     }
 }

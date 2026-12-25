@@ -2,22 +2,16 @@ package dev.zsskayr.merlins_inferno.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.client.paper.Paper;
 import dev.zsskayr.merlins_inferno.client.paper.PaperArt;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
-/** The shared paper hand ({@link PaperArt}) with the bestiary's own pieces: orders, meters and traits. */
+/** The shared paper hand ({@link PaperArt}) with the bestiary's own pieces: meters and traits. */
 final class ProfileArt extends PaperArt {
     ProfileArt(GuiGraphics g, Font font, double mx, double my, float opacity) {
         super(g, font, mx, my, opacity);
-    }
-
-    void command(int i,int x,int y,int size,int color) {
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor((color>>16&255)/255f,(color>>8&255)/255f,(color&255)/255f,opacity);
-        g.blit(HydeOrderWheel.texture("orders/icons"),x,y,size,size,24*i+4,3,16,16,96,24);
-        RenderSystem.setShaderColor(1,1,1,1);
     }
 
     void meter(MountMotion.Meter m, int x, int y) {
@@ -50,12 +44,18 @@ final class ProfileArt extends PaperArt {
         g.pose().popPose();
     }
 
-    /** A trait's own mark, in its full colours. */
+    /** How far a page's ribbon hangs out when open: at least so far, and more for a longer name, all of them in one size. */
+    int ribbonOpen(String name) { return Math.max(84, width(name, 11, false) + 41); }
+    /** A ribbon coming {@code length} out from under a sheet's edge; its plain side runs on when that is longer than the piece. */
+    void ribbon(boolean open, int edge, int length, int y) {
+        Paper piece = open ? Paper.BOOKMARK_OPEN : Paper.BOOKMARK;
+        int under = edge - 6, at = edge + length - piece.width;
+        if (at > under) piece.draw(g, under, y, 0, at - under, 1);
+        piece.draw(g, at, y, Math.max(0, under - at), piece.width, 1);
+    }
+
+    /** A trait's own mark. */
     void trait(String id, int cx, int cy, int size) {
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1, 1, 1, opacity);
-        g.blit(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "textures/gui/creature_profile/raven/traits/" + id + ".png"),
-                cx-size/2,cy-size/2,size,size,0,0,16,16,16,16);
-        RenderSystem.setShaderColor(1,1,1,1);
+        icon(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "textures/gui/creature_profile/raven/traits/" + id + ".png"), cx, cy, size, 0xffffffff, 96);
     }
 }

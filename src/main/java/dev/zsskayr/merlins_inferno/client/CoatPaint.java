@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
-/** The textures painted as they are needed, each look the first time it is drawn, and those of late are kept. */
+/** The textures painted as they are needed, for the Hyde and the Krandal: each look the first time it is drawn, and those of late are kept. */
 final class CoatPaint {
     private static final int KEPT = 128;
     private static final Map<String, ResourceLocation> PAINTED = new LinkedHashMap<>(64, .75F, true);

@@ -111,11 +111,17 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
     @Override public boolean stillValid(Player player) {
         return creature != null && !creature.isRemoved() && player.level() == creature.level()
                 && creature.isAlive() && creature.mayRide(player) && (player.getVehicle() == creature
-                || !creature.isVehicle() && player.canInteractWithEntity(creature,0) && player.hasLineOfSight(creature));
+                || !creature.ridden() && player.canInteractWithEntity(creature,0) && player.hasLineOfSight(creature));
     }
 
     @Override public void clicked(int slot, int button, ClickType type, Player player) {
-        if (stillValid(player)) super.clicked(slot,button,type,player);
+        if (!stillValid(player)) return;
+        if (slot == ARMOR_SLOT && button == 1 && type == ClickType.PICKUP && getCarried().isEmpty() && creature.opensLoad()) {
+            // once this click is over: the other menu takes the place of this one
+            if (player.getServer() != null) player.getServer().execute(() -> { if (player.containerMenu == this) creature.openLoad(player); });
+            return;
+        }
+        super.clicked(slot,button,type,player);
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {

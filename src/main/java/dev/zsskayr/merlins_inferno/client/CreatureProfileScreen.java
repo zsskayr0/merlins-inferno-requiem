@@ -16,7 +16,6 @@ import dev.zsskayr.merlins_inferno.entity.hyde.HydeTuning;
 import dev.zsskayr.merlins_inferno.menu.CreatureProfileMenu;
 import dev.zsskayr.merlins_inferno.network.HydeFeedPayload;
 import dev.zsskayr.merlins_inferno.network.HydeHuntingPayload;
-import dev.zsskayr.merlins_inferno.network.HydeOrderPayload;
 import dev.zsskayr.merlins_inferno.network.ProfileRequest;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,18 +46,21 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     /** In a wide window the sheets stand this far apart at most, so the creature is not left alone in the middle. */
     private static final int EDGE = 18, WIDEST = 900;
     /** Written between these columns on the left-hand sheet. */
-    private static final int IN = 13, OUT = 151;
+    private static final int IN = 13, OUT = 151, PALE = 0xffa8967e;
     /** When each thing starts, in milliseconds from opening: the sheets wait for the camera to be on its way. */
     private static final float SHEETS_AT = 220, SHEET_MS = 420, TAGS_AT = 640, TAG_MS = 220,
             CLOSE_MS = 200;
     /** Changing pages: the sheet is drawn out of the window and another comes back. */
     /** A page turn: the two left-hand sheets trade places, the one beneath already written with the page turned to. */
     private static final float TURN_MS = 640, AWAY_MS = TURN_MS / 2, BENEATH = .8F;
-    private static final String[] TABS = {"Profile", "Attributes", "Behavior"};
+    private static final String[] TABS = {"Profile", "Attributes", "Behavior", "Temperament"};
+    /** Only for one whose temperament is made of scales, and shown before its behaviour. */
+    private static final int TEMPERAMENT = 3;
+    private static final int[] ORDER = {0, 1, 2}, WITH_SCALES = {0, 1, TEMPERAMENT, 2};
     /** Written on the bookmarks: the page's own colour. */
     private static final int CREAM = 0xfff3e6c8;
     /** The bookmarks: low on the sheet, clear of the creature's face, and either side of a tear in its edge. */
-    private static final int TAB_Y = 226, TAB_STEP = 25, TAB_H = 21;
+    private static final int TAB_END = 301, TAB_STEP = 25, TAB_H = 21;
 
     private final MountMotion motion = new MountMotion();
     private final long opened = Util.getMillis();
@@ -67,7 +69,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     private boolean inspecting;
     /** Size of the sheets, where each one's corner is on the window, and their shared top lines. */
     private float scale, leftX, leftY, rightX, rightY;
-    private final float[] tabs = {0, 0, 0};
+    private final float[] tabs = new float[TABS.length];
     private long lastFrame;
     private String tip;
     /** A reading's sources; wins over {@link #tip}. */
@@ -77,6 +79,8 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     /** The page on the sheet, and the one it is to come back with. */
     private int page, next;
     private String editing;
+    /** A wyvern's journeys, on the third page; null for every other creature. */
+    private CruisePage cruise;
     private boolean rotating;
     /** Pressed over the creature with food in hand; it is given on release. */
     private boolean feeding;
@@ -102,6 +106,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         imageHeight = height;
         if (menu.creature != null && !inspecting) {
             inspecting = true;
+            if (menu.creature instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern) cruise = new CruisePage(wyvern);
             InspectionCamera.open(this, menu.creature, weight());
         }
         InspectionCamera.frame(this, (rightX - leftX - (LEFT_W + 16) * scale) / width);
@@ -169,6 +174,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
                 if (h instanceof HydeEntity hyde) attributes(a, hyde);
                 else readings(a, h);
             }
+            else if (page == TEMPERAMENT) temperament(a, h);
             else behavior(a, h);
             page = shown;
         }
@@ -194,14 +200,14 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         lastFrame = now;
         var left = art(g, leftX, leftY, x, y);
         for (int i = 0; i < TABS.length; i++) {
-            int length = page == i ? 84 : tab(left) == i ? 44 : 38;
+            int length = page == i ? left.ribbonOpen(TABS[i]) : tab(left) == i ? 44 : 38;
             float shown = out(since(TAGS_AT + 60 * i, TAG_MS)) * (1 - (turning() < 0 ? 0 : (float) Math.sin(Math.PI * turning())));
             tabs[i] = weight == 0 ? length : Mth.lerp(1 - (float) Math.exp(-ms / 55), tabs[i], length * shown);
         }
 
         if (page != next && (weight == 0 || now - turned >= AWAY_MS * weight)) {
             page = next;
-            for (int i = 0; i < TABS.length; i++) tabs[i] = page == i ? 84 : 38;
+            for (int i = 0; i < TABS.length; i++) tabs[i] = page == i ? left.ribbonOpen(TABS[i]) : 38;
         }
         // The bookmarks lie under both left-hand sheets; they are drawn in while the sheets trade places. Turning a page
         // is a real swap: the sheet beneath, already written with the page turned to, comes out towards the bookmarks
@@ -275,38 +281,45 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
 
     /** Places on a sheet that can be clicked: x, y, width, height. */
     private static final int[] RESET = {-94, -27, 20, 20}, CLOSER = {74, -27, 20, 20}, NAME = {27, 12, 110, 18}, AGE = {27, 30, 110, 12},
-            BAG = {127, 11, 17, 17}, CLOSE = {146, 11, 17, 17}, HUNT = {10, 236, 144, 42};
+            BAG = {127, 11, 17, 17}, CLOSE = {146, 11, 17, 17}, HUNT = {10, 49, 144, 42},
+            WYVERN_HUNT = {10, 46, 144, 23}, ESCAPE = {10, 69, 144, 23}, HYDE_ESCAPE = {10, 95, 144, 42};
 
     private static boolean over(ProfileArt a, int[] r) { return a.over(r[0], r[1], r[2], r[3]); }
 
-    private static int orderY(int i) { return 52 + 45 * i; }
+    private int[] order() { return menu.creature.individuality().temperament() == null ? ORDER : WITH_SCALES; }
+    private static int tabY(int[] order, int place) { return TAB_END - (order.length - place) * TAB_STEP; }
 
     private void tabs(ProfileArt a) {
         int hovered = tab(a);
-        for (int i = 0; i < TABS.length; i++) {
+        int[] order = order();
+        for (int place = 0; place < order.length; place++) {
+            int i = order[place];
             boolean active = page == i;
-            int length = Math.round(tabs[i]), y = TAB_Y + i * TAB_STEP, at = LEFT_W + length - Paper.BOOKMARK.width;
-            (active ? Paper.BOOKMARK_OPEN : Paper.BOOKMARK).draw(a.g, at, y, Math.max(0, LEFT_W - 6 - at), Paper.BOOKMARK.width, 1);
+            int length = Math.round(tabs[i]), y = tabY(order, place);
+            a.ribbon(active, LEFT_W, length, y);
             // The page's shadow where the ribbon comes out from under it.
             if (length > 4) {
                 a.g.fill(LEFT_W - 4, y + 1, LEFT_W + 1, y + TAB_H - 1, 0x40000000);
                 a.g.fill(LEFT_W + 1, y + 1, LEFT_W + 3, y + TAB_H - 1, 0x1c000000);
             }
             int color = active || hovered == i ? CREAM : 0xffd6bf9c;
+            // The plain marks, not the coloured ones: they are tinted to the ribbon.
             if (length > 30) a.icon(switch (i) {
-                case 0 -> Mark.PROFILE;
-                case 1 -> Mark.ATTRIBUTES;
-                default -> Mark.BEHAVIOR;
-            }, LEFT_W + length - 29, y + 10, 14, color);
-            if (active && length > 78) a.right(TABS[i], LEFT_W + length - 38, y + 6, 11, CREAM, false, 43);
+                case 0 -> Mark.PROFILE.plain();
+                case 1 -> Mark.ATTRIBUTES.plain();
+                case TEMPERAMENT -> Mark.MASK.plain();
+                default -> Mark.BEHAVIOR.plain();
+            }, LEFT_W + length - 29, y + 10, i == TEMPERAMENT ? 12 : 14, color);
+            if (active && length > a.ribbonOpen(TABS[i]) - 6) a.right(TABS[i], LEFT_W + length - 38, y + 6, 11, CREAM, false, 99);
             if (hovered == i && !active) tip = TABS[i];
         }
     }
 
     /** The tag under the cursor, or -1. */
     private int tab(ProfileArt a) {
-        for (int i = 0; i < TABS.length; i++)
-            if (a.over(LEFT_W, TAB_Y + i * TAB_STEP, Math.round(tabs[i]), TAB_H)) return i;
+        int[] order = order();
+        for (int place = 0; place < order.length; place++)
+            if (a.over(LEFT_W, tabY(order, place), Math.round(tabs[order[place]]), TAB_H)) return order[place];
         return -1;
     }
 
@@ -342,7 +355,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
     private static final int TEXT = 33;
 
     private void profile(ProfileArt a, CreatureMount h) {
-        String personality = h.personality().translationKey();
+        String personality = h.individuality().shown().translationKey();
         String manner = Component.translatable(personality + ".desc").getString().replace('\n', ' ');
         // The page at its tightest, from the first line down. What the sheet has left over is let in as air: first where
         // lines crowd each other, then around the rules.
@@ -362,14 +375,35 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         y += 3 * step;
         a.rule(IN, y, OUT - IN, 0xff8f7a64);
         y += 8 + Math.round(3 * ease);
-        a.icon(Mark.MASK, 21, y + 9, 16, INK);
+        boolean scales = h.individuality().temperament() != null;
+        temper[1] = y - 3;
+        temper[3] = 16 + 10 * a.count(manner, OUT - TEXT) + 3;
+        if (scales && over(a, temper)) {
+            a.g.fill(IN, temper[1], OUT, temper[1] + temper[3], a.tint(0x40ceb990));
+            tip = "Right-click for its temperament";
+        }
+        TemperPage.word(a, chart(h), h.individuality(), 21, y + 9, 16);
         a.text(Component.translatable(personality).getString(), TEXT, y, 14, INK, false, 70);
-        a.right("Personality", OUT, y + 3, 10, MUTED, true, 48);
+        a.right("Temperament", OUT, y + 3, 10, MUTED, true, 48);
         y += 14 + 10 * a.lines(manner, TEXT, y + 14, OUT - TEXT, MUTED) + 2 + Math.round(5 * air);
         bond(a, h, y);
         y += 17 + Math.round(2 * ease);
         a.rule(IN, y, OUT - IN, 0xff8f7a64);
         traits(a, h, y + 8 + Math.round(3 * ease), 5 + Math.round(4 * air) + Math.round(ease));
+    }
+
+    /** Where the first page tells its temperament: x, y, width, height. */
+    private final int[] temper = {IN, 0, OUT - IN, 0};
+
+    private static TemperChart chart(CreatureMount h) { return TemperChart.of(dev.zsskayr.merlins_inferno.entity.creature.editor.Beasts.species(h)); }
+    /** The scales behind the word: how they are now, and how they were at birth. */
+    private void temperament(ProfileArt a, CreatureMount h) {
+        var its = h.individuality();
+        if (its.temperament() == null) return;
+        int lit = TemperPage.over(a, chart(h));
+        TemperPage.draw(a, chart(h), its, true, false, lit, false);
+        if (lit >= 0) tip = TemperPage.name(dev.zsskayr.merlins_inferno.entity.creature.individuality.Temperament.Scale.values()[lit])
+                + " " + TemperPage.now(its.temperament())[lit] + " \u00b7 " + TemperPage.birth(its.temperament())[lit] + " at birth";
     }
 
     private void resource(ProfileArt a, Mark mark, String name, int value, int max, int y) {
@@ -460,7 +494,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
                 reading("Charge damage",CreatureStat.ATTACK_DAMAGE,t,HydeAttack.MAX_DAMAGE,charge,n->"up to "+number(n)),
                 reading("Maximum stamina",CreatureStat.MAX_STAMINA,t,HydeEffort.CAPACITY/10d,h.mountMaxStamina(),CreatureProfileScreen::number),
                 reading("Recovery at rest",CreatureStat.STAMINA_RECOVERY,t,rest,rest*t.recovery(),n->number(n)+"/s")};
-        double sprintCost=2*20/10d, climbCost=HydeEffort.CLIMB*20/10d, burn=HydeEffort.CHARGE_BURN*20/10d;
+        double sprintCost=HydeEffort.SPRINT*20/10d,climbCost=HydeEffort.CLIMB*20/10d, burn=HydeEffort.CHARGE_BURN*20/10d;
         Reading[] right={
                 reading("Sprint speed",CreatureStat.SPRINT_SPEED,t,HydeTuning.BASE_SPRINT*20,t.sprintSpeed()*20,n->number(n)+" blocks/s"),
                 reading("Acceleration",CreatureStat.ACCELERATION,t,100,100*t.handling().acceleration(),n->number(n)+"%"),
@@ -550,28 +584,30 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
 
     // ---- third page
 
-    private static final String[] ORDERS = {"Travel alongside your companion.", "Follow and assist attacks from Loyal onward.",
-            "Remain here and defend at close range.", "Roam around the current location."};
-
     private void behavior(ProfileArt a, CreatureMount h) {
-        for (int i = 0; i < 4; i++) {
-            var order = HydeOrderWheel.SECTORS[i];
-            int y = orderY(i);
-            boolean active = h.activeOrder() == order, available = order.available(h.friendship());
-            boolean hover = available && a.over(10, y, 144, 40);
-            if (active || hover) a.g.fill(10, y, 154, y + 40, a.tint(active ? 0x2ea32a25 : 0x1a75604d));
-            if (active) a.g.fill(10, y, 12, y + 40, a.tint(RED));
-            a.command(i, 16, y + 9, 22, active ? RED : hover ? INK : available ? MUTED : 0xffb4a794);
-            a.text(title(order), 44, y + 3, 14, active ? RED : available ? INK : MUTED, false, 80);
-            if (active) a.right("Active", OUT, y + 5, 10, RED, true, 40);
-            a.lines(available ? ORDERS[i] : "Requires Friends", 44, y + 18, 108, MUTED);
+        boolean locked = !h.isOwnedBy(minecraft.player), hover = !locked && over(a, hunt());
+        if (h instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern && cruise != null) {
+            boolean far = !wyvern.mayEscape(), dead = locked || far;
+            a.text("Allow Hunting", IN + 3, 48, 13, locked ? MUTED : INK, false, 104);
+            a.text("Hunts nearby prey when hungry.", IN + 3, 60, 9.5F, MUTED, true, 104);
+            a.toggle(OUT - 28, 50, h.huntingAllowed(), hover, locked);
+            a.text("Quick Escape", IN + 3, 71, 13, dead ? PALE : INK, false, 104);
+            a.text(far ? "Requires Loyal" : "Carries you off when badly hurt.", IN + 3, 83, 9.5F, dead ? PALE : MUTED, true, 104);
+            a.toggle(OUT - 28, 73, wyvern.escapes(), !dead && over(a, ESCAPE), dead);
+            cruise.draw(a);
+            if (cruise.tip != null) tip = cruise.tip;
+            return;
         }
-        boolean locked = !h.isOwnedBy(minecraft.player), hover = !locked && over(a, HUNT);
-        a.rule(IN, 234, OUT - IN, 0xff8f7a64);
-        a.text("Allow Hunting", IN + 3, 241, 14, locked ? MUTED : INK, false, 110);
-        a.lines("Allows this creature to hunt nearby prey when hungry.", IN + 3, 256, 100, MUTED);
-        a.toggle(OUT - 28, 243, h.huntingAllowed(), hover, locked);
+        a.text("Allow Hunting", IN + 3, 54, 14, locked ? MUTED : INK, false, 110);
+        a.lines("Allows this creature to hunt nearby prey when hungry.", IN + 3, 69, 100, MUTED);
+        a.toggle(OUT - 28, 56, h.huntingAllowed(), hover, locked);
+        if (!(h instanceof HydeEntity)) return;
+        boolean far = !h.mayEscape(), dead = locked || far;
+        a.text("Quick Escape", IN + 3, 100, 14, dead ? PALE : INK, false, 104);
+        a.lines(far ? "Requires Loyal" : "Runs you to safety when you are badly hurt.", IN + 3, 115, 100, dead ? PALE : MUTED);
+        a.toggle(OUT - 28, 102, h.escapes(), !dead && over(a, HYDE_ESCAPE), dead);
     }
+    private int[] hunt() { return cruise != null ? WYVERN_HUNT : HUNT; }
 
     // ---- the right-hand sheet
 
@@ -599,11 +635,14 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
             a.panel(x - 4, y - 4, 24, 24, flash || worn ? RED : hover ? INK : MUTED, flash ? 0xffe3a79b : 0xffdccba8);
             if (!worn) a.icon(saddle || !(menu.creature instanceof HydeEntity) ? Mark.SADDLE : Mark.ARMOR, x + 8, y + 8, 16, hover ? INK : MUTED);
             int youth = saddle ? menu.youthSeconds() : menu.armorYouthSeconds();
-            boolean hyde = menu.creature instanceof HydeEntity;
-            a.text(saddle ? "Saddle" : hyde ? "Armor" : "Second seat or pack", x + 28, y - 3, 13, INK, false, 114);
-            a.note(worn ? slot.getItem().getHoverName().getString() : youth > 0 ? saddle ? "From Teen" : "From Young Adult" : "None",
+            boolean hyde = menu.creature instanceof HydeEntity, wyvern = menu.creature instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity;
+            String from = wyvern ? "From Adult" : saddle ? "From Teen" : "From Young Adult";
+            a.text(saddle ? "Saddle" : hyde ? "Armor" : wyvern ? "Load" : "Second seat or pack", x + 28, y - 3, 13, INK, false, 114);
+            a.note(worn ? slot.getItem().getHoverName().getString() : youth > 0 ? from : "None",
                     x + 28, y + 10, 114);
-            if (!worn && hover) tip = youth > 0 ? saddle ? "From Teen" : "From Young Adult" : saddle ? "Monster Saddle" : hyde ? "Hyde armor" : "Monster Saddle or Chest";
+            if (!worn && hover) tip = youth > 0 ? from : wyvern ? saddle ? "Monster Saddle or Great Monster Saddle" : menu.creature.hasSaddle() ? "Chest" : "Needs a saddle"
+                    : saddle ? "Monster Saddle" : hyde ? "Hyde armor" : "Monster Saddle or Chest";
+            if (worn && hover && !saddle && menu.creature.opensLoad()) tip = "Right-click to open";
         }
         a.rule(10, 93, RIGHT_W - 20, 0xff8f7a64);
         a.text("Inventory", 9, 95, 13, INK, false, 100);
@@ -677,6 +716,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         editing = null;
         int tab = tab(left);
         if (tab >= 0) {
+            if (cruise != null) cruise.stopWriting();
             navigate(tab);
             return true;
         }
@@ -689,19 +729,24 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
             rotating = true;
             return true;
         }
-        if (page == 2 && button == 0 && turning() < 0) {
-            for (int i = 0; i < 4; i++) {
-                var order = HydeOrderWheel.SECTORS[i];
-                if (left.over(10, orderY(i), 144, 40) && order.available(menu.creature.friendship()))
-                    PacketDistributor.sendToServer(new HydeOrderPayload(menu.creature.getId(), order.ordinal()));
-            }
-            if (over(left, HUNT) && menu.creature.isOwnedBy(minecraft.player))
-                PacketDistributor.sendToServer(new HydeHuntingPayload(menu.creature.getId(), !menu.creature.huntingAllowed()));
+        if (page == 0 && button == 1 && turning() < 0 && over(left, temper) && menu.creature.individuality().temperament() != null) {
+            navigate(TEMPERAMENT);
+            return true;
+        }
+        if (page == 2 && button == 0 && turning() < 0 && over(left, hunt()) && menu.creature.isOwnedBy(minecraft.player))
+            PacketDistributor.sendToServer(new HydeHuntingPayload(menu.creature.getId(), !menu.creature.huntingAllowed()));
+        else if (page == 2 && button == 0 && turning() < 0 && over(left, menu.creature instanceof HydeEntity ? HYDE_ESCAPE : ESCAPE)
+                && menu.creature.mayEscape() && menu.creature.isOwnedBy(minecraft.player))
+            PacketDistributor.sendToServer(new dev.zsskayr.merlins_inferno.network.WyvernEscapePayload(menu.creature.getId(), !menu.creature.escapes()));
+        else if (page == 2 && button == 0 && turning() < 0 && cruise != null && cruise.click(left)) {
+            onClose();
+            return true;
         }
         return super.mouseClicked(slotX(x), slotY(y), button);
     }
 
     @Override public boolean mouseReleased(double x, double y, int button) {
+        if (cruise != null) cruise.release();
         if (feeding) {
             feeding = false;
             if (offering(x, y)) PacketDistributor.sendToServer(new HydeFeedPayload(menu.creature.getId()));
@@ -724,17 +769,30 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
 
     @Override public boolean mouseScrolled(double x, double y, double dx, double dy) {
         if (!onSheet(x, y)) InspectionCamera.zoom((float) Math.pow(1.13, dy));
+        else if (page == 2 && cruise != null && x < width / 2F) cruise.scroll(art(null, leftX, leftY, x, y), dy);
         return true;
     }
 
     @Override public boolean charTyped(char c,int modifiers) {
+        if (cruise != null && cruise.writing()) {
+            cruise.typed(c);
+            return true;
+        }
         if(editing==null)return false;
         if(editing.length()<32 && !Character.isISOControl(c) && c!=167 && Character.getType(c)!=Character.FORMAT) editing+=c;
         return true;
     }
 
     @Override public boolean keyPressed(int key,int scan,int mods) {
+        if (cruise != null && cruise.writing()) {
+            cruise.pressed(key);
+            return true;
+        }
         if(editing==null) {
+            if (page == 2 && cruise != null && isPaste(key)) {
+                cruise.paste();
+                return true;
+            }
             return super.keyPressed(key,scan,mods);
         }
         if(key==256) editing=null;
