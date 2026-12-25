@@ -29,6 +29,8 @@ class WildFloraModelTest {
     private static final Path ROOT = Path.of("src/main/resources"), ASSETS = ROOT.resolve("assets/merlins_inferno");
     /** Faces the heaviest plant may cost, both sides counted, over all its blocks. */
     private static final int BUDGET = 110;
+    /** What grows thick has to stay light; only the foxglove, which stands alone, may cost the whole budget. */
+    private static final Map<String, Integer> LIGHT = Map.of("wild_fern", 31, "reeds", 49, "wildflowers", 73, "wild_shrub", 60);
     private static final Map<String, EnumProperty<FloraSpecies>> BLOCKS = Map.of("wildflowers", FloraSpecies.WILDFLOWERS,
             "tall_wildflowers", FloraSpecies.TALL_WILDFLOWERS, "wild_fern", FloraSpecies.WILD_FERN, "reeds", FloraSpecies.REEDS,
             "wild_shrub", FloraSpecies.WILD_SHRUB);
@@ -58,7 +60,7 @@ class WildFloraModelTest {
                     assertEquals(low.toString(), up.toString().replace("_upper\"", "_lower\""), "the halves must turn together");
                     faces += faces(up);
                 }
-                assertTrue(faces <= BUDGET, key + " " + faces);
+                assertTrue(faces <= LIGHT.getOrDefault(block.getKey(), BUDGET), key + " " + faces);
             }
         }
     }

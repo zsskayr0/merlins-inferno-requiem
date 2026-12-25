@@ -1,0 +1,14 @@
+{
+  "loader": "neoforge:obj",
+  "model": "merlins_inferno:models/block/wild_grass_thin/leaning.obj",
+  "flip_v": false,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "grass": "merlins_inferno:block/wild_grass_thin",
+    "particle": "minecraft:block/short_grass"
+  }
+}

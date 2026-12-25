@@ -7,11 +7,12 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Where grass grows in the Evergarden, and which. One field of patches decides it: from the middle of a patch outwards come
- * tall wild grass, wild grass, thin wild grass with vanilla grass, and open ground. Every biome has numbers of its own; where
+ * tall wild grass, wild grass, thin wild grass with vanilla grass, and a low carpet of thin grass that costs next to nothing to
+ * draw, with a clearing here and there. Every biome has numbers of its own; where
  * two meet, the numbers blend, and river banks have a rule of their own. Immutable, shared by every thread.
  */
 public final class WildGrass {
-    public static final byte NONE = 0, SHORT = 1, TALL = 2, FERN = 3, LARGE_FERN = 4, WILD = 5, TALL_WILD = 6;
+    public static final byte NONE = 0, SHORT = 1, TALL = 2, FERN = 3, LARGE_FERN = 4, WILD = 5, TALL_WILD = 6, THIN = 7;
     /** How far from the water a river bank reaches, in blocks. */
     static final double BANK = 8;
 
@@ -41,9 +42,10 @@ public final class WildGrass {
             .788, .819, .853, .890, .928, .970, 1.015, 1.064, 1.122, 1.190, 1.281, 1.421, 2.114};
 
     /**
-     * @param cover share of the soil that carries a plant
+     * @param cover share of the soil that carries a plant, thin grass aside
      * @param peak that share in the middle of a patch
      * @param base that share between the patches
+     * @param fill share of the ground between the patches that carries thin grass
      * @param size of a patch, in blocks
      * @param tall share of the plants that are tall wild grass
      * @param vanilla share of the plants that are vanilla ones
@@ -51,23 +53,23 @@ public final class WildGrass {
      * @param water how strongly water draws the patches
      * @param hollow how strongly hollows do
      */
-    record Rule(double cover, double peak, double base, double size, double tall, double vanilla, double fern, double water, double hollow, double[] ranks) {
-        Rule(double cover, double peak, double base, double size, double tall, double vanilla, double fern) {
-            this(cover, peak, base, size, tall, vanilla, fern, 0, 0, PLAIN);
+    record Rule(double cover, double peak, double base, double fill, double size, double tall, double vanilla, double fern, double water, double hollow, double[] ranks) {
+        Rule(double cover, double peak, double base, double fill, double size, double tall, double vanilla, double fern) {
+            this(cover, peak, base, fill, size, tall, vanilla, fern, 0, 0, PLAIN);
         }
     }
 
     static final Map<EvergardenBiome, Rule> RULES = new EnumMap<>(Map.of(
-            EvergardenBiome.EVERSPRING, new Rule(.35, .85, .06, 45, .20, .30, 0),
-            EvergardenBiome.EMERALD_GROVE, new Rule(.50, .92, .15, 43, .35, .15, .35),
-            EvergardenBiome.DROWNVEIL, new Rule(.45, .85, .10, 50, .50, .15, 0),
-            EvergardenBiome.AMBERWOOD, new Rule(.25, .70, .05, 33, .10, .25, .10),
-            EvergardenBiome.SPOREBLOOM, new Rule(.20, .60, .05, 30, .05, .30, 0),
-            EvergardenBiome.BLACKBRIAR_FOREST, new Rule(.20, .85, .02, 25, .45, .15, 0),
-            EvergardenBiome.GLOOMMIRE, new Rule(.15, .75, .02, 25, .30, .30, 0, .9, 0, BY_WATER),
-            EvergardenBiome.RUNIC_HIGHLANDS, new Rule(.15, .75, .02, 35, .15, .35, 0, 0, .5, IN_HOLLOWS),
-            EvergardenBiome.FROSTPINE_WOODS, new Rule(.08, .50, .01, 23, .10, .40, .60),
-            EvergardenBiome.RIVER, new Rule(.30, .90, .04, 25, .35, .25, 0, 1.1, 0, ON_BANKS)));
+            EvergardenBiome.EVERSPRING, new Rule(.35, .85, .06, .72, 45, .20, .30, 0),
+            EvergardenBiome.EMERALD_GROVE, new Rule(.50, .92, .15, .75, 43, .35, .15, .35),
+            EvergardenBiome.DROWNVEIL, new Rule(.45, .85, .10, .72, 50, .50, .15, 0),
+            EvergardenBiome.AMBERWOOD, new Rule(.25, .70, .05, .62, 33, .10, .25, .10),
+            EvergardenBiome.SPOREBLOOM, new Rule(.20, .60, .05, .42, 30, .05, .30, 0),
+            EvergardenBiome.BLACKBRIAR_FOREST, new Rule(.20, .85, .02, .40, 25, .45, .15, 0),
+            EvergardenBiome.GLOOMMIRE, new Rule(.15, .75, .02, .32, 25, .30, .30, 0, .9, 0, BY_WATER),
+            EvergardenBiome.RUNIC_HIGHLANDS, new Rule(.15, .75, .02, 0, 35, .15, .35, 0, 0, .5, IN_HOLLOWS),
+            EvergardenBiome.FROSTPINE_WOODS, new Rule(.08, .50, .01, 0, 23, .10, .40, .60),
+            EvergardenBiome.RIVER, new Rule(.30, .90, .04, .65, 25, .35, .25, 0, 1.1, 0, ON_BANKS)));
     private static final Mix[] MIXES = new Mix[EvergardenBiome.values().length];
     static {
         RULES.forEach((biome, rule) -> MIXES[biome.ordinal()] = new Mix(rule));
@@ -108,7 +110,7 @@ public final class WildGrass {
     }
 
     private byte plant(Ground ground, int x, int z, int dx, int dz) {
-        double wet = ground.wet(dx, dz), low = ground.low(dx, dz), all = 0, cover = 0, tall = 0, vanilla = 0, fern = 0;
+        double wet = ground.wet(dx, dz), low = ground.low(dx, dz), all = 0, cover = 0, tall = 0, vanilla = 0, fern = 0, fill = 0;
         double bank = ground.share(EvergardenBiome.RIVER.ordinal(), dx, dz) > 0 ? Noise.smoothstep(BANK, BANK * .4, wet) : 0;
         for (int b : ground.biomes) {
             boolean river = b == EvergardenBiome.RIVER.ordinal();
@@ -119,15 +121,22 @@ public final class WildGrass {
             if (mix == null) continue;
             double rank = rank(mix.rule.ranks, score(mix.rule, x, z, wet, low)), deep = mix.deep(rank), here = share * mix.cover(rank);
             cover += here;
+            // under the tall grass in the middle of a patch nobody would see it
+            fill += share * mix.rule.fill * (1 - Noise.smoothstep(.25, .7, deep));
             tall += here * mix.tall(deep);
             vanilla += here * mix.vanilla(deep);
             fern += here * mix.rule.fern;
         }
-        if (cover <= 0 || chance(x, z, 1) >= cover / all) return NONE;
+        if (cover <= 0 || chance(x, z, 1) >= cover / all) return fill > 0 && chance(x, z, 6) < fill / all * lush(x, z) ? THIN : NONE;
         double kind = chance(x, z, 4);
         if (chance(x, z, 2) < tall / cover) return TALL_WILD;
         if (chance(x, z, 3) >= vanilla / cover) return WILD;
         return chance(x, z, 5) < fern / cover ? kind < .15 ? LARGE_FERN : FERN : kind < .08 ? TALL : SHORT;
+    }
+
+    /** 1 on most ground, near 0 in the few small clearings of the thin grass, and 1 to spare round them, so that a share asked for comes out. */
+    private double lush(int x, int z) {
+        return .1 + 1.03 * Noise.smoothstep(-.62, -.3, noise.noise(x / 9.0 - 83.7, z / 9.0 + 61.2));
     }
 
     /**

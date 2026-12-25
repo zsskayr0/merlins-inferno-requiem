@@ -11,6 +11,8 @@
     "grass": "merlins_inferno:block/tall_wild_grass_snowy_1",
     "snow": "merlins_inferno:block/tall_wild_grass_snow_1",
     "clump": "merlins_inferno:block/wild_grass_snow_clump",
+    "plain": "merlins_inferno:block/tall_wild_grass",
+    "seeds": "merlins_inferno:block/tall_wild_grass_seeds",
     "particle": "minecraft:block/tall_grass_top"
   }
 }

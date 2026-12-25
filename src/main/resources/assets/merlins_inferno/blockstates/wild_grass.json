@@ -1,6 +1,6 @@
 {
   "variants": {
-    "moor=false,snow=0": [
+    "moor=false,snow=0,thin=false": [
       {
         "model": "merlins_inferno:block/wild_grass/sparse",
         "weight": 3
@@ -97,7 +97,7 @@
         "y": 270
       }
     ],
-    "moor=true,snow=0": [
+    "moor=true,snow=0,thin=false": [
       {
         "model": "merlins_inferno:block/wild_grass_moor/tussock",
         "weight": 4
@@ -286,6 +286,103 @@
       {
         "model": "merlins_inferno:block/wild_grass/open",
         "weight": 2,
+        "y": 270
+      }
+    ],
+    "snow=0,thin=true": [
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/scattered",
+        "weight": 1
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/scattered",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/scattered",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/scattered",
+        "weight": 1,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/lying",
+        "weight": 1
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/lying",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/lying",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/lying",
+        "weight": 1,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/slight",
+        "weight": 1
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/slight",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/slight",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/slight",
+        "weight": 1,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/level",
+        "weight": 1
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/level",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/level",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/level",
+        "weight": 1,
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/leaning",
+        "weight": 1
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/leaning",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/leaning",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/wild_grass_thin/leaning",
+        "weight": 1,
         "y": 270
       }
     ],

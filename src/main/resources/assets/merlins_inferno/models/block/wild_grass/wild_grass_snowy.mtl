@@ -5,3 +5,6 @@ newmtl snow
 map_Kd #snow
 newmtl clump
 map_Kd #clump
+newmtl plain
+neoforge_TintIndex 0
+map_Kd #plain

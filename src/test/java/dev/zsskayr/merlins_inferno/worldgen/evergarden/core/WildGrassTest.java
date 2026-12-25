@@ -17,7 +17,7 @@ class WildGrassTest {
 
     @Test
     void everyBiomeComesOutAsAsked() {
-        int[] soil = new int[EvergardenBiome.values().length], plants = soil.clone(), tall = soil.clone(), vanilla = soil.clone();
+        int[] soil = new int[EvergardenBiome.values().length], plants = soil.clone(), tall = soil.clone(), vanilla = soil.clone(), thin = soil.clone();
         for (long seed : new long[] {7, 4242}) {
             WildGrass grass = new WildGrass(new EvergardenWorld(seed));
             Map<EvergardenBiome, List<int[]>> chunks = new EnumMap<>(EvergardenBiome.class);
@@ -38,6 +38,10 @@ class WildGrassTest {
                     for (int at = 0; at < 256; at++) {
                         if (ground.wet(at & 15, at >> 4) <= 0) continue;
                         soil[b]++;
+                        if (grown[at] == WildGrass.THIN) {
+                            thin[b]++;
+                            continue;
+                        }
                         if (grown[at] != WildGrass.NONE) plants[b]++;
                         if (grown[at] == WildGrass.TALL_WILD) tall[b]++;
                         else if (grown[at] != WildGrass.WILD && grown[at] != WildGrass.NONE) vanilla[b]++;
@@ -48,14 +52,17 @@ class WildGrassTest {
         WildGrass.RULES.forEach((biome, rule) -> {
             if (biome == EvergardenBiome.RIVER) return;
             int b = biome.ordinal();
-            System.out.printf("%s: %d columns, cover %.1f of %.0f, tall %.0f of %.0f, vanilla %.0f of %.0f%n", biome, soil[b], 100.0 * plants[b] / soil[b], rule.cover() * 100,
-                    100.0 * tall[b] / plants[b], rule.tall() * 100, 100.0 * vanilla[b] / plants[b], rule.vanilla() * 100);
+            System.out.printf("%s: %d columns, cover %.1f of %.0f, tall %.0f of %.0f, vanilla %.0f of %.0f, thin %.1f, all %.1f, bare %.1f%n", biome, soil[b], 100.0 * plants[b] / soil[b], rule.cover() * 100,
+                    100.0 * tall[b] / plants[b], rule.tall() * 100, 100.0 * vanilla[b] / plants[b], rule.vanilla() * 100,
+                    100.0 * thin[b] / soil[b], 100.0 * (thin[b] + plants[b]) / soil[b], 100.0 * (soil[b] - thin[b] - plants[b]) / soil[b]);
         });
         WildGrass.RULES.forEach((biome, rule) -> {
             if (biome == EvergardenBiome.RIVER) return;
             int b = biome.ordinal();
             assertTrue(soil[b] > 15000, biome + " was found often enough");
             assertEquals(rule.cover(), (double) plants[b] / soil[b], .06, biome + " cover");
+            // a little less than asked: none grows in the thick of a patch
+            assertEquals(rule.fill() * .93, (double) thin[b] / (soil[b] - plants[b]), .08, biome + " thin grass between the patches");
             assertEquals(rule.tall(), (double) tall[b] / plants[b], .08, biome + " tall share");
             assertEquals(rule.vanilla(), (double) vanilla[b] / plants[b], .08, biome + " vanilla share");
         });

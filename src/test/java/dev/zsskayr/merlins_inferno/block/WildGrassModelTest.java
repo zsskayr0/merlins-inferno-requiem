@@ -24,9 +24,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class WildGrassModelTest {
     private static final Path ROOT = Path.of("src/main/resources"), ASSETS = ROOT.resolve("assets/merlins_inferno");
     /** Faces a plant may cost, both sides counted, over all its blocks. Vanilla short grass is 4 and tall grass 8. */
-    private static final int LOW_BUDGET = 16, TALL_BUDGET = 32;
+    private static final int LOW_BUDGET = 16, TALL_BUDGET = 32, THIN_BUDGET = 4;
     /** The same with snow on it, which only stands where snow covers the ground. */
-    private static final int SNOWY_LOW_BUDGET = 64, SNOWY_TALL_BUDGET = 90;
+    private static final int SNOWY_LOW_BUDGET = 39, SNOWY_TALL_BUDGET = 59;
 
     @Test
     void bothHalvesOfATallPlantListTheSameShapes() throws IOException {
@@ -42,16 +42,24 @@ class WildGrassModelTest {
     void everyShapeLoadsAndStaysInBudget() throws IOException {
         JsonObject low = json(ASSETS.resolve("blockstates/wild_grass.json")).getAsJsonObject("variants");
         JsonObject tall = json(ASSETS.resolve("blockstates/tall_wild_grass.json")).getAsJsonObject("variants");
-        assertEquals(6, low.size());
+        assertEquals(7, low.size());
+        int thin = 0;
+        for (JsonElement variant : low.getAsJsonArray("snow=0,thin=true")) {
+            int faces = faces(variant, false);
+            assertTrue(faces <= THIN_BUDGET, variant.toString());
+            thin += faces;
+        }
+        assertEquals(20, low.getAsJsonArray("snow=0,thin=true").size());
+        assertTrue(thin < 20 * 4, "the carpet is cheaper than vanilla short grass");
         Set<String> plain = new HashSet<>(), moor = new HashSet<>();
-        for (JsonElement variant : low.getAsJsonArray("moor=false,snow=0")) plain.add(variant.getAsJsonObject().get("model").getAsString());
-        for (JsonElement variant : low.getAsJsonArray("moor=true,snow=0")) {
+        for (JsonElement variant : low.getAsJsonArray("moor=false,snow=0,thin=false")) plain.add(variant.getAsJsonObject().get("model").getAsString());
+        for (JsonElement variant : low.getAsJsonArray("moor=true,snow=0,thin=false")) {
             assertTrue(faces(variant, false) <= LOW_BUDGET, variant.toString());
             moor.add(variant.getAsJsonObject().get("model").getAsString());
         }
         assertTrue(plain.size() == 5 && moor.size() == 10 && moor.containsAll(plain), "the moor mixes five shapes more with the common ones: " + moor);
         for (int snow = 0; snow <= 4; snow++) {
-            for (JsonElement variant : low.getAsJsonArray(snow == 0 ? "moor=false,snow=0" : "snow=" + snow)) {
+            for (JsonElement variant : low.getAsJsonArray(snow == 0 ? "moor=false,snow=0,thin=false" : "snow=" + snow)) {
                 assertTrue(faces(variant, snow > 0) <= (snow > 0 ? SNOWY_LOW_BUDGET : LOW_BUDGET), variant.toString());
             }
             JsonArray lower = tall.getAsJsonArray("half=lower,snow=" + snow), upper = tall.getAsJsonArray("half=upper,snow=" + snow);
@@ -82,7 +90,7 @@ class WildGrassModelTest {
         for (String line : lines) {
             if (!line.startsWith("usemtl ")) continue;
             var material = materials.getMaterial(line.substring("usemtl ".length()));
-            assertEquals(line.endsWith(" grass") ? 0 : -1, material.diffuseTintIndex, "only the leaves take the colour of the biome");
+            assertEquals(line.endsWith(" grass") || line.endsWith(" plain") ? 0 : -1, material.diffuseTintIndex, "only the leaves take the colour of the biome");
             ResourceLocation texture = ResourceLocation.parse(model.getAsJsonObject("textures").get(material.diffuseColorMap.substring(1)).getAsString());
             assertTrue(Files.exists(ASSETS.resolve("textures/" + texture.getPath() + ".png")), texture.toString());
         }

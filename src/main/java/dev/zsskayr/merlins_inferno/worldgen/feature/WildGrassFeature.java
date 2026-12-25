@@ -204,6 +204,7 @@ public final class WildGrassFeature extends Feature<NoneFeatureConfiguration> {
             case WildGrass.FERN -> Blocks.FERN.defaultBlockState();
             case WildGrass.LARGE_FERN -> Blocks.LARGE_FERN.defaultBlockState();
             case WildGrass.TALL_WILD -> ModBlocks.TALL_WILD_GRASS.get().defaultBlockState();
+            case WildGrass.THIN -> ModBlocks.WILD_GRASS.get().defaultBlockState().setValue(WildGrassBlock.THIN, true);
             default -> ModBlocks.WILD_GRASS.get().grownAt(level, pos);
         };
         // the vanilla ones do not take to mire soil, and tall ones may lack the room

@@ -39,17 +39,19 @@ public class WildGrassBlock extends BushBlock implements BonemealableBlock, IShe
     public static final IntegerProperty SNOW = IntegerProperty.create("snow", 0, 4);
     /** Grown on the moor of Drownveil, where shapes of its own mix with the common ones. */
     public static final BooleanProperty MOOR = BooleanProperty.create("moor");
+    /** The low carpet between the patches: three or four faces a plant, where the others have eight to twelve. Only world generation lays it. */
+    public static final BooleanProperty THIN = BooleanProperty.create("thin");
     private static final ResourceKey<Biome> DROWNVEIL = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "drownveil"));
-    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 12, 14);
+    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 12, 14), LOW = Block.box(1, 0, 1, 15, 6, 15);
 
     public WildGrassBlock(Properties properties) {
         super(squareInSnow(properties));
-        registerDefaultState(stateDefinition.any().setValue(SNOW, 0).setValue(MOOR, false));
+        registerDefaultState(stateDefinition.any().setValue(SNOW, 0).setValue(MOOR, false).setValue(THIN, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SNOW, MOOR);
+        builder.add(SNOW, MOOR, THIN);
     }
 
     /** The plant as it grows at a place. */
@@ -82,7 +84,7 @@ public class WildGrassBlock extends BushBlock implements BonemealableBlock, IShe
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return state.getValue(THIN) && !isSnowy(state) ? LOW : SHAPE;
     }
 
     /** Vanilla lets grass sink by up to 0.2 blocks, which would bury the leaves that lie on the ground. */

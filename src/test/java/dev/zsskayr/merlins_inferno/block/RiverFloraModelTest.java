@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** The assets of the river plants and pebbles: every state has a model that loads, every item its plants, every drop its species. */
 class RiverFloraModelTest {
     private static final Path ROOT = Path.of("src/main/resources"), ASSETS = ROOT.resolve("assets/merlins_inferno");
-    private static final int BUDGET = 80;
+    private static final int BUDGET = 34;
     private static final Map<String, EnumProperty<FloraSpecies>> BLOCKS = Map.of("river_weed", FloraSpecies.RIVER_WEED,
             "tall_river_weed", FloraSpecies.TALL_RIVER_WEED, "water_lily", FloraSpecies.WATER_LILY);
 
