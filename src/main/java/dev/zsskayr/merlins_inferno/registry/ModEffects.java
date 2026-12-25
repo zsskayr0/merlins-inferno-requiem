@@ -59,6 +59,14 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, GodTouchEffect> GOD_TOUCH = MOB_EFFECTS.register("god_touch",
             () -> new GodTouchEffect(MobEffectCategory.HARMFUL, 0x8CE3EC));
 
+    // A Verdant's roots: held where it stands, 2 a second through armor; the strong are only slowed. See effect.RootedEffect and event.RootedHandler.
+    public static final DeferredHolder<MobEffect, dev.zsskayr.merlins_inferno.effect.RootedEffect> ROOTED = MOB_EFFECTS.register("rooted",
+            () -> new dev.zsskayr.merlins_inferno.effect.RootedEffect(MobEffectCategory.HARMFUL, 0x6E8B3D));
+
+    // Circe's spell: slow, and unable to hurt anything. See effect.HexedEffect and event.HexedHandler.
+    public static final DeferredHolder<MobEffect, dev.zsskayr.merlins_inferno.effect.HexedEffect> HEXED = MOB_EFFECTS.register("hexed",
+            () -> new dev.zsskayr.merlins_inferno.effect.HexedEffect(MobEffectCategory.HARMFUL, 0x9E40CC));
+
     private ModEffects() {
     }
 

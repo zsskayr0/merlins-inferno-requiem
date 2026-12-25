@@ -29,14 +29,48 @@ public final class ModNetwork {
                     if (player.level().getEntity(payload.entityId()) instanceof dev.zsskayr.merlins_inferno.entity.creature.CreatureMount hyde)
                         hyde.feedFromCursor(player);
                 }));
+        event.registrar(PROTOCOL).playToClient(WyvernCharmPayload.TYPE, WyvernCharmPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.zsskayr.merlins_inferno.client.wyvern.WyvernCharms.seen(payload)));
+        event.registrar(PROTOCOL).playToServer(WyvernEscapePayload.TYPE, WyvernEscapePayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player().level().getEntity(payload.entityId()) instanceof dev.zsskayr.merlins_inferno.entity.creature.CreatureMount mount)
+                        mount.requestEscape(context.player(), payload.allow());
+                }));
         event.registrar(PROTOCOL).playToServer(HydeHuntingPayload.TYPE, HydeHuntingPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     var player = context.player();
                     if (player.level().getEntity(payload.entityId()) instanceof dev.zsskayr.merlins_inferno.entity.creature.CreatureMount hyde)
                         hyde.requestHunting(player, payload.allow());
                 }));
-        event.registrar(PROTOCOL).playToClient(HydePackPayload.TYPE, HydePackPayload.CODEC,
-                (payload, context) -> HydePackPayload.received = payload.entries());
+        event.registrar(PROTOCOL).playToServer(BeastEditPayload.TYPE, BeastEditPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) payload.handle(player);
+                }));
+        event.registrar(PROTOCOL).playToClient(BeastSheetPayload.TYPE, BeastSheetPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> BeastSheetPayload.reader.accept(payload)));
+        event.registrar(PROTOCOL).playToServer(WyvernTripPayload.TYPE, WyvernTripPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+        event.registrar(PROTOCOL).playToServer(WyvernHomePayload.TYPE, WyvernHomePayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.handle(context.player())));
+        event.registrar(PROTOCOL).playToClient(WyvernListPayload.TYPE, WyvernListPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> WyvernListPayload.reader.accept(payload.all())));
+        event.registrar(PROTOCOL).playToClient(WyvernComingPayload.TYPE, WyvernComingPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> WyvernComingPayload.reader.accept(payload)));
+        event.registrar(PROTOCOL).playToClient(OrderToldPayload.TYPE, OrderToldPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> OrderToldPayload.reader.accept(payload)));
+        event.registrar(PROTOCOL).playToServer(WyvernCallPayload.TYPE, WyvernCallPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) payload.handle(player);
+                }));
+        event.registrar(PROTOCOL).playBidirectional(WyvernFlightPayload.TYPE, WyvernFlightPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player().level().isClientSide) payload.seen(context.player());
+                    else payload.flown(context.player());
+                }));
+        event.registrar(PROTOCOL).playToClient(HomewardPayload.TYPE, HomewardPayload.CODEC,
+                (payload, context) -> HomewardPayload.received = payload.entries());
+        event.registrar(PROTOCOL).playToClient(PartyPayload.TYPE, PartyPayload.CODEC,
+                (payload, context) -> PartyPayload.received = payload.entries());
         event.registrar(PROTOCOL).playToServer(HydeInputPayload.TYPE, HydeInputPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player().getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.creature.CreatureMount hyde)

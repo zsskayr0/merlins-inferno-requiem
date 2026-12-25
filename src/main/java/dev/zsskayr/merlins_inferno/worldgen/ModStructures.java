@@ -18,6 +18,7 @@ public final class ModStructures {
     public static final ResourceKey<Structure> ANCIENT_BATTLEFIELD = key("ancient_battlefield");
     public static final ResourceKey<Structure> GEODE_FORT = key("geode_fort");
     public static final ResourceKey<Structure> GIANT_GEODE = key("giant_geode");
+    public static final ResourceKey<Structure> CIRCE_HOUSE = key("circe_house");
 
     private ModStructures() {
     }

@@ -35,6 +35,8 @@
     "minecraft:tadpole",
     "minecraft:tropical_fish",
     "minecraft:turtle",
-    "minecraft:wolf"
+    "minecraft:wolf",
+    "merlins_inferno:grove_wolf",
+    "merlins_inferno:grove_pig"
   ]
 }

@@ -79,6 +79,10 @@ public final class ModStructureTypes {
     public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.TrenchTowerStructure>> TRENCH_TOWER =
             STRUCTURE_TYPES.register("downreach", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.TrenchTowerStructure.CODEC);
 
+    /** Circe's house in the Hallowed Grove (see CirceHouseStructure). */
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.zsskayr.merlins_inferno.worldgen.structure.CirceHouseStructure>> CIRCE_HOUSE =
+            STRUCTURE_TYPES.register("circe_house", () -> () -> dev.zsskayr.merlins_inferno.worldgen.structure.CirceHouseStructure.CODEC);
+
     public static void register(IEventBus modEventBus) {
         STRUCTURE_TYPES.register(modEventBus);
     }

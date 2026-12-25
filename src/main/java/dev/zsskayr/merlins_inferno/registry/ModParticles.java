@@ -1,8 +1,12 @@
 package dev.zsskayr.merlins_inferno.registry;
 
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -57,6 +61,31 @@ public final class ModParticles {
     // Spores rising from a Witchspore (client.SporeParticle).
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WITCHSPORE = PARTICLE_TYPES.register("witchspore",
             () -> new SimpleParticleType(false));
+
+    // A wyvern's fire: vanilla's flame, spark and large smoke, drawn after the creatures (client.wyvern.WyvernFire).
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WYVERN_FLAME = PARTICLE_TYPES.register("wyvern_flame",
+            () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WYVERN_SPARK = PARTICLE_TYPES.register("wyvern_spark",
+            () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WYVERN_SMOKE = PARTICLE_TYPES.register("wyvern_smoke",
+            () -> new SimpleParticleType(false));
+    // And the frost of the one that breathes ice, with the rime in it.
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WYVERN_FROST = PARTICLE_TYPES.register("wyvern_frost",
+            () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WYVERN_RIME = PARTICLE_TYPES.register("wyvern_rime",
+            () -> new SimpleParticleType(false));
+    // The gas of the one that breathes spring, and the petals it carries.
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WYVERN_POLLEN = PARTICLE_TYPES.register("wyvern_pollen",
+            () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WYVERN_PETAL = PARTICLE_TYPES.register("wyvern_petal",
+            () -> new SimpleParticleType(false));
+
+    // Lightning leaping between two places, from the wyverns that breathe wind (client.wyvern.WyvernGale). Its speed is the way to the second, its colour that of the eyes.
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> WYVERN_ARC = PARTICLE_TYPES.register("wyvern_arc",
+            () -> new ParticleType<>(true) {
+                @Override public MapCodec<ColorParticleOption> codec() { return ColorParticleOption.codec(this); }
+                @Override public StreamCodec<? super RegistryFriendlyByteBuf, ColorParticleOption> streamCodec() { return ColorParticleOption.streamCodec(this); }
+            });
 
     private ModParticles() {
     }

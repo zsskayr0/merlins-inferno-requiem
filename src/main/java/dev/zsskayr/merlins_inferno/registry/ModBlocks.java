@@ -1310,6 +1310,36 @@ public final class ModBlocks {
     private ModBlocks() {
     }
 
+    /** The walls a Boreal Wyvern breathes. No blast moves them and a pick hardly does; they go by themselves (see BorealIceBlock). */
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.BorealIceBlock> BOREAL_ICE = BLOCKS.registerBlock("boreal_ice",
+            dev.zsskayr.merlins_inferno.block.BorealIceBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.ICE).instrument(NoteBlockInstrument.CHIME).strength(50, 3600000).requiresCorrectToolForDrops()
+                    .friction(.98F).sound(SoundType.GLASS).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)
+                    .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false));
+
+    /** The mark of a Solstice's fire on whatever it struck; it cools and is gone by itself (see SolarScorchBlock). */
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.SolarScorchBlock> SOLAR_SCORCH = BLOCKS.registerBlock("solar_scorch",
+            dev.zsskayr.merlins_inferno.block.SolarScorchBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).replaceable().noCollission().noOcclusion().instabreak().sound(SoundType.BASALT).noLootTable()
+                    .pushReaction(PushReaction.DESTROY).lightLevel(state -> switch (state.getValue(dev.zsskayr.merlins_inferno.block.BreathMarkBlock.STAGE)) { case FRESH -> state.getValue(dev.zsskayr.merlins_inferno.block.SolarScorchBlock.FLAMES) ? 14 : 9; case FADING -> state.getValue(dev.zsskayr.merlins_inferno.block.SolarScorchBlock.FLAMES) ? 12 : 3; case LAST -> 0; })
+                    .emissiveRendering((state, level, pos) -> dev.zsskayr.merlins_inferno.block.BreathMarkBlock.active(state)));
+    /** Stone that fire has melted, until it is stone again (see MoltenStoneBlock). */
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.MoltenStoneBlock> MOLTEN_STONE = BLOCKS.registerBlock("molten_stone",
+            dev.zsskayr.merlins_inferno.block.MoltenStoneBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).instrument(NoteBlockInstrument.BASEDRUM).strength(1.5F, 6).requiresCorrectToolForDrops().noLootTable()
+                    .lightLevel(state -> 3).isValidSpawn((state, level, pos, type) -> type.fireImmune()).hasPostProcess((state, level, pos) -> true)
+                    .emissiveRendering((state, level, pos) -> true).pushReaction(PushReaction.BLOCK));
+
+    /** The mark of a Boreal's breath on whatever it struck; it melts and is gone by itself (see BorealFrostBlock). */
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.BorealFrostBlock> BOREAL_FROST = BLOCKS.registerBlock("boreal_frost",
+            dev.zsskayr.merlins_inferno.block.BorealFrostBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).replaceable().noCollission().noOcclusion().instabreak().sound(SoundType.GLASS).noLootTable().pushReaction(PushReaction.DESTROY));
+    /** Water that it froze over, until it is water again (see ThinIceBlock). */
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.ThinIceBlock> THIN_ICE = BLOCKS.registerBlock("thin_ice",
+            dev.zsskayr.merlins_inferno.block.ThinIceBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.ICE).friction(.98F).strength(.5F).sound(SoundType.GLASS).noOcclusion().noLootTable()
+                    .isValidSpawn((state, level, pos, type) -> type == net.minecraft.world.entity.EntityType.POLAR_BEAR).isRedstoneConductor((state, level, pos) -> false).pushReaction(PushReaction.BLOCK));
+
     /** Magma from the Oblivion's soul deltas; burns like magma. */
     public static final DeferredBlock<net.minecraft.world.level.block.MagmaBlock> SOUL_MAGMA = BLOCKS.registerBlock("soul_magma",
             net.minecraft.world.level.block.MagmaBlock::new,

@@ -166,6 +166,25 @@ public final class ModTags {
         public static final TagKey<Block> BLIGHTED_WARDS = TagKey.create(Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "blighted_wards"));
 
+        /** What a Verdant's breath turns to grass. See {@code entity.wyvern.spring}. */
+        public static final TagKey<Block> SPRING_SOIL = TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "spring_soil"));
+        /** Bare rock that it turns to moss. See {@code entity.wyvern.spring}. */
+        public static final TagKey<Block> SPRING_STONE = TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "spring_stone"));
+        /** Masonry that goes mossy under it, in what the world was generated with; whatever has no mossy kind is left. See {@code entity.wyvern.spring}. */
+        public static final TagKey<Block> SPRING_WEATHERS = TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "spring_weathers"));
+        /** What its plants grow on. See {@code entity.wyvern.spring}. */
+        public static final TagKey<Block> SPRING_CLINGS = TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "spring_clings"));
+        /** Signs that something was built here: it changes nothing within four metres of one. See {@code entity.wyvern.spring}. */
+        public static final TagKey<Block> SPRING_WORKED = TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "spring_worked"));
+        /** The flowers that come up in it. See {@code entity.wyvern.spring}. */
+        public static final TagKey<Block> SPRING_FLOWERS = TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "spring_flowers"));
+
         private Blocks() {
         }
     }

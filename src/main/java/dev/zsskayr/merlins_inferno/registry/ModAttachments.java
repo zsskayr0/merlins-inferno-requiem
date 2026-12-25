@@ -51,6 +51,18 @@ public final class ModAttachments {
             ATTACHMENT_TYPES.register("elysium_gate", () -> AttachmentType.builder(() -> net.minecraft.core.BlockPos.ZERO)
                     .serialize(net.minecraft.core.BlockPos.CODEC).copyOnDeath().build());
 
+    /** The places a player has saved for their wyverns to fly to. Only that player is told of them. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<java.util.List<dev.zsskayr.merlins_inferno.entity.wyvern.SavedPlace>>> WYVERN_PLACES =
+            ATTACHMENT_TYPES.register("wyvern_places", () -> AttachmentType.<java.util.List<dev.zsskayr.merlins_inferno.entity.wyvern.SavedPlace>>builder(() -> java.util.List.of())
+                    .serialize(dev.zsskayr.merlins_inferno.entity.wyvern.SavedPlace.CODEC.listOf()).copyOnDeath()
+                    .sync((holder, to) -> holder == to, dev.zsskayr.merlins_inferno.entity.wyvern.SavedPlace.STREAM.apply(net.minecraft.network.codec.ByteBufCodecs.list())).build());
+
+    /** The map waypoints among a player's favorites, by their keys (client MapPlaces); the maps themselves are only on that player's machine. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<java.util.List<String>>> WYVERN_STARS =
+            ATTACHMENT_TYPES.register("wyvern_stars", () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of())
+                    .serialize(Codec.STRING.listOf()).copyOnDeath()
+                    .sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8.apply(net.minecraft.network.codec.ByteBufCodecs.list())).build());
+
     /** Level attachment: the world day Ostara was last called to a Rowanwood tree (see OstaraSpawnHandler). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> OSTARA_LAST_DAY =
             ATTACHMENT_TYPES.register("ostara_last_day", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG).build());
@@ -70,6 +82,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> HALO_BOOST_UNTIL =
             ATTACHMENT_TYPES.register("halo_boost_until", () -> AttachmentType.builder(() -> 0L)
                     .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
+    /** Held by a Verdant's roots (event.RootedHandler keeps it). A mob's effects are not told to clients, and they draw the roots. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> ROOTED =
+            ATTACHMENT_TYPES.register("rooted", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL)
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
     /** Game time at which the wings' cooldown ends, kept so it can run faster on the ground (see WingsItem). Not saved. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> WINGS_READY_AT =
             ATTACHMENT_TYPES.register("wings_ready_at", () -> AttachmentType.builder(() -> 0L).build());

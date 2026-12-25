@@ -39,6 +39,7 @@ public final class ModEntityRenderers {
     static void onMeshReload(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> CinderMeshes.invalidate());
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) HydeSaddleLeather::reload);
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) dev.zsskayr.merlins_inferno.client.wyvern.WyvernModels::reload);
     }
     private ModEntityRenderers() {
     }
@@ -58,9 +59,19 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntityTypes.CINDER.get(), CinderRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.HYDE.get(), HydeRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.KRANDAL.get(), KrandalRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.SOLSTICE_WYVERN.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.TEMPEST_WYVERN.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.BOREAL_WYVERN.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.VERDANT_WYVERN.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SACRED_PRIEST.get(), SacredPriestRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.ANDRAS.get(), AndrasRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.OSTARA.get(), OstaraRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.CIRCE.get(), CirceRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.GROVE_WOLF.get(), net.minecraft.client.renderer.entity.WolfRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.GROVE_PIG.get(), net.minecraft.client.renderer.entity.PigRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.EMBER_FLASK.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.EMBER_POOL.get(), net.minecraft.client.renderer.entity.NoopRenderer::new); // particles only
+        event.registerEntityRenderer(ModEntityTypes.CIRCE_HEX.get(), net.minecraft.client.renderer.entity.NoopRenderer::new); // particles only
         event.registerEntityRenderer(ModEntityTypes.CAIN.get(), CainRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.FLESH_GOLEM.get(), FleshGolemRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.ZAELDRIS_SPEAR.get(), ZaeldrisSpearRenderer::new);
@@ -159,6 +170,14 @@ public final class ModEntityRenderers {
         event.registerSpriteSet(ModParticles.WITCHLIGHT_FLAME_TYPE, net.minecraft.client.particle.FlameParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SMALL_WITCHLIGHT_FLAME_TYPE, net.minecraft.client.particle.FlameParticle.SmallFlameProvider::new);
         event.registerSpriteSet(ModParticles.WITCHSPORE.get(), SporeParticle::provider);
+        event.registerSpriteSet(ModParticles.WYVERN_FLAME.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernFire::flames);
+        event.registerSpriteSet(ModParticles.WYVERN_SPARK.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernFire::sparks);
+        event.registerSpriteSet(ModParticles.WYVERN_SMOKE.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernFire::smokes);
+        event.registerSpriteSet(ModParticles.WYVERN_FROST.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernFire::frosts);
+        event.registerSpriteSet(ModParticles.WYVERN_RIME.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernFire::rimes);
+        event.registerSpriteSet(ModParticles.WYVERN_POLLEN.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernFire::pollen);
+        event.registerSpriteSet(ModParticles.WYVERN_PETAL.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernFire::petals);
+        event.registerSpriteSet(ModParticles.WYVERN_ARC.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernGale::arcs);
     }
 
     /**
@@ -178,6 +197,7 @@ public final class ModEntityRenderers {
             dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightWingsCompat.register();
             dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightCloakCompat.register();
             dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightHaloCompat.register();
+            dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightRiderCompat.register();
         }
         event.enqueueWork(() -> {
             Sheets.addWoodType(ModWoodTypes.ASHWOOD);

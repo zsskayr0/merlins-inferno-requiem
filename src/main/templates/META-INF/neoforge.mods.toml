@@ -30,7 +30,12 @@ logoFile="merlins_inferno.png" #optional
 credits="""Sporebloom mushroom structures adapted from Mushroom Repository by Lentebriesje
 https://www.planetminecraft.com/project/mushroom-repository/
 and Realistic Mushrooms by EREMILION
-https://www.planetminecraft.com/project/download--130-realistic-mushrooms--/"""
+https://www.planetminecraft.com/project/download--130-realistic-mushrooms--/
+Wyvern sounds mixed and slowed down from, among others, Lion Roar by qubodup
+https://freesound.org/s/212764/
+and Dragon Spit Fire 1 WAV by OGsoundFX
+https://freesound.org/s/423009/
+both under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/"""
 # A text field displayed in the mod UI
 authors = "${mod_authors}" #optional
 

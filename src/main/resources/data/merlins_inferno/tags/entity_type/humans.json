@@ -10,6 +10,7 @@
     "merlins_inferno:elias",
     "merlins_inferno:druid",
     "merlins_inferno:ostara",
+    "merlins_inferno:circe",
     {"id": "#tensura:human_like", "required": false}
   ]
 }

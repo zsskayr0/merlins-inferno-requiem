@@ -11,6 +11,7 @@
     "minecraft:witch",
     "minecraft:wither",
     "minecraft:allay",
-    "minecraft:breeze"
+    "minecraft:breeze",
+    "merlins_inferno:circe"
   ]
 }

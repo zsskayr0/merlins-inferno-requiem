@@ -51,6 +51,35 @@ public final class ModEntityTypes {
                     .eyeHeight(1.5F).fireImmune().clientTrackingRange(12).updateInterval(1)
                     .build(Merlins_inferno.MODID + ":krandal"));
 
+    // The first of the wyverns. Its box is the torso; head, neck, tail and open wings are parts.
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity>> SOLSTICE_WYVERN =
+            ENTITY_TYPES.register("solstice_wyvern", () -> EntityType.Builder
+                    .<dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity>of(dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity::new, MobCategory.CREATURE)
+                    .sized(dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning.WIDTH,
+                            dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning.HEIGHT)
+                    .eyeHeight(2.3F).fireImmune().clientTrackingRange(16).updateInterval(1)
+                    .build(Merlins_inferno.MODID + ":solstice_wyvern"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity>> TEMPEST_WYVERN =
+            ENTITY_TYPES.register("tempest_wyvern", () -> EntityType.Builder
+                    .<dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity>of(dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity::new, MobCategory.CREATURE)
+                    .sized(dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning.WIDTH,
+                            dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning.HEIGHT)
+                    .eyeHeight(2.3F).clientTrackingRange(16).updateInterval(1)
+                    .build(Merlins_inferno.MODID + ":tempest_wyvern"));
+    // Half as tall again as the others.
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity>> BOREAL_WYVERN =
+            ENTITY_TYPES.register("boreal_wyvern", () -> EntityType.Builder
+                    .<dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity>of(dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity::new, MobCategory.CREATURE)
+                    .sized(2.2F, 2.9F).eyeHeight(3.2F).immuneTo(net.minecraft.world.level.block.Blocks.POWDER_SNOW).clientTrackingRange(16).updateInterval(1)
+                    .build(Merlins_inferno.MODID + ":boreal_wyvern"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity>> VERDANT_WYVERN =
+            ENTITY_TYPES.register("verdant_wyvern", () -> EntityType.Builder
+                    .<dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity>of(dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity::new, MobCategory.CREATURE)
+                    .sized(dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning.WIDTH,
+                            dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning.HEIGHT)
+                    .eyeHeight(2.3F).clientTrackingRange(16).updateInterval(1)
+                    .build(Merlins_inferno.MODID + ":verdant_wyvern"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.BenchSeatEntity>> BENCH_SEAT =
             ENTITY_TYPES.register("bench_seat", () -> EntityType.Builder
                     .of(dev.zsskayr.merlins_inferno.entity.BenchSeatEntity::new, MobCategory.MISC)
@@ -160,6 +189,34 @@ public final class ModEntityTypes {
                     .eyeHeight(1.95F)
                     .clientTrackingRange(10)
                     .build(Merlins_inferno.MODID + ":ostara"));
+
+    // An Ember Flask in the air, and the fire out of it: see item.wyvern.
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.item.wyvern.EmberFlask>> EMBER_FLASK = ENTITY_TYPES.register("ember_flask",
+            () -> EntityType.Builder.<dev.zsskayr.merlins_inferno.item.wyvern.EmberFlask>of(dev.zsskayr.merlins_inferno.item.wyvern.EmberFlask::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).fireImmune().clientTrackingRange(4).updateInterval(10)
+                    .build(Merlins_inferno.MODID + ":ember_flask"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.item.wyvern.EmberPool>> EMBER_POOL = ENTITY_TYPES.register("ember_pool",
+            () -> EntityType.Builder.<dev.zsskayr.merlins_inferno.item.wyvern.EmberPool>of(dev.zsskayr.merlins_inferno.item.wyvern.EmberPool::new, MobCategory.MISC)
+                    .sized(0.5F, 0.25F).noSave().noSummon().fireImmune().clientTrackingRange(6).updateInterval(20)
+                    .build(Merlins_inferno.MODID + ":ember_pool"));
+
+    // Circe, the Mundane route's boss of the First Circle, the beasts of her house and her spell - see entity.circe.
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.circe.CirceEntity>> CIRCE = ENTITY_TYPES.register("circe",
+            () -> EntityType.Builder.of(dev.zsskayr.merlins_inferno.entity.circe.CirceEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.8F).eyeHeight(1.56F).clientTrackingRange(10)
+                    .build(Merlins_inferno.MODID + ":circe"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.circe.GroveWolf>> GROVE_WOLF = ENTITY_TYPES.register("grove_wolf",
+            () -> EntityType.Builder.of(dev.zsskayr.merlins_inferno.entity.circe.GroveWolf::new, MobCategory.CREATURE)
+                    .sized(0.6F, 0.85F).eyeHeight(0.68F).clientTrackingRange(10)
+                    .build(Merlins_inferno.MODID + ":grove_wolf"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.circe.GrovePig>> GROVE_PIG = ENTITY_TYPES.register("grove_pig",
+            () -> EntityType.Builder.of(dev.zsskayr.merlins_inferno.entity.circe.GrovePig::new, MobCategory.CREATURE)
+                    .sized(0.9F, 0.9F).clientTrackingRange(10)
+                    .build(Merlins_inferno.MODID + ":grove_pig"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.circe.HexEntity>> CIRCE_HEX = ENTITY_TYPES.register("circe_hex",
+            () -> EntityType.Builder.<dev.zsskayr.merlins_inferno.entity.circe.HexEntity>of(dev.zsskayr.merlins_inferno.entity.circe.HexEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(2)
+                    .build(Merlins_inferno.MODID + ":circe_hex"));
 
     // Scale the humanoid body and eye line together. Wings stay outside the hitbox.
     public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.CainEntity>> CAIN = ENTITY_TYPES.register("cain",

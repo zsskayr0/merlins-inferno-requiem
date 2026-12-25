@@ -60,21 +60,22 @@ public final class ModItems {
     // Fallen (infernal), the Fallen make the Seraph (angelical). Each mends only in an anvil with its own material (Paragon Ingot,
     // Ebony Bar, Luminite Gem), never by combining two pairs. Durability is the elytra's 432, twice and three times that.
     // Tiers: Tattered < Fallen < Seraph. The Tattered Wings are the weakest pair everywhere (23 s, 15% weaker pull).
-    // The Seraph Wings are the best of the mod in every world (7 s, 60% harder pull, 32 min of flight). The Fallen Wings sit between them
+    // The Seraph Wings are the best of the mod in every world (7 s, 95% harder pull, 32 min of flight): on an angel's wings one
+    // keeps up with a Solstice Wyvern. The Fallen Wings sit between them
     // (13 s, 8 s in Oblivion, 25% harder pull, half the wear), except in El'ysium, where they fly like the Tattered Wings.
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WingsItem> TATTERED_WINGS = ITEMS.registerItem("tattered_wings",
             props -> new dev.zsskayr.merlins_inferno.item.WingsItem(props.rarity(Rarity.RARE).durability(432),
                     new dev.zsskayr.merlins_inferno.item.WingsProfile(23 * 20, net.minecraft.core.particles.ParticleTypes.CLOUD,
                             wingsTexture("tattered_wings"),
                             new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 1, 2),
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.85, 0.85, 0.85).withElysium(0.85),
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.85, 0.85, 0.85).withElysium(0.85), 0.992,
                             ModTags.Items.MUNDANE_WINGS_ARMOR, ModItems.PARAGON_INGOT)));
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WingsItem> SERAPH_WINGS = ITEMS.registerItem("seraph_wings",
             props -> new dev.zsskayr.merlins_inferno.item.WingsItem(props.rarity(Rarity.EPIC).durability(432 * 2),
                     new dev.zsskayr.merlins_inferno.item.WingsProfile(7 * 20, net.minecraft.core.particles.ParticleTypes.END_ROD,
                             wingsTexture("seraph_wings"),
                             new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.45, 0.45, 0.45).withElysium(0.45),
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1.6, 1.6, 1.6).withElysium(1.6),
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1.95, 1.95, 1.95).withElysium(1.95), 0.9945,
                             ModTags.Items.SERAPH_WINGS_ARMOR, ModItems.LUMINITE_GEM))); // Oryon Ingot once it exists
     // The Fallen Wings also count as an iron chestplate's worth of armour, with a netherite chestplate's toughness, while worn in the chest slot.
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WingsItem> FALLEN_WINGS = ITEMS.registerItem("fallen_wings",
@@ -95,7 +96,7 @@ public final class ModItems {
                             new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.5, 0.5, 0.5).withElysium(1),
                             new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1.25, 1.25, 1.25).withElysium(0.85),
                             // 13 s at home and in the Nether, 8 s in Oblivion, 23 s in El'ysium like the Tattered Wings
-                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 1, 8 / 13.0).withElysium(23 / 13.0),
+                            new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 1, 8 / 13.0).withElysium(23 / 13.0), 0.992,
                             ModTags.Items.FALLEN_WINGS_ARMOR, ModItems.EBONY_BAR)));
 
     private static net.minecraft.resources.ResourceLocation wingsTexture(String name) {
@@ -793,11 +794,20 @@ public final class ModItems {
             props -> new DeferredSpawnEggItem(ModEntityTypes.ANDRAS, 0x5A0E0E, 0xC9A227, props));
     public static final DeferredItem<DeferredSpawnEggItem> OSTARA_SPAWN_EGG = ITEMS.registerItem("ostara_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.OSTARA, 0x5FA85F, 0xF2B8D0, props));
+    public static final DeferredItem<DeferredSpawnEggItem> CIRCE_SPAWN_EGG = ITEMS.registerItem("circe_spawn_egg",
+            props -> new DeferredSpawnEggItem(ModEntityTypes.CIRCE, 0x5B2150, 0x8C8580, props));
+    public static final DeferredItem<DeferredSpawnEggItem> GROVE_WOLF_SPAWN_EGG = ITEMS.registerItem("grove_wolf_spawn_egg",
+            props -> new DeferredSpawnEggItem(ModEntityTypes.GROVE_WOLF, 0x7D7A80, 0x5B2150, props));
+    public static final DeferredItem<DeferredSpawnEggItem> GROVE_PIG_SPAWN_EGG = ITEMS.registerItem("grove_pig_spawn_egg",
+            props -> new DeferredSpawnEggItem(ModEntityTypes.GROVE_PIG, 0xF0A5A2, 0x5B2150, props));
     public static final DeferredItem<DeferredSpawnEggItem> DRUID_SPAWN_EGG = ITEMS.registerItem("druid_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.DRUID, 0x4A6B3D, 0xC9A66B, props));
     /** One saddle for every mount of the mod; it was the Hyde Saddle, and saddles saved under that name still load. */
     public static final DeferredItem<Item> MONSTER_SADDLE =
             ITEMS.registerSimpleItem("monster_saddle", new Item.Properties().stacksTo(1));
+    /** Two seats, for a wyvern that has the back for them. */
+    public static final DeferredItem<Item> GREAT_MONSTER_SADDLE =
+            ITEMS.registerSimpleItem("great_monster_saddle", new Item.Properties().stacksTo(1));
     static {
         ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_saddle"),
                 MONSTER_SADDLE.getId());
@@ -812,6 +822,39 @@ public final class ModItems {
     /** The Krandal's: some days of growth at a mouthful, for an animal that grows for a thousand of them. */
     public static final DeferredItem<Item> KRANDAL_KIBBLE =
             ITEMS.registerSimpleItem("krandal_kibble", new Item.Properties().stacksTo(16));
+    /** The wyverns', all four of them: see WyvernParts for what it is worth. */
+    public static final DeferredItem<Item> WYVERN_KIBBLE =
+            ITEMS.registerSimpleItem("wyvern_kibble", new Item.Properties().stacksTo(16));
+
+    // --- What a wyvern leaves: scales, shed by the tamed or off the slain; the rest only off the slain. See entity.wyvern.WyvernParts. ---
+    public static final DeferredItem<Item> SOLSTICE_SCALE = ITEMS.registerSimpleItem("solstice_scale", new Item.Properties().fireResistant());
+    public static final DeferredItem<Item> TEMPEST_SCALE = ITEMS.registerSimpleItem("tempest_scale", new Item.Properties());
+    public static final DeferredItem<Item> VERDANT_SCALE = ITEMS.registerSimpleItem("verdant_scale", new Item.Properties());
+    public static final DeferredItem<Item> BOREAL_SCALE = ITEMS.registerSimpleItem("boreal_scale", new Item.Properties());
+    public static final DeferredItem<Item> WYVERN_HORN = ITEMS.registerSimpleItem("wyvern_horn", new Item.Properties());
+    public static final DeferredItem<Item> WYVERN_TALON = ITEMS.registerSimpleItem("wyvern_talon", new Item.Properties());
+    public static final DeferredItem<Item> WYVERN_MEMBRANE = ITEMS.registerSimpleItem("wyvern_membrane", new Item.Properties());
+    // One thing made of each kind: see item.wyvern.
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.wyvern.EmberFlaskItem> EMBER_FLASK =
+            ITEMS.registerItem("ember_flask", dev.zsskayr.merlins_inferno.item.wyvern.EmberFlaskItem::new, new Item.Properties().stacksTo(16).fireResistant());
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.wyvern.GaleFanItem> GALE_FAN =
+            ITEMS.registerItem("gale_fan", dev.zsskayr.merlins_inferno.item.wyvern.GaleFanItem::new, new Item.Properties().durability(250));
+    /** Works while it is held: see {@link dev.zsskayr.merlins_inferno.item.wyvern.FrostLantern}. */
+    public static final DeferredItem<Item> FROST_LANTERN = ITEMS.registerSimpleItem("frost_lantern", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.wyvern.MossMantleItem> MOSS_MANTLE =
+            ITEMS.registerItem("moss_mantle", dev.zsskayr.merlins_inferno.item.wyvern.MossMantleItem::new, new Item.Properties().stacksTo(1));
+
+    /** A rare cut off big game: a whole meal once cooked, and what mends a mount best raw (see MealMend). */
+    public static final DeferredItem<Item> PRIME_CUT = ITEMS.registerSimpleItem("prime_cut",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.25F).build()));
+    public static final DeferredItem<Item> COOKED_PRIME_CUT = ITEMS.registerSimpleItem("cooked_prime_cut",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(14).saturationModifier(9F / 14F).build()));
+
+    /** The other two ways a cut is prepared: frozen feeds a player like a raw one, seasoned like a cooked one. */
+    public static final DeferredItem<Item> FROZEN_PRIME_CUT = ITEMS.registerSimpleItem("frozen_prime_cut",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.25F).build()));
+    public static final DeferredItem<Item> SEASONED_PRIME_CUT = ITEMS.registerSimpleItem("seasoned_prime_cut",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(14).saturationModifier(9F / 14F).build()));
 
     // Hyde armor: one item covers the whole creature. The numbers live in item.CreatureArmor.
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.CreatureArmorItem> DEMONBLOOD_HYDE_ARMOR =
@@ -824,6 +867,15 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> KRANDAL_SPAWN_EGG = ITEMS.registerItem("krandal_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.KRANDAL, 0x2A3A34, 0x58D6C0, props));
 
+    public static final DeferredItem<DeferredSpawnEggItem> SOLSTICE_WYVERN_SPAWN_EGG = ITEMS.registerItem("solstice_wyvern_spawn_egg",
+            props -> new DeferredSpawnEggItem(ModEntityTypes.SOLSTICE_WYVERN, 0xB98A4E, 0xF07A24, props));
+    public static final DeferredItem<DeferredSpawnEggItem> TEMPEST_WYVERN_SPAWN_EGG = ITEMS.registerItem("tempest_wyvern_spawn_egg",
+            props -> new DeferredSpawnEggItem(ModEntityTypes.TEMPEST_WYVERN, 0x9C3B20, 0xDCAE74, props));
+    public static final DeferredItem<DeferredSpawnEggItem> BOREAL_WYVERN_SPAWN_EGG = ITEMS.registerItem("boreal_wyvern_spawn_egg",
+            props -> new DeferredSpawnEggItem(ModEntityTypes.BOREAL_WYVERN, 0x56606C, 0xE5DCC6, props));
+    public static final DeferredItem<DeferredSpawnEggItem> VERDANT_WYVERN_SPAWN_EGG = ITEMS.registerItem("verdant_wyvern_spawn_egg",
+            props -> new DeferredSpawnEggItem(ModEntityTypes.VERDANT_WYVERN, 0x3F5A3C, 0x884A48, props));
+
     public static final DeferredItem<DeferredSpawnEggItem> HYDE_SPAWN_EGG = ITEMS.registerItem("hyde_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.HYDE, 0x302C38, 0xD65942, props));
 
@@ -831,6 +883,8 @@ public final class ModItems {
     // Each route boss drops its Soul as the key: Andras the Soul of Avarice, Ostara the Soul of Spring, Elias the Soul of Vigil.
     // Placed with the Nether Star in the Pandora Box (see menu.PandoraBoxMenu). ---
     public static final DeferredItem<Item> SOUL_OF_SPRING = ITEMS.registerSimpleItem("soul_of_spring",
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<Item> SOUL_OF_THE_WILD = ITEMS.registerSimpleItem("soul_of_the_wild",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
     public static final DeferredItem<Item> SOUL_OF_VIGIL = ITEMS.registerSimpleItem("soul_of_vigil",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
@@ -841,6 +895,9 @@ public final class ModItems {
 
     public static final DeferredItem<SoulOfServingItem> SOUL_OF_SERVING = ITEMS.registerItem("soul_of_serving",
             SoulOfServingItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    /** Creative tab only: no recipe, no loot. */
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.BeastEditorItem> BEAST_EDITOR = ITEMS.registerItem("beast_editor",
+            dev.zsskayr.merlins_inferno.item.BeastEditorItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
     public static final DeferredItem<Item> GRACE_OF_REVELATION = ITEMS.registerSimpleItem("grace_of_revelation",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
     public static final DeferredItem<Item> GRACE_OF_DEVOTION = ITEMS.registerSimpleItem("grace_of_devotion",
