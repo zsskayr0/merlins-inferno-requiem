@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "STS",
+    "SLS",
+    "SMS"
+  ],
+  "key": {
+    "S": {
+      "item": "merlins_inferno:verdant_scale"
+    },
+    "T": {
+      "item": "merlins_inferno:wyvern_talon"
+    },
+    "L": {
+      "item": "merlins_inferno:monster_leather"
+    },
+    "M": {
+      "item": "minecraft:moss_block"
+    }
+  },
+  "result": {
+    "id": "merlins_inferno:moss_mantle",
+    "count": 1
+  }
+}

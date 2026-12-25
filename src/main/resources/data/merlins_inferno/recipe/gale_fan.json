@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SSS",
+    " M ",
+    " I "
+  ],
+  "key": {
+    "S": {
+      "item": "merlins_inferno:tempest_scale"
+    },
+    "M": {
+      "item": "merlins_inferno:wyvern_membrane"
+    },
+    "I": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "merlins_inferno:gale_fan",
+    "count": 1
+  }
+}

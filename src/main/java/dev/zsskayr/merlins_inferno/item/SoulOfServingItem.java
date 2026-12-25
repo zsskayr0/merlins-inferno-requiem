@@ -5,6 +5,7 @@ import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalBehaviour;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity;
+import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -61,7 +62,7 @@ public final class SoulOfServingItem extends Item {
         } else if (strengthening && mob instanceof KrandalEntity krandal) {
             KrandalBehaviour.tell(player, "bond", Component.translatable("message.merlins_inferno.hyde."
                     + krandal.friendship().name().toLowerCase(java.util.Locale.ROOT)));
-        } else if (mob instanceof KrandalEntity) {
+        } else if (mob instanceof KrandalEntity || mob instanceof WyvernEntity) {
             // Its own taming has already said so and settled it.
         } else {
             mob.getNavigation().stop();
@@ -87,6 +88,11 @@ public final class SoulOfServingItem extends Item {
             if (!krandal.owned()) return krandal.bind(player) ? null : "unavailable";
             if (!krandal.mayRide(player)) return "owned";
             return krandal.advanceCreativeBond(player) ? null : "maximum";
+        }
+        if (mob instanceof WyvernEntity wyvern) {
+            if (!wyvern.owned()) return wyvern.bind(player) ? null : "unavailable";
+            if (!wyvern.mayRide(player)) return "owned";
+            return wyvern.advanceCreativeBond(player) ? null : "maximum";
         }
         if (mob instanceof OwnableEntity owned && owned.getOwnerUUID() != null) return "owned";
         if (mob instanceof TamableAnimal animal) {
