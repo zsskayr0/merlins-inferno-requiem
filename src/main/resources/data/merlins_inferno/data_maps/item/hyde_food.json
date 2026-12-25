@@ -10,6 +10,10 @@
     "minecraft:cooked_mutton": { "hunger": 18 },
     "minecraft:cooked_chicken": { "hunger": 15 },
     "minecraft:cooked_rabbit": { "hunger": 15 },
+    "merlins_inferno:prime_cut": { "hunger": 25 },
+    "merlins_inferno:cooked_prime_cut": { "hunger": 30 },
+    "merlins_inferno:frozen_prime_cut": { "hunger": 25 },
+    "merlins_inferno:seasoned_prime_cut": { "hunger": 30 },
     "minecraft:rotten_flesh": { "hunger": 5 }
   }
 }

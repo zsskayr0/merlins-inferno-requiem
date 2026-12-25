@@ -10,7 +10,7 @@ class HydeStrainTest {
     private static HydeEffort spent() {
         var effort = new HydeEffort();
         effort.pushable(true);
-        for (int i = 0; i < HydeEffort.CAPACITY; i++) effort.tick(true, 1, true, false, false);
+        for (int i = 0; i < HydeEffort.CAPACITY; i++) effort.tick(true, 1, true, false);
         effort.collect();
         return effort;
     }
@@ -25,7 +25,7 @@ class HydeStrainTest {
 
     @Test void harderWorkOnAnEmptyReserveCostsMoreHealth() {
         float charge = second(spent(), (e, t) -> e.burn());
-        float sprint = second(spent(), (e, t) -> e.tick(true, 1, true, false, false));
+        float sprint = second(spent(), (e, t) -> e.tick(true, 1, true, false));
         float swim = second(spent(), (e, t) -> e.swim(false, t));
         float hang = second(spent(), (e, t) -> e.grip(false, t));
         assertTrue(charge > sprint && sprint > swim && swim > hang && hang > 0);

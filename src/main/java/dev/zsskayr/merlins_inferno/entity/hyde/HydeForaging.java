@@ -2,6 +2,7 @@ package dev.zsskayr.merlins_inferno.entity.hyde;
 
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Personality;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.Temperament.Scale;
 import dev.zsskayr.merlins_inferno.registry.ModTags;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -114,7 +115,7 @@ public final class HydeForaging {
             wait--;
             return false;
         }
-        if (effort.tired() || mob.getHealth() < mob.getMaxHealth() * mob.personality().retreatBelow) {
+        if (effort.tired() || mob.getHealth() < mob.getMaxHealth() * mob.mixed(p -> p.retreatBelow)) {
             phase = "resting";
             return false;
         }
@@ -128,12 +129,14 @@ public final class HydeForaging {
                 if (game.getLastHurtByMob() == mob || game.getKillCredit() == mob) {
                     killSite = game.blockPosition();
                     afterKill = AFTER_KILL;
+                    mob.felt(Scale.AGGRESSION, .4);
+                    mob.felt(Scale.COURAGE, .15);
                 }
                 game = null;
                 chase = 0;
                 search = 0;
                 host.chaseOver();
-            } else if (++chase > host.chaseTicks() * mob.personality().pursuit
+            } else if (++chase > host.chaseTicks() * mob.mixed(p -> p.pursuit)
                     || mob.distanceToSqr(game) > giveUp() * giveUp()
                     || !host.range().closerThan(game.blockPosition(), host.leash() + 6)) {
                 refused.put(game.getUUID(), now() + REFUSE_TICKS);
@@ -153,7 +156,7 @@ public final class HydeForaging {
         // off what lies in reach.
         if (search-- <= 0 && (mob.onGround() || mob.isInFluidType())) {
             // An aggressive one sizes up the field twice as often.
-            search = mob.personality() == Personality.AGGRESSIVE ? 10 : 20;
+            search = (int)Math.round(mob.mixed(p -> p == Personality.AGGRESSIVE ? 10 : 20));
             prune();
             food = findFood(host);
             if (food == null && afterKill == 0) game = findGame(host);
@@ -178,7 +181,7 @@ public final class HydeForaging {
         return false;
     }
 
-    private double giveUp() { return PREY_RANGE * 1.5 * mob.personality().pursuit; }
+    private double giveUp() { return PREY_RANGE * 1.5 * mob.mixed(p -> p.pursuit); }
 
     private void failed() {
         phase = "waiting";
@@ -329,21 +332,28 @@ public final class HydeForaging {
      * Hyde goes for a hoglin, a cautious one picks something that will not, and nobody hurt or barely grown takes it on.
      */
     double score(LivingEntity target) {
-        return score(worth(target), mob.distanceTo(target), target instanceof Enemy, mob.personality(),
+        return score(worth(target), mob.distanceTo(target), target instanceof Enemy, mob.mixed(HydeForaging::risk),
                 mob.getHealth() / mob.getMaxHealth(), mob.ageStage() == HydeAge.Stage.YOUNG_ADULT);
     }
 
     public static double score(double worth, double distance, boolean dangerous, Personality personality,
                                double health, boolean barelyGrown) {
+        return score(worth, distance, dangerous, risk(personality), health, barelyGrown);
+    }
+    /** How gladly it goes for something that bites back. */
+    private static double risk(Personality personality) {
+        return switch (personality) {
+            case BOLD -> 1.2;
+            case AGGRESSIVE -> 1.0;
+            case CURIOUS -> .8;
+            case CALM -> .6;
+            case CAUTIOUS -> .25;
+        };
+    }
+    static double score(double worth, double distance, boolean dangerous, double dares, double health, boolean barelyGrown) {
         double risk = 1;
         if (dangerous) {
-            risk = switch (personality) {
-                case BOLD -> 1.2;
-                case AGGRESSIVE -> 1.0;
-                case CURIOUS -> .8;
-                case CALM -> .6;
-                case CAUTIOUS -> .25;
-            };
+            risk = dares;
             if (health < .5) risk *= .4;
             if (barelyGrown) risk *= .7;
         }

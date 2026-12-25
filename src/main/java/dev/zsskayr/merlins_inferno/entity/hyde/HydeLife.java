@@ -17,7 +17,7 @@ import java.util.Set;
  */
 public final class HydeLife {
     /** One-off moments the server reports. */
-    public enum Event { PETTED, FED, ATE, REFUSED }
+    public enum Event { PETTED, FED, ATE, REFUSED, ROAR, PLAY, JOY }
 
     /** Who it is. The tags are those of {@link HydeLibrary}: personality, traits, age, friendship, wild or tame. */
     public record Persona(int seed, Set<String> tags) {
@@ -46,7 +46,7 @@ public final class HydeLife {
     private boolean settled, gesture, winded;
     /** Ticks the clip that got it up off the ground should take to blend in. */
     private int rising;
-    private String clip = "idle", loop, then, performing;
+    private String clip = "idle", loop, then, performing, answer;
     /** How it settled in this posture: it goes back to it after a gesture. */
     private String stance;
     private int left, settle, gap, doze, asleep, fade = 4, serial, apart, waiting, fight;
@@ -99,6 +99,8 @@ public final class HydeLife {
     public boolean asleep() { return posture.asleep() && arriving == null; }
     /** Free to look around: not asleep, and not using its head for something else. */
     public boolean attentive() { return !asleep() && arriving == null && !gesture; }
+    /** It is answering something with the whole of its body. */
+    boolean answers() { return gesture && clip.equals(answer); }
     Posture posture() { return posture; }
     /** {@code plain}, {@code fluid}, {@code heavy} or {@code loose}. */
     String style() { return style; }
@@ -210,13 +212,20 @@ public final class HydeLife {
             rouse();
             return true;
         }
-        String next = pick((pending == Event.FED ? "food_" : pending == Event.PETTED ? "pet_" : pending == Event.REFUSED ? "refuse_" : "greet_")
-                + place());
+        String next = pick((pending == null ? "greet_" : switch (pending) {
+            case FED -> "food_";
+            case PETTED -> "pet_";
+            case REFUSED -> "refuse_";
+            case ROAR -> "roar_";
+            case PLAY -> "play_";
+            case JOY -> "joy_";
+            case ATE -> "greet_";
+        }) + place());
         if (pending == null) greeting = false;
         pending = null;
         waiting = 0;
         if (next == null) return false;
-        gesture(next, 4);
+        answer = gesture(next, 4);
         gap = Math.max(gap, 60);
         return true;
     }
@@ -249,6 +258,24 @@ public final class HydeLife {
         left = 0;
         gap = Math.max(gap, 50);
         return blend;
+    }
+
+    /** Its strength gave out: whatever it was at is over. */
+    void collapse() {
+        interrupt();
+        performed();
+        posture = Posture.STAND;
+        arriving = null;
+        loop = then = stance = null;
+        gesture = greeting = false;
+        pending = null;
+        left = rising = 0;
+        settled = true;
+    }
+    /** It gets up from where it fell: off its side, and then off its belly. */
+    void raise() {
+        collapse();
+        posture = Posture.SIDE;
     }
 
     /** It swallowed what it had in its jaws. */

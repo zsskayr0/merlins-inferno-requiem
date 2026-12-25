@@ -23,7 +23,6 @@ public final class HydeMotion {
     private int heldAge = 100, struckAge = 100, struckSide;
     private boolean struckHard;
     private double rate = 1;
-    private float previousPitch, slopePitch, previousHeight, slopeHeight;
     private boolean flare;
     private float previousBank, bank, strafe;
     private int wetTicks, dryDelay;
@@ -82,17 +81,8 @@ public final class HydeMotion {
         }
     }
 
-    /** Client-only terrain probes in blocks; interpolate between ticks just like the mount. */
-    public void terrain(float front, float back, boolean approachingGround) {
-        previousPitch = slopePitch;
-        previousHeight = slopeHeight;
-        slopePitch += .54F * ((back - front) * .48F - slopePitch);
-        slopeHeight += .54F * ((front + back) * 7F - slopeHeight);
-        flare = approachingGround;
-    }
-
-    public float pitch(float partial) { return previousPitch + partial * (slopePitch - previousPitch); }
-    public float height(float partial) { return previousHeight + partial * (slopeHeight - previousHeight); }
+    /** Client-only: the ground is close under a glide. */
+    public void flare(boolean approachingGround) { flare = approachingGround; }
 
     public HydeLife life() { return life; }
     public HydeExpression expression() { return expression; }
@@ -124,10 +114,53 @@ public final class HydeMotion {
         stagedTicks = 0;
         serial++;
     }
+    /**
+     * It fell and waits on its side for its owner, breathing hard, or it is let up again. First seen like that, it has been
+     * lying there. The falls end as sleep_side begins, and side_rise takes over from that.
+     */
+    public void fallen(boolean down) {
+        if (dead || down == fallen) return;
+        fallen = down;
+        drying = null;
+        if (!down) {
+            life.raise();
+            recovery = air = 0;
+            return;
+        }
+        life.collapse();
+        falls = initialized ? fall() : 0;
+        if (falls == 0) lies(0);
+    }
+    private int fall() {
+        clip = gait = moving > 4 && speed > .24F ? "death_run" : "death";
+        fade = 2;
+        rate = 1;
+        serial++;
+        return HydeLibrary.ticks(clip) + fade;
+    }
+    private void lies(int blend) {
+        clip = gait = LYING;
+        fade = blend;
+        rate = LABOURED;
+        serial++;
+    }
+    /** Ticks its rise takes on every machine: off its side, off its belly, and the blends between. */
+    public static final int RISES = 84;
+    private static final String LYING = "sleep_side";
+    /** Its breath as it lies there, against that of its sleep. */
+    private static final double LABOURED = 1.7;
+    private boolean fallen;
+    private int falls;
+
     public void die() {
         if (dead) return;
         dead = true;
         drying = null;
+        if (fallen) {
+            // Nobody came. It is down already: only its breath stops.
+            if (clip.equals(LYING)) rate = 0;
+            return;
+        }
         clip = gait = moving > 4 && speed > .24F ? "death_run" : "death";
         fade = 2;
         rate = 1;
@@ -139,7 +172,8 @@ public final class HydeMotion {
         carry(state);
     }
     private void settle(HydeMovementState state, float velocity, float facing, double dy, int hurt) {
-        if (dead) {
+        if (dead || fallen) {
+            if (!dead && falls > 0 && --falls == 0) lies(6);
             // The fall has the body to itself: what was laid over it fades out.
             previousTurn = turn;
             previousLoad = load;
@@ -350,10 +384,15 @@ public final class HydeMotion {
     /** Where it looks and how it carries itself, after {@link #tick}. Yaw is positive to its right, pitch downwards. */
     public void express(boolean watching, float yaw, float pitch) {
         boolean rests = last == IDLE || last == SIT || last == LIE;
-        boolean free = !dead && staged.isEmpty() && drying == null && sinceBite > 1 && recovery == 0 && eating == 0
+        boolean free = !dead && !fallen && staged.isEmpty() && drying == null && sinceBite > 1 && recovery == 0 && eating == 0
                 && (rests ? life.attentive() : last == WALK || last == TROT);
         expression.tick(life, watching && free && !clip.equals("lie_chin"), yaw, pitch,
                 free && !life.posture().down(), life.winded(), dead);
+    }
+    /** Whether its head is free to say something, over whatever its body is doing. */
+    public boolean signs() {
+        boolean rests = last == IDLE || last == SIT || last == LIE;
+        return !dead && !fallen && staged.isEmpty() && sinceBite > 1 && eating == 0 && !(rests && (life.asleep() || life.answers()));
     }
     public void cameraStrafe(float input) { strafe = input; }
     public float bank(float partial) { return previousBank + partial * (bank - previousBank); }

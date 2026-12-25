@@ -125,18 +125,18 @@ class HydeGameplayTest {
 
     @Test void recoveryWorksAtATrotAndCannotBeSkippedByReloading() {
         var effort = new HydeEffort();
-        for (int t = 0; t < HydeEffort.CAPACITY / 2 - 100; t++) effort.tick(true, .7, true, false, false);
+        for (int t = 0; t < HydeEffort.CAPACITY - 200; t++) effort.tick(true, .7, true, false);
         assertFalse(effort.tired());
-        for (int i = 0; i < 110; i++) effort.tick(true, .7, true, false, false);
+        for (int i = 0; i < 200; i++) effort.tick(true, .7, true, false);
         var loaded = new HydeEffort();
         loaded.load(effort.save());
         assertTrue(loaded.tired());
         assertFalse(loaded.spend(loaded.tuning().jumpCost()));
-        for (int t = 0; t < 100; t++) loaded.tick(false, .2, false, false, false);
+        for (int t = 0; t < 100; t++) loaded.tick(false, .2, false, false);
         assertEquals(0, loaded.reserve());
-        for (int t = 0; t < 60; t++) loaded.tick(true, .23, false, false, false);
+        for (int t = 0; t < 60; t++) loaded.tick(true, .23, false, false);
         assertTrue(loaded.tired() && loaded.reserve() > 0);
-        for (int t = 0; t < 15; t++) loaded.tick(true, .23, false, false, false);
+        for (int t = 0; t < 15; t++) loaded.tick(true, .23, false, false);
         assertTrue(loaded.spend(loaded.chargeCost()));
     }
 
@@ -149,7 +149,7 @@ class HydeGameplayTest {
         tag.putInt("Fatigue", Integer.MAX_VALUE);
         energy.load(tag);
         assertTrue(energy.tired() && energy.reserve() == 0);
-        for (int i = 0; i < HydeEffort.CAPACITY / 10 + 50; i++) energy.tick(true, 0, false, false, false);
+        for (int i = 0; i < HydeEffort.CAPACITY / 10 + 50; i++) energy.tick(true, 0, false, false);
         assertFalse(energy.tired());
         assertEquals(HydeEffort.CAPACITY, energy.reserve());
     }

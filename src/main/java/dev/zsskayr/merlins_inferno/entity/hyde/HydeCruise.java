@@ -15,7 +15,7 @@ public final class HydeCruise {
 
     /** The pace to ride this tick, or null to stand and recover. */
     public Gait tick(int stamina, boolean exhausted) {
-        // Walk and trot recover on their own; a run costs nothing but gives nothing back either.
+        // Walk and trot recover on their own; a run costs nothing and gives back only slowly.
         boolean pushing = chosen.ordinal() >= Gait.RUN.ordinal();
         if (exhausted || stamina <= CRITICAL) mode = Mode.HALT;
         else if (mode == Mode.HALT && stamina >= EASE_AT) mode = Mode.EASE;

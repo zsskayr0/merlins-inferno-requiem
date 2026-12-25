@@ -92,10 +92,40 @@ class HydeLocomotionTest {
                 java.util.List.of(dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureTraits.ATHLETIC)));
         for (var tuning : new HydeTuning[] {HydeTuning.BASE, athletic}) {
             var m = at(0, 0, 0, 0);
-            for (int i = 0; i < 60; i++) m = HydeLocomotion.step(m, run(0), true, 1, 1,
+            for (int i = 0; i < 200; i++) m = HydeLocomotion.step(m, run(0), true, 1, 1,
                     HydeLocomotion.Jump.NONE, tuning.sprintSpeed());
-            assertEquals(tuning == athletic ? 25.2 : 24, speed(m) * 20, 1e-6);
+            assertEquals(tuning == athletic ? 37.8 : 36, speed(m) * 20, 1e-6);
         }
+    }
+    /** From a run, a second of the key gains little and each one after it more than the one before, until it is at its top in the fourth. */
+    @Test void aSprintPushesHarderTheLongerItIsHeld() {
+        var m = at(0, 0, HydeLocomotion.RUN_SPEED, 0);
+        double[] gained = new double[4];
+        for (int second = 0; second < 4; second++) {
+            double before = speed(m);
+            for (int i = 0; i < 20; i++) m = HydeLocomotion.step(m, run(0), true, 1, 1);
+            gained[second] = (speed(m) - before) * 20;
+        }
+        assertTrue(gained[0] > 2 && gained[0] < 5, "the first second gains " + gained[0]);
+        for (int i = 1; i < 3; i++) assertTrue(gained[i] > gained[i - 1] + .75, "second " + (i + 1) + " gains " + gained[i]);
+        assertTrue(speed(m) > .93 * HydeLocomotion.SPRINT_SPEED, "near its top after four: " + speed(m) * 20);
+    }
+    @Test void gettingToARunIsAsQuickWithTheKeyAsWithout() {
+        var held = at(0, 0, 0, 0);
+        var free = held;
+        var only = new HydeLocomotion.Intent(1, 0, 0, false, false, false, false, false, true);
+        for (int i = 0; i < 16; i++) {
+            held = HydeLocomotion.step(held, run(0), true, 1, 1);
+            free = HydeLocomotion.step(free, only, true, 1, 1);
+        }
+        assertEquals(speed(free), speed(held), 1e-9);
+    }
+    @Test void hoppingIsNoShortcutToTheTop() {
+        var ground = at(0, 0, 1, 0);
+        var air = new HydeLocomotion.Motion(0, .3, 1, 0, HydeMovementState.JUMP, false, 0);
+        double onGround = speed(HydeLocomotion.step(ground, run(0), true, 1, 1));
+        double inAir = speed(HydeLocomotion.step(air, run(0), false, 1, 1, HydeLocomotion.Jump.SHORT, HydeLocomotion.SPRINT_SPEED));
+        assertTrue(inAir <= onGround + 1e-9 && inAir > 1);
     }
     @Test void glideCruisesFiveBlocksPerSecondAboveEachSprint() {
         for (double sprint : new double[] {HydeTuning.BASE_SPRINT, HydeTuning.BASE_SPRINT * 1.05}) {
@@ -114,6 +144,57 @@ class HydeLocomotionTest {
             assertEquals(HydeMovementState.GLIDE, m.state());
         }
         assertEquals(600, m.glideTicks());
+    }
+    private static HydeLocomotion.Intent look(float pitch) {
+        return new HydeLocomotion.Intent(1, 0, 0, false, false, false, false, false, false, pitch);
+    }
+    private static HydeLocomotion.Motion glide(HydeLocomotion.Motion m, float pitch, int ticks) {
+        for (int i = 0; i < ticks; i++) m = HydeLocomotion.step(m, look(pitch), false, 1, 1);
+        return m;
+    }
+    private static HydeLocomotion.Motion gliding() {
+        return glide(new HydeLocomotion.Motion(0, -.12, HydeLocomotion.SPRINT_SPEED, 0, HydeMovementState.GLIDE, true, 0), 0, 40);
+    }
+    @Test void watchingTheGroundGoByDoesNotDive() {
+        var m = glide(gliding(), 20, 40);
+        assertEquals(-.12, m.y(), 1e-9);
+        assertEquals(HydeLocomotion.SPRINT_SPEED + HydeLocomotion.GLIDE_BONUS, speed(m), 1e-6);
+    }
+    @Test void lookingDownDivesAndGathersPaceThatOutlastsTheDive() {
+        var dived = glide(gliding(), 75, 80);
+        assertEquals(HydeLocomotion.DIVE_SPEED, speed(dived), 1e-6);
+        assertEquals(-HydeLocomotion.DIVE_SINK, dived.y(), 1e-6);
+        var after = glide(dived, 0, 40);
+        assertEquals(-.12, after.y(), 1e-6);
+        assertTrue(speed(after) > HydeLocomotion.SPRINT_SPEED + HydeLocomotion.GLIDE_BONUS + .3);
+    }
+    @Test void pullingUpTradesPaceForHeightAndNeverWinsItAllBack() {
+        for (int dive : new int[]{5, 10, 20, 40, 100}) {
+            var m = gliding();
+            double height = 0;
+            for (int i = 0; i < dive; i++) { m = glide(m, 75, 1); height += m.y(); }
+            for (int i = 0; i < 100; i++) {
+                m = glide(m, -40, 1);
+                height += m.y();
+                assertTrue(height < 0, "climbed above where the dive of " + dive + " began");
+            }
+            assertEquals(HydeLocomotion.SPRINT_SPEED + HydeLocomotion.GLIDE_BONUS, speed(m), 1e-6);
+        }
+        assertTrue(peakRise(dived(20)) > 4, "a real dive buys some height back: " + peakRise(dived(20)));
+    }
+    private static HydeLocomotion.Motion dived(int ticks) { return glide(gliding(), 75, ticks); }
+    private static double peakRise(HydeLocomotion.Motion m) {
+        double rise = 0, best = 0;
+        for (int i = 0; i < 100; i++) {
+            m = glide(m, -40, 1);
+            rise = m.y() > 0 ? rise + m.y() : 0;
+            best = Math.max(best, rise);
+        }
+        return best;
+    }
+    @Test void lookingUpWithoutSparePaceIsAPlainGlide() {
+        var m = glide(gliding(), -60, 40);
+        assertEquals(-.12, m.y(), 1e-9);
     }
     @Test void manualToggleStillWorksAfterFourSeconds() {
         var m = new HydeLocomotion.Motion(0, -.3, .7, 0, HydeMovementState.GLIDE, true, 79);
@@ -162,5 +243,49 @@ class HydeLocomotionTest {
         assertTrue(m.z() < -.05);
         assertTrue(speed(m) < HydeLocomotion.WALK_SPEED);
         assertEquals(0, m.yaw(), 1e-6);
+    }
+
+    // ---- alight
+
+    private static HydeLocomotion.Motion burns(HydeLocomotion.Motion old, HydeLocomotion.Intent in, boolean grounded, HydeLocomotion.Jump arc, boolean low) {
+        var step = HydeLocomotion.step(old, in, grounded || in.jump(), 1, 1, arc, HydeLocomotion.SPRINT_SPEED);
+        var boost = HydeLocomotion.charge(old, in.yaw(), HydeLocomotion.SPRINT_SPEED, 1, false, HydeLocomotion.Handling.NEUTRAL, low);
+        return HydeLocomotion.alight(step, boost, grounded && !in.jump(), arc != HydeLocomotion.Jump.NONE);
+    }
+    private static HydeLocomotion.Intent pressed(boolean jump, boolean glide) { return new HydeLocomotion.Intent(1, 0, 0, true, false, false, jump, glide); }
+
+    @Test void aLeapOutOfAChargeIsSeenAsOneAndKeepsItsPace() {
+        for (boolean low : new boolean[]{false, true}) {
+            var m = new HydeLocomotion.Motion(0, -.08, 2.3, 0, HydeMovementState.CHARGE, false, 0);
+            assertEquals(HydeMovementState.CHARGE, burns(m, pressed(false, false), true, HydeLocomotion.Jump.NONE, low).state());
+            m = burns(m, pressed(true, false), true, HydeLocomotion.Jump.LONG, low);
+            assertEquals(HydeMovementState.JUMP, m.state());
+            assertEquals(HydeLocomotion.Jump.LONG.launch(), m.y(), 1e-9);
+            for (int i = 0; i < 20; i++) {
+                m = burns(m, pressed(false, false), false, HydeLocomotion.Jump.LONG, low);
+                assertEquals(HydeMovementState.JUMP, m.state());
+                assertTrue(speed(m) >= 2.3 - 1e-9);
+            }
+        }
+    }
+
+    @Test void overALedgeItIsStillInItsCharge() {
+        var m = new HydeLocomotion.Motion(0, -.3, 2.3, 0, HydeMovementState.CHARGE, false, 0);
+        assertEquals(HydeMovementState.CHARGE, burns(m, pressed(false, false), false, HydeLocomotion.Jump.NONE, true).state());
+    }
+
+    @Test void theSkinOpensInAChargeAndStaysOpenUntilTheGround() {
+        for (boolean low : new boolean[]{false, true}) {
+            var m = new HydeLocomotion.Motion(0, -.1, 2.3, 0, HydeMovementState.JUMP, false, 0);
+            m = burns(m, pressed(false, true), false, HydeLocomotion.Jump.LONG, low);
+            for (int i = 0; i < 60; i++) {
+                assertTrue(m.glideRequested());
+                assertEquals(HydeMovementState.GLIDE, m.state());
+                assertTrue(m.y() > -.2, "it glides, and does not fall");
+                m = burns(m, pressed(false, false), false, HydeLocomotion.Jump.LONG, low);
+            }
+            m = burns(m, pressed(false, false), true, HydeLocomotion.Jump.NONE, low);
+            assertEquals(HydeMovementState.CHARGE, m.state());
+        }
     }
 }

@@ -25,9 +25,11 @@ public final class HydeAttack {
     }
 
     /** The charge is held, not timed: it ignites from any pace and lasts while the key does, burning breath. */
-    public boolean startCharge(HydeEffort effort) {
+    public boolean startCharge(HydeEffort effort) { return startCharge(effort, false); }
+    /** {@code alight}: it burns already, and has nothing to pay for catching fire. */
+    public boolean startCharge(HydeEffort effort, boolean alight) {
         if (rushing) return true;
-        if (recovery != 0 || !effort.spend(effort.chargeCost())) return false;
+        if (recovery != 0 || !alight && !effort.spend(effort.chargeCost())) return false;
         rushing = true;
         return true;
     }
@@ -37,6 +39,9 @@ public final class HydeAttack {
         rushing = false;
         recovery = Math.max(recovery, AFTER_RUSH);
     }
+
+    /** It slows down but burns on: nothing to recover from. */
+    public void easeCharge() { rushing = false; }
 
     public static final double BASE_DAMAGE = 8, MAX_DAMAGE = 18;
 

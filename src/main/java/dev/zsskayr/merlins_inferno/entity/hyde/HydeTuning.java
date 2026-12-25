@@ -10,9 +10,9 @@ import dev.zsskayr.merlins_inferno.entity.creature.individuality.StatSheet;
  * them from here, so a reading on the profile is the value in play. Pure Java, no game state.
  */
 public final class HydeTuning {
-    /** The species base, the old Balanced build. */
-    public static final double BASE_SPRINT = 24 / 20.0;
-    public static final int BASE_JUMP_COST = 55, BASE_CHARGE_COST = 180, PANT_BELOW = 500;
+    /** The species base. */
+    public static final double BASE_SPRINT = 36 / 20.0;
+    public static final int BASE_JUMP_COST = 55, BASE_CHARGE_COST = 120, PANT_BELOW = 500;
     public static final HydeTuning BASE = new HydeTuning(StatSheet.NONE);
 
     private final StatSheet sheet;

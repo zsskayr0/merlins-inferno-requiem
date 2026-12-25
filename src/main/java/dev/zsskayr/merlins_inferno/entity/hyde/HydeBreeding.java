@@ -53,7 +53,7 @@ public final class HydeBreeding {
 
     /** At home and at ease: left to stay or wander, fed, and twenty seconds clear of any fight. */
     public static boolean settled(HydeEntity hyde) {
-        if (!hyde.owned() || !hyde.isAlive() || hyde.isVehicle() || hyde.isPassenger() || hyde.isNoAi()) return false;
+        if (!hyde.owned() || !hyde.isAlive() || hyde.down() || hyde.isVehicle() || hyde.isPassenger() || hyde.isNoAi()) return false;
         var order = hyde.activeOrder();
         if (order != HydeBehaviour.Order.STAY && order != HydeBehaviour.Order.WANDER) return false;
         return hyde.vitals().sated() && hyde.vitals().calm();

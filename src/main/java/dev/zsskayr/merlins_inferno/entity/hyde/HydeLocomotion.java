@@ -8,6 +8,16 @@ public final class HydeLocomotion {
     public static final double SWIM_SPEED = 5.0 / 20;
     public static final double FAST_SWIM_SPEED = 10.0 / 20;
     public static final double GLIDE_BONUS = 5.0 / 20;
+    /** What a full dive builds up to, and how fast it drops doing it. */
+    public static final double DIVE_SPEED = 65.0 / 20, DIVE_SINK = 24.0 / 20;
+    private static final double GLIDE_SINK = .12;
+    /**
+     * The rider's look steers the glide, in degrees of pitch. It dives from the first to the second looking down, so
+     * that only watching the ground go by does not tip it, and pulls up from the third to the fourth looking up.
+     */
+    private static final float DIVE_FROM = 22, DIVE_FULL = 60, LIFT_FROM = 5, LIFT_FULL = 35;
+    /** Pace over the level glide is kept and shed slowly; pulling up spends it faster, for height. */
+    private static final double BLEED = .006, LIFT_BLEED = .022, RISE_PER_PACE = .8, MAX_RISE = .6;
     public static final double CLIMB_SPEED = 3.7 / 20;
     public static final double FAST_CLIMB_SPEED = 15.0 / 20; // Ctrl held on a wall
     /** Cosine of 40 degrees: how squarely the Hyde has to face a wall to take hold of it. */
@@ -64,28 +74,46 @@ public final class HydeLocomotion {
         public double keep(double retained) { return 1 - (1 - retained) / retention; }
     }
     private static final double DRIFT_MIN = .35; // above the trot, so Shift at a trot only slows to a walk
-    public static final double CHARGE_BOOST = 1.4;
+    /** The top of a charge, held and burning low. */
+    public static final double CHARGE_SPEED = 60 / 20.0, LOW_SPEED = 50 / 20.0;
+    /** How far that is over the sprint: an individual's own charge is as much over its own. */
+    public static final double CHARGE_BOOST = CHARGE_SPEED / SPRINT_SPEED, LOW_BOOST = LOW_SPEED / SPRINT_SPEED;
     /** What a road gives: a faster sprint, a smaller gain on the charge, and more grip to get there and to steer. */
-    public static final double ROAD_SPRINT = 1.8, ROAD_CHARGE = 1.4;
+    public static final double ROAD_SPRINT = 1.8, ROAD_CHARGE = 1.45;
     private static final double ROAD_GRIP = 1.25;
     private static final double LOSE_PACE = .045, COAST = .09;
+    /** What it gains a tick up to a run; past that a sprint begins at the second of these, and gains so much more with every tick it is held. */
+    private static final double GAIN = .045, SPRINT_GAIN = .005, SPRINT_BUILDS = .01625 / 80;
+
+    /**
+     * What a sprint gains in a tick, by how far past a run it is already: a touch of the key hardly tells, and the longer it is
+     * held the harder it pushes, some four seconds from a run to the top. The pace itself remembers for how long it was held.
+     */
+    static double sprintGain(double past) { return past <= 0 ? GAIN : Math.min(GAIN, Math.sqrt(SPRINT_GAIN * SPRINT_GAIN + 2 * SPRINT_BUILDS * past)); }
     private static final double DRIFT_TURN = 14;
     private static final double DRIFT_RETENTION = .986;
     private HydeLocomotion() {}
 
     public record Intent(float forward, float strafe, float yaw, boolean sprint, boolean drift,
-                         boolean brake, boolean jump, boolean toggleGlide, boolean run) {
+                         boolean brake, boolean jump, boolean toggleGlide, boolean run, float pitch) {
+        public Intent(float forward, float strafe, float yaw, boolean sprint, boolean drift,
+                      boolean brake, boolean jump, boolean toggleGlide, boolean run) {
+            this(forward, strafe, yaw, sprint, drift, brake, jump, toggleGlide, run, 0);
+        }
         public Intent(float forward, float strafe, float yaw, boolean sprint, boolean drift,
                       boolean brake, boolean jump, boolean toggleGlide) {
             this(forward, strafe, yaw, sprint, drift, brake, jump, toggleGlide, false);
         }
         public static Intent idle(float yaw) { return new Intent(0, 0, yaw, false, false, true, false, false); }
-        public boolean finite() { return Float.isFinite(forward) && Float.isFinite(strafe) && Float.isFinite(yaw); }
+        public boolean finite() {
+            return Float.isFinite(forward) && Float.isFinite(strafe) && Float.isFinite(yaw) && Float.isFinite(pitch);
+        }
         public Intent sanitized() {
             if (!finite()) return idle(0);
             double length = Math.max(1, Math.hypot(forward, strafe));
             return new Intent((float)(clamp(forward, -1, 1) / length),
-                    (float)(clamp(strafe, -1, 1) / length), (float)wrap(yaw), sprint, drift, brake, jump, toggleGlide, run);
+                    (float)(clamp(strafe, -1, 1) / length), (float)wrap(yaw), sprint, drift, brake, jump, toggleGlide, run,
+                    (float)clamp(pitch, -90, 90));
         }
     }
     public record Motion(double x, double y, double z, float yaw, HydeMovementState state,
@@ -119,6 +147,7 @@ public final class HydeLocomotion {
         if (in.forward < 0) targetSpeed *= .55;
         else if (road && in.forward > 0 && in.sprint) targetSpeed *= ROAD_SPRINT;
         double grip = road ? ROAD_GRIP : 1;
+        double gain = in.sprint && in.forward > 0 ? sprintGain(speed - RUN_SPEED * speedScale) : GAIN;
         // Stopping from road pace takes as long as stopping from a sprint anywhere else.
         double weight = road ? ROAD_SPRINT : 1;
         double heading = Math.toDegrees(Math.atan2(-old.x, old.z));
@@ -152,8 +181,8 @@ public final class HydeLocomotion {
                 // Sharp reversals dissipate momentum rather than sliding indefinitely at full speed.
                 double alignment = Math.cos(desired - direction);
                 target *= Math.max(.18, alignment);
-                // Picking up pace is brisk, shedding it is not: the weight carries on.
-                speed = approach(speed, target, (target < speed ? LOSE_PACE * weight * handling.braking : .045 * grip * handling.acceleration) * traction);
+                // Shedding pace is slow: the weight carries on.
+                speed = approach(speed, target, (target < speed ? LOSE_PACE * weight * handling.braking : gain * grip * handling.acceleration) * traction);
                 x = Math.cos(direction) * speed;
                 z = Math.sin(direction) * speed;
                 state = gait(speed);
@@ -178,15 +207,28 @@ public final class HydeLocomotion {
             }
         } else {
             if (request) {
-                // Open immediately without adding lift or cutting the remaining jump arc.
-                y = old.y > 0 ? (arc == Jump.NONE ? (old.y - .08) * .98 : old.y - arc.gravity)
-                        : Math.min(-.12, old.y + .045);
                 used++;
                 double headingRad = Math.toRadians(yaw) + Math.PI / 2;
                 double direction = speed > .01 ? Math.atan2(z, x) : headingRad;
                 if (moving) direction = approachRadians(direction, headingRad, Math.toRadians(2.2));
+                double level = sprintSpeed * speedScale + GLIDE_BONUS, spare = speed - level;
+                double dive = brake ? 0 : clamp((in.pitch - DIVE_FROM) / (DIVE_FULL - DIVE_FROM), 0, 1);
+                double lift = brake ? 0 : clamp((-in.pitch - LIFT_FROM) / (LIFT_FULL - LIFT_FROM), 0, 1);
+                if (lift > 0 && spare > .01) {
+                    // Pace for height: quick to answer, and over as soon as the spare pace is.
+                    y = approach(old.y, lift * Math.min(MAX_RISE, spare * RISE_PER_PACE), .2);
+                } else if (dive > 0) {
+                    y = approach(old.y, -(GLIDE_SINK + (DIVE_SINK - GLIDE_SINK) * dive), .08);
+                } else {
+                    // Open immediately without adding lift or cutting the remaining jump arc.
+                    y = old.y > 0 ? (arc == Jump.NONE ? (old.y - .08) * .98 : old.y - arc.gravity)
+                            : Math.min(-GLIDE_SINK, old.y + .045);
+                }
+                double target = level + Math.max(0, DIVE_SPEED - level) * dive;
                 if (brake) speed = approach(speed, 0, .075);
-                else if (moving || speed > .01) speed = approach(speed, sprintSpeed * speedScale + GLIDE_BONUS, .05);
+                else if (speed < target) {
+                    if (moving || speed > .01) speed = approach(speed, target, dive > 0 ? .012 + .028 * dive : .05);
+                } else speed = approach(speed, target, BLEED + (LIFT_BLEED - BLEED) * lift);
                 x = Math.cos(direction) * speed;
                 z = Math.sin(direction) * speed;
                 state = HydeMovementState.GLIDE;
@@ -199,7 +241,7 @@ public final class HydeLocomotion {
                     } else {
                         double desired = Math.toRadians(yaw + 90) - Math.atan2(in.strafe, in.forward);
                         direction = speed < .05 ? desired : approachRadians(direction, desired, Math.toRadians(5));
-                        speed = approach(speed, Math.max(speed, targetSpeed), .035);
+                        speed = approach(speed, Math.max(speed, targetSpeed), Math.min(.035, gain));
                     }
                     x = Math.cos(direction) * speed;
                     z = Math.sin(direction) * speed;
@@ -209,7 +251,7 @@ public final class HydeLocomotion {
         }
         return new Motion(x, y, z, yaw, state, request, used);
     }
-    /** A boost over the sprint: it leaps to 1.4 times the individual's own top speed. */
+    /** A boost over the sprint: it leaps to {@link #CHARGE_BOOST} times the individual's own top speed. */
     public static Motion charge(Motion old, float aim, double sprintSpeed, double scale) {
         return charge(old, aim, sprintSpeed, scale, false);
     }
@@ -218,13 +260,30 @@ public final class HydeLocomotion {
         return charge(old, aim, sprintSpeed, scale, road, Handling.NEUTRAL);
     }
 
+    /** How far over its sprint anywhere else; burning low on a road it keeps up with a sprint there, no more. */
+    static double boost(boolean road, boolean low) { return low ? road ? ROAD_SPRINT : LOW_BOOST : CHARGE_BOOST * (road ? ROAD_CHARGE : 1); }
+
     public static Motion charge(Motion old, float aim, double sprintSpeed, double scale, boolean road, Handling handling) {
+        return charge(old, aim, sprintSpeed, scale, road, handling, false);
+    }
+
+    public static Motion charge(Motion old, float aim, double sprintSpeed, double scale, boolean road, Handling handling, boolean low) {
         float yaw = (float)approachAngle(old.yaw, aim, 9 * handling.turn);
-        double speed = approach(Math.hypot(old.x, old.z), sprintSpeed * CHARGE_BOOST * (road ? ROAD_CHARGE : 1) * clamp(scale, .1, 1.5),
+        double speed = approach(Math.hypot(old.x, old.z), sprintSpeed * boost(road, low) * clamp(scale, .1, 1.5),
                 (road ? .12 * ROAD_GRIP : .12) * handling.acceleration);
         double radians = Math.toRadians(yaw);
         return new Motion(-Math.sin(radians) * speed, -.08, Math.cos(radians) * speed, yaw,
                 HydeMovementState.CHARGE, false, 0);
+    }
+
+    /**
+     * The charge laid over what it would do without one. Only the run underneath is boosted: a leap looks like the leap it is, and
+     * a glide goes its own way. {@code runs}: it is on the ground and stays there. {@code leapt}: it is off it by a bound of its own,
+     * not over a ledge.
+     */
+    public static Motion alight(Motion step, Motion boost, boolean runs, boolean leapt) {
+        if (step.glideRequested) return step;
+        return new Motion(boost.x, runs ? boost.y : step.y, boost.z, boost.yaw, runs || !leapt ? HydeMovementState.CHARGE : step.state, false, 0);
     }
 
     public static HydeMovementState gait(double speed) {

@@ -122,8 +122,8 @@ class HydeIndividualityTest {
         var effort = new HydeEffort();
         effort.initialize(tuning(TIRELESS));
         effort.load(old);
-        assertEquals(1725, effort.capacity());
-        assertEquals(863, effort.reserve(), 1, "half of the old 1500 is half of the new 1725");
+        assertEquals(2300, effort.capacity());
+        assertEquals(1150, effort.reserve(), 1, "half of the old 1500 is half of the new 2300");
         var again = new HydeEffort();
         again.initialize(tuning(TIRELESS));
         again.load(effort.save());
@@ -133,10 +133,10 @@ class HydeIndividualityTest {
     // ---- quantitative effects, as played
 
     @Test void sheetAddsUpAndClampsSoNoMixRunsAway() {
-        assertEquals(25.2, tuning(ATHLETIC).sprintSpeed() * 20, 1e-9);
+        assertEquals(37.8, tuning(ATHLETIC).sprintSpeed() * 20, 1e-9);
         assertEquals(1.15, StatSheet.of(List.of(ROBUST)).multiplier(CreatureStat.MAX_HEALTH), 1e-9);
         assertEquals(2, StatSheet.of(List.of(RESILIENT)).flat(CreatureStat.ARMOR_TOUGHNESS), 1e-9);
-        assertEquals(153, tuning(RELENTLESS).chargeCost());
+        assertEquals(102, tuning(RELENTLESS).chargeCost());
         for (Trait a : CreatureTraits.all()) for (Trait b : CreatureTraits.all()) {
             var sheet = StatSheet.of(List.of(a, b)); // even pairs the rules forbid
             for (CreatureStat s : CreatureStat.values()) {
@@ -152,15 +152,15 @@ class HydeIndividualityTest {
     private static int sprintTicks(HydeTuning t, int ticks) {
         var e = new HydeEffort();
         e.initialize(t);
-        for (int i = 0; i < ticks; i++) e.tick(true, 1, true, false, false);
+        for (int i = 0; i < ticks; i++) e.tick(true, 1, true, false);
         return e.capacity() - e.reserve();
     }
 
     @Test void locomotionCostMovesSprintBreathByTheStatedPercent() {
         int base = sprintTicks(HydeTuning.BASE, 500);
-        assertEquals(1000, base);
-        assertEquals(900, sprintTicks(tuning(ATHLETIC), 500), 1);
-        assertEquals(1120, sprintTicks(tuning(EASILY_WINDED), 500), 1);
+        assertEquals(500, base);
+        assertEquals(450, sprintTicks(tuning(ATHLETIC), 500), 1);
+        assertEquals(560, sprintTicks(tuning(EASILY_WINDED), 500), 1);
         assertEquals(50, tuning(ATHLETIC).jumpCost());
         assertEquals(62, tuning(EASILY_WINDED).jumpCost());
     }
@@ -170,7 +170,7 @@ class HydeIndividualityTest {
         e.initialize(t);
         e.spend(1000);
         int before = e.reserve();
-        for (int i = 0; i < ticks; i++) e.tick(true, 0, false, false, false);
+        for (int i = 0; i < ticks; i++) e.tick(true, 0, false, false);
         return e.reserve() - before;
     }
 
@@ -182,7 +182,7 @@ class HydeIndividualityTest {
         e.initialize(tuning(SECOND_WIND));
         e.spend(500);
         int before = e.reserve();
-        for (int i = 0; i < 50; i++) e.tick(true, 1, true, false, false);
+        for (int i = 0; i < 50; i++) e.tick(true, 1, true, false);
         assertTrue(e.reserve() < before, "no recovery at a sprint, whatever the trait");
     }
 
@@ -197,8 +197,8 @@ class HydeIndividualityTest {
         relentless.initialize(tuning(RELENTLESS));
         var plain = new HydeEffort();
         for (int i = 0; i < 100; i++) { relentless.burn(); plain.burn(); }
-        assertEquals(600, plain.capacity() - plain.reserve());
-        assertEquals(510, relentless.capacity() - relentless.reserve(), 1);
+        assertEquals(200, plain.capacity() - plain.reserve());
+        assertEquals(170, relentless.capacity() - relentless.reserve(), 1);
         // Pushed past empty, a Relentless charger still owes health every tick.
         relentless.pushable(true);
         relentless.spend(relentless.reserve());

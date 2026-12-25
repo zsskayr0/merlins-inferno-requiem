@@ -6,7 +6,6 @@ import dev.zsskayr.merlins_inferno.registry.ModFluids;
 import dev.zsskayr.merlins_inferno.registry.ModItems;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.common.NeoForgeMod;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.ItemTags;
@@ -25,11 +24,12 @@ import dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureTraits;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Individuality;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.IndividualityWeights;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Personality;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.Temperament;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Trait;
+import dev.zsskayr.merlins_inferno.entity.creature.manners.Sign;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeTuning;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeAttack;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour;
-import dev.zsskayr.merlins_inferno.entity.hyde.HydePack;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeEffort;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeInputBuffer;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion;
@@ -107,6 +107,15 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     private static final EntityDataAccessor<Boolean> HUNTING = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BOOLEAN);
     /** Development: the clip an operator is looking at and a count, so the same one can be asked for twice (see HydeCommands). */
     private static final EntityDataAccessor<String> STAGED = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.STRING);
+    /** It lies where it fell; and its owner lets it carry them off (see HydeEscape). */
+    private static final EntityDataAccessor<Boolean> DOWN = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BOOLEAN);
+    /** HydeFlame.Burn, and 4 more while it is paid in health. */
+    private static final EntityDataAccessor<Byte> FLAME = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> ESCAPE = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.BOOLEAN);
+    /** What it says with its head: a count, then which {@link Sign}; and what it means by it, a being or else a place. */
+    private static final EntityDataAccessor<Integer> SIGN = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> SIGN_WHO = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<org.joml.Vector3f> SIGN_AT = SynchedEntityData.defineId(HydeEntity.class, EntityDataSerializers.VECTOR3);
     private static final long AGE_UNIT = dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.DAY / 100;
     private final dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth growth = new dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth();
     /** The one modifier id traits use on each attribute: replacing it can never stack a second copy. */
@@ -123,8 +132,14 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     private final HydeInputBuffer inputs = new HydeInputBuffer();
     private final HydeEffort effort = new HydeEffort();
     private final HydeAttack attack = new HydeAttack();
+    private final dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame flame = new dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame();
+    /** The charge it is in is the low one. */
+    private boolean low;
+    /** It ran over water in the tick before. */
+    private boolean skims;
     private final dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals vitals = new dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals();
     private final HydeBehaviour behaviour = new HydeBehaviour(this, bond, attack, effort, vitals);
+    private final dev.zsskayr.merlins_inferno.entity.hyde.HydeManners manners = new dev.zsskayr.merlins_inferno.entity.hyde.HydeManners(this);
     private final dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeKin kin = new dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeKin();
     private boolean glideRequested;
     private boolean autoGlidePending;
@@ -143,7 +158,6 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     private static final double STEP_REACH = 1.15;
     /** Leaning away from the wall to get round a block that juts out of it. */
     private boolean leaning;
-    private static final DustParticleOptions CHARGE_DUST = new DustParticleOptions(new org.joml.Vector3f(1, .1F, .06F), 1.6F);
     /** A spent Hyde that is brought to a halt stays down this long before it answers the reins again. */
     private static final int CATCH_BREATH = 40;
     private int catchingBreath;
@@ -169,6 +183,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         // A saved Hyde replaces this with its own as it loads; a new one keeps it for life.
         if (!level.isClientSide) {
             individuality = IndividualityWeights.of(CreatureTraits.HYDE).roll(CreatureTraits.HYDE, getRandom());
+            individuality = individuality.with(Temperament.born(individuality.personality(), getRandom()));
             applyIndividuality();
             setHealth(getMaxHealth());
             // Met at any point of its day: some have eaten lately, some are about to go looking.
@@ -199,7 +214,8 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
                 .add(Attributes.FOLLOW_RANGE, 48)
                 .add(Attributes.ATTACK_DAMAGE, BITE_DAMAGE).add(Attributes.ARMOR, ARMOR)
                 .add(Attributes.ARMOR_TOUGHNESS, TOUGHNESS)
-                .add(Attributes.KNOCKBACK_RESISTANCE, .6).add(Attributes.STEP_HEIGHT, 1);
+                .add(Attributes.KNOCKBACK_RESISTANCE, .6).add(Attributes.STEP_HEIGHT, 1)
+                .add(Attributes.SAFE_FALL_DISTANCE, 1024); // vanilla has a burst of the block for more: it lands its own way (HydeStride)
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -214,6 +230,12 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         builder.define(INDIVIDUALITY, Personality.CALM.id() + ";");
         builder.define(BITING, false);
         builder.define(STAGED, "");
+        builder.define(DOWN, false);
+        builder.define(ESCAPE, false);
+        builder.define(FLAME, (byte) 0);
+        builder.define(SIGN, 0);
+        builder.define(SIGN_WHO, 0);
+        builder.define(SIGN_AT, new org.joml.Vector3f());
         builder.define(JUMP_STAGE, 0);
         builder.define(WALL, false);
         builder.define(STATE, 0); builder.define(SPEED, 0F); builder.define(MEMBRANE, 0F);
@@ -255,6 +277,30 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         return individuality;
     }
     public Personality personality() { return individuality().personality(); }
+    /** A number the personalities have, for this one: what it decides goes by its word, how much of it by its scales. */
+    public double mixed(java.util.function.ToDoubleFunction<Personality> number) { return individuality().mix(number); }
+    /** What happened to it with its owner stays with it for a while: so many points on a scale. */
+    public void felt(Temperament.Scale scale, double points) {
+        if (!level().isClientSide && owned() && individuality().temperament() != null) become(individuality().temperament().felt(scale, points));
+    }
+    private void become(Temperament next) {
+        individuality = individuality.with(next);
+        entityData.set(INDIVIDUALITY, individuality.encode());
+    }
+    /** Once a minute: time draws it back to what it was born as, and the company it has, or has not, tells on it. */
+    private void settles() {
+        if ((tickCount + getId()) % 1200 != 0 || individuality().temperament() == null) return;
+        Temperament next = individuality().temperament().settled(1);
+        if (owned() && !down()) {
+            if (vitals.hungry()) next = next.felt(Temperament.Scale.AGGRESSION, .2).felt(Temperament.Scale.PLAY, -.2);
+            Player owner = ((ServerLevel) level()).getServer().getPlayerList().getPlayer(getOwnerUUID());
+            if (owner != null) {
+                if (owner.level() == level() && distanceToSqr(owner) < 48 * 48) next = next.felt(Temperament.Scale.COMPANIONSHIP, .05).felt(Temperament.Scale.PLAY, .03);
+                else if (owner.level() != level() || distanceToSqr(owner) > 500 * 500) next = next.felt(Temperament.Scale.COMPANIONSHIP, -.1);
+            }
+        }
+        become(next);
+    }
     // ---- the shared mount contract (CreatureMount): what the profile, the wheel and the HUD ask of any species
     @Override public dev.zsskayr.merlins_inferno.entity.creature.individuality.StatSheet traitSheet() { return tuning().sheet(); }
     @Override public net.minecraft.network.chat.Component coatName() {
@@ -275,7 +321,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     public void setIndividuality(Individuality next) {
         if (level().isClientSide) return;
         float share = getHealth() / getMaxHealth();
-        individuality = next.validated(CreatureTraits.HYDE);
+        individuality = dev.zsskayr.merlins_inferno.entity.hyde.HydeTemper.tempered(next.validated(CreatureTraits.HYDE), getRandom());
         migratedFrom = "";
         applyIndividuality();
         setHealth(getMaxHealth() * share);
@@ -359,6 +405,26 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     }
     /** Older callers: young is a teen, grown the reference adult. */
     public void setYoungWild(boolean young) { setAge(young ? 11 * dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.DAY : dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.ADULT_AGE); }
+    public HydeBehaviour behaviour() { return behaviour; }
+    public dev.zsskayr.merlins_inferno.entity.hyde.HydeEscape escape() { return behaviour.escape(); }
+    public dev.zsskayr.merlins_inferno.entity.hyde.HydeManners manners() { return manners; }
+    /** Server: says something with its head, about somebody, or about a place when {@code who} is null. */
+    public void sign(Sign sign, Entity who, Vec3 at) {
+        entityData.set(SIGN_WHO, who == null ? 0 : who.getId());
+        entityData.set(SIGN_AT, at.toVector3f());
+        entityData.set(SIGN, ((entityData.get(SIGN) >> 4) + 1 & 0xffffff) << 4 | sign.ordinal());
+    }
+    public int signSerial() { return entityData.get(SIGN) >> 4; }
+    public Sign sign() { return Sign.of(entityData.get(SIGN) & 15); }
+    /** What it means by it, or null when it means nothing in particular. */
+    public Vec3 signed() {
+        int who = entityData.get(SIGN_WHO);
+        Entity one = who == 0 ? null : level().getEntity(who);
+        if (one != null) return one.getEyePosition();
+        var at = entityData.get(SIGN_AT);
+        return who != 0 || at.lengthSquared() == 0 ? null : new Vec3(at.x, at.y, at.z);
+    }
+    public boolean challengedBy(Player player) { return behaviour.challengedBy(player); }
     public void wildAlarm(LivingEntity culprit) { if (!owned()) behaviour.wildlife().alarm(culprit); }
     public String ecologyStatus() { return behaviour.status() + " | " + behaviour.wildlife().describe(); }
     /** Residents stay put while unloaded; their den keeps their place. */
@@ -368,7 +434,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         return !owned() && !kin.resident() && !hasCustomName() && !behaviour.submitted() && distance > 64 * 64;
     }
 
-    public boolean owned() { return isTame() && getOwnerUUID() != null; }
+    @Override public boolean owned() { return isTame() && getOwnerUUID() != null; }
     @Override public boolean isFood(ItemStack stack) { return false; }
     @Override public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) { return null; }
     /** The synced bar on the client; the live reserve on the server, which a tick may not have published yet. */
@@ -406,7 +472,13 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     public boolean offerFood(ItemStack stack) {
         int food = dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet.hunger(stack);
         if (food <= 0 || !(level() instanceof ServerLevel server)) return false;
-        if (!behaviour.care(food)) {
+        float share = dev.zsskayr.merlins_inferno.entity.MealMend.share(stack);
+        if (down()) {
+            behaviour.care(food, share);
+            felt(Temperament.Scale.COMPANIONSHIP, 6);
+            felt(Temperament.Scale.COURAGE, 3);
+            rise();
+        } else if (!behaviour.care(food, share)) {
             show(HydeLife.Event.REFUSED);
             return false;
         }
@@ -416,6 +488,11 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         server.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight(), getZ(), 4, .5, .2, .5, 0);
         return true;
     }
+
+    private final MealMend mealMend = new MealMend();
+
+    /** Starts the healing of a Prime Cut. */
+    public void mend(float share) { mealMend.start(this, share); }
 
     /** Would it take a piece now: hungry at all, or hurt. */
     public boolean wantsFood() { return !vitals.full() || getHealth() < getMaxHealth(); }
@@ -452,7 +529,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     private void liveVitals() {
         boolean charging = attack.charging() || behaviour.chargingAfterOwner();
         boolean fighting = attack.biting() || behaviour.fighting() || hurtTime > 0;
-        var activity = charging ? dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.CHARGE : fighting ? dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.COMBAT
+        var activity = charging && attack.charging() && low ? dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.SPRINT : charging ? dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.CHARGE : fighting ? dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Activity.COMBAT
                 : vitalsActivity(movementState());
         int heal = vitals.tick(activity, ground(), getHealth(), getMaxHealth(), getScale());
         if (heal > 0) heal(heal);
@@ -492,8 +569,23 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     @Override public int mountStamina() { return stamina(); }
     @Override public int mountMaxStamina() { return level().isClientSide ? entityData.get(MAX_RESERVE) : effort.capacity() / 10; }
     @Override public boolean mountExhausted() { return entityData.get(WINDED); }
+    /** How far it is alight. A charge of its own, with nobody on it, is always the full one. */
+    public dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn flame() {
+        var burn = dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn.values()[entityData.get(FLAME) & 3];
+        return burn == dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn.OFF && movementState() == HydeMovementState.CHARGE ? dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn.FULL : burn;
+    }
+    /** It is in a charge, on the ground or in a leap or a glide out of one. */
+    public boolean charging() { return movementState() == HydeMovementState.CHARGE || (entityData.get(FLAME) & 8) != 0; }
+    /** Its breath is gone, and the fire feeds on its blood. */
+    public boolean bleeding() { return (entityData.get(FLAME) & 4) != 0; }
+    private void showFlame() {
+        var burn = attack.charging() ? low ? dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn.LOW : dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn.FULL
+                : flame.kept() || behaviour.kindled() && !behaviour.chargingAfterOwner() ? dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn.LOW : dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn.OFF;
+        boolean charges = attack.charging() || behaviour.chargingAfterOwner();
+        entityData.set(FLAME, (byte)(burn.ordinal() | (charges && effort.bleeding() ? 4 : 0) | (attack.charging() ? 8 : 0)));
+    }
     @Override public float mountChargeProgress() {
-        return movementState() == HydeMovementState.CHARGE ? mountStamina() / (float)Math.max(1, mountMaxStamina()) : -1;
+        return charging() ? mountStamina() / (float)Math.max(1, mountMaxStamina()) : -1;
     }
     public String debugStatus() {
         return behaviour.status() + " " + individuality().encode() + " SP=" + stamina()
@@ -546,6 +638,8 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                 getX(), getY() + getBbHeight() * .8, getZ(), 5, getBbWidth() * .35, getBbHeight() * .2, getBbWidth() * .35, 0);
     }
+    @Override protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource source) { return dev.zsskayr.merlins_inferno.registry.ModSounds.HYDE_HURT.get(); }
+    @Override protected net.minecraft.sounds.SoundEvent getDeathSound() { return dev.zsskayr.merlins_inferno.registry.ModSounds.HYDE_DEATH.get(); }
     @Override public float getVoicePitch() { return super.getVoicePitch() * dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.voice(ageTicks()); }
     @Override public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty,
                                                   MobSpawnType type, SpawnGroupData data) {
@@ -600,13 +694,18 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         if (!fromOwner(attacker)) return super.skipAttackInteraction(attacker);
         // Its owner cannot hit it: an empty hand is a hand on its neck. A gesture, worth nothing to the bond.
         if (!level().isClientSide && attacker instanceof Player player && player.getMainHandItem().isEmpty()
-                && !isVehicle() && isAlive() && !attack.active() && tickCount >= pettedUntil) {
+                && !isVehicle() && isAlive() && !helpless() && !attack.active() && tickCount >= pettedUntil) {
             pettedUntil = tickCount + 30;
             show(HydeLife.Event.PETTED);
+            if (tickCount >= soothedUntil) {
+                soothedUntil = tickCount + 200;
+                felt(Temperament.Scale.COMPANIONSHIP, .3);
+                felt(Temperament.Scale.AGGRESSION, -.2);
+            }
         }
         return true;
     }
-    private int pettedUntil;
+    private int pettedUntil, soothedUntil;
 
     // ---- what it looks like (HydeLife, HydeMotion). None of this reaches movement, orders or the bond.
 
@@ -710,6 +809,56 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         while (bond.friendship().ordinal() < stage.ordinal() && bond.advance()) { }
         entityData.set(FRIENDSHIP, (byte) bond.friendship().ordinal());
     }
+    // ---- the Beast Editor's hand
+
+    @Override public CreatureBond bond() { return bond; }
+    @Override public void setStaminaShare(double share) { effort.fill((int) Math.round(effort.capacity() * share)); }
+    @Override public void setKeeper(UUID owner) {
+        if (level().isClientSide || java.util.Objects.equals(owner, getOwnerUUID())) return;
+        var trust = bond.friendship();
+        boolean had = owned();
+        ejectPassengers();
+        behaviour.prepareBond();
+        behaviour.leavePack();
+        setTame(owner != null, false);
+        setOwnerUUID(owner); // the bond goes with it
+        if (had && owner != null) bond.set(trust);
+        forgetHome();
+        if (owner == null) note.forget();
+        if (!had) {
+            vitals.allowHunting(false);
+            dev.zsskayr.merlins_inferno.entity.hyde.ecology.HydeEcology.tamed(this);
+        }
+        setTarget(null);
+        behaviour.command(HydeBehaviour.Order.STAY);
+    }
+    @Override public void setOrder(HydeBehaviour.Order order) {
+        if (level().isClientSide || down() || !order.available(bond.friendship())) return;
+        behaviour.leavePack();
+        behaviour.command(order);
+        note.used();
+    }
+
+    // ---- called from afar
+
+    @Override public String callCoat() { return dev.zsskayr.merlins_inferno.entity.wyvern.CallKind.HYDE.coat(phenotype().id()); }
+    @Override public void command(HydeBehaviour.Order order, Player by) {
+        boolean takes = !down() && order.available(bond.friendship());
+        if (takes) setOrder(order);
+        dev.zsskayr.merlins_inferno.entity.wyvern.CallKind.tellOrder(by, takes ? order : null, this);
+    }
+    @Override public void summon() { behaviour.summon(); }
+    @Override public boolean coming() { return behaviour.coming(); }
+    @Override public boolean roamsWithOwner() { return behaviour.roamsWithOwner(); }
+    @Override protected void homeward() { behaviour.homeward(); }
+    @Override public boolean homing() { return behaviour.homing(); }
+    @Override public void joined() { behaviour.joined(); }
+    @Override public void stand(double x, double y, double z) {
+        int left = behaviour.called();
+        prepareForRecall();
+        behaviour.called(left);
+        moveTo(x, y, z, getYRot(), 0);
+    }
     public boolean advanceCreativeBond(Player player) {
         return !level().isClientSide && player.level() == level() && isAlive() && !isVehicle()
                 && player.isCreative() && mayRide(player) && bond.advance();
@@ -756,7 +905,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         lines.add(net.minecraft.network.chat.Component.translatable("item.merlins_inferno.soul_vessel.order",
                 net.minecraft.network.chat.Component.translatable("gui.merlins_inferno.orders." + lower(behaviour.order()))));
         lines.add(net.minecraft.network.chat.Component.translatable("item.merlins_inferno.soul_vessel.personality",
-                net.minecraft.network.chat.Component.translatable(personality().translationKey())));
+                net.minecraft.network.chat.Component.translatable(individuality().shown().translationKey())));
         var traits = net.minecraft.network.chat.Component.empty();
         for (Trait trait : individuality().traits()) {
             if (!traits.getSiblings().isEmpty()) traits.append(", ");
@@ -772,8 +921,31 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     // and the server ignores injected vanilla movement packets. Our validated intent channel is the only control path.
     @Override public LivingEntity getControllingPassenger() { return null; }
     @Override public boolean isControlledByLocalInstance() { return !level().isClientSide; }
+
+    /** The longest stretch it covers in one go along the ground. */
+    private static final double STRIDE_PIECE = .5;
+    /**
+     * A step climbs one block at most, and at a sprint it crosses several blocks a tick: taken whole, the second step of
+     * a hillside stops it like a wall. So the ground is covered in short pieces, each stepping up on its own.
+     */
+    @Override public void move(net.minecraft.world.entity.MoverType type, Vec3 movement) {
+        double flat = movement.horizontalDistance();
+        if (type != net.minecraft.world.entity.MoverType.SELF || flat <= STRIDE_PIECE || movement.y > 0 || !onGround()) {
+            super.move(type, movement);
+            return;
+        }
+        int pieces = (int)Math.ceil(flat / STRIDE_PIECE);
+        Vec3 piece = new Vec3(movement.x / pieces, movement.y, movement.z / pieces);
+        boolean blocked = false;
+        for (int i = 0; i < pieces; i++) {
+            super.move(type, piece);
+            // A piece stopped by a real wall leaves the others to slide along it, as one long move would.
+            blocked |= horizontalCollision;
+        }
+        horizontalCollision = blocked;
+    }
     @Override protected boolean canAddPassenger(Entity passenger) {
-        return !isVehicle() && rideable() && passenger instanceof Player p && mayRide(p);
+        return !isVehicle() && !helpless() && rideable() && passenger instanceof Player p && mayRide(p);
     }
     @Override public boolean canUseSlot(EquipmentSlot slot) { return slot == EquipmentSlot.BODY || super.canUseSlot(slot); }
     @Override public boolean isBodyArmorItem(ItemStack stack) {
@@ -814,8 +986,8 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
     }
 
     public boolean canReceiveOrder(Player player) {
-        return owned() && mayRide(player) && isAlive() && !isVehicle() && player.getMainHandItem().isEmpty()
-                && player.canInteractWithEntity(this, 0) && player.hasLineOfSight(this);
+        return owned() && mayRide(player) && isAlive() && !down() && !isVehicle() && idle(player.getMainHandItem())
+                && player.canInteractWithEntity(this, 8) && inSight(player);
     }
 
     public HydeBehaviour.Order activeOrder() {
@@ -838,20 +1010,26 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
 
     public void receiveOrder(Player player, int choice) {
         if (level().isClientSide || choice < 0 || choice >= ORDERS.length) return;
-        // From the saddle the order is for the rest of the pack.
+        // From the saddle the order is for the rest of the party.
         if (player instanceof ServerPlayer owner && player.getVehicle() == this) {
-            if (owned() && mayRide(player)) HydePack.order(owner, this, ORDERS[choice]);
+            if (owned() && mayRide(player) && !down()) dev.zsskayr.merlins_inferno.entity.creature.Party.order(owner, this, ORDERS[choice]);
         } else if (canReceiveOrder(player)) {
             // Only a different order, one it will actually take, pulls a member out of the pack.
             if (ORDERS[choice] != behaviour.order() && ORDERS[choice].available(friendship())) behaviour.leavePack();
             behaviour.command(ORDERS[choice]);
+            note.used();
+            dev.zsskayr.merlins_inferno.entity.wyvern.CallKind.tellOrder(player, ORDERS[choice].available(friendship()) ? ORDERS[choice] : null, this);
         }
     }
 
-    public boolean inPack() { return behaviour.inPack(); }
-    public void packOrder(HydeBehaviour.Order order, HydeEntity leader) { behaviour.packCommand(order, leader); }
-    public HydeEntity packLeader() { return behaviour.packLeader(); }
-    public void takeLead() { behaviour.takeLead(); }
+    @Override public boolean inPack() { return behaviour.inPack(); }
+    @Override public void partyOrder(HydeBehaviour.Order order, dev.zsskayr.merlins_inferno.entity.creature.CreatureMount leader) {
+        if (down()) return;
+        if (leader instanceof HydeEntity head) behaviour.packCommand(order, head);
+        else setOrder(order);
+    }
+    @Override public HydeEntity packLeader() { return behaviour.packLeader(); }
+    @Override public void takeLead() { behaviour.takeLead(); }
 
     @Override public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -861,7 +1039,12 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
             if (!empty) return InteractionResult.PASS;
             if (!level().isClientSide) behaviour.interactWild(player);
         } else if (!mayRide(player)) return InteractionResult.PASS;
-        else if (stack.is(ModItems.HYDE_KIBBLE.get())) {
+        else if (down()) {
+            // Food and nothing else gets it up.
+            if (level().isClientSide) return InteractionResult.SUCCESS;
+            if (offerFood(stack)) stack.consume(1, player);
+            else HydeBehaviour.tell(player, "fallen");
+        } else if (stack.is(ModItems.HYDE_KIBBLE.get())) {
             if (!level().isClientSide) feedKibble(player, stack);
         } else if (stack.is(ModItems.MONSTER_SADDLE.get())) {
             if (!level().isClientSide && !hasSaddle()) {
@@ -901,19 +1084,111 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
 
     // Normal landings use minecraft:fall_damage_immune, including vanilla passenger propagation.
     @Override public boolean isInvulnerableTo(DamageSource source) {
-        return fromOwner(source.getEntity()) || fromOwner(source.getDirectEntity())
+        return helpless() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || fromOwner(source.getEntity()) || fromOwner(source.getDirectEntity())
                 || source.is(net.minecraft.world.damagesource.DamageTypes.FALL) || super.isInvulnerableTo(source);
     }
 
     @Override public boolean hurt(DamageSource source, float amount) {
         boolean accepted = super.hurt(source, amount);
-        if (accepted && !level().isClientSide) behaviour.wounded();
+        if (accepted && !level().isClientSide && !down()) {
+            behaviour.wounded();
+            if (isAlive() && source.getEntity() instanceof LivingEntity by && by != this) behaviour.struck(by);
+        }
         return accepted;
+    }
+
+    // ---- fallen: one that is somebody's does not die at once, it lies where it fell until they come and feed it, or do not. As the wyverns.
+
+    /** Server: ticks it still has; and those until it is back on its feet, in which nothing touches it. */
+    private int lies, rises;
+    @Override public boolean down() { return level().isClientSide ? entityData.get(DOWN) : lies > 0; }
+    /** It lies there, or is still getting up: it has neither reins nor a will of its own. */
+    private boolean helpless() { return down() || rises > 0; }
+
+    @Override public void die(DamageSource source) {
+        if (!level().isClientSide && !dead) {
+            if (source.getEntity() instanceof LivingEntity by && by != this) behaviour.guarded(by);
+            if (owned() && !down() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                felt(Temperament.Scale.COURAGE, -5);
+                felt(Temperament.Scale.AGGRESSION, -2);
+                fall();
+                return;
+            }
+            // For those who see it, it stays down: it does not fall a second time.
+            if (down()) dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCalls.risen(this);
+            lies = 0;
+        }
+        super.die(source);
+    }
+    private void fall() {
+        lies = dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning.LIES;
+        rises = 0;
+        entityData.set(DOWN, true);
+        setHealth(1);
+        clearFire();
+        behaviour.fell();
+        attack.cancel();
+        inputs.clear();
+        letGo();
+        arc = Jump.NONE;
+        glideRequested = autoGlidePending = wasAirborne = false;
+        glideTicks = landingTicks = catchingBreath = 0;
+        entityData.set(JUMP_STAGE, 0);
+        setTarget(null);
+        for (Mob hunter : level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(48), one -> one.getTarget() == this)) hunter.setTarget(null);
+        note.used();
+        dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCalls.fallen(this, lies);
+    }
+    /** Every tick it lies there. Nothing is taken off its time while its owner is not in the game to come. */
+    private void lie() {
+        getNavigation().stop();
+        setTarget(null);
+        // In the air it takes its rider down with it first.
+        if (onGround() || isInWater() || isInLava()) ejectPassengers();
+        else for (Entity passenger : getPassengers()) passenger.resetFallDistance();
+        if (owned() && ((ServerLevel) level()).getServer().getPlayerList().getPlayer(getOwnerUUID()) == null) return;
+        if (tickCount % 10 == 0) dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCalls.light(this);
+        if (tickCount % 20 == 0) dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCalls.fallen(this, lies);
+        // The last of it is its death's, which has to find it still down.
+        if (lies > 1) lies--;
+        else super.hurt(damageSources().genericKill(), Float.MAX_VALUE);
+    }
+    private void rise() {
+        lies = 0;
+        rises = HydeMotion.RISES;
+        entityData.set(DOWN, false);
+        setHealth(Math.max(getHealth(), getMaxHealth() * dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning.SAVED));
+        note.used();
+        dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCalls.risen(this);
+    }
+    @Override public boolean canBeSeenAsEnemy() { return !down() && super.canBeSeenAsEnemy(); }
+    @Override public boolean isPushable() { return !helpless() && super.isPushable(); }
+
+    // ---- Quick Escape: see HydeEscape
+
+    @Override public boolean mayEscape() { return friendship().ordinal() >= CreatureBond.Friendship.LOYAL.ordinal(); }
+    @Override public boolean escapes() { return entityData.get(ESCAPE) && mayEscape(); }
+    @Override public void requestEscape(Player player, boolean allow) {
+        if (level().isClientSide || !owned() || !isOwnedBy(player) || !mayEscape()) return;
+        if (!(player.containerMenu instanceof CreatureProfileMenu menu) || menu.creature != this) return;
+        entityData.set(ESCAPE, allow);
+    }
+    /** Takes its owner up from where they stand. */
+    public boolean carryOff(Player owner) {
+        getNavigation().stop();
+        inputs.clear();
+        attack.cancel();
+        owner.resetFallDistance();
+        if (owner instanceof ServerPlayer player) player.stopFallFlying();
+        return owner.startRiding(this, true);
     }
     /** Every blow that lands on it, overexertion included, puts healing back by twenty seconds. */
     @Override protected void actuallyHurt(DamageSource source, float amount) {
+        float before = getHealth();
         super.actuallyHurt(source, amount);
         if (!level().isClientSide && amount > 0) vitals.combat();
+        if (!level().isClientSide && isAlive()) manners.shaken((before - getHealth()) / getMaxHealth());
     }
     /** So does every blow it lands. */
     @Override public boolean doHurtTarget(Entity target) {
@@ -922,6 +1197,10 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         return hit;
     }
 
+    @Override protected void addPassenger(Entity passenger) {
+        super.addPassenger(passenger);
+        if (!level().isClientSide && passenger instanceof Player) manners.mounted();
+    }
     @Override protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         catchingBreath = 0;
@@ -955,46 +1234,83 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         return super.getDismountLocationForPassenger(passenger);
     }
     public void acceptInput(Player sender, HydeLocomotion.Intent intent, int flags) {
-        if (level().isClientSide || rider() != sender || !mayRide(sender) || !isAlive()) return;
+        if (level().isClientSide || rider() != sender || !mayRide(sender) || !isAlive() || helpless() || escape().carries()) return;
         inputs.offer(intent, flags, level().getGameTime());
     }
-    private float visualSupport(double distance) {
-        double radians = Math.toRadians(yBodyRot);
-        double x = getX() - Math.sin(radians) * distance;
-        double z = getZ() + Math.cos(radians) * distance;
-        double y = getY();
-        var probe = new net.minecraft.world.phys.AABB(x - .06, y - .66, z - .06, x + .06, y + .58, z + .06);
-        double highest = Double.NEGATIVE_INFINITY;
-        for (var shape : level().getBlockCollisions(this, probe)) {
-            double top = shape.max(net.minecraft.core.Direction.Axis.Y);
-            if (top <= y + .56) highest = Math.max(highest, top);
+    /** How it lies on the ground it is drawn on: client only (see HydeFooting). */
+    public dev.zsskayr.merlins_inferno.entity.hyde.HydeFooting footing() { return footing; }
+    private final dev.zsskayr.merlins_inferno.entity.hyde.HydeFooting footing = new dev.zsskayr.merlins_inferno.entity.hyde.HydeFooting();
+
+    private void footing(HydeMovementState visual, float speed) {
+        boolean folded = visual == HydeMovementState.SIT || visual == HydeMovementState.LIE
+                || visual == HydeMovementState.EXHAUSTED_EXTREME || isDeadOrDying() || down();
+        boolean aloft = visual == HydeMovementState.JUMP || visual == HydeMovementState.GLIDE || visual.swimming()
+                || visual.climbing() || onWall() || isPassenger();
+        double forward = Math.toRadians(yBodyRot), sin = Math.sin(forward), cos = Math.cos(forward);
+        // alight and at a run, water is ground to its paws too
+        boolean wades = flame() != dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn.OFF && speed >= dev.zsskayr.merlins_inferno.entity.hyde.HydeSkim.SLOWEST && !isInWater();
+        footing.tick(!aloft, !folded, getScale(), getY() - yo, speed,
+                (aside, ahead, around, span) -> {
+                    double x = getX() - cos * aside - sin * ahead, z = getZ() - sin * aside + cos * ahead, found = groundAt(x, z, around, span);
+                    double water = wades ? waterTop(Mth.floor(x), Mth.floor(z), getY() + around + span, getY() + around - span) : Double.NaN;
+                    return Double.isNaN(water) ? found : Math.max(found, water + dev.zsskayr.merlins_inferno.entity.hyde.HydeSkim.CLEAR - getY());
+                });
+    }
+
+    /** See {@link dev.zsskayr.merlins_inferno.entity.hyde.HydeFooting.Ground}. */
+    public double groundAt(double x, double z, double around, double span) {
+        double y = getY(), low = y + around - span, high = y + around + span;
+        var column = new net.minecraft.world.phys.AABB(x - .04, low - .1, z - .04, x + .04, high + .7, z + .04);
+        var boxes = new java.util.ArrayList<net.minecraft.world.phys.AABB>();
+        for (var shape : level().getBlockCollisions(this, column)) boxes.addAll(shape.toAabbs());
+        double highest = low;
+        for (var box : boxes) {
+            double top = box.maxY;
+            if (top > high || top <= highest) continue;
+            // under another block it is the foot of a wall, not ground to stand on
+            if (boxes.stream().noneMatch(over -> over.minY < top + .6 && over.maxY > top + .05)) highest = top;
         }
-        return highest >= y - .65 ? (float)(highest - y) : 0;
+        return highest - y;
     }
 
     @Override public void tick() {
         int beforeRecovery = effort.reserve();
         previousMembrane = entityData.get(MEMBRANE); previousDrift = entityData.get(DRIFT);
         if (!level().isClientSide && isAlive()) {
+            if (note.leftBehind()) {
+                discard();
+                return;
+            }
+            if (tickCount % 20 == 0) note.keep();
             if (isVehicle() && (rider() == null || !mayRide(rider()))) ejectPassengers();
             effort.pushable(rider() != null && friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal());
             boolean strike = attack.advance();
-            if (!isNoAi() || isVehicle()) behaviour.tick(strike);
+            if (down()) lie();
+            else if (rises > 0) rises--;
+            else if (!isNoAi() || isVehicle()) {
+                behaviour.tick(strike);
+                manners.tick();
+            }
         }
         super.tick();
         if (!level().isClientSide) {
             updateSoulSpeed();
             updateRoad();
             strain();
+            showFlame();
             if (isAlive()) {
                 var entered = growth.tick();
                 if (entered != null) {
                     refreshYouth();
                     grewInto(entered);
                 } else if ((tickCount + getId()) % dev.zsskayr.merlins_inferno.entity.hyde.HydeGrowth.REFRESH == 0 || entityData.get(FEMALE) != female()) refreshYouth();
-                liveVitals();
+                settles();
+                if (!down()) {
+                    liveVitals();
+                    mealMend.tick(this);
+                }
                 if (owned()) dev.zsskayr.merlins_inferno.entity.hyde.HydeBreeding.tick(this);
-                if (owned() && !young() && friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal()
+                if (owned() && !down() && !young() && friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal()
                         && getRandom().nextInt(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.SHED_EVERY) == 0) shed(1);
             }
         }
@@ -1004,19 +1320,19 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
             LivingEntity owner = getOwner();
             float speed = groundSpeed();
             HydeMovementState visual = movementState();
-            if (!isVehicle() && (visual == HydeMovementState.WALK || visual == HydeMovementState.IDLE)) {
+            if (!isVehicle() && !down() && (visual == HydeMovementState.WALK || visual == HydeMovementState.IDLE)) {
                 // Vanilla travel reports velocity after friction. Use displacement for slow AI steps.
                 speed = Math.min(.14F, (float)Math.hypot(getX() - xo, getZ() - zo));
                 if (speed > .017F) visual = HydeMovementState.WALK;
             }
-            boolean grounded = visual == HydeMovementState.WALK || visual == HydeMovementState.TROT
-                    || visual == HydeMovementState.RUN || visual == HydeMovementState.SPRINT;
             boolean flare = visual == HydeMovementState.GLIDE && level().getBlockCollisions(this,
                     getBoundingBox().move(0, -.58, 0)).iterator().hasNext();
+            motion.fallen(down());
             if (isDeadOrDying()) motion.die();
             live(owner);
             if (entityData.get(BITING)) motion.bite();
-            motion.terrain(grounded ? visualSupport(.85) : 0, grounded ? visualSupport(-.97) : 0, flare);
+            motion.flare(flare);
+            footing(visual, speed);
             motion.age(ageDays(), female());
             // Legs as long as the body: a cub at the same pace takes more, shorter strides.
             motion.tick(visual, speed / Math.max(.25F, getScale()), getYRot(), getY() - yo, hurtTime);
@@ -1025,8 +1341,9 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         } else {
             updateRestAnimation(Math.min(beforeRecovery, effort.reserve()));
             if (catchingBreath > 0) entityData.set(STATE, HydeMovementState.EXHAUSTED_EXTREME.ordinal());
-            var pose = behaviour.restPose(movementState());
-            if (behaviour.foraging().eating()) pose = HydeMovementState.EAT;
+            var pose = helpless() ? HydeMovementState.IDLE : behaviour.restPose(movementState());
+            if (helpless()) { /* It has no say in how it lies. */ }
+            else if (behaviour.foraging().eating()) pose = HydeMovementState.EAT;
             else if (behaviour.drinking().drinking()) pose = HydeMovementState.DRINK;
             entityData.set(STATE, pose.ordinal());
             setInSittingPose(pose == HydeMovementState.SIT || pose == HydeMovementState.LIE);
@@ -1039,12 +1356,6 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
             entityData.set(MEMBRANE, Mth.approach(entityData.get(MEMBRANE), target, target > 0 ? .5F : 1F / 6));
             float drift = movementState() == HydeMovementState.DRIFT_LEFT ? 1 : movementState() == HydeMovementState.DRIFT_RIGHT ? -1 : 0;
             entityData.set(DRIFT, Mth.approach(entityData.get(DRIFT), drift, .2F));
-            if (drift != 0 && onGround() && tickCount % 3 == 0 && level() instanceof net.minecraft.server.level.ServerLevel server) {
-                var floor = level().getBlockState(getBlockPosBelowThatAffectsMyMovement());
-                if (!floor.isAir()) server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(
-                        net.minecraft.core.particles.ParticleTypes.BLOCK, floor), getX(), getY() + .08, getZ(),
-                        3, .45, .03, .45, .02);
-            }
         }
     }
     @Override protected void customServerAiStep() {
@@ -1086,6 +1397,34 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         return fluid.is(FluidTags.LAVA);
     }
 
+    /** Alight and at a run it goes over water as over ground; as soon as it stops or its fire is out, it sinks. */
+    private void skim(double from, double pace, boolean stood) {
+        AABB box = getBoundingBox().deflate(.001);
+        double top = Double.NaN, high = from + dev.zsskayr.merlins_inferno.entity.hyde.HydeSkim.UP, low = Math.min(from, getY()) - 1;
+        for (int x = Mth.floor(box.minX); x <= Mth.floor(box.maxX); x++) for (int z = Mth.floor(box.minZ); z <= Mth.floor(box.maxZ); z++) {
+            double here = waterTop(x, z, high, low);
+            if (!(here <= top)) top = Double.isNaN(here) ? top : here;
+        }
+        double at = dev.zsskayr.merlins_inferno.entity.hyde.HydeSkim.bears(from, getY(), top, pace, stood, onGround());
+        if (Double.isNaN(at) || !level().noCollision(this, getBoundingBox().move(0, at - getY(), 0))) return;
+        setPos(getX(), at, getZ());
+        setDeltaMovement(getDeltaMovement().multiply(1, 0, 1));
+        setOnGround(true);
+        resetFallDistance();
+        skims = true;
+    }
+    /** The top of the water in that column, no higher and no lower than that, or not a number. */
+    private double waterTop(int x, int z, double high, double low) {
+        var pos = new BlockPos.MutableBlockPos();
+        for (int y = Mth.floor(high); y >= Mth.floor(low); y--) {
+            FluidState fluid = level().getFluidState(pos.set(x, y, z));
+            if (!fluid.is(FluidTags.WATER)) continue;
+            double top = y + fluid.getHeight(level(), pos);
+            return top > high || top < low ? Double.NaN : top;
+        }
+        return Double.NaN;
+    }
+
     /**
      * Only a lake is something to swim up out of. Streams and falls run past a Hyde: treating them as a dive made it
      * bob inside them, a tick up and a tick down, with the reins cut.
@@ -1124,9 +1463,8 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         yBodyRot = yHeadRot = getYRot();
         setDeltaMovement(motion);
         move(MoverType.SELF, motion);
-        float speedMoved = displacement(start);
+        displacement(start);
         glideTicks++;
-        effort.tick(false, speedMoved, false, true, false);
         entityData.set(STATE, (onGround() ? HydeMovementState.LANDING : HydeMovementState.GLIDE).ordinal());
         calculateEntityAnimation(false);
         return true;
@@ -1142,6 +1480,8 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         if (level().isClientSide) { calculateEntityAnimation(false); return; }
         Vec3 start = position();
         Player rider = rider();
+        boolean skimmed = skims;
+        skims = false;
         // Source blocks provide the same collision surface as for a strider. Rise if spawned below it.
         if (submergedInLava()) {
             letGo();
@@ -1156,17 +1496,29 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
             entityData.set(STATE, HydeLocomotion.gait(displacement(start)).ordinal());
             return;
         }
-        if (rider == null || !mayRide(rider) || !isAlive()) {
+        if (rider == null || !mayRide(rider) || !isAlive() || helpless()) {
             inputs.clear();
+            flame.out();
+            low = false;
             glideRequested = false;
             if (onGround()) glideTicks = 0;
-            if (climbAfterOwner()) return;
+            if (helpless()) {
+                super.travel(Vec3.ZERO);
+                displacement(start);
+                effort.tick(onGround(), 0, false, false);
+                return;
+            }
+            if (rushes(start) || climbAfterOwner()) return;
             if ((followsOwner() || !owned()) && glideAfterOwner(start)) return;
+            boolean stood = onGround();
             super.travel(vanillaInput);
             float speed = displacement(start);
+            boolean kindled = behaviour.kindled();
+            if (kindled && getDeltaMovement().y <= 0) skim(start.y, speed, stood);
             boolean bursting = behaviour.chargingAfterOwner() && !isInWater();
             if (bursting) effort.burn();
-            if (!isInWater()) effort.tick(onGround(), speed, behaviour.sprintingAfterOwner(), false, bursting || attack.active());
+            else if (kindled) effort.smoulder();
+            if (!isInWater()) effort.tick(onGround(), speed, behaviour.sprintingAfterOwner(), bursting || kindled || attack.active());
             var state = onGround() ? HydeLocomotion.gait(speed) : HydeMovementState.JUMP;
             if (onGround() && speed < .025) {
                 if (behaviour.submitted()) state = HydeMovementState.SUBMITTED;
@@ -1174,18 +1526,15 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
                 else if (behaviour.warning()) state = HydeMovementState.THREAT;
             }
             if (isInWater() && !behaviour.submitted()) state = swimState(speed, vanillaInput.horizontalDistanceSqr() > .0001);
-            if (bursting && speed > .3) {
-                state = HydeMovementState.CHARGE;
-                if (level() instanceof ServerLevel server) server.sendParticles(CHARGE_DUST, getX(),
-                        getY() + getBbHeight() * .55, getZ(), 6, getBbWidth() * .45, getBbHeight() * .3, getBbWidth() * .45, 0);
-            }
+            if (bursting && speed > .3 || kindled && onGround() && speed > HydeLocomotion.RUN_SPEED) state = HydeMovementState.CHARGE;
             entityData.set(STATE, state.ordinal());
             return;
         }
         boolean grounded = onGround();
         long now = level().getGameTime();
-        var sample = inputs.poll(now, getYRot(), grounded && !isInWater(), groundSpeed() < .017F);
-        float held = inputs.charge(now);
+        boolean flees = escape().carries();
+        var sample = flees ? escape().reins() : inputs.poll(now, getYRot(), grounded && !isInWater(), groundSpeed() < .017F);
+        float held = flees ? -1 : inputs.charge(now);
         entityData.set(JUMP_STAGE, held < 0 ? 0 : 1 + Math.round(held * 100));
         if (catchingBreath == 0 && grounded && effort.tired() && groundSpeed() < .025F
                 && sample.intent().forward() == 0 && sample.intent().strafe() == 0) catchingBreath = CATCH_BREATH;
@@ -1196,11 +1545,13 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
             entityData.set(JUMP_STAGE, 0);
         }
         var input = sample.intent();
-        if (grounded || isInWater()) arc = Jump.NONE;
-        if (isInWater()) {
+        boolean swims = isInWater() && !skimmed; // a fall that it runs through is not one to swim in
+        if (grounded || swims) arc = Jump.NONE;
+        if (swims) {
             letGo();
             glideRequested = false;
             attack.cancel();
+            flame.out();
             setYRot(Mth.approachDegrees(getYRot(), input.yaw(), 10));
             boolean paddling = !input.brake() && (input.forward() != 0 || input.strafe() != 0);
             boolean fast = input.sprint() && !effort.winded();
@@ -1240,14 +1591,27 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         boolean preparingJump = jumpStage() > 0 || sample.launch() != Jump.NONE;
         // Held, the charge carries on through hops and ledges; it only takes the ground to set off.
         // Under a rider the charge waits for Friends: before that it will not run blind at a command.
-        boolean wantsCharge = catchingBreath == 0 && !effort.winded() && (inputs.chargeHeld(now) || sample.charge())
+        // Fleeing with its rider it takes no orders, and its fire stays as it was.
+        var asked = flees ? flame.kept() ? dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn.LOW : dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn.OFF
+                : flame.tick(catchingBreath == 0 && (inputs.chargeHeld(now) || sample.charge()), friendship() == CreatureBond.Friendship.BONDED);
+        low = asked == dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn.LOW;
+        boolean wantsCharge = catchingBreath == 0 && !effort.winded() && asked != dev.zsskayr.merlins_inferno.entity.hyde.HydeFlame.Burn.OFF
                 && friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal()
                 && !input.brake() && !input.drift() && input.forward() > 0;
         if (!inputs.fresh(now)) attack.cancel();
-        else if (!wantsCharge) attack.stopCharge();
-        else if (grounded && !preparingJump) attack.startCharge(effort);
+        else if (!wantsCharge) {
+            if (flame.kept()) attack.easeCharge();
+            else attack.stopCharge();
+        } else if (grounded && !preparingJump) attack.startCharge(effort, flame.kept());
         if (sample.bite() && grounded && !preparingJump) attack.startBite(effort);
-        if (attack.charging()) effort.burn();
+        if (attack.charging()) {
+            if (low) effort.smoulder();
+            else effort.burn();
+        } else if (flame.kept()) {
+            // It gives blood to run, never to stand about.
+            if (effort.reserve() == 0) flame.out();
+            else effort.smoulder();
+        }
 
         Jump leap = sample.launch().scaled(tuning().jumpPower());
         boolean jump = !attack.biting() && leap != Jump.NONE;
@@ -1261,18 +1625,18 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
             autoGlidePending = arc.full()
                     && friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal();
         }
+        // Where the rider looks noses a glide down or up; looking about freely does not steer it.
+        float pitch = inputs.freeLook(now) || catchingBreath > 0 ? 0 : rider.getXRot();
         var controls = new HydeLocomotion.Intent(input.forward(), input.strafe(), input.yaw(),
                 input.sprint() && !effort.winded(), input.drift(), input.brake(), jump, input.toggleGlide(),
-                input.run() && !effort.winded());
+                input.run() && !effort.winded(), pitch);
         double pace = getAttributeValue(Attributes.MOVEMENT_SPEED) / .26;
         var handling = tuning().handling();
         var after = HydeLocomotion.step(before, controls, grounded || jump, traction, pace, arc, tuning().sprintSpeed(), onRoad,
                 handling);
         if (attack.charging()) {
-            var boost = HydeLocomotion.charge(before, input.yaw(), tuning().sprintSpeed(), pace, onRoad, handling);
-            // Leaps and falls stay what they were; only the run underneath is boosted.
-            after = new HydeLocomotion.Motion(boost.x(), grounded && !jump ? boost.y() : after.y(), boost.z(), boost.yaw(),
-                    HydeMovementState.CHARGE, false, 0);
+            var boost = HydeLocomotion.charge(before, input.yaw(), tuning().sprintSpeed(), pace, onRoad, handling, low);
+            after = HydeLocomotion.alight(after, boost, grounded && !jump, arc != Jump.NONE);
         }
         glideRequested = after.glideRequested();
         glideTicks = after.glideTicks();
@@ -1280,7 +1644,6 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         yBodyRot = yHeadRot = after.yaw();
         setXRot(0);
         setSpeed((float)Math.hypot(after.x(), after.z()));
-        boolean glide = after.state() == HydeMovementState.GLIDE;
 
         Vec3 wanted = new Vec3(after.x(), after.y(), after.z());
         // A collision can zero the normal component before the next tick detects the wall.
@@ -1299,18 +1662,59 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
                     : HydeLocomotion.gait(speed);
         } else if (attack.charging()) {
             behaviour.ram(rider, speed);
-            if (level() instanceof ServerLevel server) server.sendParticles(CHARGE_DUST,
-                    getX(), getY() + getBbHeight() * .55, getZ(), 6, getBbWidth() * .45, getBbHeight() * .3,
-                    getBbWidth() * .45, 0);
         } else if (grounded && landingTicks > 0 && !jump && !attack.active() && !input.drift()) {
             state = HydeMovementState.LANDING;
         }
+        if (wanted.y <= 0 && (attack.charging() || flame.kept())) skim(start.y, speed, grounded);
         if (landingTicks > 0) landingTicks--;
-        effort.tick(grounded && !jump, speed, controls.sprint(), glide, attack.active());
+        effort.tick(grounded && !jump, speed, controls.sprint(), attack.active() || flame.kept());
         if (effort.tired() && state == HydeMovementState.IDLE) state = HydeMovementState.EXHAUSTED;
         entityData.set(STATE, state.ordinal());
         if (jump) hasImpulse = true;
         calculateEntityAnimation(false);
+    }
+
+    /**
+     * A charge it decided on itself, from the turn to face its foe to the last of the braking: the same legs, breath and blow as
+     * under a rider (see HydeRush). It never runs off an edge.
+     */
+    private boolean rushes(Vec3 start) {
+        var rush = behaviour.rush();
+        if (!rush.driving()) return false;
+        if (!isAlive() || isInWater() || isPassenger() || isLeashed()) {
+            rush.clear();
+            return false;
+        }
+        boolean grounded = onGround();
+        getNavigation().stop();
+        if (attack.charging()) effort.burn();
+        Vec3 velocity = getDeltaMovement();
+        var after = rush.step(new HydeLocomotion.Motion(velocity.x, velocity.y, velocity.z, getYRot(), movementState(), false, 0),
+                grounded, surfaceTraction());
+        setYRot(after.yaw());
+        yBodyRot = yHeadRot = after.yaw();
+        setXRot(0);
+        Vec3 wanted = new Vec3(after.x(), after.y(), after.z());
+        boolean brink = grounded && rush.brink(wanted);
+        if (brink) {
+            wanted = new Vec3(0, wanted.y, 0);
+            attack.cancel();
+        }
+        setDeltaMovement(wanted);
+        move(MoverType.SELF, wanted);
+        boolean crashed = horizontalCollision && !keepMomentum(start, wanted);
+        float speed = displacement(start);
+        var state = brink ? HydeLocomotion.gait(speed) : after.state();
+        if (crashed) {
+            attack.cancel();
+            state = wanted.horizontalDistance() - speed > .12 && velocity.horizontalDistance() > .2 ? HydeMovementState.IMPACT
+                    : HydeLocomotion.gait(speed);
+        } else if (attack.charging()) behaviour.ram(speed);
+        rush.moved(speed, crashed || brink);
+        effort.tick(grounded, speed, false, attack.active());
+        entityData.set(STATE, state.ordinal());
+        calculateEntityAnimation(false);
+        return true;
     }
 
     /**
@@ -1535,7 +1939,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         return speed;
     }
 
-    private double surfaceTraction() {
+    public double surfaceTraction() {
         var state = level().getBlockState(getBlockPosBelowThatAffectsMyMovement());
         if (state.is(BlockTags.ICE)) return tuning().traction(.5);
         if (state.is(Blocks.MUD) || state.is(Blocks.MUDDY_MANGROVE_ROOTS)) return tuning().traction(.85);
@@ -1550,7 +1954,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         effort.settle();
         if (tickCount % 20 != 0 || !isAlive()) return;
         float due = effort.collect();
-        if (due > 0) super.hurt(damageSources().starve(), due);
+        if (due > 0 && !helpless()) super.hurt(damageSources().starve(), due);
     }
 
     /** Lava currents do not drag a Hyde. */
@@ -1596,6 +2000,8 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         if (hasSaddle()) tag.put("HydeSaddle", getSaddleItem().save(registryAccess()));
         tag.put("CreatureBond", bond.save()); tag.putBoolean("HydeDevelopmentMount", developmentMount);
         // Preserve elapsed glide time for landing credit across chunk reloads.
+        if (lies > 0) tag.putInt("HydeDown", lies);
+        tag.putBoolean("HydeEscape", entityData.get(ESCAPE));
         tag.putInt("HydeGlideTicks", glideTicks); tag.putBoolean("HydeGlideRequested", glideRequested);
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
@@ -1636,6 +2042,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
             migratedFrom = tag.getCompound(Individuality.TAG).getString("MigratedFrom");
             savedMax *= saved.stats().multiplier(CreatureStat.MAX_HEALTH);
         } else migrateLegacy(tag, savedEffort);
+        individuality = dev.zsskayr.merlins_inferno.entity.hyde.HydeTemper.tempered(individuality, getRandom());
         applyIndividuality();
         effort.load(savedEffort);
         if (storedHealth > 0) setHealth((float)Math.min(getMaxHealth(), storedHealth / Math.max(1, savedMax) * getMaxHealth()));
@@ -1653,6 +2060,10 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         getAttribute(Attributes.SCALE).setBaseValue(1);
         growth.load(tag, kin.role());
         refreshYouth();
+        lies = Mth.clamp(tag.getInt("HydeDown"), 0, dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning.LIES);
+        rises = 0;
+        entityData.set(DOWN, lies > 0);
+        entityData.set(ESCAPE, tag.getBoolean("HydeEscape"));
         if (owned()) setPersistenceRequired();
     }
     /**

@@ -262,12 +262,10 @@ class HydeMotionTest {
         assertEquals(-.18, motion.turn(1), .001);
         assertEquals(-.09, motion.turn(.5F), .001);
     }
-    @Test void frontStepRaisesChestAndFlarePrecedesContact() {
-        motion.terrain(.5F, 0, false);
-        assertTrue(motion.pitch(1) < 0);
-        assertTrue(motion.height(1) > 0);
+    @Test void flarePrecedesContact() {
+        motion.flare(false);
         assertEquals("glide", sample(GLIDE, .5F, -.12));
-        motion.terrain(0, 0, true);
+        motion.flare(true);
         assertEquals("fall", sample(GLIDE, .5F, -.12));
         assertEquals(4, motion.blend());
         assertEquals("fall", sample(GLIDE, .5F, -.12));

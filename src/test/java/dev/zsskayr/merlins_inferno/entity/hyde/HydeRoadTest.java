@@ -23,17 +23,17 @@ class HydeRoadTest {
     }
 
     @Test void roadRaisesTheSprintAndTheChargeByDifferentAmounts() {
-        assertEquals(SPRINT * 1.8, pace(run(still(), SPRINTING, true, 100)), 1e-6);
-        assertEquals(SPRINT, pace(run(still(), SPRINTING, false, 100)), 1e-6);
+        assertEquals(SPRINT * 1.8, pace(run(still(), SPRINTING, true, 200)), 1e-6);
+        assertEquals(SPRINT, pace(run(still(), SPRINTING, false, 200)), 1e-6);
         var charging = still();
         for (int i = 0; i < 100; i++) charging = HydeLocomotion.charge(charging, 0, SPRINT, 1, true);
-        assertEquals(SPRINT * 1.4 * 1.4, pace(charging), 1e-6);
+        assertEquals(SPRINT * HydeLocomotion.CHARGE_BOOST * 1.45, pace(charging), 1e-6);
     }
 
     @Test void stoppingFromRoadPaceTakesAsLongAsFromASprintElsewhere() {
         var release = new HydeLocomotion.Intent(0, 0, 0, false, false, false, false, false);
-        assertEquals(ticksToStop(run(still(), SPRINTING, false, 100), release, false),
-                ticksToStop(run(still(), SPRINTING, true, 100), release, true));
+        assertEquals(ticksToStop(run(still(), SPRINTING, false, 200), release, false),
+                ticksToStop(run(still(), SPRINTING, true, 200), release, true));
     }
 
     private static int ticksToStop(HydeLocomotion.Motion motion, HydeLocomotion.Intent intent, boolean road) {
@@ -48,8 +48,8 @@ class HydeRoadTest {
     @Test void roadHalvesTheBreathOfASprintAndOfACharge() {
         var effort = new HydeEffort();
         effort.road(true);
-        effort.tick(true, 2, true, false, false);
+        effort.tick(true, 2, true, false);
         effort.burn();
-        assertEquals(HydeEffort.CAPACITY - 1 - HydeEffort.CHARGE_BURN / 2, effort.reserve());
+        assertEquals(HydeEffort.CAPACITY - HydeEffort.CHARGE_BURN / 2, effort.reserve());
     }
 }

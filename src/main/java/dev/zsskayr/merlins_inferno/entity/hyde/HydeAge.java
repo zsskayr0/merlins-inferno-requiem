@@ -68,6 +68,8 @@ public final class HydeAge {
     public static boolean tameable(long ticks) { return young(ticks) && ticks >= Stage.CHILD.fromTicks(); }
     /** Stands its ground. A baby only runs. */
     public static boolean fights(long ticks) { return ticks >= Stage.CHILD.fromTicks(); }
+    /** One of somebody's that is too small for a fight runs to them instead. */
+    public static boolean hides(long ticks) { return ticks < Stage.TEEN.fromTicks(); }
     public static boolean climbs(long ticks) { return ticks >= Stage.CHILD.fromTicks(); }
     public static boolean glides(long ticks) { return ticks >= Stage.TEEN.fromTicks(); }
     /** Bursts of speed: the charge, and the dash used to catch up. */

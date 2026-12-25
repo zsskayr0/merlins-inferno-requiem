@@ -222,7 +222,7 @@ public final class HydeWildLife {
         boolean family = !cubs.isEmpty();
         var r = mob.getRandom();
         // A curious one is up and about for longer and lies down for less; a calm one the other way round.
-        double roam = mob.personality().roam;
+        double roam = mob.mixed(p -> p.roam);
         timer = switch (next) {
             case REST -> (int)((family ? 2400 + r.nextInt(2400) : 1200 + r.nextInt(2400)) / roam);
             case EXPLORE, ROAM -> (int)((family ? 400 + r.nextInt(500) : host.young() ? 300 + r.nextInt(300) : 600 + r.nextInt(1200)) * roam);
@@ -273,7 +273,7 @@ public final class HydeWildLife {
         }
         if (point == null) point = LandRandomPos.getPosTowards(mob, 10, 5, Vec3.atBottomCenterOf(home));
         if (point != null) nav.moveTo(point.x, point.y, point.z, activity == Activity.ROAM ? .6 : .5);
-        pause = (int)((40 + mob.getRandom().nextInt(120)) / mob.personality().roam);
+        pause = (int)((40 + mob.getRandom().nextInt(120)) / mob.mixed(p -> p.roam));
         if (activity == Activity.ROAM && !mob.kin().resident() && mob.getRandom().nextInt(6) == 0) range = mob.blockPosition();
     }
 

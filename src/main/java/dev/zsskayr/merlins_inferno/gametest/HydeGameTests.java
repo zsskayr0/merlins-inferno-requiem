@@ -232,4 +232,28 @@ public final class HydeGameTests {
         rider.stopRiding();
         h.succeed();
     }
+
+    @GameTest(template = "bench_empty")
+    public static void alightItRunsOverWaterAndSinksAsItStops(GameTestHelper h) {
+        var mount = spawn(h);
+        for (int x = 1; x <= 7; x++) for (int z = 1; z <= 7; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.WATER);
+        double top = h.absolutePos(new BlockPos(4, 1, 3)).getY() + 8 / 9.0;
+        var rider = h.makeMockPlayer(GameType.SURVIVAL);
+        mount.configureDevelopmentMount(rider);
+        mount.befriend(dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship.FRIENDS);
+        h.assertTrue(rider.startRiding(mount, true), "rider");
+        mount.setOnGround(true);
+        mount.setDeltaMovement(0, 0, .4);
+        mount.acceptInput(rider, new HydeLocomotion.Intent(1, 0, 0, true, false, false, false, false), HydeInputBuffer.CHARGE);
+        for (int i = 0; i < 3; i++) {
+            mount.travel(Vec3.ZERO);
+            h.assertTrue(mount.onGround() && Math.abs(mount.getY() - top) < .05, "the water must bear it");
+        }
+        mount.acceptInput(rider, HydeLocomotion.Intent.idle(0), 0);
+        mount.setDeltaMovement(Vec3.ZERO);
+        for (int i = 0; i < 4; i++) mount.travel(Vec3.ZERO);
+        h.assertTrue(mount.getY() < top - .05, "it must go under once it stands");
+        rider.stopRiding();
+        h.succeed();
+    }
 }
