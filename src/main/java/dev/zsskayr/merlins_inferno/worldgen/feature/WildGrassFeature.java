@@ -106,11 +106,7 @@ public final class WildGrassFeature extends Feature<NoneFeatureConfiguration> {
             case RiverBed.CLAY -> Blocks.CLAY.defaultBlockState();
             case RiverBed.MUD -> Blocks.MUD.defaultBlockState();
             case RiverBed.SAND -> Blocks.SAND.defaultBlockState();
-            case RiverBed.MOSSY -> ModBlocks.MOSSY_RIVER_PEBBLES.get().defaultBlockState();
-            case RiverBed.MURKY -> ModBlocks.MURKY_RIVER_PEBBLES.get().defaultBlockState();
-            case RiverBed.PALE -> ModBlocks.PALE_RIVER_PEBBLES.get().defaultBlockState();
-            case RiverBed.DARK -> ModBlocks.DARK_RIVER_PEBBLES.get().defaultBlockState();
-            default -> ModBlocks.RIVER_PEBBLES.get().defaultBlockState();
+            default -> Blocks.GRAVEL.defaultBlockState();
         };
         boolean laid = false;
         for (int y = floor - 1; y >= bed.low()[i]; y--) {

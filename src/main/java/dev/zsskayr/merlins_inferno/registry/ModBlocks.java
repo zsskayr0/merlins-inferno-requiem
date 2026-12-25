@@ -576,24 +576,15 @@ public final class ModBlocks {
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.FloraBlock.WildShrub> WILD_SHRUB = BLOCKS.registerBlock("wild_shrub",
             dev.zsskayr.merlins_inferno.block.flora.FloraBlock.WildShrub::new, wildFloraProperties());
 
-    // --- River flora and bed of the Evergarden: two families more, and the pebbles they grow on. ---
+    // --- River flora and bed of the Evergarden: two families more. The bed is gravel, see RiverBedModel. ---
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.RiverWeedBlock> RIVER_WEED = BLOCKS.registerBlock("river_weed", dev.zsskayr.merlins_inferno.block.flora.RiverWeedBlock::new, riverWeedProperties());
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.RiverWeedBlock.Tall> TALL_RIVER_WEED = BLOCKS.registerBlock("tall_river_weed", dev.zsskayr.merlins_inferno.block.flora.RiverWeedBlock.Tall::new, riverWeedProperties());
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.WaterLilyBlock> WATER_LILY = BLOCKS.registerBlock("water_lily", dev.zsskayr.merlins_inferno.block.flora.WaterLilyBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().sound(SoundType.LILY_PAD).noOcclusion().pushReaction(PushReaction.DESTROY));
-    public static final DeferredBlock<Block> RIVER_PEBBLES = BLOCKS.registerSimpleBlock("river_pebbles", riverBedProperties());
-    public static final DeferredBlock<Block> MOSSY_RIVER_PEBBLES = BLOCKS.registerSimpleBlock("mossy_river_pebbles", riverBedProperties());
-    public static final DeferredBlock<Block> MURKY_RIVER_PEBBLES = BLOCKS.registerSimpleBlock("murky_river_pebbles", riverBedProperties().mapColor(MapColor.COLOR_BROWN));
-    public static final DeferredBlock<Block> PALE_RIVER_PEBBLES = BLOCKS.registerSimpleBlock("pale_river_pebbles", riverBedProperties().mapColor(MapColor.SAND));
-    public static final DeferredBlock<Block> DARK_RIVER_PEBBLES = BLOCKS.registerSimpleBlock("dark_river_pebbles", riverBedProperties().mapColor(MapColor.COLOR_GRAY));
 
     private static BlockBehaviour.Properties riverWeedProperties() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable().noCollission().instabreak().offsetType(BlockBehaviour.OffsetType.XZ)
                 .sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY);
-    }
-
-    private static BlockBehaviour.Properties riverBedProperties() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.SNARE).strength(.6F).sound(SoundType.GRAVEL);
     }
 
     private static BlockBehaviour.Properties wildFloraProperties() {
@@ -1333,6 +1324,11 @@ public final class ModBlocks {
         BLOCKS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "raw_paragonium_block"), RAW_PARAGON_BLOCK.getId());
         // The Church Tombstone gave way to the Gloommire tombs: the ones already in players' worlds become small tombs.
         BLOCKS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "church_tombstone"), SMALL_TOMB.getId());
+        // The pebbles of the Evergarden's rivers became plain gravel, which only looks like them under water.
+        for (String look : new String[]{"", "mossy_", "murky_", "pale_", "dark_"}) {
+            BLOCKS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, look + "river_pebbles"),
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("gravel"));
+        }
         BLOCKS.register(modEventBus);
     }
 }

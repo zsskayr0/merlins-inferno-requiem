@@ -5,10 +5,10 @@ package dev.zsskayr.merlins_inferno.worldgen.evergarden.core;
  * clay, and a shelf one block under the water where reeds stand. Immutable, shared by every thread.
  */
 public final class RiverBed {
-    public static final byte NONE = 0, PEBBLES = 1, MOSSY = 2, CLAY = 3, MURKY = 4, MUD = 5, PALE = 6, SAND = 7, DARK = 8;
+    public static final byte NONE = 0, GRAVEL = 1, CLAY = 2, MUD = 3, SAND = 4;
     /** Of the heights handed in: how far they reach past the chunk, and the length of a side. */
     public static final int MARGIN = 3, SIDE = 16 + 2 * MARGIN;
-    /** How far from land the bed is that of the bank and reeds may have their shelf, in blocks, and how far land is looked for. */
+    /** How far from land reeds may have their shelf, in blocks, and how far land is looked for. */
     private static final double BANK = 2.1, FAR = 9;
     /** How far down the side of a step the bed is laid. */
     private static final int STEP = 4;
@@ -50,7 +50,7 @@ public final class RiverBed {
             if (flora.stream()[i] == null || water[i] < floor) continue;
             WildFlora.Stream stream = WildFlora.STREAMS.get(flora.stream()[i]);
             double bank = bank(floors, dx, dz, water[i]);
-            out.kind[i] = clay(x, z) ? CLAY : stream.bank() && bank <= BANK || noise.noise(x / 9.0, z / 9.0) > stream.much() ? stream.other() : stream.bed();
+            out.kind[i] = clay(x, z) ? CLAY : noise.noise(x / 9.0, z / 9.0) > stream.much() ? stream.other() : stream.bed();
             int beside = Math.min(Math.min(floors[at(dx - 1, dz)], floors[at(dx + 1, dz)]), Math.min(floors[at(dx, dz - 1)], floors[at(dx, dz + 1)]));
             out.low[i] = Math.clamp(beside, floor - STEP, floor - 1);
             if (flora.stand()[i] && bank <= BANK && water[i] == floor + 1) out.floor[i]++;

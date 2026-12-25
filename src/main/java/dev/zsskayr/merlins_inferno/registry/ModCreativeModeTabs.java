@@ -356,11 +356,6 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.WILD_SHRUB_ITEM.get());
                         output.accept(ModItems.RIVER_WEED_ITEM.get());
                         output.accept(ModItems.WATER_LILY_ITEM.get());
-                        output.accept(ModItems.RIVER_PEBBLES_ITEM.get());
-                        output.accept(ModItems.MOSSY_RIVER_PEBBLES_ITEM.get());
-                        output.accept(ModItems.MURKY_RIVER_PEBBLES_ITEM.get());
-                        output.accept(ModItems.PALE_RIVER_PEBBLES_ITEM.get());
-                        output.accept(ModItems.DARK_RIVER_PEBBLES_ITEM.get());
                         output.accept(ModItems.QUICKSILT_ITEM.get());
                         output.accept(ModItems.HAUNTED_LOG_ITEM.get());
                         output.accept(ModItems.HAUNTED_LEAVES_ITEM.get());

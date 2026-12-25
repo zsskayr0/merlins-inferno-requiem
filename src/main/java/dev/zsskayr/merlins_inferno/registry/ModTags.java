@@ -123,10 +123,6 @@ public final class ModTags {
     }
 
     public static final class Blocks {
-        /** Beds of the Evergarden's rivers, whose pebbles reeds take root in. */
-        public static final TagKey<Block> RIVER_PEBBLES = TagKey.create(Registries.BLOCK,
-                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "river_pebbles"));
-
         /**
          * Ores a "Toque do Druida" tool gives extra drops from - redstone, lapis, emerald (via the
          * shared {@code c:ores/*} tags, so other mods' ores count) and glowstone. See

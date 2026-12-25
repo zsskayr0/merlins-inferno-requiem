@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.zsskayr.merlins_inferno.block.flora.FloraSpecies;
 import dev.zsskayr.merlins_inferno.client.FloraWind;
+import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.BedLook;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -12,6 +13,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,7 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The assets of the river plants and pebbles: every state has a model that loads, every item its plants, every drop its species. */
+/** The assets of the river plants and the river bed: every state has a model that loads, every item its plants, every drop its species. */
 class RiverFloraModelTest {
     private static final Path ROOT = Path.of("src/main/resources"), ASSETS = ROOT.resolve("assets/merlins_inferno");
     private static final int BUDGET = 34;
@@ -113,17 +116,27 @@ class RiverFloraModelTest {
     }
 
     @Test
-    void pebblesAreWholeTilesWithADropAndAName() throws IOException {
-        JsonObject en = json(ASSETS.resolve("lang/en_us.json")), pt = json(ASSETS.resolve("lang/pt_br.json"));
-        for (String block : List.of("river_pebbles", "mossy_river_pebbles", "murky_river_pebbles", "pale_river_pebbles", "dark_river_pebbles")) {
-            BufferedImage tile = ImageIO.read(ASSETS.resolve("textures/block/" + block + ".png").toFile());
-            assertEquals(16, tile.getWidth());
-            assertEquals(16, tile.getHeight());
-            assertFalse(tile.getColorModel().hasAlpha());
-            assertTrue(Files.exists(ASSETS.resolve("blockstates/" + block + ".json")) && Files.exists(ASSETS.resolve("models/item/" + block + ".json")));
-            assertTrue(json(ROOT.resolve("data/merlins_inferno/loot_table/blocks/" + block + ".json")).toString().contains("merlins_inferno:" + block));
-            assertTrue(json(ROOT.resolve("data/merlins_inferno/tags/block/river_pebbles.json")).toString().contains("merlins_inferno:" + block + "\""));
-            assertTrue(en.has("block.merlins_inferno." + block) && pt.has("block.merlins_inferno." + block));
+    void everyBedIsOneDrawingWithoutASeam() throws IOException {
+        int side = 16 * BedLook.SIDE;
+        for (BedLook look : BedLook.values()) {
+            BufferedImage sheet = ImageIO.read(ASSETS.resolve("textures/" + look.texture + ".png").toFile());
+            assertEquals(side, sheet.getWidth());
+            assertEquals(side, sheet.getHeight());
+            assertFalse(sheet.getColorModel().hasAlpha());
+            Set<Integer> tiles = new HashSet<>();
+            double seam = 0, inside = 0;
+            for (int i = 0; i < side; i++) {
+                seam += apart(sheet, 0, i, side - 1, i) + apart(sheet, i, 0, i, side - 1);
+                for (int at = 1; at < side; at++) inside += (apart(sheet, at, i, at - 1, i) + apart(sheet, i, at, i, at - 1)) / (side - 1D);
+                if (i < 64) tiles.add(Arrays.hashCode(sheet.getRGB(i % 8 * 16, i / 8 * 16, 16, 16, null, 0, 16)));
+            }
+            assertTrue(seam < inside * 1.25, look + " shows where it starts anew: " + seam + " against " + inside);
+            assertEquals(64, tiles.size(), "no two blocks alike");
         }
+        assertFalse(Files.exists(ASSETS.resolve("blockstates/river_pebbles.json")), "the bed is no block of its own");
+    }
+
+    private static int apart(BufferedImage sheet, int x, int y, int p, int q) {
+        return Math.abs((sheet.getRGB(x, y) >> 8 & 255) - (sheet.getRGB(p, q) >> 8 & 255));
     }
 }

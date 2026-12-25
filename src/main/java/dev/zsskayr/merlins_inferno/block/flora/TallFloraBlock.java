@@ -2,7 +2,6 @@ package dev.zsskayr.merlins_inferno.block.flora;
 
 import com.mojang.serialization.MapCodec;
 import dev.zsskayr.merlins_inferno.registry.ModBlocks;
-import dev.zsskayr.merlins_inferno.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -107,8 +106,7 @@ public abstract class TallFloraBlock extends DoublePlantBlock implements FloraFa
 
         @Override
         protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-            return super.mayPlaceOn(state, level, pos) || state.is(BlockTags.SAND) || state.is(Blocks.CLAY) || state.is(Blocks.GRAVEL)
-                    || state.is(ModTags.Blocks.RIVER_PEBBLES);
+            return super.mayPlaceOn(state, level, pos) || state.is(BlockTags.SAND) || state.is(Blocks.CLAY) || state.is(Blocks.GRAVEL);
         }
 
         @Override

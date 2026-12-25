@@ -40,7 +40,7 @@ class RiverBedTest {
         WildFlora flora = new WildFlora(world.seed());
         RiverBed bed = new RiverBed(world.seed());
         int wet = 0, shallow = 0, banks = 0, reeds = 0, shelves = 0, foreign = 0, missed = 0, calm = 0, lilies = 0, seagrass = 0;
-        int[] kinds = new int[9];
+        int[] kinds = new int[5];
         Map<Plant, Integer> weeds = new EnumMap<>(Plant.class);
         long end = System.nanoTime() + 25_000_000_000L;
         for (int n = 0; n < 40000 && wet < 60000 && System.nanoTime() < end; n++) {
@@ -94,13 +94,13 @@ class RiverBedTest {
             }
         }
         int weed = weeds.values().stream().mapToInt(Integer::intValue).sum();
-        System.out.printf("%d columns of river: pebbles %.3f, mossy %.3f, clay %.3f, missed %d; by the bank %d, of it reeds %.3f, shelves %d, one deep %d; weeds %.3f %s; lilies %.3f of %d; elsewhere %d, seagrass %d%n",
-                wet, kinds[1] / (double) wet, kinds[2] / (double) wet, kinds[3] / (double) wet, missed, banks, reeds / (double) banks, shelves, shallow,
+        System.out.printf("%d columns of river: gravel %.3f, clay %.3f, missed %d; by the bank %d, of it reeds %.3f, shelves %d, one deep %d; weeds %.3f %s; lilies %.3f of %d; elsewhere %d, seagrass %d%n",
+                wet, kinds[RiverBed.GRAVEL] / (double) wet, kinds[RiverBed.CLAY] / (double) wet, missed, banks, reeds / (double) banks, shelves, shallow,
                 weed / (double) wet, weeds, lilies / (double) calm, calm, foreign, seagrass);
         assertTrue(wet > 15000, "rivers were found often enough: " + wet);
         assertTrue(missed <= wet / 5000, "holes in the bed, at most a few where biomes meet: " + missed);
         assertEquals(.05, kinds[RiverBed.CLAY] / (double) wet, .025, "clay in small patches");
-        assertTrue(kinds[RiverBed.PEBBLES] > wet * .3 && kinds[RiverBed.MOSSY] > wet * .15, Arrays.toString(kinds));
+        assertTrue(kinds[RiverBed.MUD] + kinds[RiverBed.SAND] <= wet / 5000, "gravel and clay, but for a few where lands meet: " + Arrays.toString(kinds));
         assertEquals(.16, reeds / (double) banks, .07, "reeds line the banks");
         assertEquals(.27, weed / (double) wet, .08, "weeds");
         assertEquals(3, weeds.size());
@@ -141,7 +141,7 @@ class RiverBedTest {
             world.sample(cx * 16 + 8, cz * 16 + 8, column);
             EvergardenBiome land = column.biome == EvergardenBiome.RIVER ? EvergardenWorld.banks(column) : column.biome;
             if (column.biome != EvergardenBiome.RIVER && land != EvergardenBiome.GLOOMMIRE || !WildFlora.STREAMS.containsKey(land)) continue;
-            int[] seen = kinds.computeIfAbsent(land, b -> new int[9]);
+            int[] seen = kinds.computeIfAbsent(land, b -> new int[5]);
             if (Arrays.stream(seen).sum() > 9000) continue;
             WildGrass.Ground ground = grass.ground(cx, cz);
             WildFlora.Growth grown = flora.chunk(cx, cz, ground, grass.chunk(cx, cz, ground), BARE);
@@ -157,14 +157,15 @@ class RiverBedTest {
                 WildFlora.Stream stream = WildFlora.STREAMS.get(own);
                 byte kind = laid.kind()[i];
                 assertTrue(kind == stream.bed() || kind == stream.other() || kind == RiverBed.CLAY, own + " " + kind);
-                kinds.computeIfAbsent(own, b -> new int[9])[kind]++;
+                kinds.computeIfAbsent(own, b -> new int[5])[kind]++;
                 for (Plant plant : new Plant[] {grown.bed()[i], grown.surface()[i]}) {
                     if (plant != null) plants.computeIfAbsent(own, b -> new EnumMap<>(Plant.class)).merge(plant, 1, Integer::sum);
                 }
             }
         }
         WildFlora.STREAMS.forEach((land, stream) -> {
-            int[] seen = kinds.getOrDefault(land, new int[9]);
+            assertNotNull(BedLook.of(land.path), land + " has a look for its gravel");
+            int[] seen = kinds.getOrDefault(land, new int[5]);
             double all = Arrays.stream(seen).sum();
             Map<Plant, Integer> grew = plants.getOrDefault(land, Map.of());
             System.out.printf("%s: %.0f columns, bed %s, %s%n", land, all, Arrays.toString(seen), grew);

@@ -614,11 +614,6 @@ public final class ModItems {
             props -> new dev.zsskayr.merlins_inferno.block.flora.FloraItem(props, ModBlocks.RIVER_WEED.get(), ModBlocks.TALL_RIVER_WEED.get()));
     public static final DeferredItem<dev.zsskayr.merlins_inferno.block.flora.WaterLilyBlock.LilyItem> WATER_LILY_ITEM = ITEMS.registerItem("water_lily",
             props -> new dev.zsskayr.merlins_inferno.block.flora.WaterLilyBlock.LilyItem(props, ModBlocks.WATER_LILY.get()));
-    public static final DeferredItem<BlockItem> RIVER_PEBBLES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.RIVER_PEBBLES);
-    public static final DeferredItem<BlockItem> MOSSY_RIVER_PEBBLES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_RIVER_PEBBLES);
-    public static final DeferredItem<BlockItem> MURKY_RIVER_PEBBLES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MURKY_RIVER_PEBBLES);
-    public static final DeferredItem<BlockItem> PALE_RIVER_PEBBLES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.PALE_RIVER_PEBBLES);
-    public static final DeferredItem<BlockItem> DARK_RIVER_PEBBLES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_RIVER_PEBBLES);
     public static final DeferredItem<BlockItem> CASCADE_BLOSSOM_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CASCADE_BLOSSOM);
     public static final DeferredItem<BlockItem> SUN_FLOWER_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SUN_FLOWER);
     public static final DeferredItem<BlockItem> ARGANITE_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ARGANITE_STAIRS);
@@ -806,6 +801,10 @@ public final class ModItems {
     static {
         ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "hyde_saddle"),
                 MONSTER_SADDLE.getId());
+        for (String look : new String[]{"", "mossy_", "murky_", "pale_", "dark_"}) { // as their blocks, see ModBlocks
+            ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, look + "river_pebbles"),
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("gravel"));
+        }
     }
     /** A day of growth for a tamed Hyde, fed by hand (see HydeEntity#mobInteract). */
     public static final DeferredItem<Item> HYDE_KIBBLE =

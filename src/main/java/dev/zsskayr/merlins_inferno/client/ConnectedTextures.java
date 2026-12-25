@@ -65,6 +65,7 @@ public final class ConnectedTextures {
                 }
             }
         }
+        wrapRiverBed(event);
         wrap(event, ModBlocks.POLISHED_BLIGHTSTONE.get(), "block/polished_blightstone_connected");
         wrap(event, ModBlocks.POLISHED_PORCELAIN.get(), "block/polished_porcelain_connected");
         wrap(event, ModBlocks.TILED_PORCELAIN.get(), "block/tiled_porcelain_connected", true);
@@ -84,6 +85,16 @@ public final class ConnectedTextures {
         wrapGate(event, ModBlocks.FAERIC_GATE.get());
         vanillaTranslucentItem(event, ModBlocks.CRYPT_GLASS.getId());
         vanillaTranslucentItem(event, ModBlocks.HELLGLASS.getId());
+    }
+
+    /** Gravel, for the beds of the Evergarden's rivers. */
+    private static void wrapRiverBed(ModelEvent.ModifyBakingResult event) {
+        var looks = dev.zsskayr.merlins_inferno.worldgen.evergarden.core.BedLook.values();
+        var sheets = new net.minecraft.client.renderer.texture.TextureAtlasSprite[looks.length];
+        for (int i = 0; i < sheets.length; i++) sheets[i] = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, looks[i].texture)));
+        event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(net.minecraft.world.level.block.Blocks.GRAVEL.defaultBlockState()),
+                (key, model) -> new RiverBedModel(model, sheets));
     }
 
     /** The cracks and holes of worn tarmac, over the top face of the four tarmacs (after Polished Tarmac got its lines above). */

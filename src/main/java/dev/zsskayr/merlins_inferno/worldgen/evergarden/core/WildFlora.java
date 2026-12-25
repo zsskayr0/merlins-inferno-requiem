@@ -108,32 +108,31 @@ public final class WildFlora {
      *
      * @param bed of {@link RiverBed}, most of it
      * @param other the rest of it, where a noise from -1 to 1 passes {@code much}
-     * @param bank whether the bed close to land is always the other one
      */
-    record Stream(byte bed, byte other, double much, boolean bank, List<Colony> plants) {
-        Stream(byte bed, byte other, double much, boolean bank, Colony... plants) {
-            this(bed, other, much, bank, List.of(plants));
+    record Stream(byte bed, byte other, double much, List<Colony> plants) {
+        Stream(byte bed, byte other, double much, Colony... plants) {
+            this(bed, other, much, List.of(plants));
         }
     }
 
-    private static final Stream MILD = new Stream(RiverBed.PEBBLES, RiverBed.MOSSY, .32, true,
+    private static final Stream MILD = new Stream(RiverBed.GRAVEL, RiverBed.GRAVEL, 1,
             new Colony(On.BED, .27, 5, .62, Plant.TALL_RIBBON, Plant.TALL_RIBBON, Plant.TALL_RIBBON, Plant.RIBBON, Plant.RIBBON, Plant.WATER_FEATHER),
             new Colony(On.SURFACE, .10, 3.4, .48, Plant.PADS, Plant.PADS, Plant.IN_BLOOM, Plant.BUDDING));
     /** The moor of Drownveil and the forest beside it. */
-    private static final Stream WILD = new Stream(RiverBed.PEBBLES, RiverBed.MOSSY, 0, true,
+    private static final Stream WILD = new Stream(RiverBed.GRAVEL, RiverBed.GRAVEL, 1,
             new Colony(On.BED, .34, 6, .66, Plant.TALL_RIBBON, Plant.TALL_RIBBON, Plant.TALL_RIBBON, Plant.RIBBON),
             new Colony(On.SURFACE, .14, 4, .50, Plant.PADS, Plant.PADS, Plant.PADS, Plant.PADS, Plant.PADS, Plant.PADS, Plant.PADS, Plant.BUDDING));
-    private static final Stream COLD = new Stream(RiverBed.PEBBLES, RiverBed.PEBBLES, 1, false, new Colony(On.BED, .05, 3, .35, Plant.RIBBON));
+    private static final Stream COLD = new Stream(RiverBed.GRAVEL, RiverBed.GRAVEL, 1, new Colony(On.BED, .05, 3, .35, Plant.RIBBON));
     static final Map<EvergardenBiome, Stream> STREAMS = new EnumMap<>(Map.of(
             EvergardenBiome.EVERSPRING, MILD, EvergardenBiome.EMERALD_GROVE, MILD, EvergardenBiome.AMBERWOOD, MILD,
-            EvergardenBiome.GLOOMMIRE, new Stream(RiverBed.MURKY, RiverBed.MUD, .08, false,
+            EvergardenBiome.GLOOMMIRE, new Stream(RiverBed.GRAVEL, RiverBed.MUD, .08,
                     new Colony(On.BED, .36, 6, .66, Plant.TALL_RIBBON, Plant.TALL_RIBBON, Plant.RIBBON, Plant.WATER_FEATHER),
                     new Colony(On.SURFACE, .30, 5, .62, Plant.GLOOM_PADS, Plant.GLOOM_PADS, Plant.GLOOM_PADS, Plant.GLOOM_LILY)),
-            EvergardenBiome.VESTRA, new Stream(RiverBed.PALE, RiverBed.SAND, .1, false,
+            EvergardenBiome.VESTRA, new Stream(RiverBed.GRAVEL, RiverBed.SAND, .1,
                     new Colony(On.BED, .26, 5, .58, Plant.TALL_RIBBON, Plant.TALL_RIBBON, Plant.TALL_RIBBON, Plant.RIBBON),
                     new Colony(On.SURFACE, .15, 4, .50, Plant.VESTRA_PADS, Plant.VESTRA_PADS, Plant.VESTRA_LILY)),
             EvergardenBiome.DROWNVEIL, WILD, EvergardenBiome.BLACKBRIAR_FOREST, WILD,
-            EvergardenBiome.SPOREBLOOM, new Stream(RiverBed.PEBBLES, RiverBed.MOSSY, .15, true,
+            EvergardenBiome.SPOREBLOOM, new Stream(RiverBed.GRAVEL, RiverBed.GRAVEL, 1,
                     new Colony(On.BED, .26, 5, .60, Plant.WATER_FEATHER, Plant.WATER_FEATHER, Plant.WATER_FEATHER, Plant.RIBBON),
                     new Colony(On.SURFACE, .13, 3.6, .50, Plant.PADS, Plant.PADS, Plant.IN_BLOOM, Plant.BUDDING)),
             EvergardenBiome.RUNIC_HIGHLANDS, COLD, EvergardenBiome.FROSTPINE_WOODS, COLD));
