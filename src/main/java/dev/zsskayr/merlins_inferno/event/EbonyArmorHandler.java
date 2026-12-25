@@ -36,6 +36,7 @@ public class EbonyArmorHandler {
     public static boolean neverAlight(net.minecraft.world.entity.Entity entity) {
         return entity instanceof LivingEntity living && (wearsFullSet(living)
                 || living.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity
+                || living.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity
                 || living instanceof Player player && dev.zsskayr.merlins_inferno.item.HydeCloak.wearing(player));
     }
 

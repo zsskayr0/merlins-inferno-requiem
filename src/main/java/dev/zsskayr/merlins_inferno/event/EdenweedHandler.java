@@ -10,6 +10,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
+import dev.zsskayr.merlins_inferno.entity.circe.CirceEntity;
+import dev.zsskayr.merlins_inferno.entity.circe.GroveWolf;
 import dev.zsskayr.merlins_inferno.registry.ModEffects;
 
 /**
@@ -18,13 +20,16 @@ import dev.zsskayr.merlins_inferno.registry.ModEffects;
  * and {@code client.EdenweedSight} for The Sight, which is purely client-side so it only shows for the entranced player.
  */
 public class EdenweedHandler {
-    /** Damage taken while entranced: 80% less. */
+    /** Damage taken while entranced: 80% less, except from Circe and her wolves - against her the Trance only keeps the hex away. */
     private static final float DAMAGE_MULTIPLIER = 0.2F;
     private static final int REGEN_TICKS_PER_NUTRITION = 40;
 
     @SubscribeEvent
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (!event.getEntity().hasEffect(ModEffects.DRUIDIC_TRANCE) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return;
+        }
+        if (event.getSource().getEntity() instanceof CirceEntity || event.getSource().getEntity() instanceof GroveWolf) {
             return;
         }
         event.setAmount(event.getAmount() * DAMAGE_MULTIPLIER);
