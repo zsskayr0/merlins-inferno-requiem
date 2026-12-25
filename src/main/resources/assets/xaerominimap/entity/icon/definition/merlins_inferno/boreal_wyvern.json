@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "default": "normal_sprite:merlins_inferno/boreal_male.png",
+    "male": "normal_sprite:merlins_inferno/boreal_male.png",
+    "female": "normal_sprite:merlins_inferno/boreal_female.png"
+  },
+  "variantMethod": "dev.zsskayr.merlins_inferno.client.wyvern.WyvernFace.variant"
+}

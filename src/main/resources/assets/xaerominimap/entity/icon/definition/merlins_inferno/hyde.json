@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "default": "normal_sprite:merlins_inferno/hyde_basalt.png",
+    "basalt": "normal_sprite:merlins_inferno/hyde_basalt.png",
+    "jet": "normal_sprite:merlins_inferno/hyde_jet.png",
+    "ash": "normal_sprite:merlins_inferno/hyde_ash.png",
+    "quartz": "normal_sprite:merlins_inferno/hyde_quartz.png",
+    "umber": "normal_sprite:merlins_inferno/hyde_umber.png",
+    "russet": "normal_sprite:merlins_inferno/hyde_russet.png",
+    "dun": "normal_sprite:merlins_inferno/hyde_dun.png",
+    "carmite": "normal_sprite:merlins_inferno/hyde_carmite.png",
+    "slate": "normal_sprite:merlins_inferno/hyde_slate.png",
+    "midnight": "normal_sprite:merlins_inferno/hyde_midnight.png",
+    "moss": "normal_sprite:merlins_inferno/hyde_moss.png",
+    "pine": "normal_sprite:merlins_inferno/hyde_pine.png"
+  },
+  "variantMethod": "dev.zsskayr.merlins_inferno.client.CoatFace.variant"
+}

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "default": "normal_sprite:merlins_inferno/solstice_male_sand.png",
+    "male": "normal_sprite:merlins_inferno/solstice_male.png",
+    "female": "normal_sprite:merlins_inferno/solstice_female.png",
+    "male_sand": "normal_sprite:merlins_inferno/solstice_male_sand.png",
+    "male_gold": "normal_sprite:merlins_inferno/solstice_male_gold.png",
+    "male_copper": "normal_sprite:merlins_inferno/solstice_male_copper.png",
+    "male_bone": "normal_sprite:merlins_inferno/solstice_male_bone.png",
+    "male_burnt_black": "normal_sprite:merlins_inferno/solstice_male_burnt_black.png",
+    "female_sand": "normal_sprite:merlins_inferno/solstice_female_sand.png",
+    "female_gold": "normal_sprite:merlins_inferno/solstice_female_gold.png",
+    "female_copper": "normal_sprite:merlins_inferno/solstice_female_copper.png",
+    "female_bone": "normal_sprite:merlins_inferno/solstice_female_bone.png",
+    "female_burnt_black": "normal_sprite:merlins_inferno/solstice_female_burnt_black.png"
+  },
+  "variantMethod": "dev.zsskayr.merlins_inferno.client.wyvern.WyvernFace.variant"
+}

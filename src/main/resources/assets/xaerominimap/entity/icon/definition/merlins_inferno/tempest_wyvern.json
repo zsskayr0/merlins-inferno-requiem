@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "default": "normal_sprite:merlins_inferno/tempest_male_maple.png",
+    "male": "normal_sprite:merlins_inferno/tempest_male.png",
+    "female": "normal_sprite:merlins_inferno/tempest_female.png",
+    "male_maple": "normal_sprite:merlins_inferno/tempest_male_maple.png",
+    "male_amber": "normal_sprite:merlins_inferno/tempest_male_amber.png",
+    "male_scarlet": "normal_sprite:merlins_inferno/tempest_male_scarlet.png",
+    "male_chestnut": "normal_sprite:merlins_inferno/tempest_male_chestnut.png",
+    "male_umber": "normal_sprite:merlins_inferno/tempest_male_umber.png",
+    "female_maple": "normal_sprite:merlins_inferno/tempest_female_maple.png",
+    "female_amber": "normal_sprite:merlins_inferno/tempest_female_amber.png",
+    "female_scarlet": "normal_sprite:merlins_inferno/tempest_female_scarlet.png",
+    "female_chestnut": "normal_sprite:merlins_inferno/tempest_female_chestnut.png",
+    "female_umber": "normal_sprite:merlins_inferno/tempest_female_umber.png"
+  },
+  "variantMethod": "dev.zsskayr.merlins_inferno.client.wyvern.WyvernFace.variant"
+}
