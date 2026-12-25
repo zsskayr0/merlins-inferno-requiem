@@ -91,6 +91,14 @@ public final class KrandalEffort {
         return due;
     }
 
+    /** So much breath and no tiredness, in tenths: the Beast Editor's. */
+    public void fill(int tenths) {
+        stamina = Math.clamp(tenths, 0, capacity());
+        fatigue = 0;
+        recovering = stamina == 0;
+        drainCarry = recoverCarry = 0;
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Reserve", stamina);

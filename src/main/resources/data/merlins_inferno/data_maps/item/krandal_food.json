@@ -42,6 +42,11 @@
     "minecraft:cooked_salmon": {
       "hunger": 12
     },
+    "merlins_inferno:infernal_sinew": { "hunger": 20 },
+    "merlins_inferno:prime_cut": { "hunger": 25 },
+    "merlins_inferno:cooked_prime_cut": { "hunger": 30 },
+    "merlins_inferno:frozen_prime_cut": { "hunger": 25 },
+    "merlins_inferno:seasoned_prime_cut": { "hunger": 30 },
     "minecraft:rotten_flesh": {
       "hunger": 6
     }

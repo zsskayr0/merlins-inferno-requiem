@@ -32,23 +32,23 @@ public final class KrandalTuning {
     public static final double LAND_TURN = 5, LAND_SPRINT_TURN = 3, LAND_PIVOT = 3.5;
 
     // ---- lava: where it lives
-    public static final double SWIM_SLOW = 4.0 / 20, SWIM = 15.0 / 20, SWIM_FAST = 30.0 / 20, BURST = 44.0 / 20;
-    public static final double SWIM_ACCELERATION = .07, SWIM_SURGE = .12, SWIM_EASE = .01, SWIM_BRAKE = .05;
+    public static final double SWIM_SLOW = 5.4 / 20, SWIM = 20.0 / 20, SWIM_FAST = 41.0 / 20, BURST = 60.0 / 20;
+    public static final double SWIM_ACCELERATION = .095, SWIM_SURGE = .165, SWIM_EASE = .014, SWIM_BRAKE = .07;
     /** What a glide keeps of its pace each tick with no input: it carries on a long way. */
     public static final double GLIDE_KEEP = .988;
     public static final double SWIM_TURN = 11, SWIM_FAST_TURN = 8.5, SWIM_PIVOT = 9, CARVE_TURN = 14;
     /** A carve begins past this bend at speed; a reversal past the second is a snap turn. */
-    public static final double CARVE_BEND = 30, SNAP_BEND = 120, SNAP_MIN_PACE = .4, SNAP_KEEP = .985;
+    public static final double CARVE_BEND = 30, SNAP_BEND = 120, SNAP_MIN_PACE = .55, SNAP_KEEP = .985;
     public static final int SNAP_TICKS = 14, BURST_TICKS = 23, BURST_COOLDOWN = 60;
     public static final double ASCEND = .30, DIVE = .34, VERTICAL_RUSH = 1.4, VERTICAL_EASE = .05;
     /** Leaving the surface in a leap: the pace it takes, and the lift it gives. */
-    public static final double BREACH_PACE = 1.0, BREACH_LIFT = .58;
+    public static final double BREACH_PACE = 1.35, BREACH_LIFT = .58;
     /** Its feet sit this far under the surface when it floats; deeper than the second it is submerged. */
     public static final double FLOAT_DEPTH = 1.45, DEEP_BELOW = 2.6, WADE_DEPTH = 1.3;
     /** On the bed of the lava it walks, at its land paces: this much of its swim, and this near the floor counts as on it. */
     public static final double BED_PACE = WALK / SWIM, BED_REACH = .2;
     /** In water it is out of its element. */
-    public static final double WATER_PACE = .6;
+    public static final double WATER_PACE = 4.0 / 7;
 
     // ---- breath
     public static final int STAMINA = 3200, LAND_SPRINT_COST = 5, SWIM_FAST_COST = 1, VERTICAL_COST = 1, BURST_COST = 150,
@@ -72,7 +72,7 @@ public final class KrandalTuning {
      * fast swim and on up to the burst, for this much breath a tick past the fast swim.
      */
     public static final int KICK_BURN = 2;
-    public static final double KICK_SURGE = .05;
+    public static final double KICK_SURGE = .07;
     /**
      * The roll key held in lava is its sporting way of going: the roll's pace for as long as it is held, a roll every
      * so many ticks instead of one long turning, and a looser hand on it: it turns this much quicker, climbs and dives
@@ -95,7 +95,7 @@ public final class KrandalTuning {
     public static final int ROLL_NAUSEA = 160;
     /** Ticks of rolling before nausea at this stage of the bond, or -1 for never. */
     public static int queasyAfter(int stage) { return stage < 0 || stage >= ROLL_QUEASY.length ? -1 : ROLL_QUEASY[stage]; }
-    public static final double ROLL_BOOST = 1.4, ROLL_SURGE = .16;
+    public static final double ROLL_BOOST = 1.4, ROLL_SURGE = .22, LAND_ROLL_SURGE = .04;
     /** How far the view has to tip before it climbs or dives, and where it does so at full rate, in degrees. */
     public static final double TILT_DEAD = 5, TILT_FULL = 80;
     /** The steepest line it swims when the view is tipped all the way, in degrees, and how fast it comes onto a new line. */

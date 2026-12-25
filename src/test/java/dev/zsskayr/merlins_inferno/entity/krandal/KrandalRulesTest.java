@@ -318,6 +318,13 @@ class KrandalRulesTest {
         assertTrue(28 < KrandalClip.DEATH_ROLL_LEFT.ticks);
         assertEquals(KrandalClip.DEATH_ROLL_LEFT.ticks, KrandalClip.DEATH_ROLL_RIGHT.ticks);
     }
+    /** One no server speaks for, as the Grimmorium's, has the size of the drawn model: it has to have its body too. */
+    @Test void untilItIsToldItsAgeItIsTheDrawnOne() {
+        assertEquals(260, KrandalAge.told(KrandalAge.drawnAge()) / 100.0, 1);
+        assertFalse(KrandalAge.tadpole(KrandalAge.told(KrandalAge.YOUNGEST_MET * KrandalAge.DAY) / 100.0));
+        assertEquals(0, KrandalAge.told(0));
+        assertEquals(Integer.MAX_VALUE, KrandalAge.told(Long.MAX_VALUE / 100));
+    }
     @Test void itComesOutATadpoleOfTwoBlocksAndEndsAtThirty() {
         assertEquals(2, KrandalAge.length(0), 1e-9);
         assertEquals(30, KrandalAge.length(KrandalAge.OLDEST), 1e-9);

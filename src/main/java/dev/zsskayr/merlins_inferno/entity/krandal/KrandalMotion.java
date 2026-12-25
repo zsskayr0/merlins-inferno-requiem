@@ -245,7 +245,7 @@ public final class KrandalMotion {
     private static Band band(Medium medium, double pace) {
         double p = Math.abs(pace);
         if (medium != Medium.SURFACE && medium != Medium.DEEP) return p < .012 ? Band.STILL : p < .05 ? Band.SLOW : p < .14 ? Band.CRUISE : Band.FAST;
-        return p < .02 ? Band.STILL : p < .4 ? Band.SLOW : p < 1.15 ? Band.CRUISE : Band.FAST;
+        return p < .02 ? Band.STILL : p < .55 ? Band.SLOW : p < 1.55 ? Band.CRUISE : Band.FAST;
     }
 
     /** The clip that carries it over a change of medium, depth or pace, or null. */
@@ -278,8 +278,8 @@ public final class KrandalMotion {
             if (to.lava() && now.ordinal() >= Band.CRUISE.ordinal()) {
                 double drop = lastPace - f.pace();
                 // Hauled up short, or let go to glide on what it has.
-                if (drop > .03 && clip != WATER_BRAKE) return WATER_BRAKE;
-                easing = drop > .001 && drop < .02 ? easing + 1 : 0;
+                if (drop > .042 && clip != WATER_BRAKE) return WATER_BRAKE;
+                easing = drop > .0014 && drop < .028 ? easing + 1 : 0;
                 if (easing == 6) return GLIDE_START;
             }
             return null;

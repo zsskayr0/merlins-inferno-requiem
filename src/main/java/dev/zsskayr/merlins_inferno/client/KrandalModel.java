@@ -6,9 +6,6 @@ import dev.zsskayr.merlins_inferno.client.ages.AgedModel;
 import dev.zsskayr.merlins_inferno.client.ages.MountAges;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity;
 import net.minecraft.util.Mth;
-import dev.zsskayr.merlins_inferno.entity.krandal.KrandalVariant;
-import java.util.EnumMap;
-import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.animation.AnimationState;
 
@@ -19,12 +16,6 @@ import software.bernie.geckolib.animation.AnimationState;
 public final class KrandalModel extends AgedModel<KrandalEntity> {
     private static final ResourceLocation MODEL = asset("geo/krandal.geo.json");
     private static final ResourceLocation ANIMATION = asset("animations/krandal.animation.json"), YOUNG = asset("animations/krandal_young.animation.json");
-    private static final Map<KrandalVariant, ResourceLocation> COATS = new EnumMap<>(KrandalVariant.class);
-
-    static {
-        for (KrandalVariant variant : KrandalVariant.values())
-            COATS.put(variant, asset("textures/entity/krandal/" + variant.id() + ".png"));
-    }
 
     public KrandalModel() { super(MODEL, MountAges.KRANDAL); }
 
@@ -35,7 +26,7 @@ public final class KrandalModel extends AgedModel<KrandalEntity> {
     @Override public Aged aged(KrandalEntity entity) { return MountAges.KRANDAL.of(entity.ageDays(), entity.female()); }
     @Override public ResourceLocation getTextureResource(KrandalEntity entity) {
         Aged aged = aged(entity);
-        ResourceLocation coat = COATS.get(entity.variant());
+        ResourceLocation coat = KrandalPaint.body(entity.coat());
         return aged == null ? coat : aged.skin(coat);
     }
     @Override public ResourceLocation getAnimationResource(KrandalEntity entity) { return ANIMATION; }

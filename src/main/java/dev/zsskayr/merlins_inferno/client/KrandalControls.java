@@ -36,7 +36,7 @@ final class KrandalControls {
         boolean bite = drain(HydeControls.BITE) || HydeControls.BITE.isDown();
         boolean jump = drain(mc.options.keyJump) || mc.options.keyJump.isDown();
         boolean sprint = drain(HydeControls.SPRINT) || HydeControls.SPRINT.isDown();
-        boolean low = HydeControls.WALK.isDown() || HydeControls.DRIFT.isDown();
+        boolean low = HydeControls.WALK.isDown();
         boolean brake = HydeControls.BRAKE.isDown();
         boolean roll = drain(HydeControls.CHARGE) || HydeControls.CHARGE.isDown();
         // The cruise holds the pace it was given, the fast swim only while there is breath for it.
@@ -97,6 +97,6 @@ final class KrandalControls {
     static void left() { cruised = null; }
 
     private static void announce(Minecraft mc, boolean on) {
-        mc.gui.setOverlayMessage(Component.translatable("message.merlins_inferno.krandal.cruise_" + (on ? "on" : "off")), false);
+        MountNotice.say(Component.translatable("message.merlins_inferno.krandal.cruise_" + (on ? "on" : "off")));
     }
 }

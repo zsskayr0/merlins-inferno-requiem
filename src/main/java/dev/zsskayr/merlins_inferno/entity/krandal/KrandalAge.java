@@ -44,6 +44,8 @@ public final class KrandalAge {
     public static double bite(double scale) { return Math.pow(scale, 1.25); }
     public static double breath(double scale) { return scale; }
     public static double pace(double scale) { return Math.pow(scale, .35); }
+    /** A smaller body sounds higher, the largest a little deeper than the drawn one. */
+    public static float voice(double scale) { return (float) Math.clamp(Math.pow(scale, -.3), .85, 1.8); }
 
     /** A tamed one that is Friends or closer sheds a plate now and then: one tick in this many, thirty hours of its day on average. */
     public static final int SHED_EVERY = 30_000;
@@ -90,6 +92,8 @@ public final class KrandalAge {
         double share = (DRAWN - HATCHED) / (LONGEST - HATCHED) * (1 - Math.exp(-SLOWING));
         return Math.round(Math.pow(-Math.log(1 - share) / SLOWING, 1 / EARLY) * OLDEST * DAY);
     }
+    /** An age as clients are told it: hundredths of a day. */
+    public static int told(long ticks) { return (int) Math.min(Integer.MAX_VALUE, ticks * 100 / DAY); }
     /** The age of one met in the wild: most are young, a few are old, a very few are as old as they get. */
     public static long met(RandomSource random) {
         double roll = random.nextDouble();

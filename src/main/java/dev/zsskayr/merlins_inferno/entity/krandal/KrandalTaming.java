@@ -201,6 +201,14 @@ public final class KrandalTaming {
         ledger.clear();
     }
 
+    /** So many rounds already won by this player, and the next one on: the Beast Editor's. None is no duel at all. */
+    public void won(UUID player, int count) {
+        forget();
+        if (player == null || count <= 0) return;
+        challenger = player;
+        rounds = Math.min(count, TAMING_CYCLES - 1);
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Rounds", rounds);

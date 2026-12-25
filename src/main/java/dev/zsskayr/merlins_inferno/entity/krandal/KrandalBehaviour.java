@@ -4,6 +4,7 @@ import static dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.*;
 
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Personality;
+import dev.zsskayr.merlins_inferno.entity.creature.individuality.Temperament.Scale;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour.Order;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalLocomotion.Drive;
@@ -45,14 +46,27 @@ public final class KrandalBehaviour {
     private int timer, lost, calls, pause, careDelay, idle;
     private boolean hunting;
     private double ridden;
+    /** Ticks left in which it is coming because it was called, whatever its order; how near it has got, and for how long no nearer. */
+    private int called, stalled;
+    private double nearest;
+    private final KrandalRoute route;
+    /** The fastest it may swim this tick to keep its place with the one it follows, in blocks a tick; 0 for no limit. */
+    private double paceCap;
+    private boolean trailing;
+    private Vec3 stuckFrom;
+    /** What it keeps to when it is let wander. */
+    private final dev.zsskayr.merlins_inferno.entity.wyvern.Roaming roaming;
 
     public KrandalBehaviour(KrandalEntity mob, CreatureBond bond, HydeVitals vitals) {
         this.mob = mob;
         this.bond = bond;
         this.vitals = vitals;
+        route = new KrandalRoute(mob);
+        roaming = new dev.zsskayr.merlins_inferno.entity.wyvern.Roaming(mob);
     }
 
     public Drive drive() { return drive; }
+    double paceCap() { return paceCap; }
     public State state() { return state; }
     public Order order() { return order; }
     public boolean fighting() { return state == State.FIGHT && target != null; }
@@ -66,8 +80,11 @@ public final class KrandalBehaviour {
 
     public void tick() {
         drive = null;
+        paceCap = 0;
         if (careDelay > 0) careDelay--;
         if (calls > 0) calls--;
+        if (called > 0 && (mob.isVehicle() || !mob.owned() || --called == 0)) answered();
+        roaming.tick(order == Order.WANDER);
         if (target != null && (!target.isAlive() || target.level() != mob.level() || target.isRemoved())) target = null;
         if (mob.taming().yielding() || mob.isVehicle()) {
             if (mob.isVehicle()) state = State.ROAM;
@@ -79,33 +96,36 @@ public final class KrandalBehaviour {
         mob.setTarget(fighting() ? target : null);
     }
 
+    /** A number the personalities have, for this one: what it decides goes by its word, how much of it by its scales. */
+    private double mixed(java.util.function.ToDoubleFunction<Personality> number) { return mob.individuality().mix(number); }
+
     // ---- the wild animal
 
     private void wild() {
         Personality temper = mob.personality();
-        if (state != State.FIGHT && mob.tickCount % 10 == 0) notice(temper);
+        if (state != State.FIGHT && mob.tickCount % 10 == 0) notice();
         switch (state) {
             case ROAM, BASK -> roam(home, HOME_RANGE, true);
             case ALERT -> {
                 if (target == null) { calm(); return; }
                 face(target.position());
                 double distance = mob.distanceTo(target);
-                if (distance < temper.alertRadius) {
+                if (distance < mixed(p -> p.alertRadius)) {
                     state = State.THREAT;
-                    timer = temper.warning * 4;
+                    timer = (int) Math.round(mixed(p -> p.warning) * 4);
                     mob.mood(KrandalMood.THREAT);
                     call(KrandalClip.GROWL, 50);
-                } else if (distance > temper.alertRadius * 2.6 || ++lost > temper.calmDown) calm();
+                } else if (distance > mixed(p -> p.alertRadius) * 2.6 || ++lost > mixed(p -> p.calmDown)) calm();
             }
             case THREAT -> {
                 if (target == null) { calm(); return; }
                 face(target.position());
                 double distance = mob.distanceTo(target);
-                if (distance > temper.alertRadius * 1.3) {
+                if (distance > mixed(p -> p.alertRadius) * 1.3) {
                     state = State.ALERT;
                     lost = 0;
                     mob.mood(KrandalMood.ALERT);
-                } else if (--timer <= 0 || distance < temper.alertRadius * .55) {
+                } else if (--timer <= 0 || distance < mixed(p -> p.alertRadius) * .55) {
                     attack(target);
                     mob.play(KrandalClip.ROAR);
                 } else if (calls == 0 && !mob.acting()) {
@@ -115,7 +135,7 @@ public final class KrandalBehaviour {
                 }
             }
             case FIGHT -> {
-                if (target == null || mob.distanceToSqr(target) > 56 * 56 || ++lost > temper.calmDown * 3) {
+                if (target == null || mob.distanceToSqr(target) > 56 * 56 || ++lost > mixed(p -> p.calmDown) * 3) {
                     hunting = false;
                     state = State.RETURN;
                     mob.mood(KrandalMood.NEUTRAL);
@@ -123,7 +143,7 @@ public final class KrandalBehaviour {
                 }
                 if (mob.hasLineOfSight(target)) lost = 0;
                 // Out of the lava it only goes so far from home, further for a bolder one.
-                if (mob.medium() == Medium.LAND && !mob.position().closerThan(Vec3.atCenterOf(home), LAND_PURSUIT * temper.pursuit + 12)) {
+                if (mob.medium() == Medium.LAND && !mob.position().closerThan(Vec3.atCenterOf(home), LAND_PURSUIT * mixed(p -> p.pursuit) + 12)) {
                     state = State.RETURN;
                     mob.mood(KrandalMood.NEUTRAL);
                     return;
@@ -138,9 +158,9 @@ public final class KrandalBehaviour {
     }
 
     /** Who is near: a player to warn off, or, hungry, something to eat. */
-    private void notice(Personality temper) {
+    private void notice() {
         if (state == State.ROAM || state == State.BASK) {
-            Player near = mob.level().getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), temper.alertRadius * 2.2,
+            Player near = mob.level().getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), mixed(p -> p.alertRadius) * 2.2,
                     e -> e instanceof Player p && mob.canAttack(p) && !p.isSpectator());
             if (near != null) {
                 target = near;
@@ -243,7 +263,7 @@ public final class KrandalBehaviour {
         boolean ashore = medium.lava() && !inFluid(target);
         if (ashore && distance > 7 && medium == Medium.SURFACE && mob.effort().share() > .3) aim = aim.add(0, -4, 0);
         // Hurt badly on land, it takes the fight back to the lava.
-        boolean retreat = medium == Medium.LAND && mob.getHealth() < mob.getMaxHealth() * temper.retreatBelow
+        boolean retreat = medium == Medium.LAND && mob.getHealth() < mob.getMaxHealth() * mixed(p -> p.retreatBelow)
                 && !mob.position().closerThan(Vec3.atCenterOf(home), 5) && !mob.owned() && inFluid(home);
         if (retreat) aim = Vec3.atCenterOf(home);
         int pace = distance > 9 && mob.effort().share() > .25 ? 2 : distance > 3.5 ? 1 : 0;
@@ -258,12 +278,18 @@ public final class KrandalBehaviour {
 
     /** Points it at a place: 0 the slow pace, 1 the cruise, 2 the rush. In lava it also rises or dives to it. */
     private void steer(Vec3 to, int pace) {
-        double dx = to.x - mob.getX(), dz = to.z - mob.getZ(), dy = to.y - mob.getY();
+        // Round, over or under what is in the way.
+        Vec3 at = route.towards(to);
+        double dx = at.x - mob.getX(), dz = at.z - mob.getZ(), dy = at.y - mob.getY();
         float heading = (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
         boolean lava = mob.medium().lava();
-        boolean near = dx * dx + dz * dz < 2.5 * 2.5;
-        drive = new Drive(near ? 0 : pace == 0 ? .5F : 1, heading, pace == 2 && !near, false, near && pace > 0,
-                lava && dy > 1, lava && dy < -1);
+        double flat = dx * dx + dz * dz;
+        boolean near = at == to && flat < 2.5 * 2.5;
+        // A sharp corner is taken slowly, or it swings wide into the wall; a way straight up or down, on the spot.
+        boolean corner = at != to && Math.abs(Mth.wrapDegrees(heading - mob.getYRot())) > 50;
+        boolean climbing = lava && Math.abs(dy) > 2 && flat < 4 * 4;
+        drive = new Drive(near || climbing ? 0 : pace == 0 || corner ? .5F : 1, heading, pace == 2 && !near && !corner && !climbing,
+                false, climbing || corner && lava || near && pace > 0, lava && dy > 1, lava && dy < -1);
     }
 
     private void face(Vec3 at) {
@@ -328,14 +354,73 @@ public final class KrandalBehaviour {
 
     // ---- the tamed animal
 
+    /** Its owner called: it comes to them, whatever its order. */
+    void summon() {
+        forgetTarget();
+        up();
+        called = 1200;
+        stalled = 0;
+        nearest = Double.MAX_VALUE;
+    }
+    boolean coming() { return called > 0; }
+    private void answered() {
+        called = 0;
+        joined();
+    }
+    /** It is somewhere else now, and keeps to that. */
+    void joined() {
+        up();
+        post = mob.blockPosition();
+        pause = 100;
+    }
+    boolean roamsWithOwner() { return roaming.with(); }
+    void homeward() { roaming.sendHome(); }
+    boolean homing() { return roaming.homing(); }
+    /** Whatever it was lying down for is over. */
+    private void up() {
+        bank = null;
+        goal = null;
+        idle = pause = 0;
+        if (state == State.BASK) state = State.ROAM;
+        settle(KrandalMood.NEUTRAL);
+    }
+    /** On its way to the one who called it: whether it is still coming. */
+    private boolean comes(LivingEntity owner) {
+        double away = owner == null || owner.level() != mob.level() ? 0 : mob.distanceTo(owner);
+        if (away < 8 || stalled > 300 || !owner.onGround() && Math.hypot(owner.getX() - mob.getX(), owner.getZ() - mob.getZ()) < 8) { // or right under one who flies
+            answered();
+            return false;
+        }
+        if (away < nearest - 1) {
+            nearest = away;
+            stalled = 0;
+        } else if (++stalled == 100 && owner instanceof Player player && dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCalls.closer(mob, player)) {
+            nearest = mob.distanceTo(owner);
+        }
+        steer(owner.position(), away > 16 ? 2 : 1);
+        return true;
+    }
+    /** Another part of what it has for its own to go about in; one in lava only moves on to more of it. */
+    private void drift(Vec3 about) {
+        for (int i = 0; i < 12; i++) {
+            Vec3 way = roaming.spot(about, 14).subtract(mob.position()).multiply(1, 0, 1);
+            if (way.lengthSqr() > 24 * 24) way = way.normalize().scale(24);
+            BlockPos to = BlockPos.containing(mob.position().add(way));
+            if (mob.medium().lava() && !inFluid(to) && !inFluid(to.below()) && !inFluid(to.above())) continue;
+            post = to;
+            return;
+        }
+    }
+
     private void companion() {
         LivingEntity master = mob.getOwner();
+        if (called > 0 && comes(master)) return;
         // In a pack it keeps to the ridden one, as it would to its owner on foot.
         KrandalEntity head = packLeader();
         LivingEntity owner = head != null ? head : master;
         if (state == State.FIGHT) {
             if (target == null || mob.distanceToSqr(target) > 40 * 40 || ++lost > 300
-                    || owner != null && order == Order.FOLLOW && mob.distanceToSqr(owner) > 48 * 48) {
+                    || owner != null && mob.goesAlong() && mob.distanceToSqr(owner) > 48 * 48) {
                 hunting = false;
                 state = State.ROAM;
             } else {
@@ -354,36 +439,41 @@ public final class KrandalBehaviour {
             if (state != State.FIGHT && loyal && order == Order.FOLLOW && quarry != null
                     && owner.tickCount - owner.getLastHurtMobTimestamp() < 100 && hostile(quarry, owner)) attack(quarry);
         }
+        // On guard it does not wait to be hit: whatever is after any of the party, or its owner, it goes for.
+        if (state != State.FIGHT && order == Order.GUARD && mob.tickCount % 10 == 0) {
+            var threat = dev.zsskayr.merlins_inferno.entity.creature.Party.threat(mob, master, one -> hostile(one, master));
+            if (threat != null) attack(threat);
+        }
+        // Watching its home it goes out after what is hostile about it.
+        if (state != State.FIGHT && order == Order.GUARD && mob.tickCount % 10 == 0) {
+            var foe = dev.zsskayr.merlins_inferno.entity.creature.Party.prowler(mob, one -> hostile(one, master));
+            if (foe != null) attack(foe);
+        }
         if (state == State.FIGHT) return;
-        switch (order) {
+        // on guard away from home it goes with its owner, as when told to follow
+        switch (order == Order.GUARD && !mob.guardsHome() ? Order.FOLLOW : order) {
             case STAY -> rest(owner, true);
             case FOLLOW -> {
                 if (owner == null || owner.level() != mob.level()) { rest(owner, false); return; }
-                double distance = mob.distanceTo(owner);
-                // Lying on a bank it lets its owner go a little further before it gets up to follow.
-                if (distance > (bank != null ? 20 : 9)) {
-                    bank = null;
-                    settle(KrandalMood.NEUTRAL);
-                    steer(owner.position(), distance > 22 ? 2 : 1);
-                    idle = 0;
-                } else rest(owner, false);
+                follow(owner, head, master);
             }
             case GUARD -> {
-                if (post == null) post = mob.blockPosition();
-                if (mob.tickCount % 10 == 0) {
-                    LivingEntity foe = mob.level().getNearestEntity(LivingEntity.class,
-                            net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat().range(14)
-                                    .selector(e -> e instanceof Enemy && hostile(e, owner)),
-                            mob, post.getX() + .5, post.getY(), post.getZ() + .5, new net.minecraft.world.phys.AABB(post).inflate(14, 6, 14));
-                    if (foe != null) { attack(foe); return; }
-                }
-                if (bank == null && !mob.position().closerThan(Vec3.atCenterOf(post), 5)) {
+                post = mob.home().pos();
+                if (bank == null && !mob.position().closerThan(Vec3.atCenterOf(post), 8)) {
                     settle(KrandalMood.NEUTRAL);
                     steer(Vec3.atCenterOf(post), 1);
                 } else rest(owner, false);
             }
             case WANDER -> {
                 if (post == null) post = mob.blockPosition();
+                Vec3 about = roaming.about();
+                if (about != null && roaming.returns(about)) {
+                    up();
+                    post = mob.blockPosition();
+                    steer(about, roaming.beyond(about) > 0 ? 2 : 1);
+                    return;
+                }
+                if (about != null && goal == null && pause == 1 && mob.getRandom().nextInt(2) == 0) drift(about);
                 if (vitals.hungry() && vitals.allowHunting() && mob.tickCount % 40 == 0) {
                     LivingEntity prey = prey(18);
                     if (prey != null) {
@@ -399,6 +489,61 @@ public final class KrandalBehaviour {
         }
     }
 
+    /** Its own place among those that follow the same one, the first being 0. */
+    private int place(LivingEntity anchor) {
+        int place = 0;
+        for (KrandalEntity other : mob.level().getEntitiesOfClass(KrandalEntity.class, anchor.getBoundingBox().inflate(64), one -> one != mob
+                && one.isAlive() && one.owned() && !one.isVehicle() && one != anchor && mob.getOwnerUUID() != null
+                && mob.getOwnerUUID().equals(one.getOwnerUUID())))
+            if (other.goesAlong() && other.getUUID().compareTo(mob.getUUID()) < 0) place++;
+        return place;
+    }
+
+    /**
+     * Going with its owner, or with the one of the pack that is ridden: to one side of that one and behind it, at its
+     * pace. Each has its own place, so they do not all make for the same spot.
+     */
+    private void follow(LivingEntity anchor, KrandalEntity head, LivingEntity master) {
+        int place = place(anchor);
+        Vec3 to = anchor.position();
+        double room = 9 + 5 * place;
+        if (head != null) {
+            int side = place % 2 == 0 ? 1 : -1, row = place / 2 + 1;
+            to = head.local(-6 * row, 5 * side);
+            if (!route.free(to)) to = head.local(-9 * row, 0);
+            room = 3;
+        }
+        double gap = mob.position().distanceTo(to);
+        Vec3 going = anchor.getRootVehicle().getDeltaMovement();
+        double speed = going.horizontalDistance();
+        // Lying on a bank it lets its owner go a little further before it gets up to follow.
+        if (gap > (bank != null ? 20 : head != null ? room + 4 : room)) trailing = true;
+        else if (gap < Math.max(3, room - 3) && (head == null || speed < .1)) trailing = false;
+        if (!trailing) {
+            stuckFrom = null;
+            rest(anchor, false);
+            return;
+        }
+        bank = null;
+        idle = 0;
+        settle(KrandalMood.NEUTRAL);
+        double wanted = speed + (gap - 3) * .06;
+        boolean lava = mob.medium().lava();
+        // Where the one it follows is going to be, not where it was.
+        if (head != null) to = to.add(going.x * 8, 0, going.z * 8);
+        steer(to, lava ? wanted > SWIM ? 2 : wanted > SWIM_SLOW ? 1 : 0 : gap > 12 ? 2 : 1);
+        if (lava) {
+            if (gap < 30) paceCap = Math.max(SWIM_SLOW, wanted);
+            else if (gap > 40 && Math.abs(Mth.wrapDegrees(drive.heading() - mob.getYRot())) < 20) mob.dart();
+        }
+        // Caught on something for good, it is brought up behind its owner, as one that was called is.
+        if (mob.tickCount % 60 == 0) {
+            if (stuckFrom != null && gap > 16 && mob.position().closerThan(stuckFrom, 4) && master instanceof Player owner
+                    && dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCalls.closer(mob, owner)) route.forget();
+            stuckFrom = mob.position();
+        }
+    }
+
     /**
      * Staying put. Told to stay it lies down at once and waits with an eye open; otherwise it stands at ease while its
      * owner is by and lies down after a while. It never turns to keep them in view: a body this long does not pivot
@@ -408,6 +553,9 @@ public final class KrandalBehaviour {
         idle++;
         if (told) bank = null;
         else if (laze()) return;
+        // In the lava it would glide on a long way past where it meant to stop.
+        if (!told && order != Order.WANDER && mob.medium().lava())
+            drive = new Drive(0, mob.getYRot(), false, false, true, false, false);
         if (!mob.footed()) {
             settle(KrandalMood.NEUTRAL);
             if (told && mob.medium().lava()) drive = new Drive(0, mob.getYRot(), false, false, true, false, mob.bedBelow());
@@ -501,7 +649,7 @@ public final class KrandalBehaviour {
 
     public void command(Order next, Player by) {
         if (!next.available(bond.friendship())) {
-            tell(by, "order_locked");
+            dev.zsskayr.merlins_inferno.entity.wyvern.CallKind.tellOrder(by, null, mob);
             return;
         }
         // Told something else to its face, it is out of the pack.
@@ -510,11 +658,13 @@ public final class KrandalBehaviour {
             leader = null;
         }
         obey(next);
-        tell(by, "order", Component.translatable("gui.merlins_inferno.orders." + next.name().toLowerCase(java.util.Locale.ROOT)));
+        dev.zsskayr.merlins_inferno.entity.wyvern.CallKind.tellOrder(by, next, mob);
     }
 
-    private void obey(Order next) {
+    void obey(Order next) {
         order = next;
+        called = 0;
+        roaming.stop();
         bank = null;
         post = mob.blockPosition();
         goal = null;
@@ -526,13 +676,22 @@ public final class KrandalBehaviour {
 
     /** A piece of food from its owner: hunger first, then wounds. False when it wants neither. */
     public boolean care(int food) {
-        boolean hurt = mob.getHealth() < mob.getMaxHealth();
+        return care(food, 0);
+    }
+
+    /** {@code mend}: the share of full health a Prime Cut pays out instead of the ordinary healing (see MealMend). */
+    public boolean care(int food, float mend) {
+        boolean hurt = mob.getHealth() < mob.getMaxHealth(), dying = mob.getHealth() < mob.getMaxHealth() * .2F;
         if (food <= 0 || vitals.full() && !hurt) return false;
         if (!vitals.full()) vitals.feed(food);
-        if (hurt) mob.heal(food * .6F);
+        if (hurt && mend > 0) mob.mend(mend);
+        else if (hurt) mob.heal(food * .6F);
         if (careDelay == 0) {
             careDelay = 200;
             share(CreatureBond.Experience.CARE);
+            // Fed when it was all but dead, it does not forget who did it.
+            mob.felt(Scale.COMPANIONSHIP, dying ? 3 : .5);
+            if (dying) mob.felt(Scale.COURAGE, 1.5);
         }
         return true;
     }
@@ -550,6 +709,8 @@ public final class KrandalBehaviour {
         if (ridden >= 400) {
             ridden = 0;
             share(CreatureBond.Experience.EXPLORE);
+            mob.felt(Scale.CURIOSITY, .1);
+            mob.felt(Scale.COMPANIONSHIP, .06);
         }
     }
 
@@ -558,14 +719,25 @@ public final class KrandalBehaviour {
         if (victim.getType().is(ModTags.EntityTypes.KRANDAL_PREY)) {
             if (hunting || !mob.owned()) {
                 vitals.feed(40);
+                // A Cinder is its delicacy: taken in the hunt, it mends like one.
+                if (victim instanceof dev.zsskayr.merlins_inferno.entity.CinderEntity) mob.mend(dev.zsskayr.merlins_inferno.entity.MealMend.RAW);
                 mob.play(KrandalClip.FEED);
             }
-        } else if (mob.owned() && (victim instanceof Enemy)) share(CreatureBond.Experience.DEFEND);
+        } else if (mob.owned() && (victim instanceof Enemy)) {
+            share(CreatureBond.Experience.DEFEND);
+            mob.felt(Scale.COURAGE, mob.isVehicle() ? .5 : .25);
+            if (mob.isVehicle()) mob.felt(Scale.AGGRESSION, .4);
+        }
         if (victim == target) {
             target = null;
             hunting = false;
             if (state == State.FIGHT) state = mob.owned() ? State.ROAM : State.RETURN;
         }
+    }
+
+    void leavePack() {
+        inPack = false;
+        leader = null;
     }
 
     public void tamed() {
@@ -578,6 +750,7 @@ public final class KrandalBehaviour {
 
     public void save(CompoundTag tag) {
         tag.putString("KrandalOrder", order.name());
+        roaming.save(tag);
         tag.putBoolean("KrandalPack", inPack);
         if (leader != null) tag.putUUID("KrandalLeader", leader);
         if (home != null) tag.put("KrandalHome", NbtUtils.writeBlockPos(home));
@@ -586,6 +759,7 @@ public final class KrandalBehaviour {
 
     public void load(CompoundTag tag) {
         try { order = Order.valueOf(tag.getString("KrandalOrder")); } catch (IllegalArgumentException e) { order = Order.STAY; }
+        roaming.load(tag);
         inPack = tag.getBoolean("KrandalPack");
         leader = tag.hasUUID("KrandalLeader") ? tag.getUUID("KrandalLeader") : null;
         home = NbtUtils.readBlockPos(tag, "KrandalHome").orElse(null);

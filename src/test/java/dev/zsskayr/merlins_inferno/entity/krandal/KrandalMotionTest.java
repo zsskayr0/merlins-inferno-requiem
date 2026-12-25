@@ -84,7 +84,7 @@ class KrandalMotionTest {
             m.age(day, false, size);
             Set<KrandalClip> here = EnumSet.noneOf(KrandalClip.class);
             int serial = 0;
-            for (int round = 0; round < 40; round++) {
+            for (int round = 0; round < 120; round++) {
                 serial++;
                 boolean lava = round % 2 == 0;
                 Medium at = lava ? Medium.DEEP : Medium.LAND;
@@ -157,27 +157,27 @@ class KrandalMotionTest {
         land(30, .075);
         lava(60, Medium.SURFACE, .1, 0, 0);
         lava(120, Medium.SURFACE, 0, 0, 0);
-        lava(40, Medium.SURFACE, .75, 0, 0);
-        lava(40, Medium.SURFACE, 1.5, 0, 0);
-        lava(40, Medium.SURFACE, .75, 0, 0);
-        lava(30, Medium.SURFACE, .75, 0, -5);
-        lava(30, Medium.SURFACE, .75, 0, 5);
-        lava(30, Medium.SURFACE, 1.5, 0, -9);
-        lava(30, Medium.SURFACE, 1.5, 0, 9);
-        lava(40, Medium.SURFACE, 1.5, 0, 0);
-        for (int i = 1; i <= 3; i++) lava(1, Medium.SURFACE, 1.5 - .06 * i, 0, 0); // hauled up short
-        lava(30, Medium.SURFACE, 1.2, 0, 0);
+        lava(40, Medium.SURFACE, 1.0, 0, 0);
+        lava(40, Medium.SURFACE, 2.05, 0, 0);
+        lava(40, Medium.SURFACE, 1.0, 0, 0);
+        lava(30, Medium.SURFACE, 1.0, 0, -5);
+        lava(30, Medium.SURFACE, 1.0, 0, 5);
+        lava(30, Medium.SURFACE, 2.05, 0, -9);
+        lava(30, Medium.SURFACE, 2.05, 0, 9);
+        lava(40, Medium.SURFACE, 2.05, 0, 0);
+        for (int i = 1; i <= 3; i++) lava(1, Medium.SURFACE, 2.05 - .06 * i, 0, 0); // hauled up short
+        lava(30, Medium.SURFACE, 1.65, 0, 0);
         lava(40, Medium.SURFACE, .3, 0, 0);
         lava(60, Medium.SURFACE, .1, 0, 0);
-        lava(40, Medium.SURFACE, .75, 0, 0);
-        for (int i = 1; i <= 12; i++) lava(1, Medium.SURFACE, .75 - .005 * i, 0, 0); // let go to glide
-        lava(40, Medium.SURFACE, .69, 0, 0);
+        lava(40, Medium.SURFACE, 1.0, 0, 0);
+        for (int i = 1; i <= 12; i++) lava(1, Medium.SURFACE, 1.0 - .005 * i, 0, 0); // let go to glide
+        lava(40, Medium.SURFACE, .94, 0, 0);
         // Down, along the bottom, up again.
         // The set pieces of going under, coming up and tipping over belong to a slow animal.
         lava(30, Medium.SURFACE, .3, 0, 0);
         lava(40, Medium.DEEP, .3, -.3, 0);
         lava(40, Medium.DEEP, .1, -.34, 0);
-        lava(40, Medium.DEEP, .75, 0, 0);
+        lava(40, Medium.DEEP, 1.0, 0, 0);
         lava(40, Medium.DEEP, .1, .3, 0);
         lava(40, Medium.DEEP, .3, 0, 0);
         lava(40, Medium.DEEP, .3, -.3, 0);
