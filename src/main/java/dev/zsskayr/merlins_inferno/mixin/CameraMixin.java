@@ -33,10 +33,19 @@ public abstract class CameraMixin {
     @Inject(method = "setup", at = @At("RETURN"))
     private void merlins_inferno$wingCamera(BlockGetter level, Entity entity, boolean detached,
                                           boolean reverse, float partialTick, CallbackInfo ci) {
+        // the view rides the line the Hyde is drawn along, not the box that takes each step whole
+        if (entity instanceof LocalPlayer rider && rider.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity mount) {
+            double up = mount.footing().up(partialTick);
+            if (Math.abs(up) > 1e-3) merlins_inferno$offset(level, rider, new Vec3(0, up, 0));
+        }
         if (!detached && entity instanceof LocalPlayer rider
                 && rider.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.HydeEntity climber) {
             Vec3 lean = dev.zsskayr.merlins_inferno.client.HydeChaseCamera.wallEyes(climber, partialTick);
             if (lean.lengthSqr() > 0) merlins_inferno$offset(level, rider, lean);
+        }
+        if (!detached && entity instanceof LocalPlayer rider && rider.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern) {
+            Vec3 eyes = dev.zsskayr.merlins_inferno.client.wyvern.WyvernView.eyes(wyvern, partialTick).subtract(((Camera)(Object)this).getPosition());
+            if (eyes.lengthSqr() > 1e-6) merlins_inferno$offset(level, rider, eyes);
         }
         if (!detached || reverse || !(entity instanceof LocalPlayer player)) {
             merlins_inferno$cameraDrift = 0;
@@ -64,12 +73,16 @@ public abstract class CameraMixin {
         if (player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity krandal) {
             target = krandal.sway(partialTick);
         }
+        if (player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern) {
+            target = dev.zsskayr.merlins_inferno.client.wyvern.WyvernView.drift(wyvern, partialTick);
+        }
         double liftTarget = dev.zsskayr.merlins_inferno.client.WingsBank.banking(player)
                 ? 2.3 * dev.zsskayr.merlins_inferno.client.WingsBank.cameraShare(player) * dev.zsskayr.merlins_inferno.client.WingsBank.PITCH_CAMERA_SIGN * dev.zsskayr.merlins_inferno.client.WingsBank.pitchFraction(player, partialTick) : 0;
         if (player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity krandal) {
             liftTarget = krandal.heave(partialTick) + dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.VIEW_OVER
                     * krandal.getScale() * Math.abs(Math.sin(krandal.pitch(partialTick)));
         }
+        if (player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern) liftTarget = dev.zsskayr.merlins_inferno.client.wyvern.WyvernView.lift(wyvern, partialTick);
         double ease = 1 - Math.exp(-elapsed / (dev.zsskayr.merlins_inferno.client.WingsBank.onHalo(player) ? 6.0 : 1.5)); // a light smoothing, about 1.5 ticks: responsive but no jitter
         merlins_inferno$cameraDrift = Mth.lerp(ease, merlins_inferno$cameraDrift, target);
         merlins_inferno$cameraLift = Mth.lerp(ease, merlins_inferno$cameraLift, liftTarget);

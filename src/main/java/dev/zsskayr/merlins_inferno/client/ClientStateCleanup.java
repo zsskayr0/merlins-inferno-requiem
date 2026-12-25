@@ -16,5 +16,13 @@ public final class ClientStateCleanup {
     @SubscribeEvent
     static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         GraciousHaloLayer.forgetAll();
+        RootsRenderer.forget();
+        HydeCharge.forgetAll();
+        HydeStride.forgetAll();
+        HydeTrail.forget();
+        HydeVoice.forgetAll();
+        KrandalVoice.forgetAll();
+        HydeSigns.forgetAll();
+        dev.zsskayr.merlins_inferno.client.wyvern.WyvernTrip.forget();
     }
 }

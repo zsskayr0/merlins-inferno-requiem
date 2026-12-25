@@ -62,8 +62,10 @@ public final class RiderStance {
         float lean = lean(fold);
         Vector3f grip = new Vector3f(-side * mix(TALL_X, FLAT_X, fold), mix(TALL_Y, FLAT_Y, fold) - HIPS,
                 mix(TALL_Z, FLAT_Z, fold)).rotateX(-lean).add(0, HIPS, 0);
-        Vector3f to = grip.sub(x, y, z);
-
+        return reach(grip.sub(x, y, z), side, mix(TALL_FLARE, FLAT_FLARE, fold));
+    }
+    /** The arm whose hand is this far from its shoulder, as the leaning body sees it. */
+    static Arm reach(Vector3f to, int side, float flare) {
         // the arm's centre line runs a pixel outside its pivot; upper arm 4 long, forearm 6
         float cos = Math.clamp((to.lengthSquared() - 1 - 52) / 48, -0.5F, 1);
         float bend = -(float) Math.acos(cos);
@@ -71,7 +73,7 @@ public final class RiderStance {
         Vector3f aim = to.normalize();
 
         Vector3f hinge = across(hand);
-        Vector3f wanted = across(aim).rotateAxis(-side * mix(TALL_FLARE, FLAT_FLARE, fold), aim.x, aim.y, aim.z);
+        Vector3f wanted = across(aim).rotateAxis(-side * flare, aim.x, aim.y, aim.z);
         Matrix3f from = new Matrix3f(hand, hinge, new Vector3f(hand).cross(hinge));
         Matrix3f onto = new Matrix3f(aim, wanted, new Vector3f(aim).cross(wanted));
         Vector3f angles = onto.mul(from.transpose()).getEulerAnglesZYX(new Vector3f());

@@ -15,16 +15,17 @@ import net.minecraft.world.level.Level;
  * each world, and the route it belongs to.
  *
  * @param recharge multiplier on the cooldown in each world (below 1 = the wings recharge faster there)
+ * @param glide    what a glide keeps of its way ahead each tick; the elytra keeps .99
  * @param route    the armour the wings are at home with; wings that have one are slowed when worn in a Curios slot or
  *                 with any other armour stronger than iron
  * @param repair   what mends the wings in an anvil, or null when they cannot be mended at all
  */
 public record WingsProfile(int cooldownTicks, ParticleOptions trail, ResourceLocation texture, PerWorld wear, PerWorld boost,
-                           PerWorld recharge, TagKey<Item> route, Supplier<Item> repair) {
+                           PerWorld recharge, double glide, TagKey<Item> route, Supplier<Item> repair) {
 
     public WingsProfile(int cooldownTicks, ParticleOptions trail, ResourceLocation texture, PerWorld wear, PerWorld boost,
-                        TagKey<Item> route, Supplier<Item> repair) {
-        this(cooldownTicks, trail, texture, wear, boost, PerWorld.FLAT, route, repair);
+                        double glide, TagKey<Item> route, Supplier<Item> repair) {
+        this(cooldownTicks, trail, texture, wear, boost, PerWorld.FLAT, glide, route, repair);
     }
 
     /** The cooldown, in ticks, after a boost in this world. */

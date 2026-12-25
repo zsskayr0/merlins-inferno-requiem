@@ -178,6 +178,7 @@ final class AnimatedWingsModel {
     private static Mode mode(AbstractClientPlayer player, Mode previous, long boostLeft) {
         if (boostLeft > 0 && player.isFallFlying()) return Mode.BOOST;
         if (!player.isFallFlying()) return Mode.HOVER;
+        if (dev.zsskayr.merlins_inferno.item.WingsCruise.held.test(player)) return Mode.GLIDE;
         float pitch = player.getXRot();
         if (pitch > (previous == Mode.DIVE ? 32 : 43)) return Mode.DIVE;
         if (player.getFallFlyingTicks() < 32 || pitch < (previous == Mode.FLIGHT ? -10 : -18)) return Mode.FLIGHT;

@@ -16,11 +16,11 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  */
 @EventBusSubscriber(modid = Merlins_inferno.MODID, value = Dist.CLIENT)
 public final class BoostEffects {
-    private static final float WINGS_FOV = 0.16F;
+    public static final float WINGS_FOV = 0.16F;
     private static final float HALO_FOV = 0.04F;
     /** Ticks the rush takes to swell in; it then eases out over the rest of the boost. */
     private static final float ATTACK = 4F;
-    private static final float BOOST_TICKS = 30F;
+    public static final float BOOST_TICKS = 30F;
 
     private static float previous, current;
 
@@ -39,7 +39,7 @@ public final class BoostEffects {
     }
 
     /** 0 to 1 over a boost with this many ticks left: quick in, long ease out. */
-    private static float envelope(long left) {
+    public static float envelope(long left) {
         if (left <= 0 || left > BOOST_TICKS) return 0F;
         float elapsed = BOOST_TICKS - left;
         float in = Math.min(1F, (elapsed + 1F) / ATTACK);

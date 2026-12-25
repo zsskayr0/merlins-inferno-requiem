@@ -48,7 +48,7 @@ public final class WingsBank {
 
     private WingsBank() {}
 
-    static float turnTarget(float turn) {
+    public static float turnTarget(float turn) {
         return Mth.clamp(turn * DEGREES_PER_YAW_TICK, -MAX_DEGREES, MAX_DEGREES);
     }
 
@@ -135,7 +135,7 @@ public final class WingsBank {
     }
 
     /** The shake is a secondary touch: small, and only in two situations (see {@link #shakeTarget}). */
-    private static final float SHAKE_THIRD = 0.7F, SHAKE_FIRST = 0.4F;
+    public static final float SHAKE_THIRD = 0.7F, SHAKE_FIRST = 0.4F;
     private static final double DIVE_FROM_DEGREES = 30, DIVE_FULL_DEGREES = 62, DIVE_MIN_SPEED = 38;
     private static double shakeLevel, shakeTime = Double.NaN;
 
@@ -143,8 +143,11 @@ public final class WingsBank {
     private static double shakeTarget(Player player) {
         double speed = player.getDeltaMovement().length() * 20;
         boolean boosting = player.level().getGameTime() < player.getData(dev.zsskayr.merlins_inferno.registry.ModAttachments.WINGS_BOOST_UNTIL);
-        double dive = speed < DIVE_MIN_SPEED ? 0 : Mth.clamp((player.getXRot() - DIVE_FROM_DEGREES) / (DIVE_FULL_DEGREES - DIVE_FROM_DEGREES), 0, 1);
-        return Math.max(boosting ? 0.8 : 0, dive);
+        return Math.max(boosting ? 0.8 : 0, dev.zsskayr.merlins_inferno.item.WingsCruise.held.test(player) ? 0 : diveShake(speed, player.getXRot()));
+    }
+    /** 0 to 1 for how fast, in blocks a second, and how steeply down, in degrees. */
+    public static double diveShake(double speed, double down) {
+        return speed < DIVE_MIN_SPEED ? 0 : Mth.clamp((down - DIVE_FROM_DEGREES) / (DIVE_FULL_DEGREES - DIVE_FROM_DEGREES), 0, 1);
     }
 
     /**
@@ -162,6 +165,10 @@ public final class WingsBank {
         float scale = Minecraft.getInstance().options.fovEffectScale().get().floatValue();
         if (shakeLevel < 0.01 || scale <= 0F) return;
         float amount = (float) shakeLevel * scale * (event.getCamera().isDetached() ? SHAKE_THIRD : SHAKE_FIRST);
+        tremble(event, time, amount);
+    }
+    /** Smooth layered noise on all three angles, this strong in degrees. */
+    public static void tremble(ViewportEvent.ComputeCameraAngles event, double time, float amount) {
         float roll = (float) (Math.sin(time * 1.3) * 0.6 + Math.sin(time * 2.1 + 1.3) * 0.4);
         float pitch = (float) (Math.sin(time * 1.7 + 0.7) * 0.6 + Math.sin(time * 2.7 + 2.1) * 0.4);
         float yaw = (float) (Math.sin(time * 1.1 + 2.9) * 0.6 + Math.sin(time * 3.0) * 0.4);

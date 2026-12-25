@@ -12,6 +12,7 @@ import org.joml.Vector3f;
 
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity;
+import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity;
 
 /**
  * Puts {@link RiderStance} on a player riding a Hyde. The renderer leans the whole figure about the hips; here the legs and
@@ -42,6 +43,7 @@ public final class RiderPose {
     /** How far the whole figure leans forward, in radians. A wall has its own tilt, which takes over. */
     public static float lean(LivingEntity entity) {
         if (entity.getVehicle() instanceof KrandalEntity krandal) return KrandalRiderPose.lean(entity, krandal);
+        if (entity.getVehicle() instanceof WyvernEntity wyvern) return WyvernRiderPose.lean(entity, wyvern);
         if (!(entity.getVehicle() instanceof HydeEntity hyde)) return 0;
         return RiderStance.lean(fold(entity, hyde)) * (1 - hyde.wallAmount(1));
     }
@@ -60,6 +62,10 @@ public final class RiderPose {
         if (firstPersonHand && net.minecraft.client.Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
         if (entity.getVehicle() instanceof KrandalEntity krandal) {
             KrandalRiderPose.apply(model, entity, krandal);
+            return;
+        }
+        if (entity.getVehicle() instanceof WyvernEntity wyvern) {
+            WyvernRiderPose.apply(model, entity, wyvern);
             return;
         }
         if (!(entity.getVehicle() instanceof HydeEntity hyde)) return;

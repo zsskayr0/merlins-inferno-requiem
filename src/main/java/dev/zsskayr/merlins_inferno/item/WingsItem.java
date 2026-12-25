@@ -50,6 +50,10 @@ public final class WingsItem extends Item implements Equipable {
         DispenserBlock.registerBehavior(this, ArmorItem.DISPENSE_ITEM_BEHAVIOR);
     }
 
+    /** How long a boost takes to come back in this world, in ticks. */
+    public int cooldownIn(Level level) { return profile.cooldownIn(level); }
+    /** What a glide on these keeps of its way ahead each tick. */
+    public double glide() { return profile.glide(); }
     public ResourceLocation texture() { return profile.texture(); }
     /** 0 the Tattered Wings, 1 the Fallen, 2 the Seraph: the pitch of their sounds follows it, lighter and higher to heavier and deeper. */
     public float soundPitch(boolean ready) {

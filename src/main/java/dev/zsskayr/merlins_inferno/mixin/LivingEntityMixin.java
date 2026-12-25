@@ -3,7 +3,9 @@ package dev.zsskayr.merlins_inferno.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.zsskayr.merlins_inferno.item.SalamanderBracelet;
+import dev.zsskayr.merlins_inferno.item.WingsCruise;
 import dev.zsskayr.merlins_inferno.item.WingsItem;
+import dev.zsskayr.merlins_inferno.registry.ModAttachments;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -54,12 +56,13 @@ public class LivingEntityMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;multiply(DDD)Lnet/minecraft/world/phys/Vec3;", ordinal = 0))
     private Vec3 merlins_inferno$wingGlide(Vec3 motion, double x, double y, double z, Operation<Vec3> original) {
         if ((Object)this instanceof Player player
-                && WingsItem.glideStack(player, player.getItemBySlot(EquipmentSlot.CHEST)).getItem() instanceof WingsItem) {
+                && WingsItem.glideStack(player, player.getItemBySlot(EquipmentSlot.CHEST)).getItem() instanceof WingsItem wings) {
             double glide = 1 - Mth.clamp((player.getXRot() - 10.0F) / 30.0F, 0, 1);
             // Calibrated for a 40% higher steady descent rate in level flight.
             double vertical = motion.y < 0 ? y * (1 - 0.01569 * glide) : y;
-            double horizontalRetention = 0.996625; // Lose 0.3375% per tick.
-            return original.call(motion, horizontalRetention, vertical, horizontalRetention);
+            Vec3 next = original.call(motion, wings.glide(), vertical, wings.glide());
+            return WingsCruise.held.test(player) && player.level().getGameTime() >= player.getData(ModAttachments.WINGS_BOOST_UNTIL)
+                    ? WingsCruise.fly(player.getDeltaMovement(), next, player.getYRot(), wings.glide(), WingsCruise.along) : next;
         }
         return original.call(motion, x, y, z);
     }
