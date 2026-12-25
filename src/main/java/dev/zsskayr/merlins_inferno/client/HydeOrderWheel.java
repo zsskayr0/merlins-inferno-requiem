@@ -8,8 +8,8 @@ import dev.zsskayr.merlins_inferno.client.paper.PaperPiece;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour.Order;
-import dev.zsskayr.merlins_inferno.entity.hyde.HydePack;
-import dev.zsskayr.merlins_inferno.network.HydePackPayload;
+import dev.zsskayr.merlins_inferno.network.PartyPayload;
+import dev.zsskayr.merlins_inferno.network.WyvernCallPayload;
 import dev.zsskayr.merlins_inferno.network.HydeOrderPayload;
 import dev.zsskayr.merlins_inferno.network.ProfileRequest;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship;
@@ -25,6 +25,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,12 +34,14 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /**
  * The orders for a creature: its own page and banner in the middle, and a swallow-tailed banner for each order to its
- * sides, grey until the mouse is on it. The order in force keeps its colour and a wax seal.
+ * sides, grey until the mouse is on it. The order in force keeps its colour and a wax seal. Holding use opens it, and it
+ * stays open: a click on a banner gives its order, one on the page opens the profile, one beside them closes it.
  */
 @EventBusSubscriber(modid = Merlins_inferno.MODID, value = Dist.CLIENT)
 public final class HydeOrderWheel extends Screen {
@@ -46,7 +49,8 @@ public final class HydeOrderWheel extends Screen {
     /** Each order's left edge from the middle: wander and stay to one side, follow and guard to the other. */
     static final int[] X = {44, 104, -99, -159};
     static final int BANNER_W = 55, BANNER_H = 104;
-    private static final int TOP = -50, SHEET_W = 4 * BANNER_W, SHEET_H = 2 * BANNER_H;
+    static final int TOP = -50;
+    private static final int SHEET_W = 4 * BANNER_W, SHEET_H = 2 * BANNER_H;
     private static final int LIT = 0xf2efe9, UNLIT = 0x96908a;
     private static final ResourceLocation BANNERS = texture("orders/banners"),
             TAG = texture("orders/tag"), SEAL = texture("orders/seal"), ICONS = texture("orders/icons");
@@ -55,11 +59,15 @@ public final class HydeOrderWheel extends Screen {
     private int given = -1, over = -1;
     private static HydeOrderWheel departing;
     private static final ResourceLocation FONT = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "fell_rm");
+    /** The button under the banners that sends all who follow home. */
+    private static final int[] SEND = {-46, HomeSlip.TOP, 92, 15};
     private static Press pending;
     private final Press press;
+    /** A wyvern's home, under the banners; null for the others. */
+    private final HomeSlip home;
 
-    /** A pack press comes from the saddle: the order goes to the Hydes around the ridden one. */
-    private record Press(CreatureMount target, int button, long start, boolean pack) {
+    /** {@code hit} is what the hand is on: the animal, or its neck, a wing or its tail. A pack press comes from the saddle: the order goes to all of theirs around the ridden one. */
+    private record Press(CreatureMount target, Entity hit, int button, long start, boolean pack) {
         boolean valid(Minecraft mc) {
             return mc.isWindowActive() && mc.player != null && target.level() == mc.level
                     && (pack ? target.isAlive() && mc.player.getVehicle() == target : target.canReceiveOrder(mc.player));
@@ -75,6 +83,7 @@ public final class HydeOrderWheel extends Screen {
     private HydeOrderWheel(Press press) {
         super(press.target.getDisplayName());
         this.press = press;
+        home = !press.pack && press.target instanceof CreatureMount mount ? new HomeSlip(mount) : null;
     }
 
     static ResourceLocation texture(String path) {
@@ -95,15 +104,15 @@ public final class HydeOrderWheel extends Screen {
             pending = null;
             if (Util.getMillis() - click.start < OrderBoardMotion.HOLD_MS && click.valid(mc) && mc.gameMode != null) {
                 if (reserved(mc)) return;
-                var result = mc.gameMode.interact(mc.player, click.target, InteractionHand.MAIN_HAND);
+                var result = mc.gameMode.interact(mc.player, click.hit, InteractionHand.MAIN_HAND);
                 if (result.shouldSwing()) mc.player.swing(InteractionHand.MAIN_HAND);
             }
             return;
         }
         if (event.getAction() != GLFW.GLFW_PRESS || !mc.options.keyUse.matchesMouse(event.getButton())
                 || mc.player == null || mc.player.isUsingItem() || !mc.mouseHandler.isMouseGrabbed()
-                || !(mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof CreatureMount hyde)
-                || !hyde.canReceiveOrder(mc.player)) return;
+                || !(mc.hitResult instanceof EntityHitResult hit && beast(hit.getEntity()) instanceof CreatureMount hyde)
+                || !hyde.canReceiveOrder(mc.player) || reserved(mc) && !mc.player.getMainHandItem().isEmpty()) return;
         event.setCanceled(true);
         if (reserved(mc)) {
             inspect(hyde);
@@ -111,8 +120,11 @@ public final class HydeOrderWheel extends Screen {
             return;
         }
         // Defer mounting until release so holding use cannot mount before the wheel opens.
-        pending = new Press(hyde, event.getButton(), Util.getMillis(), false);
+        pending = new Press(hyde, hit.getEntity(), event.getButton(), Util.getMillis(), false);
     }
+
+    /** The whole animal, when what was hit is a part of one. */
+    static Entity beast(Entity hit) { return hit instanceof PartEntity<?> part ? part.getParent() : hit; }
 
     private static void inspect(CreatureMount hyde) {
         PacketDistributor.sendToServer(new ProfileRequest(hyde.getUUID(), 0, ""));
@@ -137,18 +149,18 @@ public final class HydeOrderWheel extends Screen {
         return mc.screen instanceof HydeOrderWheel wheel && wheel.press.pack;
     }
 
-    /** Shift and the inventory key in the saddle, with a Hyde near enough to hear, open the wheel instead. */
+    /** Shift and the inventory key in the saddle, with one of theirs near enough to hear, open the wheel instead. */
     @SubscribeEvent
     static void packKey(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen != null || mc.player == null || !(mc.player.getVehicle() instanceof CreatureMount hyde)
-                || hyde.getFirstPassenger() != mc.player || !hyde.mayRide(mc.player)) return;
+                || !hyde.steeredBy(mc.player) || !hyde.mayRide(mc.player)) return;
         // Either way in: the orders key by itself, or Shift and the inventory key.
         boolean own = false, pressed = false;
         while (HydeControls.ORDERS.consumeClick()) own = pressed = true;
         // In the saddle the orders key is only that: on the key that drops what is held, nothing is dropped.
         if (HydeControls.ORDERS.same(mc.options.keyDrop)) while (mc.options.keyDrop.consumeClick()) { }
-        boolean heard = HydePackPayload.received.stream().anyMatch(entry -> entry.distance() <= HydePack.RANGE);
+        boolean heard = PartyPayload.received.stream().anyMatch(PartyPayload.Entry::hears);
         if (heard && Screen.hasShiftDown()) while (mc.options.keyInventory.consumeClick()) pressed = true;
         if (!pressed) return;
         if (!heard) {
@@ -156,7 +168,7 @@ public final class HydeOrderWheel extends Screen {
             if (own) mc.player.displayClientMessage(Component.translatable("message.merlins_inferno.mount.no_pack"), true);
             return;
         }
-        open(mc, new Press(hyde, -1, Util.getMillis(), true));
+        open(mc, new Press(hyde, hyde, -1, Util.getMillis(), true));
     }
 
     private static void open(Minecraft mc, Press press) {
@@ -170,20 +182,52 @@ public final class HydeOrderWheel extends Screen {
     }
 
     @Override public boolean mouseClicked(double x, double y, int button) {
-        if (!press.pack && button == GLFW.GLFW_MOUSE_BUTTON_LEFT && press.valid(minecraft)) {
+        if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            onClose();
+            return true;
+        }
+        if (home != null && HomeSlip.on(slipX(x), slipY(y))) {
+            if (press.valid(minecraft) && home.sent(slipX(x), slipY(y))) {
+                sound(SoundEvents.BOOK_PUT, 1.15F, .9F);
+                onClose();
+            } else if (press.valid(minecraft) && home.clicked(slipX(x), slipY(y))) sound(SoundEvents.BOOK_PAGE_TURN, 1.45F, .5F);
+            return true;
+        }
+        if (sends() && HomeSlip.over(SEND, (x - width / 2) / scale(), (y - height / 2) / scale())) {
+            PacketDistributor.sendToServer(WyvernCallPayload.home(null));
+            sound(SoundEvents.BOOK_PUT, 1.15F, .9F);
+            onClose();
+            return true;
+        }
+        int i = selection(x, y);
+        if (i >= 0) {
+            if (!press.pack && !SECTORS[i].available(press.target.friendship())) return true;
+            give(i);
+        } else if (!press.pack && press.valid(minecraft) && MountHudLayout.page((x - width / 2) / scale(), (y - height / 2) / scale())) {
             inspect(press.target);
             minecraft.setScreen(null);
             return true;
         }
-        if (!press.pack) return super.mouseClicked(x, y, button);
-        int i = selection(x, y);
-        if (i >= 0) give(i);
         onClose();
         return true;
     }
+    @Override public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        if (home != null && home.dragged(slipX(x))) sound(SoundEvents.BOOK_PAGE_TURN, 1.7F, .25F);
+        return home != null;
+    }
+    @Override public boolean mouseScrolled(double x, double y, double across, double by) {
+        if (home != null && home.scrolled(by)) sound(SoundEvents.BOOK_PAGE_TURN, 1.7F, .25F);
+        return home != null;
+    }
+    /** From the saddle, with any that follow and hear: they can all be sent home. */
+    private boolean sends() {
+        return press.pack && PartyPayload.received.stream().anyMatch(one -> one.hears() && (one.member() || one.order() == Order.FOLLOW));
+    }
+    private double slipX(double x) { return (x - width / 2) / scale() + HomeSlip.W / 2.0; }
+    private double slipY(double y) { return (y - height / 2) / scale() - HomeSlip.TOP; }
 
     @Override public boolean keyPressed(int key, int scan, int modifiers) {
-        if (press.pack && (minecraft.options.keyInventory.matches(key, scan) || HydeControls.ORDERS.matches(key, scan))) {
+        if ((minecraft.options.keyInventory.matches(key, scan) || HydeControls.ORDERS.matches(key, scan))) {
             onClose();
             return true;
         }
@@ -204,16 +248,13 @@ public final class HydeOrderWheel extends Screen {
         sound(SoundEvents.BOOK_PUT, 1.15F, .9F);
     }
 
-    private float scale() { return Math.min(1F, Math.min(width / 344F, height / 220F)); }
+    private float scale() { return Math.min(1F, Math.min(width / 344F, height / (press.pack ? 2 * (SEND[1] + SEND[3] + 4F) : home == null ? 220F : 2 * (HomeSlip.TOP + HomeSlip.H + 4F)))); }
 
-    private int selection(double x, double y) { return MountHudLayout.order((x - width / 2) / scale()); }
+    private int selection(double x, double y) { return MountHudLayout.order((x - width / 2) / scale(), (y - height / 2) / scale()); }
 
     @Override public boolean mouseReleased(double x, double y, int button) {
-        if (press.pack || button != press.button) return false;
-        int i = selection(x, y);
-        if (i >= 0 && SECTORS[i].available(press.target.friendship())) give(i);
-        onClose();
-        return true;
+        if (home != null) home.released();
+        return true; // it is not held open
     }
 
     @Override public void onClose() {
@@ -234,14 +275,14 @@ public final class HydeOrderWheel extends Screen {
             departing = null;
             return;
         }
-        departing.draw(event.getGuiGraphics(), -1, Util.getMillis());
+        departing.draw(event.getGuiGraphics(), -1, -1, -1, Util.getMillis());
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        draw(g, selection(mouseX, mouseY), Util.getMillis());
+        draw(g, selection(mouseX, mouseY), mouseX, mouseY, Util.getMillis());
     }
 
-    private void draw(GuiGraphics g, int selected, long now) {
+    private void draw(GuiGraphics g, int selected, int mouseX, int mouseY, long now) {
         // Each packmate answers by its own trust, and they may not agree on one current order.
         Friendship stage = press.pack ? Friendship.BONDED : press.target.friendship();
         Order active = press.pack ? null : press.target.activeOrder();
@@ -262,8 +303,8 @@ public final class HydeOrderWheel extends Screen {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         // The raised one last, over its neighbours.
-        for (int i = 0; i < SECTORS.length; i++) if (i != selected) banner(g, i, i == current, !SECTORS[i].available(stage));
-        if (selected >= 0) banner(g, selected, selected == current, locked);
+        for (int i = 0; i < SECTORS.length; i++) if (i != selected) banner(g, motion, i, X[i], TOP, i == current, !SECTORS[i].available(stage));
+        if (selected >= 0) banner(g, motion, selected, X[selected], TOP, selected == current, locked);
 
         float in = motion.page(), page = in * in * (3 - 2 * in), below = 14 * (1 - PaperMotion.out(in));
         pose.pushPose();
@@ -278,6 +319,13 @@ public final class HydeOrderWheel extends Screen {
             MountHud.write(g, font, inspect, -font.width(inspect) * 8.5F / 32, 45, 8.5F, Math.round(255 * page), PaperArt.MUTED & 0xffffff);
         }
         pose.popPose();
+        if (home != null) {
+            pose.pushPose();
+            pose.translate(-HomeSlip.W / 2F, HomeSlip.TOP + below, 0);
+            home.draw(g, font, slipX(mouseX), slipY(mouseY), page);
+            pose.popPose();
+        }
+        if (sends()) HomeSlip.button(g, font, "Send Party Home", SEND, HomeSlip.over(SEND, (mouseX - width / 2) / scale(), (mouseY - height / 2) / scale()), Math.round(255 * page));
         float drop = motion.beast();
         if (drop > 0) {
             pose.pushPose();
@@ -304,14 +352,14 @@ public final class HydeOrderWheel extends Screen {
     }
 
     /** One order's banner about its own middle, so it grows to all sides as it rises. */
-    private void banner(GuiGraphics g, int i, boolean current, boolean locked) {
+    static void banner(GuiGraphics g, OrderBoardMotion motion, int i, int x, int y, boolean current, boolean locked) {
         float in = motion.dropped(i == 0 || i == 2), lift = motion.lift(i), heat = motion.heat(i), zoom = 1 + .12F * lift;
         if (in <= 0) return;
         // It drops into its place whole, as the creature's own does.
         float shown = PaperMotion.unit(in * 2.5F), seen = shown * (locked && !current ? .55F : 1);
         var pose = g.pose();
         pose.pushPose();
-        pose.translate(X[i] + BANNER_W / 2F, TOP + BANNER_H / 2F - 7 * lift - 30 * (1 - MountHud.fall(in)), 0);
+        pose.translate(x + BANNER_W / 2F, y + BANNER_H / 2F - 7 * lift - 30 * (1 - MountHud.fall(in)), 0);
         pose.scale(zoom, zoom, 1);
         pose.translate(-BANNER_W / 2F, -BANNER_H / 2F, 0);
         pose.pushPose();

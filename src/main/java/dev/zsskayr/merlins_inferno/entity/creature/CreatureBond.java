@@ -41,6 +41,13 @@ public final class CreatureBond {
         return true;
     }
 
+    /** Straight to a stage, up or down: the Beast Editor's. What was shared towards the next one is kept only if nothing changes. */
+    public void set(Friendship stage) {
+        if (owner == null || friendship == stage) return;
+        friendship = stage;
+        experiences = 0;
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Version", 2);
