@@ -1,0 +1,81 @@
+{
+  "category": "elites",
+  "circle": 2,
+  "order": 4,
+  "route": "mundane",
+  "icon": "merlins_inferno:solstice_wyvern_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:solstice_wyvern"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "armour",
+        "danger"
+      ],
+      "danger": 5,
+      "notes": {
+        "damage": "nature.bite"
+      }
+    },
+    {
+      "type": "rubric",
+      "title": "breath_title",
+      "key": "breath"
+    },
+    {
+      "type": "rubric",
+      "title": "charge_title",
+      "key": "charge"
+    },
+    {
+      "type": "heading",
+      "key": "mount"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:wyvern_kibble",
+        "merlins_inferno:monster_saddle",
+        "merlins_inferno:great_monster_saddle",
+        "minecraft:chest",
+        "merlins_inferno:soul_vessel"
+      ]
+    },
+    {
+      "type": "rubric",
+      "key": "growth"
+    },
+    {
+      "type": "rubric",
+      "title": "riding_title",
+      "key": "riding"
+    },
+    {
+      "type": "rubric",
+      "title": "bond_title",
+      "key": "bond"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "merlins_inferno:solstice_scale",
+        "merlins_inferno:wyvern_horn",
+        "merlins_inferno:wyvern_talon",
+        "merlins_inferno:wyvern_membrane",
+        "merlins_inferno:ember_flask"
+      ]
+    }
+  ]
+}

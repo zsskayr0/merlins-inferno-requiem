@@ -1,0 +1,29 @@
+{
+  "_comment": "How Solstice Wyverns are drawn: the shared rules (one personality, one or two traits, the first always a strength), leaning to the aggressive and the powerful. Weights are relative; 0 removes an option.",
+  "personality_weights": {
+    "bold": 14,
+    "calm": 6,
+    "aggressive": 16,
+    "cautious": 6,
+    "curious": 8
+  },
+  "trait_weights": {
+    "athletic": 10,
+    "robust": 10,
+    "tireless": 7,
+    "powerful": 14,
+    "explosive": 14,
+    "nimble": 10,
+    "relentless": 14,
+    "resilient": 10,
+    "second_wind": 10,
+    "fragile": 10,
+    "sluggish": 12,
+    "easily_winded": 10,
+    "frail": 10,
+    "clumsy": 10,
+    "restless": 7
+  },
+  "second_trait_chance": 0.4,
+  "flaw_chance": 0.35
+}

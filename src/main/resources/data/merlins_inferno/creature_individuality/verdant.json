@@ -1,0 +1,29 @@
+{
+  "_comment": "How Verdant Wyverns are drawn: the shared rules (one personality, one or two traits, the first always a strength), leaning to the cautious and the nimble. Weights are relative; 0 removes an option.",
+  "personality_weights": {
+    "bold": 7,
+    "calm": 12,
+    "aggressive": 6,
+    "cautious": 14,
+    "curious": 12
+  },
+  "trait_weights": {
+    "athletic": 10,
+    "robust": 7,
+    "tireless": 12,
+    "powerful": 6,
+    "explosive": 9,
+    "nimble": 15,
+    "relentless": 9,
+    "resilient": 9,
+    "second_wind": 14,
+    "fragile": 12,
+    "sluggish": 9,
+    "easily_winded": 10,
+    "frail": 10,
+    "clumsy": 8,
+    "restless": 8
+  },
+  "second_trait_chance": 0.4,
+  "flaw_chance": 0.35
+}

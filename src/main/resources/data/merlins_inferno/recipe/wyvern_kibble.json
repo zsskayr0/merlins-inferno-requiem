@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MSM",
+    "DBD",
+    "MFM"
+  ],
+  "key": {
+    "M": [
+      {
+        "item": "minecraft:beef"
+      },
+      {
+        "item": "minecraft:porkchop"
+      },
+      {
+        "item": "minecraft:mutton"
+      },
+      {
+        "item": "minecraft:cod"
+      },
+      {
+        "item": "minecraft:salmon"
+      }
+    ],
+    "S": {
+      "tag": "merlins_inferno:wyvern_scales"
+    },
+    "D": {
+      "item": "merlins_inferno:demon_blood"
+    },
+    "B": {
+      "item": "minecraft:bone_block"
+    },
+    "F": {
+      "item": "merlins_inferno:devil_flesh"
+    }
+  },
+  "result": {
+    "id": "merlins_inferno:wyvern_kibble",
+    "count": 2
+  }
+}

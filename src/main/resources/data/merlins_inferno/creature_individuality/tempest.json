@@ -1,0 +1,29 @@
+{
+  "_comment": "How Tempest Wyverns are drawn: the shared rules (one personality, one or two traits, the first always a strength), leaning to the curious and the quick. Weights are relative; 0 removes an option.",
+  "personality_weights": {
+    "bold": 12,
+    "calm": 6,
+    "aggressive": 8,
+    "cautious": 10,
+    "curious": 14
+  },
+  "trait_weights": {
+    "athletic": 14,
+    "robust": 6,
+    "tireless": 14,
+    "powerful": 7,
+    "explosive": 12,
+    "nimble": 14,
+    "relentless": 10,
+    "resilient": 7,
+    "second_wind": 12,
+    "fragile": 10,
+    "sluggish": 12,
+    "easily_winded": 10,
+    "frail": 10,
+    "clumsy": 10,
+    "restless": 7
+  },
+  "second_trait_chance": 0.4,
+  "flaw_chance": 0.35
+}
