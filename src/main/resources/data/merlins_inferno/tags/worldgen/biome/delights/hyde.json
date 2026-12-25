@@ -1,0 +1,41 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#minecraft:is_nether",
+      "required": false
+    },
+    {
+      "id": "#c:is_hot/overworld",
+      "required": false
+    },
+    {
+      "id": "#c:is_badlands",
+      "required": false
+    },
+    {
+      "id": "#merlins_inferno:hyde_habitat",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:carnal_heap",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:ashen_shore",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:molten_sea",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:scalding_deep",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:phlegethon",
+      "required": false
+    }
+  ]
+}

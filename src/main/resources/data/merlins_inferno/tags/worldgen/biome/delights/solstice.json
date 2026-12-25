@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:is_hot/overworld",
+      "required": false
+    },
+    {
+      "id": "#c:is_desert",
+      "required": false
+    },
+    {
+      "id": "#c:is_badlands",
+      "required": false
+    },
+    {
+      "id": "#c:is_savanna",
+      "required": false
+    },
+    {
+      "id": "#c:is_mountain",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:molten_sea",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:phlegethon",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:dreadspire_hills",
+      "required": false
+    }
+  ]
+}

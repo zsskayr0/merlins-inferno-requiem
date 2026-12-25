@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:is_snowy",
+      "required": false
+    },
+    {
+      "id": "#c:is_icy",
+      "required": false
+    },
+    {
+      "id": "#c:is_aquatic_icy",
+      "required": false
+    },
+    {
+      "id": "#c:is_cold/overworld",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:frostcrest_range",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:rime_expanse",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:frostpine_woods",
+      "required": false
+    }
+  ]
+}

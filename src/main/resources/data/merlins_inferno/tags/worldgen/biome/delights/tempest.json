@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:is_mountain",
+      "required": false
+    },
+    {
+      "id": "#c:is_windswept",
+      "required": false
+    },
+    {
+      "id": "#c:is_ocean",
+      "required": false
+    },
+    {
+      "id": "#c:is_plateau",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:stonecrown_cliffs",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:runic_highlands",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:windless_steppe",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:ashen_shore",
+      "required": false
+    }
+  ]
+}

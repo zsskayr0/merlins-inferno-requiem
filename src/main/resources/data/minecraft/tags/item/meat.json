@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "merlins_inferno:prime_cut",
+    "merlins_inferno:cooked_prime_cut",
+    "merlins_inferno:frozen_prime_cut",
+    "merlins_inferno:seasoned_prime_cut"
+  ]
+}

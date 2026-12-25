@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "merlins_inferno:prime_cut"
+  },
+  "result": {
+    "id": "merlins_inferno:cooked_prime_cut"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

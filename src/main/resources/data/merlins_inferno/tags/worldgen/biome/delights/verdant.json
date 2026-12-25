@@ -1,0 +1,49 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:is_lush",
+      "required": false
+    },
+    {
+      "id": "#c:is_floral",
+      "required": false
+    },
+    {
+      "id": "#c:is_flower_forest",
+      "required": false
+    },
+    {
+      "id": "#c:is_jungle",
+      "required": false
+    },
+    {
+      "id": "#c:is_old_growth",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:cascade_vale",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:emerald_grove",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:everspring",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:lark_meadows",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:mossy_weald",
+      "required": false
+    },
+    {
+      "id": "merlins_inferno:elderwood_forest",
+      "required": false
+    }
+  ]
+}
