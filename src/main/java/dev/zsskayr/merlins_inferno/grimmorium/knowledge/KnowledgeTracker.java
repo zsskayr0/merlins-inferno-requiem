@@ -1,6 +1,7 @@
 package dev.zsskayr.merlins_inferno.grimmorium.knowledge;
 
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.attachment.ProgressionHelper;
 import dev.zsskayr.merlins_inferno.event.BossChestAccess;
 import dev.zsskayr.merlins_inferno.grimmorium.GrimmoriumConfig;
@@ -155,6 +156,8 @@ public final class KnowledgeTracker {
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SIGHT),
                 e -> e != player && e.isAlive() && !e.isInvisible())) {
             String id = id(e.getType());
+            // nobody has to kill one of their own to know it
+            if (e instanceof CreatureMount mount && mount.owned() && mount.isOwnedBy(player) && KnowledgeData.add(player, Kind.FACED, id)) touch(player);
             if (!id.startsWith(MOD + ":") || seen.contains(id) || !player.hasLineOfSight(e)) continue;
             if (KnowledgeData.add(player, Kind.SEEN, id)) touch(player);
         }

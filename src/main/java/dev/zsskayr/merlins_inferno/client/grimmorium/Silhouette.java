@@ -19,7 +19,7 @@ import org.joml.Matrix4f;
  * hatching, and nothing of its own colours. Whatever {@code mask} draws is drawn first into a buffer of its own; only
  * where it covered is then lit, and that light is added over the window.
  */
-final class Silhouette {
+public final class Silhouette {
     /** The pencil's colour, as the scale man is drawn. */
     private static final float R = 0xd8 / 255F, G = 0xcc / 255F, B = 0xb4 / 255F;
     private static final float WASH = .07F, HATCH = .2F, EDGE = .5F;
@@ -31,18 +31,28 @@ final class Silhouette {
 
     /** Draws what {@code mask} draws inside the box, as a pencilled shape at {@code strength} (0 to 1). */
     static void draw(GuiGraphics g, float x0, float y0, float x1, float y1, float strength, Runnable mask) {
+        g.flush();
+        draw(x0, y0, x1, y1, strength, 0, false, () -> {
+            mask.run();
+            g.flush();
+        });
+    }
+    /**
+     * Out in the world, by daylight too: what is behind the shape is darkened by {@code dim} first, or the pencil would be lost
+     * on a bright sky, and with {@code among} whatever stands before it hides it. {@code mask} leaves the window's own view set.
+     */
+    public static void draw(float x0, float y0, float x1, float y1, float strength, float dim, boolean among, Runnable mask) {
         var mc = Minecraft.getInstance();
         RenderTarget main = mc.getMainRenderTarget();
-        g.flush();
         shape = fit(shape, main);
         edge = fit(edge, main);
         float w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
         try {
             shape.setClearColor(0, 0, 0, 0);
             shape.clear(Minecraft.ON_OSX);
+            if (among) shape.copyDepthFrom(main);
             shape.bindWrite(true);
             mask.run();
-            g.flush();
 
             RenderSystem.disableDepthTest();
             RenderSystem.enableBlend();
@@ -66,6 +76,11 @@ final class Silhouette {
 
             // Both added over the window, as light on the dark.
             main.bindWrite(true);
+            if (dim > 0) {
+                RenderSystem.blendFuncSeparate(SourceFactor.ZERO, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ZERO, DestFactor.ONE);
+                RenderSystem.setShaderColor(1, 1, 1, dim * strength);
+                blit(shape, x0, y0, x1, y1, 0, 0, w, h);
+            }
             RenderSystem.blendFunc(SourceFactor.ONE, DestFactor.ONE);
             RenderSystem.setShaderColor(strength, strength, strength, 1);
             blit(shape, x0, y0, x1, y1, 0, 0, w, h);
@@ -80,7 +95,8 @@ final class Silhouette {
     }
 
     private static RenderTarget fit(RenderTarget target, RenderTarget main) {
-        if (target == null) return new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
+        if (target == null) target = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
+        if (main.isStencilEnabled() && !target.isStencilEnabled()) target.enableStencil(); // or its depth could not be copied
         if (target.width != main.width || target.height != main.height) target.resize(main.width, main.height, Minecraft.ON_OSX);
         return target;
     }

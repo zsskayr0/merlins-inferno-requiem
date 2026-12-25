@@ -109,6 +109,7 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
         if (stack.isEmpty()) return Ingredient.EMPTY;
         if (stack.is(ModItems.SOUL_OF_AVARICE.get())) return Ingredient.BOOK;
         if (stack.is(ModItems.SOUL_OF_SPRING.get())) return Ingredient.EVE;
+        if (stack.is(ModItems.SOUL_OF_THE_WILD.get())) return Ingredient.WILD;
         if (stack.is(ModItems.SOUL_OF_VIGIL.get())) return Ingredient.FLAME;
         if (stack.is(dev.zsskayr.merlins_inferno.registry.ModItems.WITHERED_ESSENCE.get())) return Ingredient.STAR;
         if (stack.is(ModItems.FAE_ESSENCE.get())) return Ingredient.FAE;

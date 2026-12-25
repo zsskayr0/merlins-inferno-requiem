@@ -239,6 +239,8 @@ final class BestiaryStage {
     private static double seen(LivingEntity creature, InspectionRig rig) {
         if (creature.getType() == ModEntityTypes.KRANDAL.get()) return 7.9 * creature.getScale();
         if (creature.getType() == ModEntityTypes.HYDE.get()) return 2.9 * creature.getScale();
+        if (creature instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern)
+            return (wyvern.kind() == dev.zsskayr.merlins_inferno.entity.wyvern.WyvernSpecies.BOREAL ? 13 : wyvern.kind() == dev.zsskayr.merlins_inferno.entity.wyvern.WyvernSpecies.VERDANT ? 9.2 : 8.2) * creature.getScale();
         float turn = YAW * Mth.DEG_TO_RAD;
         return (rig.front() + rig.back()) * Math.abs(Mth.sin(turn)) + 2 * rig.side() * Mth.cos(turn);
     }

@@ -4,7 +4,7 @@
       "circle": 1,
       "milestones": [
         {"id": "grimmorium", "icon": "merlins_inferno:grimmorium", "done": {"items": ["merlins_inferno:grimmorium"]}},
-        {"id": "ostara", "icon": "merlins_inferno:soul_of_spring", "done": {"entity": "merlins_inferno:ostara"}, "opens": "bestiary:ostara"},
+        {"id": "circe", "icon": "merlins_inferno:soul_of_the_wild", "done": {"entity": "merlins_inferno:circe"}},
         {"id": "church", "icon": "merlins_inferno:sacred_altar", "done": {"structure": "merlins_inferno:sacred_church"}, "opens": "atlas:sacred_church"},
         {"id": "elias", "icon": "merlins_inferno:soul_of_vigil", "done": {"entity": "merlins_inferno:elias"}, "opens": "bestiary:elias"},
         {"id": "andras", "icon": "merlins_inferno:soul_of_avarice", "done": {"entity": "merlins_inferno:andras"}, "opens": "bestiary:andras"},

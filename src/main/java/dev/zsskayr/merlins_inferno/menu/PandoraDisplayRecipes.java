@@ -22,8 +22,8 @@ public final class PandoraDisplayRecipes {
     }
 
     public static final List<Entry> ALL = List.of(
-            new Entry(Recipe.AWAKENING, Ingredient.STAR, List.of(Ingredient.BOOK, Ingredient.EVE, Ingredient.FLAME)),
-            new Entry(Recipe.FOREST, Ingredient.STAR, List.of(Ingredient.MUNDANE, Ingredient.EVE, Ingredient.ELDREN_SCRAP)),
+            new Entry(Recipe.AWAKENING, Ingredient.STAR, List.of(Ingredient.BOOK, Ingredient.WILD, Ingredient.FLAME)),
+            new Entry(Recipe.FOREST, Ingredient.STAR, List.of(Ingredient.MUNDANE, Ingredient.WILD, Ingredient.ELDREN_SCRAP)),
             new Entry(Recipe.OBLIVION, Ingredient.STAR, List.of(Ingredient.INFERNAL, Ingredient.BOOK, Ingredient.DEMONBLOOD_SCRAP)),
             new Entry(Recipe.ELYSIUM, Ingredient.DRACONIC, List.of(Ingredient.ANGELIC, Ingredient.FLAME, Ingredient.LUMINITE)),
             new Entry(Recipe.TATTERED_WINGS, Ingredient.HEART, List.of(Ingredient.EVE, Ingredient.FAE, Ingredient.PARAGON)),
@@ -36,6 +36,7 @@ public final class PandoraDisplayRecipes {
         return switch (ingredient) {
             case BOOK -> new ItemStack(ModItems.SOUL_OF_AVARICE.get());
             case EVE -> new ItemStack(ModItems.SOUL_OF_SPRING.get());
+            case WILD -> new ItemStack(ModItems.SOUL_OF_THE_WILD.get());
             case FLAME -> new ItemStack(ModItems.SOUL_OF_VIGIL.get());
             case STAR -> new ItemStack(dev.zsskayr.merlins_inferno.registry.ModItems.WITHERED_ESSENCE.get());
             case FAE -> new ItemStack(ModItems.FAE_ESSENCE.get());
