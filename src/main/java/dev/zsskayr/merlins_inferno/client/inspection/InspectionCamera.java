@@ -57,6 +57,8 @@ public final class InspectionCamera {
         final Screen owner;
         final LivingEntity subject;
         final double enter, leave;
+        /** The side of its front it had better be seen from: below 0 it faces the left of the window, above 0 the right. */
+        final float side;
         double amount;
         boolean leaving, placed;
         float yaw, pitch, zoom = 1, targetYaw, targetPitch, targetZoom = 1, homeYaw, homePitch;
@@ -75,7 +77,8 @@ public final class InspectionCamera {
         float lastBody;
         long last = Util.getNanos();
 
-        Session(Screen owner, LivingEntity subject, float motion) {
+        Session(Screen owner, LivingEntity subject, float motion, float side) {
+            this.side = side;
             this.owner = owner;
             this.subject = subject;
             enter = ENTER_MS * motion;
@@ -84,9 +87,12 @@ public final class InspectionCamera {
     }
 
     /** Starts moving to the creature. The session lasts while {@code owner} is the open screen. */
-    public static void open(Screen owner, LivingEntity subject, float motion) {
+    public static void open(Screen owner, LivingEntity subject, float motion) { open(owner, subject, motion, 0); }
+
+    /** The same, for one that had better face the left ({@code side} below 0) or the right of the window. */
+    public static void open(Screen owner, LivingEntity subject, float motion, float side) {
         double amount = session != null && session.subject == subject ? session.amount : 0;
-        session = new Session(owner, subject, motion);
+        session = new Session(owner, subject, motion, side);
         session.amount = amount;
     }
 
@@ -156,6 +162,16 @@ public final class InspectionCamera {
             far = Math.min(far, Math.max(a, b));
         }
         return near <= far;
+    }
+
+    /** Where a point of the world is in the window, each from -1 to 1, u to the right and v up; null behind the camera. */
+    public static double[] window(Vec3 point) {
+        Session s = session;
+        if (s == null || !s.placed) return null;
+        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Vec3 to = point.subtract(camera.getPosition());
+        double deep = to.dot(new Vec3(camera.getLookVector()));
+        return deep < .1 ? null : new double[]{-to.dot(new Vec3(camera.getLeftVector())) / deep / s.tan / aspect(), to.dot(new Vec3(camera.getUpVector())) / deep / s.tan};
     }
 
     public static float amount() { return session == null ? 0 : (float) ease(session.amount); }
@@ -339,7 +355,7 @@ public final class InspectionCamera {
             float yaw = body + 180 + side;
             double score = score(level, viewer, core, rig, body, yaw, TILTS[t], aspect, s.gap)
                     - 2 * screened(level, core, ahead, rig, body, yaw, TILTS[t], aspect, s.gap)
-                    - Math.abs(Math.abs(side) - 38) / 60 - .35 * t - .4 * Math.abs(Mth.wrapDegrees(yaw - eyeYaw)) / 180;
+                    - Math.abs(Math.abs(side) - 38) / 60 - .35 * t - .4 * Math.abs(Mth.wrapDegrees(yaw - eyeYaw)) / 180 - (side * s.side < 0 ? .5 : 0);
             if (score <= best) continue;
             best = score;
             s.homeYaw = yaw;

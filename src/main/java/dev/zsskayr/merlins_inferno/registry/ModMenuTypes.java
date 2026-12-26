@@ -30,6 +30,9 @@ public final class ModMenuTypes {
             net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(
                     dev.zsskayr.merlins_inferno.menu.CreatureProfileMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<dev.zsskayr.merlins_inferno.menu.TraderMenu>> TRADER = MENU_TYPES.register("trader",
+            () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(dev.zsskayr.merlins_inferno.menu.TraderMenu::new));
+
     private ModMenuTypes() {
     }
 

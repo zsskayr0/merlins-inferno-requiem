@@ -2591,5 +2591,19 @@
   "merlins_inferno.configuration.debug": "Debug",
   "merlins_inferno.configuration.smiteReport": "Smite numbers in chat",
   "merlins_inferno.configuration.revealAll": "Reveal every page",
-  "merlins_inferno.configuration.notices": "Notices of new pages"
+  "merlins_inferno.configuration.notices": "Notices of new pages",
+  "gui.merlins_inferno.trade.trades_of": "%s of %s trades",
+  "gui.merlins_inferno.trade.trades": "%s trades",
+  "gui.merlins_inferno.trade.next_offers": "Next offers: %s XP",
+  "gui.merlins_inferno.trade.all_offers": "All offers open",
+  "gui.merlins_inferno.trade.take": "Take",
+  "gui.merlins_inferno.trade.all": "Shift: all",
+  "gui.merlins_inferno.trade.tomorrow": "tomorrow",
+  "gui.merlins_inferno.trade.plants": "Plants",
+  "gui.merlins_inferno.trade.gear": "Gear",
+  "gui.merlins_inferno.trade.books": "Books",
+  "gui.merlins_inferno.trade.eldren": "Eldren",
+  "gui.merlins_inferno.trade.holy": "Holy",
+  "gui.merlins_inferno.trade.relics": "Relics",
+  "gui.merlins_inferno.trade.view": "Drag to turn  ·  Scroll to zoom"
 }

@@ -2596,5 +2596,19 @@
   "merlins_inferno.configuration.tempestGriefing.tooltip": "As rajadas do Tempest arrancam folhas e plantas, que soltam o mesmo que quebradas à mão, e apagam fogo. Mantidas no mesmo lugar, tiram a grama e deixam terra.",
   "merlins_inferno.configuration.borealGriefing.tooltip": "O gelo do Boreal ergue paredes, prende criaturas, congela a água e mata plantas. O gelo derrete sozinho. Desligado, ele ainda paralisa e deixa a geada no chão.",
   "merlins_inferno.configuration.verdantGriefing.tooltip": "O breath da Verdant faz a terra brotar, para sempre. Desligado, ela ainda enraíza.",
-  "merlins_inferno.configuration.wyvernBreath.tooltip": "O que o breath de cada wyvern pode fazer com blocos. A regra mobGriefing e os claims continuam valendo."
+  "merlins_inferno.configuration.wyvernBreath.tooltip": "O que o breath de cada wyvern pode fazer com blocos. A regra mobGriefing e os claims continuam valendo.",
+  "gui.merlins_inferno.trade.trades_of": "%s de %s trocas",
+  "gui.merlins_inferno.trade.trades": "%s trocas",
+  "gui.merlins_inferno.trade.next_offers": "Próximas ofertas: %s XP",
+  "gui.merlins_inferno.trade.all_offers": "Todas as ofertas abertas",
+  "gui.merlins_inferno.trade.take": "Levar",
+  "gui.merlins_inferno.trade.all": "Shift: tudo",
+  "gui.merlins_inferno.trade.tomorrow": "amanhã",
+  "gui.merlins_inferno.trade.plants": "Plantas",
+  "gui.merlins_inferno.trade.gear": "Equipamento",
+  "gui.merlins_inferno.trade.books": "Livros",
+  "gui.merlins_inferno.trade.eldren": "Eldren",
+  "gui.merlins_inferno.trade.holy": "Sagrado",
+  "gui.merlins_inferno.trade.relics": "Relíquias",
+  "gui.merlins_inferno.trade.view": "Arraste para girar  ·  Role para aproximar"
 }

@@ -156,6 +156,7 @@ public final class ModEntityRenderers {
     static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenuTypes.PROFILE.get(), CreatureProfileScreen::new);
         event.register(ModMenuTypes.HELL_FORGE.get(), HellForgeScreen::new);
+        event.register(ModMenuTypes.TRADER.get(), TraderScreen::new);
         event.register(ModMenuTypes.PANDORA_BOX.get(), PandoraBoxScreen::new);
     }
 

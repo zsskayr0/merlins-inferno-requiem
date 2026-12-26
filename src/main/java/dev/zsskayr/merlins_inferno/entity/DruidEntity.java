@@ -13,6 +13,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -44,7 +45,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
-import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
@@ -83,7 +83,7 @@ import dev.zsskayr.merlins_inferno.registry.ModItems;
  * except the {@link DullahanEntity}, which is far too strong for it: it flees from that one.
  * <p>
  * 3 skin variants (see {@link #getVariant()}), randomized on spawn. Animated with GeckoLib (see the animation notes below).
- * Implements {@link Merchant} directly (rather than extending {@code AbstractVillager}, which
+ * Implements {@link Trader} directly (rather than extending {@code AbstractVillager}, which
  * drags in the profession/reputation/leveling system this doesn't need) for a single fixed trade -
  * emeralds for Mundane Essence, see the trade list - closing the loop the design doc
  * describes: without this trade, raw
@@ -92,7 +92,7 @@ import dev.zsskayr.merlins_inferno.registry.ModItems;
  * to any other biome); a dedicated grove/sanctuary landmark structure to guarantee a spawn is
  * recommended but out of scope for now (design doc 4.3).
  */
-public class DruidEntity extends PathfinderMob implements Merchant, GeoEntity {
+public class DruidEntity extends PathfinderMob implements Trader, GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(DruidEntity.class, EntityDataSerializers.INT);
     /** Mirrors {@link #tradingPlayer} (server-only) so the client can play the welcoming pose. */
     private static final EntityDataAccessor<Boolean> DATA_TRADING = SynchedEntityData.defineId(DruidEntity.class, EntityDataSerializers.BOOLEAN);
@@ -128,6 +128,8 @@ public class DruidEntity extends PathfinderMob implements Merchant, GeoEntity {
     private static final RawAnimation WALK_ANIMATION = RawAnimation.begin().thenLoop("animation.druid.walk");
     private static final RawAnimation STALK_ANIMATION = RawAnimation.begin().thenLoop("animation.druid.stalk");
     private static final RawAnimation TRADE_ANIMATION = RawAnimation.begin().thenLoop("animation.druid.trade");
+    /** Made by hand (docs trade_ui/give): from the trading pose he holds his hand out and comes back to it. */
+    private static final RawAnimation GIVE_ANIMATION = RawAnimation.begin().thenPlay("animation.druid.give");
     private static final RawAnimation ATTACK_ANIMATION = RawAnimation.begin().thenPlay("animation.druid.attack");
     private static final RawAnimation DEATH_ANIMATION = RawAnimation.begin().thenPlayAndHold("animation.druid.death");
     private static final RawAnimation BLESS_ANIMATION = RawAnimation.begin().thenPlay("animation.druid.bless");
@@ -161,6 +163,8 @@ public class DruidEntity extends PathfinderMob implements Merchant, GeoEntity {
         }).triggerableAnim("attack", ATTACK_ANIMATION));
         controllers.add(new AnimationController<>(this, "gesture", 10, state -> PlayState.STOP)
                 .triggerableAnim("bless", BLESS_ANIMATION));
+        controllers.add(new AnimationController<>(this, "give", 2, state -> PlayState.STOP)
+                .triggerableAnim("give", GIVE_ANIMATION));
     }
 
     @Override
@@ -623,8 +627,7 @@ public class DruidEntity extends PathfinderMob implements Merchant, GeoEntity {
                 if (this.getOffers().isEmpty()) {
                     return InteractionResult.CONSUME;
                 }
-                this.setTradingPlayer(player);
-                this.openTradingScreen(player, this.getDisplayName(), this.getDruidLevel());
+                Trader.open(this, player);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
@@ -673,6 +676,10 @@ public class DruidEntity extends PathfinderMob implements Merchant, GeoEntity {
     public void notifyTrade(MerchantOffer offer) {
         offer.increaseUses();
         this.tradeCount++;
+        if (!this.level().isClientSide && this.tickCount - this.lastGiveTick >= GIVE_TICKS) {
+            this.lastGiveTick = this.tickCount;
+            this.triggerAnim("give", "give");
+        }
         this.ambientSoundTime = -this.getAmbientSoundInterval();
     }
 
@@ -684,14 +691,33 @@ public class DruidEntity extends PathfinderMob implements Merchant, GeoEntity {
         }
     }
 
+    private int lastGiveTick = -GIVE_TICKS;
+
+    /** The trades made: they are what raises his level. */
     @Override
     public int getVillagerXp() {
-        return 0;
+        return this.tradeCount;
+    }
+
+    @Override
+    public int tradeLevel() {
+        return this.getDruidLevel();
+    }
+
+    @Override
+    public int topLevel() {
+        return LEVEL_TRADES.length;
+    }
+
+    @Override
+    public Component progress(int level, int count) {
+        return level < LEVEL_TRADES.length ? Component.translatable("gui.merlins_inferno.trade.trades_of", count, LEVEL_TRADES[level])
+                : Component.translatable("gui.merlins_inferno.trade.trades", count);
     }
 
     @Override
     public void overrideXp(int xp) {
-        // No leveling system - see class javadoc.
+        // He counts his own trades (see notifyTrade).
     }
 
     @Override

@@ -6,13 +6,13 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -33,7 +33,6 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
@@ -44,6 +43,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -54,8 +54,8 @@ import dev.zsskayr.merlins_inferno.event.LyriumVillagerTrades;
 /**
  * The Sacred Priest - the Angelical path's Circle 1 miniboss and the guardian of the Sacred Church. A neutral
  * NPC, not a monster: he never attacks on his own and trades Refined Lyrium like the vanilla Cleric does (the same
- * offers, see {@link LyriumVillagerTrades#priestOffers}) - until he is struck, which turns him on the aggressor, his
- * cultists join him, and the boss bar appears for the length of the fight. He will not trade while kneeling in
+ * offers, see {@link LyriumVillagerTrades#priestOffers}) - until he is struck, which turns him on the aggressor and
+ * his cultists with him. A miniboss has no boss bar. He will not trade while kneeling in
  * vigil or while angry. Elias
  * cannot be woken at the altar until he has fallen. By day he wanders near the church; from dusk to dawn he takes his
  * place behind the altar, facing the congregation, and kneels in silent vigil with the broadsword planted before him
@@ -68,7 +68,9 @@ import dev.zsskayr.merlins_inferno.event.LyriumVillagerTrades;
  * Animated with GeckoLib ({@code geo/sacred_priest.geo.json}, {@code animations/sacred_priest.animation.json}); the
  * broadsword is baked into the model, not a held item.
  */
-public class SacredPriestEntity extends PathfinderMob implements GeoEntity, ChurchServiceGoal.Attendee, Merchant {
+public class SacredPriestEntity extends PathfinderMob implements GeoEntity, ChurchServiceGoal.Attendee, Trader {
+    /** Mirrors {@link #tradingPlayer} (server-only) so the client can play the waiting pose. */
+    private static final EntityDataAccessor<Boolean> DATA_TRADING = SynchedEntityData.defineId(SacredPriestEntity.class, EntityDataSerializers.BOOLEAN);
     public static final double MAX_HEALTH = 150.0;
     public static final double ATTACK_DAMAGE = 10.0;
     public static final double MOVEMENT_SPEED = 0.23;
@@ -87,6 +89,9 @@ public class SacredPriestEntity extends PathfinderMob implements GeoEntity, Chur
     private static final RawAnimation IDLE_ANIMATION = RawAnimation.begin().thenLoop("animation.sacred_priest.idle");
     private static final RawAnimation WALK_ANIMATION = RawAnimation.begin().thenLoop("animation.sacred_priest.walk");
     private static final RawAnimation RUN_ANIMATION = RawAnimation.begin().thenLoop("animation.sacred_priest.run");
+    /** While he trades: hands on his hips and the sword hung at his side; and the hand he holds out on a trade, from there and back. */
+    private static final RawAnimation TRADE_ANIMATION = RawAnimation.begin().thenLoop("animation.sacred_priest.trade");
+    private static final RawAnimation GIVE_ANIMATION = RawAnimation.begin().thenPlay("animation.sacred_priest.give");
     /** Kneels down (pray_start), then holds the prayer. */
     private static final RawAnimation PRAY_ANIMATION = RawAnimation.begin().thenPlay("animation.sacred_priest.pray_start").thenLoop("animation.sacred_priest.pray");
     /** Vanilla's limb-swing amount (about 4 x blocks moved per tick, capped at 1) above which the legs are visibly working. */
@@ -94,9 +99,6 @@ public class SacredPriestEntity extends PathfinderMob implements GeoEntity, Chur
 
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private int deathTicks;
-
-    private final ServerBossEvent bossEvent = new ServerBossEvent(Component.translatable("entity.merlins_inferno.sacred_priest"),
-            BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
 
     @Nullable
     private BlockPos altarPos;
@@ -121,7 +123,12 @@ public class SacredPriestEntity extends PathfinderMob implements GeoEntity, Chur
         super(type, level);
         this.xpReward = 30;
         this.setPersistenceRequired();
-        this.bossEvent.setVisible(false); // neutral: the bar only shows while he is actually fighting
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TRADING, false);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -219,8 +226,6 @@ public class SacredPriestEntity extends PathfinderMob implements GeoEntity, Chur
         if (!(this.level() instanceof ServerLevel)) {
             return;
         }
-        this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
-        this.bossEvent.setVisible(this.getTarget() != null);
         long day = this.level().getDayTime() / 24000L;
         if (day != this.restockDay) {
             this.restockDay = day;
@@ -290,8 +295,7 @@ public class SacredPriestEntity extends PathfinderMob implements GeoEntity, Chur
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
         if (!this.level().isClientSide) {
-            this.setTradingPlayer(player);
-            this.openTradingScreen(player, this.getDisplayName(), this.priestLevel);
+            Trader.open(this, player);
         }
         return InteractionResult.sidedSuccess(this.level().isClientSide);
     }
@@ -303,6 +307,7 @@ public class SacredPriestEntity extends PathfinderMob implements GeoEntity, Chur
     @Override
     public void setTradingPlayer(@Nullable Player player) {
         this.tradingPlayer = player;
+        this.entityData.set(DATA_TRADING, player != null);
     }
 
     @Nullable
@@ -338,6 +343,10 @@ public class SacredPriestEntity extends PathfinderMob implements GeoEntity, Chur
                 this.playSound(SoundEvents.VILLAGER_CELEBRATE);
             }
         }
+        if (!this.level().isClientSide && this.tickCount - this.lastGiveTick >= GIVE_TICKS) {
+            this.lastGiveTick = this.tickCount;
+            this.triggerAnim("give", "give");
+        }
         this.ambientSoundTime = -this.getAmbientSoundInterval();
     }
 
@@ -354,9 +363,27 @@ public class SacredPriestEntity extends PathfinderMob implements GeoEntity, Chur
         return this.priestXp;
     }
 
+    /** The game would add a trade's experience here too; {@link #notifyTrade} already has. */
     @Override
     public void overrideXp(int xp) {
-        this.priestXp = xp;
+    }
+
+    private int lastGiveTick = -GIVE_TICKS;
+
+    @Override
+    public int tradeLevel() {
+        return this.priestLevel;
+    }
+
+    @Override
+    public int topLevel() {
+        return LyriumVillagerTrades.PRIEST_MAX_LEVEL;
+    }
+
+    @Override
+    public Component progress(int level, int count) {
+        return level < this.topLevel() ? Component.translatable("gui.merlins_inferno.trade.next_offers", Math.max(0, net.minecraft.world.entity.npc.VillagerData.getMaxXpPerLevel(level) - count))
+                : Component.translatable("gui.merlins_inferno.trade.all_offers");
     }
 
     @Override
@@ -444,11 +471,16 @@ public class SacredPriestEntity extends PathfinderMob implements GeoEntity, Chur
             if (this.getPose() == Pose.CROUCHING) {
                 return state.setAndContinue(PRAY_ANIMATION);
             }
+            if (this.entityData.get(DATA_TRADING)) {
+                return state.setAndContinue(TRADE_ANIMATION);
+            }
             if (state.getLimbSwingAmount() > MOVING_LIMB_SWING) {
                 return state.setAndContinue(this.isAggressive() ? RUN_ANIMATION : WALK_ANIMATION);
             }
             return state.setAndContinue(IDLE_ANIMATION);
         }).triggerableAnim("attack", ATTACK_ANIMATION));
+        controllers.add(new AnimationController<>(this, "give", 2, state -> PlayState.STOP)
+                .triggerableAnim("give", GIVE_ANIMATION));
     }
 
     @Override
@@ -457,26 +489,8 @@ public class SacredPriestEntity extends PathfinderMob implements GeoEntity, Chur
     }
 
     // ------------------------------------------------------------------------------------------
-    // Boss bar, save
+    // Save
     // ------------------------------------------------------------------------------------------
-
-    @Override
-    public void startSeenByPlayer(ServerPlayer player) {
-        super.startSeenByPlayer(player);
-        this.bossEvent.addPlayer(player);
-    }
-
-    @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        this.bossEvent.removePlayer(player);
-    }
-
-    @Override
-    public void remove(RemovalReason reason) {
-        this.bossEvent.removeAllPlayers();
-        super.remove(reason);
-    }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
