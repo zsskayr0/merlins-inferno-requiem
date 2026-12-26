@@ -12,15 +12,15 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 
+import dev.zsskayr.merlins_inferno.client.paper.Basalt;
 import dev.zsskayr.merlins_inferno.forge.ForgeThermalData;
 
-/** A Magmatic melting page: heat gauge, the stone, an animated arrow with the time, a tall tank of the fluid. */
+/** A page of magmatic melting: the stone, how long it takes, what it becomes and how much of it, and the least heat for it. */
 public final class MagmaticMeltingText {
-    public static final int WIDTH = 150, HEIGHT = 60, GAUGE_H = 50;
-    public static final int TANK_X = 128, TANK_Y = 5, TANK_W = 14, TANK_H = 50;
-    public static final int INPUT_X = 30, INPUT_Y = 21, ARROW_X = 60, ARROW_Y = 21;
+    public static final int WIDTH = ForgePanel.WIDTH, HEIGHT = 62;
+    public static final int INPUT_X = 12, INPUT_Y = 11;
     /** The Binding Crystal spent and the crystal made, for a recipe that runs over a lesser fluid (Soul Lava). */
-    public static final int BINDER_X = 30, BINDER_Y = 41, CRYSTAL_X = 98, CRYSTAL_Y = 21;
+    public static final int BINDER_X = 94, CRYSTAL_X = 132;
 
     private MagmaticMeltingText() {
     }
@@ -54,27 +54,30 @@ public final class MagmaticMeltingText {
         return BuiltInRegistries.FLUID.getOptional(ResourceLocation.parse(melting.fluid())).orElse(null);
     }
 
-    /** Everything but the arrow (each viewer animates its own). {@code panel} draws the raised panel and the slot well. */
-    public static void draw(GuiGraphics g, ForgeThermalData.Melting melting, boolean panel) {
-        if (panel) {
-            ForgePanel.raised(g, WIDTH, HEIGHT);
-            ForgePanel.slot(g, INPUT_X, INPUT_Y);
-            if (!melting.crystal().isEmpty()) {
-                ForgePanel.slot(g, BINDER_X, BINDER_Y);
-                ForgePanel.slot(g, CRYSTAL_X, CRYSTAL_Y);
-            }
-        }
-        ForgePanel.gauge(g, GAUGE_H, melting.min(), melting.min(), melting.minCoreTier() >= 2);
-        ForgePanel.sunken(g, TANK_X - 1, TANK_Y - 1, TANK_W + 2, TANK_H + 2, 0xFF2B2B2B);
-        ForgePanel.time(g, melting.time(), ARROW_X, ARROW_Y + 19);
+    /** Where the fluid lies: nearer when a crystal has to stand beside it. */
+    public static int fluidX(ForgeThermalData.Melting melting) { return melting.crystal().isEmpty() ? 80 : 60; }
+
+    public static void draw(GuiGraphics g, ForgeThermalData.Melting melting) {
+        var a = ForgePanel.art(g);
+        int x = fluidX(melting);
+        boolean crystal = !melting.crystal().isEmpty(), blighted = melting.minCoreTier() >= 2;
+        String amount = melting.amount() + " mB";
+        ForgePanel.slip(g, WIDTH, HEIGHT);
+        ForgePanel.slot(g, INPUT_X, INPUT_Y);
+        ForgePanel.slot(g, x, INPUT_Y);
+        ForgePanel.arrow(g, 34, x - 6, 19, melting.time());
+        ForgePanel.time(a, melting.time(), (28 + x) / 2, 8);
+        if (crystal) {
+            ForgePanel.slot(g, BINDER_X, INPUT_Y);
+            ForgePanel.slot(g, CRYSTAL_X, INPUT_Y);
+            ForgePanel.arrow(g, 114, 129, 19, 0);
+            a.centered(Component.translatable("jei.merlins_inferno.magmatic_melting.or").getString(), 85, 16, 11, Basalt.MUTED, true, 14);
+        } else a.text(amount, x + 21, 16, 11, Basalt.LIGHT, false, 46);
+        ForgePanel.heat(a, 35, melting.min(), 0, blighted, crystal ? amount : null);
     }
 
-    public static List<Component> gaugeTooltip(ForgeThermalData.Melting melting) {
-        return ForgePanel.gaugeTooltip(melting.min(), melting.min(), melting.minCoreTier() >= 2);
-    }
-
-    /** How long the arrow takes to fill: the melting's own time. */
-    public static int arrowMillis(ForgeThermalData.Melting melting) {
-        return Math.max(1000, melting.time() * 50);
+    /** With the crystal beside it there is no room to write which core it takes. */
+    public static List<Component> heatTooltip(ForgeThermalData.Melting melting, double x, double y) {
+        return !melting.crystal().isEmpty() && melting.minCoreTier() >= 2 && x >= 8 && x < WIDTH - 8 && y >= 32 && y < HEIGHT - 4 ? List.of(ForgePanel.blightedCore()) : List.of();
     }
 }

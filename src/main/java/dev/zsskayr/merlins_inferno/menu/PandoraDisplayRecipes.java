@@ -32,7 +32,9 @@ public final class PandoraDisplayRecipes {
 
     private PandoraDisplayRecipes() {}
 
-    private static ItemStack stack(Ingredient ingredient) {
+    public static Entry of(Recipe rule) { return ALL.stream().filter(entry -> entry.rule() == rule).findFirst().orElseThrow(); }
+
+    public static ItemStack stack(Ingredient ingredient) {
         return switch (ingredient) {
             case BOOK -> new ItemStack(ModItems.SOUL_OF_AVARICE.get());
             case EVE -> new ItemStack(ModItems.SOUL_OF_SPRING.get());

@@ -1,5 +1,8 @@
 package dev.zsskayr.merlins_inferno.menu;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** Pure recipe rules shared by preview and server execution; offering order never matters. */
 public final class PandoraRecipeRules {
     public enum Ingredient { EMPTY, OTHER, BOOK, EVE, FLAME, STAR, FAE, INFERNAL, ANGELIC, MUNDANE, NETHERITE, TATTERED_WINGS,
@@ -20,30 +23,67 @@ public final class PandoraRecipeRules {
         };
     }
 
+    /** A rite: the Circles it works in, what lies in the middle and what around it, in the order it is shown. */
+    private record Rite(Recipe recipe, int from, int to, Ingredient catalyst, List<Ingredient> offerings) {
+        Rite(Recipe recipe, int from, int to, Ingredient catalyst, Ingredient a, Ingredient b, Ingredient c) { this(recipe, from, to, catalyst, List.of(a, b, c)); }
+        boolean open(int circle) { return circle >= from && circle <= to; }
+    }
+    private static final int LAST = Integer.MAX_VALUE;
+    private static final List<Rite> RITES = List.of(
+            new Rite(Recipe.AWAKENING, 0, 1, Ingredient.STAR, Ingredient.WILD, Ingredient.BOOK, Ingredient.FLAME),
+            new Rite(Recipe.FOREST, 2, LAST, Ingredient.STAR, Ingredient.MUNDANE, Ingredient.WILD, Ingredient.ELDREN_SCRAP),
+            new Rite(Recipe.OBLIVION, 2, LAST, Ingredient.STAR, Ingredient.INFERNAL, Ingredient.BOOK, Ingredient.DEMONBLOOD_SCRAP),
+            // El'ysium is a Circle 3 road: Draconic Essence in the centre and Luminite instead of the C1 scrap.
+            new Rite(Recipe.ELYSIUM, 3, LAST, Ingredient.DRACONIC, Ingredient.ANGELIC, Ingredient.FLAME, Ingredient.LUMINITE),
+            // The Tattered Wings are born around a Draconic Heart (Circle 2).
+            new Rite(Recipe.TATTERED_WINGS, 2, LAST, Ingredient.HEART, Ingredient.EVE, Ingredient.FAE, Ingredient.PARAGON),
+            // Tattered Wings take the road of the essence that is not shared with Oblivion: Angelic to the Seraph, Infernal to the Fallen.
+            // The Seraph Wings are the Fallen Wings raised (Soul of Vigil and Luminite are placeholders for a C3 Soul and Oryon).
+            new Rite(Recipe.SERAPH_WINGS, 2, LAST, Ingredient.FALLEN_WINGS, Ingredient.LUMINITE, Ingredient.CELESTIAL, Ingredient.FLAME),
+            new Rite(Recipe.FALLEN_WINGS, 2, LAST, Ingredient.TATTERED_WINGS, Ingredient.EBONY_SCRAP, Ingredient.WRATH, Ingredient.DAEDRIC));
+
+    /** The first Circle it can be done in. */
+    public static int circle(Recipe recipe) { return rite(recipe).from; }
+    private static Rite rite(Recipe recipe) {
+        for (Rite rite : RITES) if (rite.recipe == recipe) return rite;
+        throw new IllegalArgumentException(recipe.name());
+    }
+
     public static Recipe match(int circle, Ingredient catalyst, Ingredient[] offerings, int[] counts) {
-        boolean opened = circle >= 2;
         if (offerings.length != 3 || counts.length != 3) return Recipe.NONE;
-        if (!opened && catalyst == Ingredient.STAR && distinct(Recipe.AWAKENING, offerings, counts, Ingredient.BOOK, Ingredient.WILD, Ingredient.FLAME)) return Recipe.AWAKENING;
-        if (opened && catalyst == Ingredient.STAR && distinct(Recipe.FOREST, offerings, counts, Ingredient.MUNDANE, Ingredient.WILD, Ingredient.ELDREN_SCRAP)) return Recipe.FOREST;
-        if (opened && catalyst == Ingredient.STAR && distinct(Recipe.OBLIVION, offerings, counts, Ingredient.INFERNAL, Ingredient.BOOK, Ingredient.DEMONBLOOD_SCRAP)) return Recipe.OBLIVION;
-        // El'ysium is a Circle 3 road: Draconic Essence in the centre and Luminite instead of the C1 scrap.
-        if (circle >= 3 && catalyst == Ingredient.DRACONIC && distinct(Recipe.ELYSIUM, offerings, counts, Ingredient.ANGELIC, Ingredient.FLAME, Ingredient.LUMINITE)) return Recipe.ELYSIUM;
-        // The Tattered Wings are born around a Draconic Heart (Circle 2).
-        if (opened && catalyst == Ingredient.HEART && distinct(Recipe.TATTERED_WINGS, offerings, counts, Ingredient.EVE, Ingredient.FAE, Ingredient.PARAGON)) return Recipe.TATTERED_WINGS;
-        // Tattered Wings take the road of the essence that is not shared with Oblivion: Angelic to the Seraph, Infernal to the Fallen.
-        // The Seraph Wings are the Fallen Wings raised (Soul of Vigil and Luminite are placeholders for a C3 Soul and Oryon).
-        if (opened && catalyst == Ingredient.FALLEN_WINGS && distinct(Recipe.SERAPH_WINGS, offerings, counts, Ingredient.LUMINITE, Ingredient.CELESTIAL, Ingredient.FLAME)) return Recipe.SERAPH_WINGS;
-        if (opened && catalyst == Ingredient.TATTERED_WINGS && distinct(Recipe.FALLEN_WINGS, offerings, counts, Ingredient.EBONY_SCRAP, Ingredient.WRATH, Ingredient.DAEDRIC)) return Recipe.FALLEN_WINGS;
+        for (Rite rite : RITES) {
+            if (!rite.open(circle) || catalyst != rite.catalyst || !missing(rite.recipe, offerings).isEmpty()) continue;
+            boolean enough = true;
+            for (int i = 0; i < 3; i++) enough &= counts[i] >= required(rite.recipe, offerings[i]);
+            if (enough) return rite.recipe;
+        }
         return Recipe.NONE;
     }
 
-    private static boolean distinct(Recipe recipe, Ingredient[] items, int[] counts, Ingredient a, Ingredient b, Ingredient c) {
-        int mask = 0;
-        for (int i = 0; i < 3; i++) {
-            int bit = items[i] == a ? 1 : items[i] == b ? 2 : items[i] == c ? 4 : 0;
-            if (bit == 0 || (mask & bit) != 0 || counts[i] < required(recipe, items[i])) return false;
-            mask |= bit;
+    /** The rites that what lies there, however little of it, can still become. */
+    public static List<Recipe> possible(int circle, Ingredient catalyst, Ingredient[] offerings) {
+        List<Recipe> all = new ArrayList<>();
+        for (Rite rite : RITES) {
+            if (!rite.open(circle) || catalyst != Ingredient.EMPTY && catalyst != rite.catalyst) continue;
+            int lying = 0;
+            for (Ingredient offering : offerings) if (offering != Ingredient.EMPTY) lying++;
+            if (missing(rite.recipe, offerings).size() == 3 - lying) all.add(rite.recipe);
         }
-        return mask == 7;
+        return all;
+    }
+
+    /** The offerings of a rite that do not lie there yet. */
+    public static List<Ingredient> missing(Recipe recipe, Ingredient[] offerings) {
+        List<Ingredient> left = new ArrayList<>(rite(recipe).offerings);
+        for (Ingredient offering : offerings) left.remove(offering);
+        return left;
+    }
+
+    public static Ingredient catalyst(Recipe recipe) { return rite(recipe).catalyst; }
+
+    /** Whether any rite of this Circle has a use for it. */
+    public static boolean wanted(int circle, Ingredient ingredient) {
+        for (Rite rite : RITES) if (rite.open(circle) && (rite.catalyst == ingredient || rite.offerings.contains(ingredient))) return true;
+        return false;
     }
 }

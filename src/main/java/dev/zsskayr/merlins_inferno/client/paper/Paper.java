@@ -20,7 +20,7 @@ public enum Paper {
     private static final ResourceLocation VIGNETTE = at("vignette.png");
 
     public final int width, height;
-    private final ResourceLocation texture;
+    final ResourceLocation texture;
 
     Paper(int width, int height) {
         this.width = width;
@@ -61,6 +61,88 @@ public enum Paper {
         RenderSystem.setShaderColor(1, 1, 1, opacity);
         g.blit(texture, x + from, y, from, 0, to - from, height, width, height);
         RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
+    /** The piece the other way round, only its first {@code w} columns on the screen, which begin {@code from} columns from its far end. */
+    public void drawMirrored(GuiGraphics g, int x, int y, int from, int w) {
+        if (w <= 0) return;
+        RenderSystem.enableBlend();
+        g.blit(texture, x, y, w, height, width - from, 0, -w, height, width, height);
+    }
+
+    /** The piece with its foot where it always is and its head {@code more} higher: the plain rows over {@code cut} are repeated between. */
+    public void drawTaller(GuiGraphics g, int x, int y, int cut, int more) {
+        if (more <= 0) {
+            draw(g, x, y, 1);
+            return;
+        }
+        if (!PaperTextures.present(texture)) {
+            g.fill(x, y - more, x + width, y + height, LINE);
+            g.fill(x + 1, y - more + 1, x + width - 1, y + height - 1, name().endsWith("BACK") ? UNDER : SHEET);
+            return;
+        }
+        RenderSystem.enableBlend();
+        g.blit(texture, x, y - more, 0, 0, width, cut, width, height);
+        for (int done = 0; done < more; done += BAND) {
+            int rows = Math.min(BAND, more - done);
+            g.blit(texture, x, y + cut - more + done, 0, cut - BAND, width, rows, width, height);
+        }
+        g.blit(texture, x, y + cut, 0, cut, width, height - cut, width, height);
+    }
+    private static final int BAND = 18;
+
+    /** The whole piece as the shade it throws. */
+    public void drawShade(GuiGraphics g, int x, int y, float strength) {
+        if (!PaperTextures.present(texture)) {
+            g.fill(x, y, x + width, y + height, Math.round(255 * strength) << 24);
+            return;
+        }
+        RenderSystem.enableBlend();
+        RenderSystem.setShaderColor(0, 0, 0, strength);
+        g.blit(texture, x, y, 0, 0, width, height, width, height);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
+    /** The long sheet cut to any size as a stub: a line of holes and two bites where it tears, below its head and above its foot. */
+    public static void stub(GuiGraphics g, int x, int y, int w, int h, int head, int foot, boolean shade) {
+        Paper p = LEFT_FRONT;
+        RenderSystem.enableBlend();
+        if (shade) RenderSystem.setShaderColor(0, 0, 0, .35F);
+        int from = 0;
+        for (int cut : new int[]{head, h - foot}) {
+            p.rows(g, x, y, w, h, from, cut - BITE, 0, shade);
+            for (int i = -BITE; i <= BITE; i++) p.rows(g, x, y, w, h, cut + i, cut + i + 1, (int) Math.round(Math.sqrt(BITE * BITE - i * i)), shade);
+            from = cut + BITE + 1;
+        }
+        p.rows(g, x, y, w, h, from, h, 0, shade);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+        if (!shade) for (int cut : new int[]{head, h - foot}) for (int i = 9; i < w - 8; i += 6) g.fill(x + i, y + cut, x + i + 3, y + cut + 1, 0xff96826a);
+    }
+    /** The long sheet cut to any size and whole, without the line where a stub tears. */
+    public static void sheet(GuiGraphics g, int x, int y, int w, int h, boolean shade) {
+        RenderSystem.enableBlend();
+        if (shade) RenderSystem.setShaderColor(0, 0, 0, .35F);
+        LEFT_FRONT.rows(g, x, y, w, h, 0, h, 0, shade);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+    private static final int BITE = 4, FOOT = 60, PLAIN = 80, SIDE = 110;
+    /** Its rows from one to another, those of the foot counted from the end, {@code in} columns short on both sides. */
+    private void rows(GuiGraphics g, int x, int y, int w, int h, int from, int to, int in, boolean shade) {
+        if (from < h - FOOT && to > h - FOOT) {
+            rows(g, x, y, w, h, from, h - FOOT, in, shade);
+            rows(g, x, y, w, h, h - FOOT, to, in, shade);
+            return;
+        }
+        if (to <= from) return;
+        if (!PaperTextures.present(texture)) {
+            g.fill(x + in, y + from, x + w - in, y + to, shade ? 0x59000000 : LINE);
+            if (!shade) g.fill(x + in + 1, y + Math.max(from, 1), x + w - in - 1, y + Math.min(to, h - 1), SHEET);
+            return;
+        }
+        int v = from >= h - FOOT ? height - h + from : from, tall = to - from, end = width - SIDE;
+        g.blit(texture, x + in, y + from, in, v, SIDE - in, tall, width, height);
+        for (int at = SIDE; at < w - end; at += SIDE - PLAIN) g.blit(texture, x + at, y + from, PLAIN, v, Math.min(SIDE - PLAIN, w - end - at), tall, width, height);
+        g.blit(texture, x + w - end, y + from, SIDE, v, end - in, tall, width, height);
     }
 
     /** Darkens the world towards the edges of the window and leaves the creature in the light. */

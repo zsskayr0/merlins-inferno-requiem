@@ -1,12 +1,14 @@
 package dev.zsskayr.merlins_inferno.menu;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -43,8 +45,9 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
     /** Where the placed Box this menu was opened from sits; null when opened from the item in the inventory. */
     private final @Nullable BlockPos boxPos;
 
-    public PandoraBoxMenu(int containerId, Inventory inventory) {
-        this(containerId, inventory, null);
+    /** The client's: the server tells which Box was opened, if one that stands somewhere. */
+    public PandoraBoxMenu(int containerId, Inventory inventory, FriendlyByteBuf data) {
+        this(containerId, inventory, data.readBoolean() ? data.readBlockPos() : null);
     }
 
     public PandoraBoxMenu(int containerId, Inventory inventory, @Nullable BlockPos boxPos) {
@@ -68,11 +71,20 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
         addSlot(new ResultSlot());
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9,
-                    PandoraLayout.INVENTORY_X + col * 18, PandoraLayout.INVENTORY_Y + row * 18));
+                    PandoraPlaces.BAG_X + PandoraPlaces.SLOTS_X + col * 18, PandoraPlaces.BAG_Y + PandoraPlaces.SLOTS_Y + row * 18));
         }
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col,
-                PandoraLayout.INVENTORY_X + col * 18, PandoraLayout.HOTBAR_Y));
+                PandoraPlaces.BAG_X + PandoraPlaces.SLOTS_X + col * 18, PandoraPlaces.BAG_Y + PandoraPlaces.HOTBAR_Y));
         addDataSlots(data);
+    }
+
+    /** Opens the Box that stands at {@code pos}, or the one the player has on them when null. */
+    public static void open(ServerPlayer player, @Nullable BlockPos pos) {
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new PandoraBoxMenu(id, inventory, pos),
+                Component.translatable("container.merlins_inferno.pandora_box")), data -> {
+            data.writeBoolean(pos != null);
+            if (pos != null) data.writeBlockPos(pos);
+        });
     }
 
     public @Nullable BlockPos getBoxPos() { return boxPos; }
@@ -105,7 +117,7 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
                 ingredient(container.getItem(3)), offerings, counts);
     }
 
-    private static Ingredient ingredient(ItemStack stack) {
+    public static Ingredient ingredient(ItemStack stack) {
         if (stack.isEmpty()) return Ingredient.EMPTY;
         if (stack.is(ModItems.SOUL_OF_AVARICE.get())) return Ingredient.BOOK;
         if (stack.is(ModItems.SOUL_OF_SPRING.get())) return Ingredient.EVE;
@@ -238,8 +250,7 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
 
     private class InputSlot extends Slot {
         InputSlot(int index) {
-            super(PandoraBoxMenu.this.container, index, PandoraLayout.slotX(index, PandoraLayout.INITIAL_ANGLE),
-                    PandoraLayout.slotY(index, PandoraLayout.INITIAL_ANGLE));
+            super(PandoraBoxMenu.this.container, index, PandoraPlaces.x(index) - 8, PandoraPlaces.y(index) - 8);
         }
         @Override public boolean isActive() { return getContainerSlot() != 3 || !hasResult(); }
         @Override public boolean mayPlace(ItemStack stack) { return isActive() && !isCrafting(); }
@@ -249,7 +260,7 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
     /** Shares the catalyst's screen position, but has its own storage and never accepts input. */
     private class ResultSlot extends Slot {
         ResultSlot() {
-            super(PandoraBoxMenu.this.resultContainer, 0, PandoraLayout.CENTER_X - 8, PandoraLayout.CENTER_Y - 8);
+            super(PandoraBoxMenu.this.resultContainer, 0, PandoraPlaces.CENTER_X - 8, PandoraPlaces.CENTER_Y - 8);
         }
         @Override public boolean isActive() { return hasResult(); }
         @Override public boolean mayPlace(ItemStack stack) { return false; }

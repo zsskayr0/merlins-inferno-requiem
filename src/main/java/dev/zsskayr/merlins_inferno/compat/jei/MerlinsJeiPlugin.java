@@ -1,17 +1,22 @@
 package dev.zsskayr.merlins_inferno.compat.jei;
 
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.client.HellForgeScreen;
+import dev.zsskayr.merlins_inferno.client.RecipeViewers;
 import dev.zsskayr.merlins_inferno.menu.PandoraDisplayRecipes;
 import dev.zsskayr.merlins_inferno.registry.ModBlocks;
 import dev.zsskayr.merlins_inferno.registry.ModItems;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.handlers.IGuiProperties;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import dev.zsskayr.merlins_inferno.registry.ModRecipeTypes;
@@ -23,19 +28,6 @@ public class MerlinsJeiPlugin implements IModPlugin {
     @Override
     public ResourceLocation getPluginUid() {
         return ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "jei");
-    }
-
-    /** The vault drawer sticks out of the forge GUI; JEI moves its item list out from under it. */
-    @Override
-    public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
-        registration.addGuiContainerHandler(dev.zsskayr.merlins_inferno.client.HellForgeScreen.class,
-                new mezz.jei.api.gui.handlers.IGuiContainerHandler<>() {
-                    @Override
-                    public java.util.List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(dev.zsskayr.merlins_inferno.client.HellForgeScreen screen) {
-                        var area = screen.vaultPanelArea();
-                        return area == null ? java.util.List.of() : java.util.List.of(area);
-                    }
-                });
     }
 
     @Override
@@ -73,9 +65,26 @@ public class MerlinsJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.BLIGHTED_HELLFORGE_CONTROLLER.get()), HellForgeMaterialsJeiCategory.TYPE);
     }
 
+    /** The Hell Forge's window as JEI is told it: it ends where the list has to, so that the inventory stays free. */
+    private record ForgeProperties(Class<? extends Screen> screenClass, int guiLeft, int guiTop, int guiXSize, int guiYSize, int screenWidth, int screenHeight)
+            implements IGuiProperties {}
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGuiScreenHandler(HellForgeScreen.class, screen -> {
+            if (screen.width <= 0 || screen.height <= 0) return null;
+            var taken = screen.taken();
+            return new ForgeProperties(HellForgeScreen.class, taken.getX(), taken.getY(), taken.getWidth(), taken.getHeight(), screen.width, screen.listFoot());
+        });
+    }
+
+    @Override
+    public void onRuntimeUnavailable() { RecipeViewers.remove("jei"); }
+
     /** Display-only items stay out of JEI's list. */
     @Override
     public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime runtime) {
+        RecipeViewers.add("jei", runtime.getIngredientListOverlay()::isListDisplayed);
         runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,
                 List.of(new ItemStack(ModItems.EXCALIBUR_AWAKENING.get()), new ItemStack(ModItems.EXCALIBUR_SLOT.get()),
                         new ItemStack(ModItems.GEHENNA_AWAKENING.get())));

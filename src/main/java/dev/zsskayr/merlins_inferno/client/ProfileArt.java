@@ -54,6 +54,15 @@ final class ProfileArt extends PaperArt {
         piece.draw(g, at, y, Math.max(0, under - at), piece.width, 1);
     }
 
+    /** The same out of a sheet's left edge, at x 0, pointing the other way. */
+    void ribbonLeft(boolean open, int length, int y) {
+        if (length <= 0) return;
+        Paper piece = open ? Paper.BOOKMARK_OPEN : Paper.BOOKMARK;
+        int w = Math.min(piece.width, length + 6);
+        piece.drawMirrored(g, -length, y, 0, w);
+        piece.drawMirrored(g, w - length, y, piece.width - (length + 6 - w), length + 6 - w);
+    }
+
     /** A trait's own mark. */
     void trait(String id, int cx, int cy, int size) {
         icon(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "textures/gui/creature_profile/raven/traits/" + id + ".png"), cx, cy, size, 0xffffffff, 96);

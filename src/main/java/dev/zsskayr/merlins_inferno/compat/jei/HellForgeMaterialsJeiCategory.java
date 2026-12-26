@@ -1,7 +1,6 @@
 package dev.zsskayr.merlins_inferno.compat.jei;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -14,12 +13,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
-import dev.zsskayr.merlins_inferno.client.ForgePanel;
 import dev.zsskayr.merlins_inferno.client.MaterialsTableText;
 import dev.zsskayr.merlins_inferno.forge.ForgeThermalData;
 import dev.zsskayr.merlins_inferno.registry.ModBlocks;
 
-/** The Hellforge's materials table: each material with its heat gauge, drawn as a machine panel. */
+/** The Hellforge's materials table: each material with the heat it is worked in. */
 public final class HellForgeMaterialsJeiCategory implements IRecipeCategory<ForgeThermalData.MaterialEntry> {
     public static final RecipeType<ForgeThermalData.MaterialEntry> TYPE = RecipeType.create(Merlins_inferno.MODID, "hell_forge_materials", ForgeThermalData.MaterialEntry.class);
     private final IDrawable icon;
@@ -42,11 +40,6 @@ public final class HellForgeMaterialsJeiCategory implements IRecipeCategory<Forg
 
     @Override
     public void draw(ForgeThermalData.MaterialEntry entry, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
-        MaterialsTableText.draw(graphics, entry, true);
-    }
-
-    @Override
-    public void getTooltip(ITooltipBuilder tooltip, ForgeThermalData.MaterialEntry entry, IRecipeSlotsView slots, double mouseX, double mouseY) {
-        if (ForgePanel.overGauge(mouseX, mouseY, MaterialsTableText.GAUGE_H)) tooltip.addAll(MaterialsTableText.gaugeTooltip(entry));
+        MaterialsTableText.draw(graphics, entry);
     }
 }

@@ -21,9 +21,9 @@ public final class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<HellForgeMenu>> HELL_FORGE = MENU_TYPES.register("hell_forge",
             () -> new MenuType<>(HellForgeMenu::new, FeatureFlags.VANILLA_SET));
 
-    // Same story as Hell Forge's: no extra open data, the client's blank container/data gets synced right after.
+    // Told where the Box stands, so that its screen can open that very Box.
     public static final DeferredHolder<MenuType<?>, MenuType<PandoraBoxMenu>> PANDORA_BOX = MENU_TYPES.register("pandora_box",
-            () -> new MenuType<>(PandoraBoxMenu::new, FeatureFlags.VANILLA_SET));
+            () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create((id, inventory, data) -> new PandoraBoxMenu(id, inventory, data)));
 
     public static final DeferredHolder<MenuType<?>, MenuType<dev.zsskayr.merlins_inferno.menu.CreatureProfileMenu>>
             PROFILE = MENU_TYPES.register("creature_profile", () ->

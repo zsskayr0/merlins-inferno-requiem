@@ -26,6 +26,7 @@
     "MinecraftMixin",
     "ChatLinesAccessor",
     "ChatGoToMixin",
+    "GameRendererAccessor",
     "ParticleAccessor",
     "PassengerInventoryMixin",
     "HydeKeyMappingMixin",

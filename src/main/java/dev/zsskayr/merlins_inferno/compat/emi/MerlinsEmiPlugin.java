@@ -6,11 +6,15 @@ import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.widget.Bounds;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.client.HellForgeScreen;
+import dev.zsskayr.merlins_inferno.client.RecipeViewers;
 import dev.zsskayr.merlins_inferno.menu.PandoraDisplayRecipes;
 import dev.zsskayr.merlins_inferno.registry.ModBlocks;
 import dev.zsskayr.merlins_inferno.registry.ModItems;
 import dev.zsskayr.merlins_inferno.registry.ModRecipeTypes;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
@@ -23,13 +27,31 @@ public final class MerlinsEmiPlugin implements EmiPlugin {
 
     static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, path); }
 
+    private static Bounds bounds(Rect2i r) { return new Bounds(r.getX(), r.getY(), r.getWidth(), r.getHeight()); }
+
+    /** EMI's API does not tell whether it is switched off or has nothing at the right, so its own classes are asked. */
+    private static boolean listed() {
+        try {
+            if (LISTED == null) LISTED = new java.lang.reflect.AccessibleObject[]{
+                    Class.forName("dev.emi.emi.screen.EmiScreenManager").getMethod("isDisabled"),
+                    Class.forName("dev.emi.emi.config.EmiConfig").getField("rightSidebarPages"),
+                    Class.forName("dev.emi.emi.config.SidebarPages").getField("pages")};
+            if ((boolean) ((java.lang.reflect.Method) LISTED[0]).invoke(null)) return false;
+            Object pages = ((java.lang.reflect.Field) LISTED[1]).get(null);
+            return !((java.util.List<?>) ((java.lang.reflect.Field) LISTED[2]).get(pages)).isEmpty();
+        } catch (ReflectiveOperationException e) {
+            RecipeViewers.remove("emi");
+            return false;
+        }
+    }
+    private static java.lang.reflect.AccessibleObject[] LISTED;
+
     @Override
     public void register(EmiRegistry registry) {
-        // The vault drawer sticks out of the forge GUI; EMI keeps its panels from taking clicks under it.
-        registry.addExclusionArea(dev.zsskayr.merlins_inferno.client.HellForgeScreen.class, (screen, out) -> {
-            var area = screen.vaultPanelArea();
-            if (area != null) out.accept(new dev.emi.emi.api.widget.Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
-        });
+        registry.addScreenBoundsProvider(HellForgeScreen.class, screen -> bounds(screen.taken()));
+        registry.addExclusionArea(HellForgeScreen.class, (screen, to) -> screen.underList().forEach(piece -> to.accept(bounds(piece))));
+        RecipeViewers.add("emi", MerlinsEmiPlugin::listed);
+
         registry.addCategory(PANDORA);
         registry.addWorkstation(PANDORA, EmiStack.of(ModItems.PANDORA_BOX.get()));
         for (PandoraDisplayRecipes.Entry entry : PandoraDisplayRecipes.ALL) {

@@ -72,6 +72,23 @@ public enum PaperPiece {
         RenderSystem.setShaderColor(1, 1, 1, 1);
     }
 
+    /** A single-frame piece made smaller by taking its middle out: the four corners, moved together. Colours times {@code r, g, b}. */
+    public void drawCut(GuiGraphics g, int x, int y, int w, int h, float red, float green, float blue) {
+        int left = w / 2, top = h / 2;
+        if (!present()) {
+            fallback(g, x, y, w, h, 0, 1);
+            return;
+        }
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(red, green, blue, 1);
+        g.blit(texture, x, y, 0, 0, left, top, width, height);
+        g.blit(texture, x + left, y, width - w + left, 0, w - left, top, width, height);
+        g.blit(texture, x, y + top, 0, height - h + top, left, h - top, width, height);
+        g.blit(texture, x + left, y + top, width - w + left, height - h + top, w - left, h - top, width, height);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
     /** How much of a sheet's top and bottom stay whole when it is made shorter or taller: the corner flourishes. */
     private static final int CAP = 72;
 

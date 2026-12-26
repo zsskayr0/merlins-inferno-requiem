@@ -21,6 +21,12 @@ public final class ForgeClientConfig {
         SPEC.save();
     }
     public static String temperature(double kelvin) { return UNIT.get().format(kelvin); }
+    /** Two heats with their unit written once. */
+    public static String range(double min, double max) { return range(UNIT.get(), min, max); }
+    static String range(Unit unit, double min, double max) {
+        String least = unit.format(min);
+        return least.substring(0, least.indexOf(' ')) + " \u2013 " + unit.format(max);
+    }
     public static String cyclingRange(ForgeThermalData.Material material, long milliseconds) {
         Unit unit = Unit.values()[(int) ((milliseconds / 2000) % 3)];
         return unit.format(material.min()) + " – " + unit.format(material.max());

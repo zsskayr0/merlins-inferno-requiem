@@ -1,33 +1,25 @@
 package dev.zsskayr.merlins_inferno.client;
 
-import java.util.List;
+import static dev.zsskayr.merlins_inferno.client.paper.Basalt.*;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
-
+import dev.zsskayr.merlins_inferno.forge.ForgeClientConfig;
 import dev.zsskayr.merlins_inferno.forge.ForgeThermalData;
+import net.minecraft.client.gui.GuiGraphics;
 
-/** A materials-table row: heat gauge (the working range), the item, its name. */
+/** A row of the table of materials: what it is, and the heat it is worked in. */
 public final class MaterialsTableText {
-    public static final int WIDTH = 150, HEIGHT = 30, GAUGE_H = 20;
-    public static final int ITEM_X = 22, ITEM_Y = 7;
+    public static final int WIDTH = ForgePanel.WIDTH, HEIGHT = 34;
+    public static final int ITEM_X = 9, ITEM_Y = 9;
 
-    private MaterialsTableText() {
-    }
+    private MaterialsTableText() {}
 
-    public static void draw(GuiGraphics g, ForgeThermalData.MaterialEntry entry, boolean panel) {
+    public static void draw(GuiGraphics g, ForgeThermalData.MaterialEntry entry) {
         var material = entry.material();
-        if (panel) {
-            ForgePanel.raised(g, WIDTH, HEIGHT);
-            ForgePanel.slot(g, ITEM_X, ITEM_Y);
-        }
-        ForgePanel.gauge(g, GAUGE_H, material.min(), material.max(), false);
-        g.drawString(Minecraft.getInstance().font, entry.items().getFirst().getHoverName(), ITEM_X + 22, ITEM_Y + 4, 0xFF3A2A20, false);
-    }
-
-    public static List<Component> gaugeTooltip(ForgeThermalData.MaterialEntry entry) {
-        var material = entry.material();
-        return ForgePanel.gaugeTooltip(material.min(), material.max(), material.minCoreTier() >= 2);
+        var a = ForgePanel.art(g);
+        ForgePanel.slip(g, WIDTH, HEIGHT);
+        ForgePanel.slot(g, ITEM_X, ITEM_Y);
+        a.text(entry.items().getFirst().getHoverName().getString(), 32, 7, 11, LIGHT, false, 118);
+        a.text(ForgeClientConfig.range(material.min(), material.max()), 32, 19, 11, MUTED, false, 63);
+        ForgePanel.heat(g, 98, 150, 19, material.min(), material.max());
     }
 }

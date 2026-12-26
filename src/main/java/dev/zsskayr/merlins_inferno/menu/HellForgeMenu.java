@@ -15,11 +15,12 @@ import dev.zsskayr.merlins_inferno.registry.ModMenuTypes;
 
 public class HellForgeMenu extends AbstractContainerMenu {
     public static final int DATA_COUNT = HellForgeBlockEntity.DATA_COUNT;
-    /** Smelting lanes shown at once; the forge has nine, so the list no longer scrolls. */
-    public static final int LANE_ROWS = 9;
     private final Player owner;
-    private int firstLane;
-    public int firstLane() { return firstLane; }
+    /** The screen's page: the forge's own slots are only there on the first. Always so on the server. */
+    private boolean forgePage = true;
+    /** The channels the slots are laid out for, and whether it was for a Magmatic forge. */
+    private int laidOut = 1;
+    private boolean laidOutMagmatic;
     private final Container container;
     private final ContainerData data;
     private final net.minecraft.world.level.Level level;
@@ -38,18 +39,21 @@ public class HellForgeMenu extends AbstractContainerMenu {
         this.owner = inventory.player;
         // Menu indices follow the container indices, including the legacy first three slots.
         addLaneSlot(0, false);
-        addSlot(new Slot(container, HellForgeBlockEntity.FUEL_SLOT, 320, 246) {
+        addSlot(new Slot(container, HellForgeBlockEntity.FUEL_SLOT, ForgePlaces.FUEL_SLOT_X, ForgePlaces.ROW_Y) {
+            @Override public boolean isActive() { return forgePage; }
             @Override public boolean mayPlace(ItemStack stack) { return ForgeThermalData.fuel(level, stack) != null || ForgeThermalData.chill(level, stack) > 0; }
         });
         addLaneSlot(0, true);
         for (int lane = 1; lane < 9; lane++) { addLaneSlot(lane, false); addLaneSlot(lane, true); }
         // The Demonic Core fills the dross slot; the Blighted Core eats from it, so there the player may put dross in.
-        addSlot(new Slot(container, HellForgeBlockEntity.DROSS_SLOT, 229, 264) {
+        addSlot(new Slot(container, HellForgeBlockEntity.DROSS_SLOT, ForgePlaces.DROSS_X, ForgePlaces.ROW_Y) {
+            @Override public boolean isActive() { return forgePage; }
             @Override public boolean mayPlace(ItemStack stack) { return magmatic()
                     ? stack.is(dev.zsskayr.merlins_inferno.registry.ModItems.BINDING_CRYSTAL.get())
                     : eatsDross() && stack.is(dev.zsskayr.merlins_inferno.registry.ModItems.DUSK_DROSS.get()); }
         });
-        addSlot(new Slot(container, HellForgeBlockEntity.SCRAP_SLOT, 259, 264) {
+        addSlot(new Slot(container, HellForgeBlockEntity.SCRAP_SLOT, ForgePlaces.SCRAP_X, ForgePlaces.ROW_Y) {
+            @Override public boolean isActive() { return forgePage; }
             @Override public boolean mayPlace(ItemStack stack) { return magmatic() && !crystalEssence().isEmpty() && stack.is(crystalEssence().getItem()); }
         });
         // Empty buckets are not shown: they go straight to the player's inventory (see returnBuckets).
@@ -58,8 +62,8 @@ public class HellForgeMenu extends AbstractContainerMenu {
             @Override public boolean isActive() { return false; }
         });
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
-            addSlot(new Slot(inventory, col + row * 9 + 9, 39 + col * 16, 220 + row * 16));
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 39 + col * 16, 274));
+            addSlot(new Slot(inventory, col + row * 9 + 9, ForgePlaces.SLOTS_X + col * 18, ForgePlaces.SLOTS_Y + row * 18));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, ForgePlaces.SLOTS_X + col * 18, ForgePlaces.HOTBAR_Y));
         addDataSlots(data);
         container.startOpen(inventory.player);
     }
@@ -71,8 +75,8 @@ public class HellForgeMenu extends AbstractContainerMenu {
     private void addLaneSlot(int lane, boolean output) {
         int index = output ? HellForgeBlockEntity.outputSlot(lane) : HellForgeBlockEntity.inputSlot(lane);
         boolean magmaticOutput = magmatic() && output && lane == 0;
-        int x = magmaticOutput ? 320 : output ? 289 : 207;
-        int y = magmaticOutput ? 39 : 39 + (lane - firstLane) * 22;
+        int x = magmaticOutput ? ForgePlaces.MELT_X : ForgePlaces.slotX(lane, laidOut);
+        int y = magmaticOutput ? ForgePlaces.ROW_Y : output ? ForgePlaces.OUT_Y : ForgePlaces.IN_Y;
         Slot laneSlot = new Slot(container, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 if (magmatic()) {
@@ -85,19 +89,28 @@ public class HellForgeMenu extends AbstractContainerMenu {
             @Override public int getMaxStackSize(ItemStack stack) { return magmatic() && output && lane == 0 && stack.is(net.minecraft.world.item.Items.BUCKET) ? 1 : super.getMaxStackSize(stack); }
             @Override public boolean isActive() {
                 boolean enabled = lane < getProcessingSlots() && (!magmatic() || !output || lane == 0);
-                return lane >= firstLane && lane < firstLane + LANE_ROWS && (enabled || hasItem());
+                return forgePage && (enabled || hasItem());
             }
         };
         if (slots.size() > index) { laneSlot.index = index; slots.set(index, laneSlot); }
         else addSlot(laneSlot);
     }
-    public void scrollLanes(int first) {
-        int count = getProcessingSlots();
-        for (int lane = 0; lane < 9; lane++) if (slots.get(HellForgeBlockEntity.inputSlot(lane)).hasItem()
-                || slots.get(HellForgeBlockEntity.outputSlot(lane)).hasItem()) count = Math.max(count, lane + 1);
-        firstLane = Math.clamp(first, 0, Math.max(0, count - LANE_ROWS));
+    /** The channels there are to show: all that work, and any past them where something still lies. */
+    public int channels() {
+        int count = Math.max(1, getProcessingSlots());
+        for (int lane = count; lane < 9; lane++) if (slots.get(HellForgeBlockEntity.inputSlot(lane)).hasItem()
+                || slots.get(HellForgeBlockEntity.outputSlot(lane)).hasItem()) count = lane + 1;
+        return count;
+    }
+    /** Lays the channels' slots out again when the forge has turned out larger, smaller or of another kind. */
+    public void arrange() {
+        int count = channels();
+        if (count == laidOut && magmatic() == laidOutMagmatic) return;
+        laidOut = count;
+        laidOutMagmatic = magmatic();
         for (int lane = 0; lane < 9; lane++) { addLaneSlot(lane, false); addLaneSlot(lane, true); }
     }
+    public void showForge(boolean forgePage) { this.forgePage = forgePage; }
     /** Moves any empty bucket left by lava fuel into the player's inventory, dropping it if there is no room. */
     private void returnBuckets() {
         if (owner.level().isClientSide) return;
@@ -137,7 +150,7 @@ public class HellForgeMenu extends AbstractContainerMenu {
         else if (button >= SET_MODE && button < SET_MODE + PORTS * 3) {
             int port = (button - SET_MODE) / 3;
             int desired = (button - SET_MODE) % 3;
-            for (int attempt = 0; attempt < 3 && data.get(65 + port * 3) >= 0 && data.get(65 + port * 3) != desired; attempt++)
+            for (int attempt = 0; attempt < dev.zsskayr.merlins_inferno.block.HellForgeVaultBlock.Mode.values().length && data.get(65 + port * 3) >= 0 && data.get(65 + port * 3) != desired; attempt++)
                 forge.configureVault(port, -1);
         }
         else return false;

@@ -48,23 +48,16 @@ public class PandoraJeiCategory implements IRecipeCategory<PandoraJeiRecipe> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, PandoraJeiRecipe recipe, IFocusGroup focuses) {
-        builder.addSlot(recipe.reusableCatalyst() ? RecipeIngredientRole.CATALYST : RecipeIngredientRole.INPUT,
-                PandoraLayout.CENTER_X - 9, PandoraLayout.CENTER_Y - 9)
+        builder.addSlot(recipe.reusableCatalyst() ? RecipeIngredientRole.CATALYST : RecipeIngredientRole.INPUT, PandoraLayout.CENTER_X - 8, PandoraLayout.CENTER_Y - 8)
                 .addItemStack(recipe.catalyst());
-        for (int i = 0; i < recipe.offerings().size(); i++) {
-            builder.addSlot(RecipeIngredientRole.INPUT,
-                    PandoraLayout.slotX(i, PandoraLayout.INITIAL_ANGLE) - 1,
-                    PandoraLayout.slotY(i, PandoraLayout.INITIAL_ANGLE) - 1)
-                    .addItemStack(recipe.offerings().get(i));
-        }
-        if (!recipe.result().isEmpty()) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, PandoraRecipePreview.RESULT_X - 1,
-                    PandoraRecipePreview.RESULT_Y - 1).addItemStack(recipe.result());
-        }
+        for (int i = 0; i < recipe.offerings().size(); i++)
+            builder.addSlot(RecipeIngredientRole.INPUT, PandoraLayout.x(i) - 8, PandoraLayout.y(i) - 8).addItemStack(recipe.offerings().get(i));
+        if (!recipe.result().isEmpty())
+            builder.addSlot(RecipeIngredientRole.OUTPUT, PandoraLayout.RESULT_X - 8, PandoraLayout.CENTER_Y - 8).addItemStack(recipe.result());
     }
 
     @Override
     public void draw(PandoraJeiRecipe recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
-        PandoraRecipePreview.render(graphics, 0, 0, recipe.rule());
+        PandoraRecipePreview.render(graphics, recipe.rule());
     }
 }
