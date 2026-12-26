@@ -8,6 +8,9 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -120,6 +123,9 @@ public class EliasEntity extends Monster implements GeoEntity {
     private final ServerBossEvent bossEvent = new ServerBossEvent(Component.translatable("entity.merlins_inferno.elias"),
             BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
 
+    /** For his bar: how often the bell has tolled, or -1 with no bell to toll. */
+    private static final EntityDataAccessor<Integer> BELL_TOLLS = SynchedEntityData.defineId(EliasEntity.class, EntityDataSerializers.INT);
+
     @Nullable
     private BlockPos altarPos;
     @Nullable
@@ -215,6 +221,16 @@ public class EliasEntity extends Monster implements GeoEntity {
     public void setHome(BlockPos altar) {
         this.altarPos = altar.immutable();
         this.restrictTo(this.altarPos, (int) HOME_RADIUS);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(BELL_TOLLS, -1);
+    }
+
+    public int bellTolls() {
+        return this.entityData.get(BELL_TOLLS);
     }
 
     // ------------------------------------------------------------------------------------------
@@ -412,6 +428,7 @@ public class EliasEntity extends Monster implements GeoEntity {
             return;
         }
         this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
+        this.entityData.set(BELL_TOLLS, this.enraged || this.bellPos == null ? -1 : this.tolls);
         if (this.heavyCooldown > 0) {
             this.heavyCooldown--;
         }
