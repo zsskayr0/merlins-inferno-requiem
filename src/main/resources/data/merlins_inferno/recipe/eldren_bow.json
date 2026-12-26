@@ -5,14 +5,14 @@
     "X": {
       "item": "merlins_inferno:eldren_ingot"
     },
-    "S": {
+    "T": {
       "item": "minecraft:string"
     }
   },
   "pattern": [
-    " XS",
-    "X S",
-    " XS"
+    " XT",
+    "X T",
+    " XT"
   ],
   "result": {
     "count": 1,

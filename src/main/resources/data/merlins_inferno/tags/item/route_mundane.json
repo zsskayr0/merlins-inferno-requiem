@@ -1,19 +1,19 @@
 {
   "values": [
+    "#merlins_inferno:sylvan_tools",
+    "merlins_inferno:sylvan_helmet",
+    "merlins_inferno:sylvan_chestplate",
+    "merlins_inferno:sylvan_leggings",
+    "merlins_inferno:sylvan_boots",
+    "merlins_inferno:tattered_wings",
+    "merlins_inferno:excalibur",
+    "merlins_inferno:excalibur_true",
+    "merlins_inferno:sylvan_bow",
     "#merlins_inferno:eldren_tools",
     "merlins_inferno:eldren_helmet",
     "merlins_inferno:eldren_chestplate",
     "merlins_inferno:eldren_leggings",
     "merlins_inferno:eldren_boots",
-    "merlins_inferno:tattered_wings",
-    "merlins_inferno:excalibur",
-    "merlins_inferno:excalibur_true",
-    "merlins_inferno:eldren_bow",
-    "#merlins_inferno:paragon_tools",
-    "merlins_inferno:paragon_helmet",
-    "merlins_inferno:paragon_chestplate",
-    "merlins_inferno:paragon_leggings",
-    "merlins_inferno:paragon_boots",
     "merlins_inferno:edens_thorn"
   ]
 }

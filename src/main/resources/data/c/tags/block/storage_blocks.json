@@ -2,11 +2,11 @@
   "replace": false,
   "values": [
     "#c:storage_blocks/lyrium",
-    "merlins_inferno:paragon_block",
-    "merlins_inferno:ebony_block",
     "merlins_inferno:eldren_block",
+    "merlins_inferno:ebony_block",
+    "merlins_inferno:sylvan_block",
     "merlins_inferno:seraphium_block",
     "merlins_inferno:demonblood_block",
-    "merlins_inferno:raw_paragon_block"
+    "merlins_inferno:raw_eldren_block"
   ]
 }

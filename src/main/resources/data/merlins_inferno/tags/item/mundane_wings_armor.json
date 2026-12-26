@@ -1,13 +1,13 @@
 {
   "replace": false,
   "values": [
+    "merlins_inferno:sylvan_helmet",
+    "merlins_inferno:sylvan_chestplate",
+    "merlins_inferno:sylvan_leggings",
+    "merlins_inferno:sylvan_boots",
     "merlins_inferno:eldren_helmet",
     "merlins_inferno:eldren_chestplate",
     "merlins_inferno:eldren_leggings",
-    "merlins_inferno:eldren_boots",
-    "merlins_inferno:paragon_helmet",
-    "merlins_inferno:paragon_chestplate",
-    "merlins_inferno:paragon_leggings",
-    "merlins_inferno:paragon_boots"
+    "merlins_inferno:eldren_boots"
   ]
 }

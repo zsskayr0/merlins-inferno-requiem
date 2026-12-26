@@ -1,11 +1,11 @@
 {
   "replace": false,
   "values": [
-    "merlins_inferno:eldren_helmet",
+    "merlins_inferno:sylvan_helmet",
     "merlins_inferno:seraphium_helmet",
     "merlins_inferno:demonblood_helmet",
     "merlins_inferno:ebony_helmet",
-    "merlins_inferno:paragon_helmet",
+    "merlins_inferno:eldren_helmet",
     "merlins_inferno:luminite_helmet"
   ]
 }

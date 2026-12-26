@@ -409,7 +409,7 @@ public final class ModBlocks {
                     .sound(SoundType.WOOD)
                     .ignitedByLava());
     // Ymir-Touched Log/Wood: a Rowanwood trunk block that took Ymir's Blood, found in 1% of the Emerald Grove's
-    // trunk blocks (YmirTouchedProcessor). Smelted in the Magmatic Forge into Ymir's Blood. Drops itself only to an axe with Druid's Touch or a Paragon Axe
+    // trunk blocks (YmirTouchedProcessor). Smelted in the Magmatic Forge into Ymir's Blood. Drops itself only to an axe with Druid's Touch or a Eldren Axe
     // (hand-authored loot table, like the Rowanwood log).
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> YMIR_TOUCHED_LOG = BLOCKS.registerBlock("ymir_touched_log",
             YmirTouchedLogBlock::new, BlockBehaviour.Properties.of()
@@ -878,17 +878,17 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> LUMINITE_BLOCK = BLOCKS.registerBlock("luminite_block",
             Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).lightLevel(state -> 12).pushReaction(PushReaction.BLOCK));
 
-    // --- Paragon: Circle 2's Mundane route metal. Its ore belongs to the Mundane dimension (not built yet), so it does not generate;
+    // --- Eldren: Circle 2's Mundane route metal. Its ore belongs to the Mundane dimension (not built yet), so it does not generate;
     // the ingot is not craftable either (it will come from trades, like Seraphium). Ore and raw block take a diamond pickaxe. ---
-    public static final DeferredBlock<DropExperienceBlock> PARAGON_ORE = BLOCKS.registerBlock("paragon_ore",
+    public static final DeferredBlock<DropExperienceBlock> ELDREN_ORE = BLOCKS.registerBlock("eldren_ore",
             props -> new DropExperienceBlock(UniformInt.of(3, 7), props),
             BlockBehaviour.Properties.ofFullCopy(Blocks.DIAMOND_ORE).strength(5.0F, 9.0F));
-    public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_PARAGON_ORE = BLOCKS.registerBlock("deepslate_paragon_ore",
+    public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_ELDREN_ORE = BLOCKS.registerBlock("deepslate_eldren_ore",
             props -> new DropExperienceBlock(UniformInt.of(3, 7), props),
             BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_DIAMOND_ORE).strength(6.0F, 9.0F));
-    public static final DeferredBlock<Block> RAW_PARAGON_BLOCK = BLOCKS.registerBlock("raw_paragon_block", Block::new,
+    public static final DeferredBlock<Block> RAW_ELDREN_BLOCK = BLOCKS.registerBlock("raw_eldren_block", Block::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK).mapColor(MapColor.METAL).strength(6.0F, 9.0F));
-    public static final DeferredBlock<Block> PARAGON_BLOCK = BLOCKS.registerBlock("paragon_block", Block::new,
+    public static final DeferredBlock<Block> ELDREN_BLOCK = BLOCKS.registerBlock("eldren_block", Block::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.NETHERITE_BLOCK).mapColor(MapColor.METAL));
 
     // --- Meteorite: the black, star-flecked rock of fallen meteors. Raw Meteorite is nearly as hard as obsidian (a diamond pickaxe
@@ -922,7 +922,7 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> SERAPHIUM_BLOCK = BLOCKS.registerBlock("seraphium_block",
             Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.DIAMOND_BLOCK));
 
-    public static final DeferredBlock<Block> ELDREN_BLOCK = BLOCKS.registerBlock("eldren_block",
+    public static final DeferredBlock<Block> SYLVAN_BLOCK = BLOCKS.registerBlock("sylvan_block",
             Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK));
 
     // --- Ebony Debris: Circle 2's answer to Ancient Debris, found in Oblivion. Drops Ebony Scrap (Silk Touch keeps the block). ---
@@ -1346,12 +1346,17 @@ public final class ModBlocks {
             BlockBehaviour.Properties.ofFullCopy(Blocks.MAGMA_BLOCK).mapColor(MapColor.COLOR_CYAN));
 
     public static void register(IEventBus modEventBus) {
-        // The Paragon material was named Paragonium until v0.0.26-alpha: keep the blocks already placed in players' worlds.
+        // The Eldren material was named Paragonium until v0.0.26-alpha: keep the blocks already placed in players' worlds.
         for (String id : new String[]{"ore", "block"}) {
             BLOCKS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "paragonium_" + id),
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "paragon_" + id));
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "eldren_" + id));
         }
-        BLOCKS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "raw_paragonium_block"), RAW_PARAGON_BLOCK.getId());
+        BLOCKS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "raw_paragonium_block"), RAW_ELDREN_BLOCK.getId());
+        // Eldren was named Paragon until v0.0.26-alpha. These go away when the Circle 3 Paragon takes the old ids.
+        for (String id : new String[]{"paragon_ore", "deepslate_paragon_ore", "raw_paragon_block", "paragon_block"}) {
+            BLOCKS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, id),
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, id.replace("paragon", "eldren")));
+        }
         // The Church Tombstone gave way to the Gloommire tombs: the ones already in players' worlds become small tombs.
         BLOCKS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "church_tombstone"), SMALL_TOMB.getId());
         // The pebbles of the Evergarden's rivers became plain gravel, which only looks like them under water.

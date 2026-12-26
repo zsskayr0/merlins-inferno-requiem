@@ -21,17 +21,17 @@ import dev.zsskayr.merlins_inferno.Merlins_inferno;
  * ({@code Registries.ARMOR_MATERIAL}), so it gets a {@link DeferredRegister} of its own just like
  * items/blocks/entity types do, rather than being a plain constant.
  * <p>
- * Design (per project decision): {@code ELDREN}'s defense and toughness match Iron exactly;
+ * Design (per project decision): {@code SYLVAN}'s defense and toughness match Iron exactly;
  * the higher-than-Diamond durability lives on the per-piece multiplier passed in
  * {@link ModItems} (see {@code ArmorItem.Type#getDurability(int)}), not here.
  * <p>
- * Worn-armor textures live at {@code textures/models/armor/eldren_layer_1.png} (and
+ * Worn-armor textures live at {@code textures/models/armor/sylvan_layer_1.png} (and
  * {@code _layer_2.png} for leggings).
  */
 public final class ModArmorMaterials {
     public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, Merlins_inferno.MODID);
 
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ELDREN = ARMOR_MATERIALS.register("eldren", () -> new ArmorMaterial(
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SYLVAN = ARMOR_MATERIALS.register("sylvan", () -> new ArmorMaterial(
             Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
                 map.put(ArmorItem.Type.BOOTS, 2);
                 map.put(ArmorItem.Type.LEGGINGS, 5);
@@ -41,8 +41,8 @@ public final class ModArmorMaterials {
             }),
             25, // enchantment value, matches Gold's armor enchantability (design doc: Gold-level enchantability)
             SoundEvents.ARMOR_EQUIP_IRON,
-            () -> Ingredient.of(ModItems.ELDREN_INGOT.get()),
-            List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "eldren"))),
+            () -> Ingredient.of(ModItems.SYLVAN_INGOT.get()),
+            List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "sylvan"))),
             0.0F, // toughness, matches Iron
             0.0F  // knockback resistance, matches Iron
     ));
@@ -135,11 +135,11 @@ public final class ModArmorMaterials {
     ));
 
     /**
-     * Paragon, Circle 2's Mundane route armor, the strongest of the Circle: Ebony's defense (the attribute cap makes more useless), less knockback
-     * resistance (0.8 over the set, Ebony has the full 1.0) and more durability (multiplier 190, in {@link ModItems}) than Ebony. Set bonus in {@code event.ParagonCombatHandler}.
-     * Worn-armor textures: {@code textures/models/armor/paragon_layer_*.png}.
+     * Eldren, Circle 2's Mundane route armor, the strongest of the Circle: Ebony's defense (the attribute cap makes more useless), less knockback
+     * resistance (0.8 over the set, Ebony has the full 1.0) and more durability (multiplier 190, in {@link ModItems}) than Ebony. Set bonus in {@code event.EldrenCombatHandler}.
+     * Worn-armor textures: {@code textures/models/armor/eldren_layer_*.png}.
      */
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> PARAGON = ARMOR_MATERIALS.register("paragon", () -> new ArmorMaterial(
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ELDREN = ARMOR_MATERIALS.register("eldren", () -> new ArmorMaterial(
             Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
                 map.put(ArmorItem.Type.BOOTS, 7);
                 map.put(ArmorItem.Type.LEGGINGS, 10);
@@ -149,8 +149,8 @@ public final class ModArmorMaterials {
             }),
             25,
             SoundEvents.ARMOR_EQUIP_NETHERITE,
-            () -> Ingredient.of(ModItems.PARAGON_INGOT.get()),
-            List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "paragon"))),
+            () -> Ingredient.of(ModItems.ELDREN_INGOT.get()),
+            List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "eldren"))),
             6.0F,
             0.2F
     ));
@@ -159,7 +159,8 @@ public final class ModArmorMaterials {
     }
 
     public static void register(IEventBus modEventBus) {
-        ARMOR_MATERIALS.addAlias(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "rowanwood"), ELDREN.getId());
+        ARMOR_MATERIALS.addAlias(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "rowanwood"), SYLVAN.getId());
+        ARMOR_MATERIALS.addAlias(ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "paragon"), ELDREN.getId());
         ARMOR_MATERIALS.register(modEventBus);
     }
 }

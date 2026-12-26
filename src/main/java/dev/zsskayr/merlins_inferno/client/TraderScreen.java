@@ -54,7 +54,7 @@ public final class TraderScreen extends AbstractContainerScreen<TraderMenu> {
 
     /** What the ribbons sort the offers into. */
     private enum Group {
-        PLANTS(() -> Items.OAK_SAPLING), GEAR(() -> Items.IRON_SWORD), BOOKS(() -> Items.ENCHANTED_BOOK), ELDREN(ModItems.ELDREN_PICKAXE),
+        PLANTS(() -> Items.OAK_SAPLING), GEAR(() -> Items.IRON_SWORD), BOOKS(() -> Items.ENCHANTED_BOOK), SYLVAN(ModItems.SYLVAN_PICKAXE),
         HOLY(ModItems.LYRIUM_REFINED), RELICS(() -> Items.TOTEM_OF_UNDYING);
         final Supplier<? extends net.minecraft.world.item.Item> icon;
         Group(Supplier<? extends net.minecraft.world.item.Item> icon) { this.icon = icon; }
@@ -62,7 +62,7 @@ public final class TraderScreen extends AbstractContainerScreen<TraderMenu> {
         static Group of(boolean druid, ItemStack goods) {
             if (!druid) return goods.is(Items.TOTEM_OF_UNDYING) || goods.is(Items.BEACON) || goods.is(Items.ENCHANTED_GOLDEN_APPLE) || goods.is(ModItems.SCROLL_OF_SPLITTER.get()) ? RELICS : HOLY;
             if (goods.is(Items.ENCHANTED_BOOK)) return BOOKS;
-            if (goods.is(ModItems.MUNDANE_ESSENCE.get()) || BuiltInRegistries.ITEM.getKey(goods.getItem()).getPath().startsWith("eldren_")) return ELDREN;
+            if (goods.is(ModItems.MUNDANE_ESSENCE.get()) || BuiltInRegistries.ITEM.getKey(goods.getItem()).getPath().startsWith("sylvan_")) return SYLVAN;
             return goods.isEnchanted() ? GEAR : PLANTS;
         }
         String title() { return word(name().toLowerCase(java.util.Locale.ROOT)); }

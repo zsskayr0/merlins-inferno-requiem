@@ -12,7 +12,7 @@ import dev.zsskayr.merlins_inferno.registry.ModItems;
 
 /**
  * Ymir-Touched Log and Wood: as tough as {@code ModBlocks} makes them, and twice as slow to break unless the tool is an
- * axe with Druid's Touch or a Paragon Axe, the same two tools its loot table asks for (see
+ * axe with Druid's Touch or a Eldren Axe, the same two tools its loot table asks for (see
  * {@code data/merlins_inferno/loot_table/blocks/ymir_touched_log.json}). Same rule as {@link RowanwoodLogBlock}.
  */
 public class YmirTouchedLogBlock extends RotatedPillarBlock {
@@ -29,7 +29,7 @@ public class YmirTouchedLogBlock extends RotatedPillarBlock {
             return 0.0F;
         }
         var tool = player.getMainHandItem();
-        if (!tool.is(ModItems.PARAGON_AXE.get()) && ModEnchantments.getDruidsTouchLevel(player.level(), tool) <= 0) {
+        if (!tool.is(ModItems.ELDREN_AXE.get()) && ModEnchantments.getDruidsTouchLevel(player.level(), tool) <= 0) {
             hardness *= TOUGHNESS_MULTIPLIER_WITHOUT_TOOL;
         }
         int divisor = EventHooks.doPlayerHarvestCheck(player, state, level, pos) ? 30 : 100;

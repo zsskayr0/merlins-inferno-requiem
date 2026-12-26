@@ -12,13 +12,13 @@ import dev.zsskayr.merlins_inferno.registry.ModTags;
 /**
  * Custom tool tiers, shaped the same way as vanilla {@link net.minecraft.world.item.Tiers}.
  * <p>
- * Design (per project decision): {@code ELDREN} mines at Diamond's level (same
+ * Design (per project decision): {@code SYLVAN} mines at Diamond's level (same
  * {@code BlockTags.INCORRECT_FOR_*} tag, so it can harvest obsidian/ancient debris) and matches
  * Diamond's mining speed, but its attack damage bonus matches Iron - the trade-off for sitting
  * "between" the two is a durability pool well past Diamond's.
  */
 public final class ModTiers {
-    public static final Tier ELDREN = new Tier() {
+    public static final Tier SYLVAN = new Tier() {
         @Override
         public int getUses() {
             return 1751; // longer-lasting than Diamond's 1561
@@ -46,7 +46,7 @@ public final class ModTiers {
 
         @Override
         public Ingredient getRepairIngredient() {
-            return Ingredient.of(ModItems.ELDREN_INGOT.get());
+            return Ingredient.of(ModItems.SYLVAN_INGOT.get());
         }
     };
 
@@ -257,11 +257,11 @@ public final class ModTiers {
     };
 
     /**
-     * Circle 2's Paragon, the Mundane route's metal: the strongest ordinary set of the Circle (Celestial < Infernal < Mundana), above Ebony
+     * Circle 2's Eldren, the Mundane route's metal: the strongest ordinary set of the Circle (Celestial < Infernal < Mundana), above Ebony
      * and Luminite. The sword hits for 32 (Luminite 28, Ebony 31, Dark Coven from 36). Its edge over Ebony is raw durability and damage;
-     * the combat abilities live in {@code event.ParagonCombatHandler}.
+     * the combat abilities live in {@code event.EldrenCombatHandler}.
      */
-    public static final Tier PARAGON = new Tier() {
+    public static final Tier ELDREN = new Tier() {
         @Override
         public int getUses() {
             return 11000; // above Ebony's 10000
@@ -289,7 +289,7 @@ public final class ModTiers {
 
         @Override
         public Ingredient getRepairIngredient() {
-            return Ingredient.of(ModItems.PARAGON_INGOT.get());
+            return Ingredient.of(ModItems.ELDREN_INGOT.get());
         }
     };
 

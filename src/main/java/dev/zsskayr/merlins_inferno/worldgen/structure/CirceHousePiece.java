@@ -181,10 +181,10 @@ public class CirceHousePiece extends TemplateStructurePiece {
         tag.putInt("DisabledSlots", 0x3F3F3F);
         stand.readAdditionalSaveData(tag);
         stand.setInvulnerable(true);
-        stand.setItemSlot(EquipmentSlot.HEAD, ModItems.ELDREN_HELMET.get().getDefaultInstance());
-        stand.setItemSlot(EquipmentSlot.CHEST, ModItems.ELDREN_CHESTPLATE.get().getDefaultInstance());
-        stand.setItemSlot(EquipmentSlot.LEGS, ModItems.ELDREN_LEGGINGS.get().getDefaultInstance());
-        stand.setItemSlot(EquipmentSlot.FEET, ModItems.ELDREN_BOOTS.get().getDefaultInstance());
+        stand.setItemSlot(EquipmentSlot.HEAD, ModItems.SYLVAN_HELMET.get().getDefaultInstance());
+        stand.setItemSlot(EquipmentSlot.CHEST, ModItems.SYLVAN_CHESTPLATE.get().getDefaultInstance());
+        stand.setItemSlot(EquipmentSlot.LEGS, ModItems.SYLVAN_LEGGINGS.get().getDefaultInstance());
+        stand.setItemSlot(EquipmentSlot.FEET, ModItems.SYLVAN_BOOTS.get().getDefaultInstance());
         stand.moveTo(at.x, at.y, at.z, yaw, 0);
         level.addFreshEntityWithPassengers(stand);
     }

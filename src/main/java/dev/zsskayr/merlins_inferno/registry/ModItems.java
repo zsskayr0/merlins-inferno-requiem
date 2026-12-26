@@ -57,7 +57,7 @@ public final class ModItems {
 
     // Elytra-style wings boosted by a keybind instead of fireworks (item.WingsItem; what sets each pair apart is its WingsProfile).
     // All three are forged in the Pandora Box, in a chain: a Draconic Heart makes the Tattered Wings (mundane), the Tattered make the
-    // Fallen (infernal), the Fallen make the Seraph (angelical). Each mends only in an anvil with its own material (Paragon Ingot,
+    // Fallen (infernal), the Fallen make the Seraph (angelical). Each mends only in an anvil with its own material (Eldren Ingot,
     // Ebony Bar, Luminite Gem), never by combining two pairs. Durability is the elytra's 432, twice and three times that.
     // Tiers: Tattered < Fallen < Seraph. The Tattered Wings are the weakest pair everywhere (23 s, 15% weaker pull).
     // The Seraph Wings are the best of the mod in every world (7 s, 95% harder pull, 32 min of flight): on an angel's wings one
@@ -69,7 +69,7 @@ public final class ModItems {
                             wingsTexture("tattered_wings"),
                             new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(1, 1, 2),
                             new dev.zsskayr.merlins_inferno.item.WingsProfile.PerWorld(0.85, 0.85, 0.85).withElysium(0.85), 0.992,
-                            ModTags.Items.MUNDANE_WINGS_ARMOR, ModItems.PARAGON_INGOT)));
+                            ModTags.Items.MUNDANE_WINGS_ARMOR, ModItems.ELDREN_INGOT)));
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.WingsItem> SERAPH_WINGS = ITEMS.registerItem("seraph_wings",
             props -> new dev.zsskayr.merlins_inferno.item.WingsItem(props.rarity(Rarity.EPIC).durability(432 * 2),
                     new dev.zsskayr.merlins_inferno.item.WingsProfile(7 * 20, net.minecraft.core.particles.ParticleTypes.END_ROD,
@@ -113,21 +113,21 @@ public final class ModItems {
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.TornNoteItem> TORN_NOTE = ITEMS.registerItem("torn_note",
             props -> new dev.zsskayr.merlins_inferno.item.TornNoteItem(props.stacksTo(16)));
 
-    // --- Rowanwood material set: see ModTiers.ELDREN / ModArmorMaterials.ELDREN for the
+    // --- Rowanwood material set: see ModTiers.SYLVAN / ModArmorMaterials.SYLVAN for the
     // balance rationale (mines like Diamond, hits/blocks like Iron, outlasts both). ---
 
-    public static final DeferredItem<BlockItem> ELDREN_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ELDREN_BLOCK, new Item.Properties());
-    public static final DeferredItem<Item> ELDREN_INGOT = ITEMS.registerSimpleItem("eldren_ingot", new Item.Properties());
+    public static final DeferredItem<BlockItem> SYLVAN_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SYLVAN_BLOCK, new Item.Properties());
+    public static final DeferredItem<Item> SYLVAN_INGOT = ITEMS.registerSimpleItem("sylvan_ingot", new Item.Properties());
 
-    // How Eldren Ingot is actually obtained: either essence, surrounded by log/leaves/iron in the
-    // same shape (see data/merlins_inferno/recipe/eldren_scrap_from_*.json), crafts into a
-    // Eldren Scrap - which then smelts (or blasts) into the bar itself. Plain items, no
+    // How Sylvan Ingot is actually obtained: either essence, surrounded by log/leaves/iron in the
+    // same shape (see data/merlins_inferno/recipe/sylvan_scrap_from_*.json), crafts into a
+    // Sylvan Scrap - which then smelts (or blasts) into the bar itself. Plain items, no
     // in-world behavior of their own.
     // The Rowanwood essences:
     //  - Mundane Essence: early game, obtained from the Druids (DruidEntity#updateTrades - it's
     //    what they hand over, not a currency the player pays them with).
     //  - Fae Essence: dropped by the Dullahan.
-    //  - Mundane and Fae both craft the Eldren Scrap (data/.../recipe/eldren_scrap_from_*.json).
+    //  - Mundane and Fae both craft the Sylvan Scrap (data/.../recipe/sylvan_scrap_from_*.json).
     public static final DeferredItem<Item> MUNDANE_ESSENCE = ITEMS.registerSimpleItem("mundane_essence", new Item.Properties());
     // Dropped by third-party "fairy" mobs at 10% - see ModTags.EntityTypes.FAIRIES and
     // data/merlins_inferno/loot_modifiers/fae_essence_from_fairies.json (empty tag by default,
@@ -135,29 +135,29 @@ public final class ModItems {
     public static final DeferredItem<Item> FAE_ESSENCE = ITEMS.registerSimpleItem("fae_essence", new Item.Properties());
     // The rune of the Gates (Runic, Mundane, Devil, Angel and Faeric): the key of their Fae-and-stone craft.
     public static final DeferredItem<Item> TRANSMOG_RUNE = ITEMS.registerSimpleItem("transmog_rune", new Item.Properties());
-    public static final DeferredItem<Item> ELDREN_SCRAP = ITEMS.registerSimpleItem("eldren_scrap", new Item.Properties());
+    public static final DeferredItem<Item> SYLVAN_SCRAP = ITEMS.registerSimpleItem("sylvan_scrap", new Item.Properties());
 
-    public static final DeferredItem<SwordItem> ELDREN_SWORD = ITEMS.registerItem("eldren_sword",
-            props -> new SwordItem(ModTiers.ELDREN, props.attributes(SwordItem.createAttributes(ModTiers.ELDREN, 3, -2.4F))));
-    public static final DeferredItem<AxeItem> ELDREN_AXE = ITEMS.registerItem("eldren_axe",
-            props -> new AxeItem(ModTiers.ELDREN, props.attributes(AxeItem.createAttributes(ModTiers.ELDREN, 6.0F, -3.1F))));
-    public static final DeferredItem<ShovelItem> ELDREN_SHOVEL = ITEMS.registerItem("eldren_shovel",
-            props -> new ShovelItem(ModTiers.ELDREN, props.attributes(ShovelItem.createAttributes(ModTiers.ELDREN, 1.5F, -3.0F))));
-    public static final DeferredItem<PickaxeItem> ELDREN_PICKAXE = ITEMS.registerItem("eldren_pickaxe",
-            props -> new PickaxeItem(ModTiers.ELDREN, props.attributes(PickaxeItem.createAttributes(ModTiers.ELDREN, 1.0F, -2.8F))));
-    public static final DeferredItem<HoeItem> ELDREN_HOE = ITEMS.registerItem("eldren_hoe",
-            props -> new HoeItem(ModTiers.ELDREN, props.attributes(HoeItem.createAttributes(ModTiers.ELDREN, -2.0F, -1.0F))));
-    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.MaterialBowItem> ELDREN_BOW = ITEMS.registerItem("eldren_bow",
-            props -> new dev.zsskayr.merlins_inferno.item.MaterialBowItem(props.durability(520), 0.5D, ELDREN_INGOT));
+    public static final DeferredItem<SwordItem> SYLVAN_SWORD = ITEMS.registerItem("sylvan_sword",
+            props -> new SwordItem(ModTiers.SYLVAN, props.attributes(SwordItem.createAttributes(ModTiers.SYLVAN, 3, -2.4F))));
+    public static final DeferredItem<AxeItem> SYLVAN_AXE = ITEMS.registerItem("sylvan_axe",
+            props -> new AxeItem(ModTiers.SYLVAN, props.attributes(AxeItem.createAttributes(ModTiers.SYLVAN, 6.0F, -3.1F))));
+    public static final DeferredItem<ShovelItem> SYLVAN_SHOVEL = ITEMS.registerItem("sylvan_shovel",
+            props -> new ShovelItem(ModTiers.SYLVAN, props.attributes(ShovelItem.createAttributes(ModTiers.SYLVAN, 1.5F, -3.0F))));
+    public static final DeferredItem<PickaxeItem> SYLVAN_PICKAXE = ITEMS.registerItem("sylvan_pickaxe",
+            props -> new PickaxeItem(ModTiers.SYLVAN, props.attributes(PickaxeItem.createAttributes(ModTiers.SYLVAN, 1.0F, -2.8F))));
+    public static final DeferredItem<HoeItem> SYLVAN_HOE = ITEMS.registerItem("sylvan_hoe",
+            props -> new HoeItem(ModTiers.SYLVAN, props.attributes(HoeItem.createAttributes(ModTiers.SYLVAN, -2.0F, -1.0F))));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.MaterialBowItem> SYLVAN_BOW = ITEMS.registerItem("sylvan_bow",
+            props -> new dev.zsskayr.merlins_inferno.item.MaterialBowItem(props.durability(520), 0.5D, SYLVAN_INGOT));
 
-    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.DruidArmorItem> ELDREN_HELMET = ITEMS.registerItem("eldren_helmet",
-            props -> new dev.zsskayr.merlins_inferno.item.DruidArmorItem(ModArmorMaterials.ELDREN, ArmorItem.Type.HELMET, props.durability(ArmorItem.Type.HELMET.getDurability(40))));
-    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.DruidArmorItem> ELDREN_CHESTPLATE = ITEMS.registerItem("eldren_chestplate",
-            props -> new dev.zsskayr.merlins_inferno.item.DruidArmorItem(ModArmorMaterials.ELDREN, ArmorItem.Type.CHESTPLATE, props.durability(ArmorItem.Type.CHESTPLATE.getDurability(40))));
-    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.DruidArmorItem> ELDREN_LEGGINGS = ITEMS.registerItem("eldren_leggings",
-            props -> new dev.zsskayr.merlins_inferno.item.DruidArmorItem(ModArmorMaterials.ELDREN, ArmorItem.Type.LEGGINGS, props.durability(ArmorItem.Type.LEGGINGS.getDurability(40))));
-    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.DruidArmorItem> ELDREN_BOOTS = ITEMS.registerItem("eldren_boots",
-            props -> new dev.zsskayr.merlins_inferno.item.DruidArmorItem(ModArmorMaterials.ELDREN, ArmorItem.Type.BOOTS, props.durability(ArmorItem.Type.BOOTS.getDurability(40))));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.DruidArmorItem> SYLVAN_HELMET = ITEMS.registerItem("sylvan_helmet",
+            props -> new dev.zsskayr.merlins_inferno.item.DruidArmorItem(ModArmorMaterials.SYLVAN, ArmorItem.Type.HELMET, props.durability(ArmorItem.Type.HELMET.getDurability(40))));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.DruidArmorItem> SYLVAN_CHESTPLATE = ITEMS.registerItem("sylvan_chestplate",
+            props -> new dev.zsskayr.merlins_inferno.item.DruidArmorItem(ModArmorMaterials.SYLVAN, ArmorItem.Type.CHESTPLATE, props.durability(ArmorItem.Type.CHESTPLATE.getDurability(40))));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.DruidArmorItem> SYLVAN_LEGGINGS = ITEMS.registerItem("sylvan_leggings",
+            props -> new dev.zsskayr.merlins_inferno.item.DruidArmorItem(ModArmorMaterials.SYLVAN, ArmorItem.Type.LEGGINGS, props.durability(ArmorItem.Type.LEGGINGS.getDurability(40))));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.DruidArmorItem> SYLVAN_BOOTS = ITEMS.registerItem("sylvan_boots",
+            props -> new dev.zsskayr.merlins_inferno.item.DruidArmorItem(ModArmorMaterials.SYLVAN, ArmorItem.Type.BOOTS, props.durability(ArmorItem.Type.BOOTS.getDurability(40))));
 
     // --- Demonblood material set: see ModTiers.DEMONBLOOD for the balance rationale (Netherite's
     // stats, higher enchantability, +10% damage vs "humans" via DemonbloodCombatHandler - called
@@ -1110,39 +1110,39 @@ public final class ModItems {
     public static final DeferredItem<ArmorItem> EBONY_BOOTS = ITEMS.registerItem("ebony_boots",
             props -> new dev.zsskayr.merlins_inferno.item.EbonyArmorItem(ModArmorMaterials.EBONY, ArmorItem.Type.BOOTS, props.fireResistant().durability(ArmorItem.Type.BOOTS.getDurability(180))));
 
-    // --- Circle 2: Paragon, the Mundane route's metal (see ModBlocks.PARAGON_ORE). Material and gear share one name: Paragon (the ids were "paragonium_*" up to v0.0.26-alpha).
+    // --- Circle 2: Eldren, the Mundane route's metal (see ModBlocks.ELDREN_ORE). Material and gear share one name: Eldren (the ids were "paragonium_*" up to v0.0.26-alpha).
     // No recipe makes the ingot: it will come from trades, so for now none of this is reachable in survival. Tools only, no armor yet.
-    // The strongest ordinary set of the Circle, above Ebony: see ModTiers.PARAGON. ---
-    public static final DeferredItem<BlockItem> PARAGON_ORE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.PARAGON_ORE);
-    public static final DeferredItem<BlockItem> DEEPSLATE_PARAGON_ORE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_PARAGON_ORE);
-    public static final DeferredItem<BlockItem> RAW_PARAGON_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.RAW_PARAGON_BLOCK);
-    public static final DeferredItem<BlockItem> PARAGON_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.PARAGON_BLOCK);
-    public static final DeferredItem<Item> RAW_PARAGON = ITEMS.registerSimpleItem("raw_paragon", new Item.Properties());
-    public static final DeferredItem<Item> PARAGON_SCRAP = ITEMS.registerSimpleItem("paragon_scrap", new Item.Properties());
-    public static final DeferredItem<Item> PARAGON_NUGGET = ITEMS.registerSimpleItem("paragon_nugget", new Item.Properties());
-    public static final DeferredItem<Item> PARAGON_INGOT = ITEMS.registerSimpleItem("paragon_ingot", new Item.Properties());
+    // The strongest ordinary set of the Circle, above Ebony: see ModTiers.ELDREN. ---
+    public static final DeferredItem<BlockItem> ELDREN_ORE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ELDREN_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_ELDREN_ORE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_ELDREN_ORE);
+    public static final DeferredItem<BlockItem> RAW_ELDREN_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.RAW_ELDREN_BLOCK);
+    public static final DeferredItem<BlockItem> ELDREN_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ELDREN_BLOCK);
+    public static final DeferredItem<Item> RAW_ELDREN = ITEMS.registerSimpleItem("raw_eldren", new Item.Properties());
+    public static final DeferredItem<Item> ELDREN_SCRAP = ITEMS.registerSimpleItem("eldren_scrap", new Item.Properties());
+    public static final DeferredItem<Item> ELDREN_NUGGET = ITEMS.registerSimpleItem("eldren_nugget", new Item.Properties());
+    public static final DeferredItem<Item> ELDREN_INGOT = ITEMS.registerSimpleItem("eldren_ingot", new Item.Properties());
 
-    public static final DeferredItem<SwordItem> PARAGON_SWORD = ITEMS.registerItem("paragon_sword",
-            props -> new SwordItem(ModTiers.PARAGON, props.attributes(SwordItem.createAttributes(ModTiers.PARAGON, 3, -2.4F))));
-    public static final DeferredItem<AxeItem> PARAGON_AXE = ITEMS.registerItem("paragon_axe",
-            props -> new AxeItem(ModTiers.PARAGON, props.attributes(AxeItem.createAttributes(ModTiers.PARAGON, 5.0F, -3.1F))));
-    public static final DeferredItem<ShovelItem> PARAGON_SHOVEL = ITEMS.registerItem("paragon_shovel",
-            props -> new ShovelItem(ModTiers.PARAGON, props.attributes(ShovelItem.createAttributes(ModTiers.PARAGON, 1.5F, -3.0F))));
-    public static final DeferredItem<PickaxeItem> PARAGON_PICKAXE = ITEMS.registerItem("paragon_pickaxe",
-            props -> new PickaxeItem(ModTiers.PARAGON, props.attributes(PickaxeItem.createAttributes(ModTiers.PARAGON, 1.0F, -2.8F))));
-    public static final DeferredItem<HoeItem> PARAGON_HOE = ITEMS.registerItem("paragon_hoe",
-            props -> new HoeItem(ModTiers.PARAGON, props.attributes(HoeItem.createAttributes(ModTiers.PARAGON, -4.0F, 0.0F))));
-    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.MaterialBowItem> PARAGON_BOW = ITEMS.registerItem("paragon_bow",
-            props -> new dev.zsskayr.merlins_inferno.item.MaterialBowItem(props.durability(2600), 3.25D, PARAGON_INGOT));
+    public static final DeferredItem<SwordItem> ELDREN_SWORD = ITEMS.registerItem("eldren_sword",
+            props -> new SwordItem(ModTiers.ELDREN, props.attributes(SwordItem.createAttributes(ModTiers.ELDREN, 3, -2.4F))));
+    public static final DeferredItem<AxeItem> ELDREN_AXE = ITEMS.registerItem("eldren_axe",
+            props -> new AxeItem(ModTiers.ELDREN, props.attributes(AxeItem.createAttributes(ModTiers.ELDREN, 5.0F, -3.1F))));
+    public static final DeferredItem<ShovelItem> ELDREN_SHOVEL = ITEMS.registerItem("eldren_shovel",
+            props -> new ShovelItem(ModTiers.ELDREN, props.attributes(ShovelItem.createAttributes(ModTiers.ELDREN, 1.5F, -3.0F))));
+    public static final DeferredItem<PickaxeItem> ELDREN_PICKAXE = ITEMS.registerItem("eldren_pickaxe",
+            props -> new PickaxeItem(ModTiers.ELDREN, props.attributes(PickaxeItem.createAttributes(ModTiers.ELDREN, 1.0F, -2.8F))));
+    public static final DeferredItem<HoeItem> ELDREN_HOE = ITEMS.registerItem("eldren_hoe",
+            props -> new HoeItem(ModTiers.ELDREN, props.attributes(HoeItem.createAttributes(ModTiers.ELDREN, -4.0F, 0.0F))));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.MaterialBowItem> ELDREN_BOW = ITEMS.registerItem("eldren_bow",
+            props -> new dev.zsskayr.merlins_inferno.item.MaterialBowItem(props.durability(2600), 3.25D, ELDREN_INGOT));
 
-    public static final DeferredItem<ArmorItem> PARAGON_HELMET = ITEMS.registerItem("paragon_helmet",
-            props -> new dev.zsskayr.merlins_inferno.item.ParagonArmorItem(ModArmorMaterials.PARAGON, ArmorItem.Type.HELMET, props.durability(ArmorItem.Type.HELMET.getDurability(190))));
-    public static final DeferredItem<ArmorItem> PARAGON_CHESTPLATE = ITEMS.registerItem("paragon_chestplate",
-            props -> new dev.zsskayr.merlins_inferno.item.ParagonArmorItem(ModArmorMaterials.PARAGON, ArmorItem.Type.CHESTPLATE, props.durability(ArmorItem.Type.CHESTPLATE.getDurability(190))));
-    public static final DeferredItem<ArmorItem> PARAGON_LEGGINGS = ITEMS.registerItem("paragon_leggings",
-            props -> new dev.zsskayr.merlins_inferno.item.ParagonArmorItem(ModArmorMaterials.PARAGON, ArmorItem.Type.LEGGINGS, props.durability(ArmorItem.Type.LEGGINGS.getDurability(190))));
-    public static final DeferredItem<ArmorItem> PARAGON_BOOTS = ITEMS.registerItem("paragon_boots",
-            props -> new dev.zsskayr.merlins_inferno.item.ParagonArmorItem(ModArmorMaterials.PARAGON, ArmorItem.Type.BOOTS, props.durability(ArmorItem.Type.BOOTS.getDurability(190))));
+    public static final DeferredItem<ArmorItem> ELDREN_HELMET = ITEMS.registerItem("eldren_helmet",
+            props -> new dev.zsskayr.merlins_inferno.item.EldrenArmorItem(ModArmorMaterials.ELDREN, ArmorItem.Type.HELMET, props.durability(ArmorItem.Type.HELMET.getDurability(190))));
+    public static final DeferredItem<ArmorItem> ELDREN_CHESTPLATE = ITEMS.registerItem("eldren_chestplate",
+            props -> new dev.zsskayr.merlins_inferno.item.EldrenArmorItem(ModArmorMaterials.ELDREN, ArmorItem.Type.CHESTPLATE, props.durability(ArmorItem.Type.CHESTPLATE.getDurability(190))));
+    public static final DeferredItem<ArmorItem> ELDREN_LEGGINGS = ITEMS.registerItem("eldren_leggings",
+            props -> new dev.zsskayr.merlins_inferno.item.EldrenArmorItem(ModArmorMaterials.ELDREN, ArmorItem.Type.LEGGINGS, props.durability(ArmorItem.Type.LEGGINGS.getDurability(190))));
+    public static final DeferredItem<ArmorItem> ELDREN_BOOTS = ITEMS.registerItem("eldren_boots",
+            props -> new dev.zsskayr.merlins_inferno.item.EldrenArmorItem(ModArmorMaterials.ELDREN, ArmorItem.Type.BOOTS, props.durability(ArmorItem.Type.BOOTS.getDurability(190))));
 
     // The Dark Coven, stages I to VII: see item.DarkCovenItem. The LEGENDARY sword of Circle 2, Infernal route (craftable; later stages by smithing),
     // separate from the ordinary Ebony Sword; the stages are raised at a smithing table.
@@ -1256,19 +1256,26 @@ public final class ModItems {
     public static void register(IEventBus modEventBus) {
         // The Star Seeker was the Skyfall Compass up to v0.0.16-alpha: keep the ones already in players' worlds.
         ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "skyfall_compass"), STAR_SEEKER.getId());
-        // The Eldren gear was named Rowanwood up to v0.0.26-alpha (the tree itself keeps that name).
-        ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "rowanwood_bar"), ELDREN_INGOT.getId());
+        // The Sylvan gear was named Rowanwood up to v0.0.26-alpha (the tree itself keeps that name).
+        ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "rowanwood_bar"), SYLVAN_INGOT.getId());
         for (String part : new String[]{"scrap", "sword", "axe", "shovel", "pickaxe", "hoe", "bow", "helmet", "chestplate", "leggings", "boots"}) {
             ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "rowanwood_" + part),
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "eldren_" + part));
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "sylvan_" + part));
         }
-        // The Paragon material was named Paragonium until then: keep the ones already in players' worlds.
+        // The Eldren material was named Paragonium until then: keep the ones already in players' worlds.
         for (String id : new String[]{"ore", "block", "ingot"}) {
             ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "paragonium_" + id),
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "paragon_" + id));
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "eldren_" + id));
         }
-        ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "raw_paragonium"), RAW_PARAGON.getId());
-        ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "raw_paragonium_block"), RAW_PARAGON_BLOCK_ITEM.getId());
+        ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "raw_paragonium"), RAW_ELDREN.getId());
+        ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "raw_paragonium_block"), RAW_ELDREN_BLOCK_ITEM.getId());
+        // Eldren was named Paragon until v0.0.26-alpha. These go away when the Circle 3 Paragon takes the old ids.
+        for (String id : new String[]{"paragon_ore", "deepslate_paragon_ore", "raw_paragon", "raw_paragon_block", "paragon_block",
+                "paragon_scrap", "paragon_nugget", "paragon_ingot", "paragon_sword", "paragon_axe", "paragon_shovel", "paragon_pickaxe",
+                "paragon_hoe", "paragon_bow", "paragon_helmet", "paragon_chestplate", "paragon_leggings", "paragon_boots"}) {
+            ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, id),
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, id.replace("paragon", "eldren")));
+        }
         // The Church Tombstone gave way to the Gloommire tombs.
         ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "church_tombstone"), SMALL_TOMB_ITEM.getId());
         WitchlightCollection.bootstrap();

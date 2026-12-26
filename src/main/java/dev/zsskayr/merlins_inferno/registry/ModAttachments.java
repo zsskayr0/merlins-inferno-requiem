@@ -32,8 +32,8 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> RETURN_PANDORA_BOX =
             ATTACHMENT_TYPES.register("return_pandora_box", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
-    /** Set once the player has ever held a Eldren Scrap: it opens the Druid's tool and enchantment trades. */
-    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> ELDREN_UNLOCKED =
+    /** Set once the player has ever held a Sylvan Scrap: it opens the Druid's tool and enchantment trades. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> SYLVAN_UNLOCKED =
             ATTACHMENT_TYPES.register("rowanwood_unlocked", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
     /** Where a player stood when they last entered Oblivion; the arrival portal brings them back there. */

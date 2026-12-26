@@ -29,7 +29,7 @@
                 {
                   "condition": "minecraft:match_tool",
                   "predicate": {
-                    "items": "merlins_inferno:paragon_axe"
+                    "items": "merlins_inferno:eldren_axe"
                   }
                 }
               ]

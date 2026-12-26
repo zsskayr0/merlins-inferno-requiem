@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_sylvan_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "merlins_inferno:sylvan_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "merlins_inferno:sylvan_hoe"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sylvan_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "merlins_inferno:sylvan_hoe"
+    ]
+  }
+}

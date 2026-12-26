@@ -23,14 +23,14 @@ class PandoraRecipeRulesTest {
     }
 
     @Test void theWildSoulForgesTheEvergardenKey() {
-        Ingredient[] round = {Ingredient.MUNDANE, Ingredient.WILD, Ingredient.ELDREN_SCRAP};
+        Ingredient[] round = {Ingredient.MUNDANE, Ingredient.WILD, Ingredient.SYLVAN_SCRAP};
         assertEquals(Recipe.FOREST, PandoraRecipeRules.match(2, Ingredient.STAR, round, new int[] {16, 1, 16})); // one Soul is enough
-        assertEquals(Recipe.NONE, match(2, Ingredient.STAR, 16, Ingredient.MUNDANE, Ingredient.EVE, Ingredient.ELDREN_SCRAP));
+        assertEquals(Recipe.NONE, match(2, Ingredient.STAR, 16, Ingredient.MUNDANE, Ingredient.EVE, Ingredient.SYLVAN_SCRAP));
     }
 
     @Test void theWingsKeepTheSoulOfSpring() {
-        assertEquals(Recipe.TATTERED_WINGS, match(2, Ingredient.HEART, 16, Ingredient.EVE, Ingredient.FAE, Ingredient.PARAGON));
-        assertEquals(Recipe.NONE, match(2, Ingredient.HEART, 16, Ingredient.WILD, Ingredient.FAE, Ingredient.PARAGON));
+        assertEquals(Recipe.TATTERED_WINGS, match(2, Ingredient.HEART, 16, Ingredient.EVE, Ingredient.FAE, Ingredient.ELDREN));
+        assertEquals(Recipe.NONE, match(2, Ingredient.HEART, 16, Ingredient.WILD, Ingredient.FAE, Ingredient.ELDREN));
     }
 
     @Test void theFirstCircleHasOneRiteOnly() {

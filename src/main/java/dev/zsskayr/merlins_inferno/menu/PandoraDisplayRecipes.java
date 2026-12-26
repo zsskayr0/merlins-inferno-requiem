@@ -23,10 +23,10 @@ public final class PandoraDisplayRecipes {
 
     public static final List<Entry> ALL = List.of(
             new Entry(Recipe.AWAKENING, Ingredient.STAR, List.of(Ingredient.BOOK, Ingredient.WILD, Ingredient.FLAME)),
-            new Entry(Recipe.FOREST, Ingredient.STAR, List.of(Ingredient.MUNDANE, Ingredient.WILD, Ingredient.ELDREN_SCRAP)),
+            new Entry(Recipe.FOREST, Ingredient.STAR, List.of(Ingredient.MUNDANE, Ingredient.WILD, Ingredient.SYLVAN_SCRAP)),
             new Entry(Recipe.OBLIVION, Ingredient.STAR, List.of(Ingredient.INFERNAL, Ingredient.BOOK, Ingredient.DEMONBLOOD_SCRAP)),
             new Entry(Recipe.ELYSIUM, Ingredient.DRACONIC, List.of(Ingredient.ANGELIC, Ingredient.FLAME, Ingredient.LUMINITE)),
-            new Entry(Recipe.TATTERED_WINGS, Ingredient.HEART, List.of(Ingredient.EVE, Ingredient.FAE, Ingredient.PARAGON)),
+            new Entry(Recipe.TATTERED_WINGS, Ingredient.HEART, List.of(Ingredient.EVE, Ingredient.FAE, Ingredient.ELDREN)),
             new Entry(Recipe.SERAPH_WINGS, Ingredient.FALLEN_WINGS, List.of(Ingredient.LUMINITE, Ingredient.CELESTIAL, Ingredient.FLAME)),
             new Entry(Recipe.FALLEN_WINGS, Ingredient.TATTERED_WINGS, List.of(Ingredient.EBONY_SCRAP, Ingredient.WRATH, Ingredient.DAEDRIC)));
 
@@ -47,14 +47,14 @@ public final class PandoraDisplayRecipes {
             case MUNDANE -> new ItemStack(ModItems.MUNDANE_ESSENCE.get());
             case DRACONIC -> new ItemStack(ModItems.DRACONIC_ESSENCE.get());
             case HEART -> new ItemStack(ModItems.DRACONIC_HEART.get());
-            case PARAGON -> new ItemStack(ModItems.PARAGON_INGOT.get());
+            case ELDREN -> new ItemStack(ModItems.ELDREN_INGOT.get());
             case EBONY_SCRAP -> new ItemStack(ModItems.EBONY_SCRAP.get());
             case WRATH -> new ItemStack(ModItems.SOUL_OF_WRATH.get());
             case DAEDRIC -> new ItemStack(ModItems.DAEDRIC_ESSENCE.get());
             case FALLEN_WINGS -> new ItemStack(ModItems.FALLEN_WINGS.get());
             case CELESTIAL -> new ItemStack(ModItems.CELESTIAL_ESSENCE.get());
             case LUMINITE -> new ItemStack(ModItems.LUMINITE_GEM.get());
-            case ELDREN_SCRAP -> new ItemStack(ModItems.ELDREN_SCRAP.get());
+            case SYLVAN_SCRAP -> new ItemStack(ModItems.SYLVAN_SCRAP.get());
             case DEMONBLOOD_SCRAP -> new ItemStack(ModItems.DEMONBLOOD_SCRAP.get());
             case SERAPHIUM_SCRAP -> new ItemStack(ModItems.SERAPHIUM_SCRAP.get());
             case NETHERITE -> new ItemStack(Items.NETHERITE_INGOT);

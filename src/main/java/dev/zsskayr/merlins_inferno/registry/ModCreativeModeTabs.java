@@ -105,9 +105,9 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.YMIR_TOUCHED_LOG_ITEM.get());
                         output.accept(ModItems.YMIR_TOUCHED_WOOD_ITEM.get());
                         output.accept(ModItems.ROWANWOOD_LEAVES_ITEM.get());
-                        output.accept(ModItems.ELDREN_INGOT.get());
-                        output.accept(ModItems.ELDREN_BLOCK_ITEM.get());
-                        output.accept(ModItems.ELDREN_SCRAP.get());
+                        output.accept(ModItems.SYLVAN_INGOT.get());
+                        output.accept(ModItems.SYLVAN_BLOCK_ITEM.get());
+                        output.accept(ModItems.SYLVAN_SCRAP.get());
                         output.accept(ModItems.MUNDANE_ESSENCE.get());
                         output.accept(ModItems.FAE_ESSENCE.get());
                         output.accept(ModItems.DAEDRIC_ESSENCE.get());
@@ -139,16 +139,16 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.CINDER_TOOTH.get());
                         output.accept(ModItems.PRIMORDIAL_EMBER.get());
                         output.accept(ModItems.SALAMANDER_BRACELET.get());
-                        output.accept(ModItems.ELDREN_SWORD.get());
-                        output.accept(ModItems.ELDREN_AXE.get());
-                        output.accept(ModItems.ELDREN_PICKAXE.get());
-                        output.accept(ModItems.ELDREN_SHOVEL.get());
-                        output.accept(ModItems.ELDREN_HOE.get());
-                        output.accept(ModItems.ELDREN_BOW.get());
-                        output.accept(ModItems.ELDREN_HELMET.get());
-                        output.accept(ModItems.ELDREN_CHESTPLATE.get());
-                        output.accept(ModItems.ELDREN_LEGGINGS.get());
-                        output.accept(ModItems.ELDREN_BOOTS.get());
+                        output.accept(ModItems.SYLVAN_SWORD.get());
+                        output.accept(ModItems.SYLVAN_AXE.get());
+                        output.accept(ModItems.SYLVAN_PICKAXE.get());
+                        output.accept(ModItems.SYLVAN_SHOVEL.get());
+                        output.accept(ModItems.SYLVAN_HOE.get());
+                        output.accept(ModItems.SYLVAN_BOW.get());
+                        output.accept(ModItems.SYLVAN_HELMET.get());
+                        output.accept(ModItems.SYLVAN_CHESTPLATE.get());
+                        output.accept(ModItems.SYLVAN_LEGGINGS.get());
+                        output.accept(ModItems.SYLVAN_BOOTS.get());
                         output.accept(ModItems.DEMON_BLOOD.get());
                         output.accept(ModItems.INFERNAL_SINEW.get());
                         output.accept(ModItems.DEVIL_FLESH.get());
@@ -528,25 +528,25 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.LUMINITE_BOOTS.get());
                         output.accept(ModItems.STAR_SEEKER.get());
 
-                        // Circle 2: Paragon
-                        output.accept(ModItems.PARAGON_ORE_ITEM.get());
-                        output.accept(ModItems.DEEPSLATE_PARAGON_ORE_ITEM.get());
-                        output.accept(ModItems.RAW_PARAGON_BLOCK_ITEM.get());
-                        output.accept(ModItems.PARAGON_BLOCK_ITEM.get());
-                        output.accept(ModItems.RAW_PARAGON.get());
-                        output.accept(ModItems.PARAGON_SCRAP.get());
-                        output.accept(ModItems.PARAGON_NUGGET.get());
-                        output.accept(ModItems.PARAGON_INGOT.get());
-                        output.accept(ModItems.PARAGON_SWORD.get());
-                        output.accept(ModItems.PARAGON_AXE.get());
-                        output.accept(ModItems.PARAGON_SHOVEL.get());
-                        output.accept(ModItems.PARAGON_PICKAXE.get());
-                        output.accept(ModItems.PARAGON_HOE.get());
-                        output.accept(ModItems.PARAGON_BOW.get());
-                        output.accept(ModItems.PARAGON_HELMET.get());
-                        output.accept(ModItems.PARAGON_CHESTPLATE.get());
-                        output.accept(ModItems.PARAGON_LEGGINGS.get());
-                        output.accept(ModItems.PARAGON_BOOTS.get());
+                        // Circle 2: Eldren
+                        output.accept(ModItems.ELDREN_ORE_ITEM.get());
+                        output.accept(ModItems.DEEPSLATE_ELDREN_ORE_ITEM.get());
+                        output.accept(ModItems.RAW_ELDREN_BLOCK_ITEM.get());
+                        output.accept(ModItems.ELDREN_BLOCK_ITEM.get());
+                        output.accept(ModItems.RAW_ELDREN.get());
+                        output.accept(ModItems.ELDREN_SCRAP.get());
+                        output.accept(ModItems.ELDREN_NUGGET.get());
+                        output.accept(ModItems.ELDREN_INGOT.get());
+                        output.accept(ModItems.ELDREN_SWORD.get());
+                        output.accept(ModItems.ELDREN_AXE.get());
+                        output.accept(ModItems.ELDREN_SHOVEL.get());
+                        output.accept(ModItems.ELDREN_PICKAXE.get());
+                        output.accept(ModItems.ELDREN_HOE.get());
+                        output.accept(ModItems.ELDREN_BOW.get());
+                        output.accept(ModItems.ELDREN_HELMET.get());
+                        output.accept(ModItems.ELDREN_CHESTPLATE.get());
+                        output.accept(ModItems.ELDREN_LEGGINGS.get());
+                        output.accept(ModItems.ELDREN_BOOTS.get());
 
                         // Circle 2: Ebony and the Dark Coven
                         output.accept(ModItems.EBONY_DEBRIS_ITEM.get());

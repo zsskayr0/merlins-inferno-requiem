@@ -5,7 +5,7 @@
       "id": "#c:ores/lyrium",
       "required": false
     },
-    "merlins_inferno:paragon_ore",
-    "merlins_inferno:deepslate_paragon_ore"
+    "merlins_inferno:eldren_ore",
+    "merlins_inferno:deepslate_eldren_ore"
   ]
 }

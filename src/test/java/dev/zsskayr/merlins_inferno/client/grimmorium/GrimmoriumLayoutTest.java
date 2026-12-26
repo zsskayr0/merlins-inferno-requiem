@@ -121,13 +121,13 @@ class GrimmoriumLayoutTest {
         Entry e = EntryFormat.read("merlins_inferno", "codex/ebony", JsonParser.parseString("""
                 {"category": "core_materials", "circle": 2, "route": "infernal", "icon": "merlins_inferno:ebony_bar",
                  "items": ["merlins_inferno:ebony_scrap"],
-                 "blocks": [{"type": "prose"}, {"type": "rubric", "title": "t", "key": "k"}, {"type": "related", "entries": ["codex:eldren"]}]}
+                 "blocks": [{"type": "prose"}, {"type": "rubric", "title": "t", "key": "k"}, {"type": "related", "entries": ["codex:sylvan"]}]}
                 """).getAsJsonObject());
         assertEquals(Entry.Chapter.CODEX, e.chapter());
         assertEquals("grimmorium.entry.ebony", e.titleKey());
         assertEquals(ResourceLocation.parse("merlins_inferno:ebony_bar"), e.items().getFirst());
         assertEquals(new EntryBlock.Prose("prose"), e.blocks().getFirst());
-        assertEquals(List.of(ResourceLocation.parse("merlins_inferno:codex/eldren")), ((EntryBlock.Related) e.blocks().get(2)).entries());
+        assertEquals(List.of(ResourceLocation.parse("merlins_inferno:codex/sylvan")), ((EntryBlock.Related) e.blocks().get(2)).entries());
     }
 
     @Test void rejectsWhatIsWrong() {

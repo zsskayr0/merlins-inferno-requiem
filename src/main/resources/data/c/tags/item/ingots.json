@@ -1,9 +1,9 @@
 {
   "replace": false,
   "values": [
-    "#c:ingots/eldren",
+    "#c:ingots/sylvan",
     "#c:ingots/demonblood",
     "#c:ingots/seraphium",
-    "merlins_inferno:paragon_ingot"
+    "merlins_inferno:eldren_ingot"
   ]
 }

@@ -20,10 +20,10 @@
     "merlins_inferno:blighted_economizer",
     "merlins_inferno:blighted_ward",
     "merlins_inferno:blighted_hellforge_controller",
-    "merlins_inferno:paragon_ore",
-    "merlins_inferno:deepslate_paragon_ore",
-    "merlins_inferno:paragon_block",
+    "merlins_inferno:eldren_ore",
+    "merlins_inferno:deepslate_eldren_ore",
+    "merlins_inferno:eldren_block",
     "merlins_inferno:ebony_block",
-    "merlins_inferno:raw_paragon_block"
+    "merlins_inferno:raw_eldren_block"
   ]
 }

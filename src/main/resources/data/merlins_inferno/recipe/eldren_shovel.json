@@ -5,7 +5,9 @@
     "X": {
       "item": "merlins_inferno:eldren_ingot"
     },
-    "S": { "tag": "c:rods/wooden" }
+    "S": {
+      "item": "minecraft:stick"
+    }
   },
   "pattern": [
     "X",

@@ -204,7 +204,7 @@ public final class ModEntityRenderers {
             Sheets.addWoodType(ModWoodTypes.ASHWOOD);
             Sheets.addWoodType(ModWoodTypes.BRIARWOOD);
             Sheets.addWoodType(ModWoodTypes.HAUNTED);
-            for (var bow : java.util.List.of(ModItems.ELDREN_BOW, ModItems.DEMONBLOOD_BOW, ModItems.SERAPHIUM_BOW, ModItems.LUMINITE_BOW, ModItems.PARAGON_BOW, ModItems.EBONY_BOW)) {
+            for (var bow : java.util.List.of(ModItems.SYLVAN_BOW, ModItems.DEMONBLOOD_BOW, ModItems.SERAPHIUM_BOW, ModItems.LUMINITE_BOW, ModItems.ELDREN_BOW, ModItems.EBONY_BOW)) {
                 ItemProperties.register(bow.get(), ResourceLocation.withDefaultNamespace("pull"), (stack, level, entity, seed) ->
                         entity == null || entity.getUseItem() != stack ? 0.0F : (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / 20.0F);
                 ItemProperties.register(bow.get(), ResourceLocation.withDefaultNamespace("pulling"), (stack, level, entity, seed) ->

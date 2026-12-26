@@ -130,14 +130,14 @@ public class PandoraBoxMenu extends AbstractContainerMenu {
         if (stack.is(ModItems.MUNDANE_ESSENCE.get())) return Ingredient.MUNDANE;
         if (stack.is(ModItems.DRACONIC_ESSENCE.get())) return Ingredient.DRACONIC;
         if (stack.is(ModItems.DRACONIC_HEART.get())) return Ingredient.HEART;
-        if (stack.is(ModItems.PARAGON_INGOT.get())) return Ingredient.PARAGON;
+        if (stack.is(ModItems.ELDREN_INGOT.get())) return Ingredient.ELDREN;
         if (stack.is(ModItems.EBONY_SCRAP.get())) return Ingredient.EBONY_SCRAP;
         if (stack.is(ModItems.SOUL_OF_WRATH.get())) return Ingredient.WRATH;
         if (stack.is(ModItems.DAEDRIC_ESSENCE.get())) return Ingredient.DAEDRIC;
         if (stack.is(ModItems.FALLEN_WINGS.get())) return Ingredient.FALLEN_WINGS;
         if (stack.is(ModItems.CELESTIAL_ESSENCE.get())) return Ingredient.CELESTIAL;
         if (stack.is(ModItems.LUMINITE_GEM.get())) return Ingredient.LUMINITE;
-        if (stack.is(ModItems.ELDREN_SCRAP.get())) return Ingredient.ELDREN_SCRAP;
+        if (stack.is(ModItems.SYLVAN_SCRAP.get())) return Ingredient.SYLVAN_SCRAP;
         if (stack.is(ModItems.DEMONBLOOD_SCRAP.get())) return Ingredient.DEMONBLOOD_SCRAP;
         if (stack.is(ModItems.SERAPHIUM_SCRAP.get())) return Ingredient.SERAPHIUM_SCRAP;
         if (stack.is(Items.NETHERITE_INGOT)) return Ingredient.NETHERITE;

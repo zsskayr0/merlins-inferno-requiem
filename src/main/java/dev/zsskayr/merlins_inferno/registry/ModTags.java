@@ -72,7 +72,7 @@ public final class ModTags {
 
         /**
          * Mundane, entirely non-magical fauna (cows, sheep, wolves, ordinary Overworld critters) -
-         * Rowanwood's intrinsic weak side, see {@code event.EldrenCombatHandler}. Deliberately
+         * Rowanwood's intrinsic weak side, see {@code event.SylvanCombatHandler}. Deliberately
          * excludes anything with a magical/supernatural nature even if it looks "ordinary" at a
          * glance - Piglins (Nether-born), Iron/Snow Golems (magic constructs), the Warden, Endermen,
          * skeleton horses, and Striders are all left out for that reason. Disjoint from
@@ -114,7 +114,7 @@ public final class ModTags {
         public static final TagKey<EntityType<?>> SANCTIFIED_CARRIERS = TagKey.create(Registries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "sanctified_carriers"));
 
-        /** Anything supernatural - demons, angels, the undead, the End, magic beasts: Paragon's Hunter hits them harder (event.ParagonCombatHandler). */
+        /** Anything supernatural - demons, angels, the undead, the End, magic beasts: Eldren's Hunter hits them harder (event.EldrenCombatHandler). */
         public static final TagKey<EntityType<?>> SUPERNATURAL = TagKey.create(Registries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "supernatural"));
 
@@ -231,9 +231,9 @@ public final class ModTags {
         public static final TagKey<Item> LUMINITE_TOOLS = TagKey.create(Registries.ITEM,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "luminite_tools"));
 
-        /** Every Paragon tool/weapon (Circle 2, Mundane route). Nothing reads it yet besides route_mundane. */
-        public static final TagKey<Item> PARAGON_TOOLS = TagKey.create(Registries.ITEM,
-                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "paragon_tools"));
+        /** Every Eldren tool/weapon (Circle 2, Mundane route). Nothing reads it yet besides route_mundane. */
+        public static final TagKey<Item> ELDREN_TOOLS = TagKey.create(Registries.ITEM,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "eldren_tools"));
 
         /** Anything celestial a player can carry - the mirror of {@link #DEMONIC_ITEMS}; nothing reads it yet. */
         public static final TagKey<Item> CELESTIAL_ITEMS = TagKey.create(Registries.ITEM,
@@ -247,9 +247,9 @@ public final class ModTags {
         public static final TagKey<Item> ROUTE_ANGELICAL = TagKey.create(Registries.ITEM,
                 ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "route_angelical"));
 
-        /** Every Rowanwood tool/weapon - see EldrenCombatHandler for what this grants. */
-        public static final TagKey<Item> ELDREN_TOOLS = TagKey.create(Registries.ITEM,
-                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "eldren_tools"));
+        /** Every Rowanwood tool/weapon - see SylvanCombatHandler for what this grants. */
+        public static final TagKey<Item> SYLVAN_TOOLS = TagKey.create(Registries.ITEM,
+                ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "sylvan_tools"));
 
         /** Gold materials an Imp will steal from the ground or from a player's hand - see {@code entity.ai.ImpStealGoal}. */
         public static final TagKey<Item> IMP_STEALABLE = TagKey.create(Registries.ITEM,

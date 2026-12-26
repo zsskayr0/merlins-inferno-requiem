@@ -6,7 +6,7 @@ import java.util.List;
 /** Pure recipe rules shared by preview and server execution; offering order never matters. */
 public final class PandoraRecipeRules {
     public enum Ingredient { EMPTY, OTHER, BOOK, EVE, FLAME, STAR, FAE, INFERNAL, ANGELIC, MUNDANE, NETHERITE, TATTERED_WINGS,
-        ELDREN_SCRAP, DEMONBLOOD_SCRAP, SERAPHIUM_SCRAP, DRACONIC, LUMINITE, HEART, PARAGON, EBONY_SCRAP, WRATH, DAEDRIC, FALLEN_WINGS, CELESTIAL, WILD }
+        SYLVAN_SCRAP, DEMONBLOOD_SCRAP, SERAPHIUM_SCRAP, DRACONIC, LUMINITE, HEART, ELDREN, EBONY_SCRAP, WRATH, DAEDRIC, FALLEN_WINGS, CELESTIAL, WILD }
     public enum Recipe { NONE, AWAKENING, FOREST, OBLIVION, SERAPH_WINGS, FALLEN_WINGS, ELYSIUM, TATTERED_WINGS }
     public static final int ESSENCE_COST = 16;
     private PandoraRecipeRules() {}
@@ -31,12 +31,12 @@ public final class PandoraRecipeRules {
     private static final int LAST = Integer.MAX_VALUE;
     private static final List<Rite> RITES = List.of(
             new Rite(Recipe.AWAKENING, 0, 1, Ingredient.STAR, Ingredient.WILD, Ingredient.BOOK, Ingredient.FLAME),
-            new Rite(Recipe.FOREST, 2, LAST, Ingredient.STAR, Ingredient.MUNDANE, Ingredient.WILD, Ingredient.ELDREN_SCRAP),
+            new Rite(Recipe.FOREST, 2, LAST, Ingredient.STAR, Ingredient.MUNDANE, Ingredient.WILD, Ingredient.SYLVAN_SCRAP),
             new Rite(Recipe.OBLIVION, 2, LAST, Ingredient.STAR, Ingredient.INFERNAL, Ingredient.BOOK, Ingredient.DEMONBLOOD_SCRAP),
             // El'ysium is a Circle 3 road: Draconic Essence in the centre and Luminite instead of the C1 scrap.
             new Rite(Recipe.ELYSIUM, 3, LAST, Ingredient.DRACONIC, Ingredient.ANGELIC, Ingredient.FLAME, Ingredient.LUMINITE),
             // The Tattered Wings are born around a Draconic Heart (Circle 2).
-            new Rite(Recipe.TATTERED_WINGS, 2, LAST, Ingredient.HEART, Ingredient.EVE, Ingredient.FAE, Ingredient.PARAGON),
+            new Rite(Recipe.TATTERED_WINGS, 2, LAST, Ingredient.HEART, Ingredient.EVE, Ingredient.FAE, Ingredient.ELDREN),
             // Tattered Wings take the road of the essence that is not shared with Oblivion: Angelic to the Seraph, Infernal to the Fallen.
             // The Seraph Wings are the Fallen Wings raised (Soul of Vigil and Luminite are placeholders for a C3 Soul and Oryon).
             new Rite(Recipe.SERAPH_WINGS, 2, LAST, Ingredient.FALLEN_WINGS, Ingredient.LUMINITE, Ingredient.CELESTIAL, Ingredient.FLAME),
