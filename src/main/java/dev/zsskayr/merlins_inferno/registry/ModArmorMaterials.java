@@ -94,7 +94,7 @@ public final class ModArmorMaterials {
     /**
      * Design (per project decision): Ebony is Circle 2's heavy armor, above Luminite - 38 total defense (8/13/10/7) against Luminite's 34, the
      * same toughness (6 a piece, the 20 the attribute allows), double the knockback resistance, and a durability multiplier of 180 against 160. Past 30
-     * defense nothing counts, so what sets it apart is the weight, the durability and the set bonus in {@code event.EbonyArmorHandler}.
+     * defense nothing counts, so what sets it apart is the weight, the durability, the cut of {@code event.CircleArmorHandler} and the set bonus in {@code event.EbonyArmorHandler}.
      * Worn-armor textures live at {@code textures/models/armor/ebony_layer_1.png} (and {@code _layer_2.png}).
      */
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> EBONY = ARMOR_MATERIALS.register("ebony", () -> new ArmorMaterial(

@@ -131,6 +131,7 @@ public class Merlins_inferno {
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.RouteHome());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.LuminiteCombatHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.EldrenCombatHandler());
+        NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.CircleArmorHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.EbonyCombatHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.InnateEnchantmentHandler());
         NeoForge.EVENT_BUS.register(new dev.zsskayr.merlins_inferno.event.MeteorHandler());
