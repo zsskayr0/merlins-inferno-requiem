@@ -431,6 +431,8 @@ public final class HydeManners {
     }
     /** At another of its owner's that it cannot stand. */
     public void growls() { act(HydeLife.Event.ROAR); }
+    /** A tuft was pulled out of its coat: it turns its head from that, or roars at it. */
+    public void plucked(boolean minds) { act(minds ? HydeLife.Event.ROAR : HydeLife.Event.REFUSED); }
     private boolean roar(LivingEntity at) {
         if (roared > 0) return true;
         // Going somewhere, or with somebody on its back, it goes on doing that and roars as it goes.

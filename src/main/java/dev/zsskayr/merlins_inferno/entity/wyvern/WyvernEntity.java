@@ -475,7 +475,12 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
             case VERDANT -> dev.zsskayr.merlins_inferno.registry.ModItems.VERDANT_SCALE;
         }).get();
     }
-    /** Its scales, shed or left at its death, keep its colours. */
+    @Override protected ItemStack plucked() { return rideable() ? new ItemStack(scale()) : ItemStack.EMPTY; }
+    @Override protected void feelsPluck(boolean minds) {
+        if (minds) ground.act("roar");
+        else ground.show("snort_ground");
+    }
+    /** Its scales, shed, taken or left at its death, keep its colours. */
     @Override public net.minecraft.world.entity.item.ItemEntity spawnAtLocation(ItemStack stack, float up) {
         var colours = dev.zsskayr.merlins_inferno.registry.ModDataComponents.SCALE_COLOURS.get();
         if (stack.is(scale()) && !stack.has(colours)) stack.set(colours, ScaleColours.of(coat()));
@@ -1826,6 +1831,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         }
         if (!owned() && (hatchling || level().isClientSide && ageDays() < 5)) return adopts(player, stack);
         if (!mayRide(player)) return owned() && down() ? saves(player, stack) : InteractionResult.PASS;
+        if (stack.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_SHEAR) && !flying() && plucks(player, hand)) return InteractionResult.sidedSuccess(level().isClientSide);
         String worn = down() ? null : tack.wear(player, stack);
         if (worn != null) {
             if (!level().isClientSide && !worn.isEmpty()) WyvernBehaviour.tell(player, worn);

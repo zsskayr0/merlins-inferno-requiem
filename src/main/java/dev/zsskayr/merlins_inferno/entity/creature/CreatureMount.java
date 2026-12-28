@@ -19,6 +19,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
@@ -48,6 +49,7 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
     public final MountNote note = new MountNote(this);
     /** What it and the others of its owner are to each other. */
     public final Company company = new Company(this);
+    private final Plucking plucking = new Plucking();
 
     protected CreatureMount(EntityType<? extends CreatureMount> type, Level level) { super(type, level); }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -59,12 +61,14 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         note.save(tag);
+        plucking.save(tag);
         tag.putInt("MountRange", range());
         if (home() != null) GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, home()).result().ifPresent(at -> tag.put("MountHome", at));
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         note.load(tag);
+        plucking.load(tag);
         // wyverns had theirs before the others did, under their own name
         String range = tag.contains("MountRange", 99) ? "MountRange" : "WyvernRange", home = tag.contains("MountHome") ? "MountHome" : "WyvernHome";
         entityData.set(RANGE, tag.contains(range, 99) ? WyvernHome.clamp(tag.getInt(range)) : WyvernHome.USUAL);
@@ -230,6 +234,7 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
         super.setOwnerUUID(owner);
         if (had == null || had.equals(owner) || level().isClientSide || level().getServer() == null) return;
         Favourites.of(level().getServer()).forget(getUUID());
+        plucking.forget();
         company.part();
         if (owner == null) spirited(1);
     }
@@ -260,6 +265,50 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
     public final int bondProgress() {
         ServerPlayer owner = keeper();
         return owner == null ? 0 : (int) Math.round(bond().progress(played(owner), !company.left()) * 100);
+    }
+
+    // ---- what its owner takes off it (see Plucking)
+
+    /** One scale, scute or tuft of its own; empty for one that has none to give, or not yet. */
+    protected ItemStack plucked() { return ItemStack.EMPTY; }
+    /** How it takes having one pulled out: it lets it pass, or it minds. */
+    protected void feelsPluck(boolean minds) {}
+    /** Its owner, crouched, puts the shears to it. False when that is not what they are doing. */
+    protected final boolean plucks(Player player, InteractionHand hand) {
+        ItemStack shears = player.getItemInHand(hand);
+        if (hand != InteractionHand.MAIN_HAND || !player.isSecondaryUseActive() || !shears.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_SHEAR)
+                || !owned() || !isOwnedBy(player) || down() || isVehicle() || foe() != null) return false;
+        if (!(player instanceof ServerPlayer owner)) return true;
+        ItemStack piece = plucked();
+        var nature = individuality().temperament();
+        long now = played(owner);
+        if (piece.isEmpty()) tellPluck(owner, "young");
+        else if (bond().friendship() == CreatureBond.Friendship.UNEASY) {
+            feelsPluck(true);
+            tellPluck(owner, "uneasy");
+        } else if (!plucking.lets(nature, now)) {
+            feelsPluck(true);
+            tellPluck(owner, "enough");
+        } else {
+            double cost = plucking.take(nature, now);
+            // at their feet, not under its belly
+            var dropped = spawnAtLocation(piece, 0);
+            if (dropped != null) {
+                dropped.setPos(owner.position());
+                dropped.setNoPickUpDelay();
+            }
+            shears.hurtAndBreak(1, owner, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
+            playSound(net.minecraft.sounds.SoundEvents.SHEEP_SHEAR, 1, .8F);
+            feelsPluck(cost > 0);
+            if (cost > 0) {
+                tellPluck(owner, "minds");
+                wronged(owner, cost);
+            }
+        }
+        return true;
+    }
+    private static void tellPluck(ServerPlayer owner, String key) {
+        owner.displayClientMessage(Component.translatable("message.merlins_inferno.mount.pluck_" + key), true);
     }
 
     // ---- among the others (see Company)

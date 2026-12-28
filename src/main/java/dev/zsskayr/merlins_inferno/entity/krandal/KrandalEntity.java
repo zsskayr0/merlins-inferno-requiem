@@ -315,7 +315,9 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         spawnAtLocation(new ItemStack(ModItems.KRANDAL_SCUTE.get(), plates), getBbHeight());
         playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 1F, .5F);
     }
-    /** Its scutes, shed or left at its death, keep its colours. */
+    @Override protected ItemStack plucked() { return rideable() ? new ItemStack(ModItems.KRANDAL_SCUTE.get()) : ItemStack.EMPTY; }
+    @Override protected void feelsPluck(boolean minds) { play(minds ? KrandalClip.GROWL : KrandalClip.JAW_CLACK); }
+    /** Its scutes, shed, taken or left at its death, keep its colours. */
     @Override public net.minecraft.world.entity.item.ItemEntity spawnAtLocation(ItemStack stack, float up) {
         var colours = dev.zsskayr.merlins_inferno.registry.ModDataComponents.SCUTE_COLOURS.get();
         if (stack.is(ModItems.KRANDAL_SCUTE.get()) && !stack.has(colours)) stack.set(colours, ScuteColours.of(coat()));
@@ -957,6 +959,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
         if (!mayRide(player)) return InteractionResult.PASS;
+        if (plucks(player, hand)) return InteractionResult.sidedSuccess(level().isClientSide);
         if (stack.is(ModItems.KRANDAL_KIBBLE.get())) {
             if (!level().isClientSide) feedKibble(player, stack);
         } else if (KrandalDiet.hunger(stack) > 0) {

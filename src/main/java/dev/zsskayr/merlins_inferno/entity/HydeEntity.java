@@ -675,6 +675,8 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
         spawnAtLocation(new ItemStack(ModItems.HYDE_FUR.get(), tufts), getBbHeight() * .6F);
         playSound(net.minecraft.sounds.SoundEvents.ARMADILLO_BRUSH, .8F, getVoicePitch());
     }
+    @Override protected ItemStack plucked() { return young() ? ItemStack.EMPTY : new ItemStack(ModItems.HYDE_FUR.get()); }
+    @Override protected void feelsPluck(boolean minds) { manners.plucked(minds); }
     /** Its fur, and the pelt left at its death, keep its colours. */
     @Override public net.minecraft.world.entity.item.ItemEntity spawnAtLocation(ItemStack stack, float up) {
         var colours = dev.zsskayr.merlins_inferno.registry.ModDataComponents.FUR_COLOURS.get();
@@ -1133,6 +1135,7 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
             if (offerFood(stack, isOwnedBy(player) ? null : player)) stack.consume(1, player);
             else HydeBehaviour.tell(player, "fallen");
         } else if (!mayRide(player)) return InteractionResult.PASS;
+        else if (plucks(player, hand)) return InteractionResult.sidedSuccess(level().isClientSide);
         else if (stack.is(ModItems.HYDE_KIBBLE.get())) {
             if (!level().isClientSide) feedKibble(player, stack);
         } else if (stack.is(ModItems.MONSTER_SADDLE.get())) {
