@@ -8,6 +8,8 @@ import net.minecraft.client.gui.GuiGraphics;
 /** A sheet that fire writes from its middle outwards, with all that is on it: the rest stays hidden, and the edge glows. */
 public final class BurningSheet {
     private static final int CELL = 2, RIM = 4;
+    /** The cells past its right and lower edge that its shade falls on. */
+    static final int SHADE = Math.ceilDiv(Math.max(Basalt.SHADE_X, Basalt.SHADE_Y), CELL);
     private final int width, height, columns, rows;
     /** When the fire comes to each cell. */
     private final float[] when;
@@ -40,6 +42,9 @@ public final class BurningSheet {
         return (f[j][i] * (1 - u) + f[j][i + 1] * u) * (1 - v) + (f[j + 1][i] * (1 - u) + f[j + 1][i + 1] * u) * v;
     }
 
+    /** When the fire comes to a cell; what lies past the edge, where the shade falls, comes and goes with the edge. */
+    float comes(int column, int row) { return when[Math.min(row, rows - 1) * columns + Math.min(column, columns - 1)]; }
+
     /** How far the fire has come, past all of the sheet when {@code share} is 1. */
     static float reach(float share) { return share * 1.12F; }
     /** The part of the sheet it has written. */
@@ -63,7 +68,7 @@ public final class BurningSheet {
         RenderSystem.colorMask(false, false, false, false);
         g.pose().pushPose();
         g.pose().translate(x, y, 1500);
-        runs(g, w -> w >= t ? 0xffffffff : 0, 0);
+        runs(g, w -> w >= t ? 0xffffffff : 0, 0, SHADE);
         g.flush();
         g.pose().popPose();
         RenderSystem.colorMask(true, true, true, true);
@@ -75,18 +80,18 @@ public final class BurningSheet {
         runs(g, w -> {
             float past = t - w;
             return past < -.03F || past >= .085F ? 0 : past < 0 ? 0x38000000 | flame & 0xffffff : past < .012F ? core : past < .028F ? flame : past < .05F ? ember : charred;
-        }, RIM / CELL);
+        }, RIM / CELL, -RIM / CELL);
         g.flush();
         g.pose().popPose();
     }
 
     private interface Colour { int of(float when); }
-    /** Every row as few pieces as its colours allow, {@code in} cells short of the sheet's edges. */
-    private void runs(GuiGraphics g, Colour colour, int in) {
+    /** Every row as few pieces as its colours allow, from {@code in} cells inside the left and upper edge to {@code past} cells beyond the others. */
+    private void runs(GuiGraphics g, Colour colour, int in, int past) {
         Ink ink = new Ink(g, 1);
-        for (int j = in; j < rows - in; j++) for (int i = in; i < columns - in; ) {
-            int c = colour.of(when[j * columns + i]), from = i;
-            while (i < columns - in && colour.of(when[j * columns + i]) == c) i++;
+        for (int j = in; j < rows + past; j++) for (int i = in; i < columns + past; ) {
+            int c = colour.of(comes(i, j)), from = i;
+            while (i < columns + past && colour.of(comes(i, j)) == c) i++;
             if (c != 0) ink.box(from * CELL, j * CELL, (i - from) * CELL, CELL, c);
         }
     }

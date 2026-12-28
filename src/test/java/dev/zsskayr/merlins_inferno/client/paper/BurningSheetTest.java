@@ -20,6 +20,15 @@ class BurningSheetTest {
         }
     }
 
+    @Test void itsShadeComesAndGoesWithItsEdge() {
+        BurningSheet sheet = new BurningSheet(190, 143, 7);
+        assertTrue(BurningSheet.SHADE * 2 >= Math.max(Basalt.SHADE_X, Basalt.SHADE_Y));
+        for (int past = 0; past < BurningSheet.SHADE; past++) {
+            assertEquals(sheet.comes(94, 30), sheet.comes(95 + past, 30));
+            assertEquals(sheet.comes(40, 71), sheet.comes(40, 72 + past));
+        }
+    }
+
     @Test void aSheetIsDyedToAnySize() {
         for (int[][] from : new int[][][]{null, pale()}) {
             int[][] p = Basalt.dye(from, 190, 143);

@@ -238,8 +238,8 @@ public final class HellForgeScreen extends AbstractContainerScreen<HellForgeMenu
         float weight = PaperMotion.weight(), real = lastFrame == 0 ? 0 : Math.min(1000, now - lastFrame) / 1000F, step = weight == 0 ? 99 : Math.min(.1F, real) / weight;
         lastFrame = now;
         if (closing >= 0) closing = Math.min(ForgeOpening.CLOSING, closing + step);
-        else time = Math.min(ForgeOpening.LENGTH, time + step);
-        moment = closing >= 0 ? ForgeOpening.closing(closing) : ForgeOpening.at(time);
+        else time = Math.min(ForgeOpening.RISEN, time + step);
+        moment = closing >= 0 ? ForgeOpening.closing(closing, ForgeOpening.at(time).rise()) : ForgeOpening.at(time);
         settle(real);
         menu.showForge(!vaultPage);
         if (chosen >= 0 && mode(chosen) < 0) chosen = -1;
@@ -925,7 +925,7 @@ public final class HellForgeScreen extends AbstractContainerScreen<HellForgeMenu
     private boolean skip() {
         if (resting()) return false;
         if (closing >= 0) leave();
-        else time = ForgeOpening.LENGTH;
+        else time = ForgeOpening.RISEN;
         return true;
     }
     private static boolean in(int[] r, double x, double y) { return x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3]; }

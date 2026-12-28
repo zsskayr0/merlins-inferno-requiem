@@ -16,6 +16,8 @@ import net.minecraft.resources.ResourceLocation;
 public final class Basalt {
     public static final int SHEET = 0xff323235, EDGE = 0xff5c5b60, WELL = 0xff212124, LINE = 0xff48474c, ORNAMENT = 0xffb82e26, RED = 0xffce3e32;
     public static final int LIGHT = 0xffeae0ce, MUTED = 0xffa89f98, PALE = 0xff6c676e, CREAM = 0xfff3e6c8;
+    /** How far to the right and down its shade falls. */
+    static final int SHADE_X = 3, SHADE_Y = 4;
     /** Kept whole at each corner; how far the frame's lines stop before the cross, and the corner that is cleared for it. */
     private static final int CORNER = 44, GAP = 8, CLEARED = 34;
 
@@ -46,7 +48,7 @@ public final class Basalt {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(0, 0, 0, .5F);
-        g.blit(where, x + 3, y + 4, 0, 0, width, height, width, height);
+        g.blit(where, x + SHADE_X, y + SHADE_Y, 0, 0, width, height, width, height);
         RenderSystem.setShaderColor(1, 1, 1, 1);
         g.blit(where, x, y, 0, 0, width, height, width, height);
     }
