@@ -2260,7 +2260,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     public void happened(FlightState s) {
         if (drawing instanceof FlightListener listener) listener.passed(s);
         for (FlightSim.Event event : EVENTS) if ((s.happened & 1 << event.ordinal()) != 0) switch (event) {
-            case BEAT -> own(voice.flap(), .5F + .9F * (float) s.power);
+            case BEAT -> { if (patter.beats(ageDays(), level().getGameTime())) own(voice.flap(), .5F + .9F * (float) s.power); }
             case BOOM -> {
                 sound(voice.boom(), 6, voice.pitch());
                 double[] f = s.forward(), r = s.right(), u = s.up();
@@ -2403,7 +2403,10 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     @Override protected SoundEvent getDeathSound() { return voice.death(); }
     @Override public float getVoicePitch() { return voice.pitch(); }
     @Override protected float getSoundVolume() { return 1.2F; }
-    @Override protected void playStepSound(BlockPos pos, BlockState state) { playSound(voice.step(), ground.pace() > 8 ? 1 : .7F, voice.pitch()); }
+    private final WyvernPatter patter = new WyvernPatter();
+    @Override protected void playStepSound(BlockPos pos, BlockState state) {
+        if (patter.steps(ageDays(), level().getGameTime(), getX(), getZ())) playSound(voice.step(), ground.pace() > 8 ? 1 : .7F, voice.pitch());
+    }
     /** A footfall for every half of the stride it is in; a Boreal's are so long and heavy that there is one to a stride, to be felt one by one. */
     @Override protected float nextStep() { return moveDist + (float) Math.max(Math.min(1, .3 + WyvernAge.size(ageDays())), ground.stride() * (kind == WyvernSpecies.BOREAL ? getScale() : .5 * WyvernAge.size(ageDays())) * .6); }
 

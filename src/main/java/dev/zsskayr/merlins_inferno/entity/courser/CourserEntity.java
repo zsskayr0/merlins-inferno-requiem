@@ -953,9 +953,14 @@ public class CourserEntity extends CreatureMount implements GeoEntity, VesselCre
     }
     /** Blocks it has to come down for its landing to be heard. */
     private static final double HEARD_FALL = 1.2;
+    /** Until when no other light landing is heard: over rough ground it comes down again and again. */
+    private int landed;
     private boolean fromOwner(Entity entity) { return entity instanceof Player player && owned() && isOwnedBy(player); }
     @Override public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
-        if (!level().isClientSide && distance > HEARD_FALL) playSound(CourserVoice.land(distance > SAFE_FALL), Math.min(1, Mth.sqrt(getScale())), getVoicePitch());
+        if (!level().isClientSide && distance > HEARD_FALL && (tickCount >= landed || distance > SAFE_FALL)) {
+            landed = tickCount + 20;
+            playSound(CourserVoice.land(distance > SAFE_FALL), Math.min(1, Mth.sqrt(getScale())), getVoicePitch());
+        }
         return super.causeFallDamage(Math.max(0, distance - SAFE_FALL * Mth.sqrt(getScale())) * FALL_SHARE + (distance > SAFE_FALL ? 3 : 0), multiplier, source);
     }
 

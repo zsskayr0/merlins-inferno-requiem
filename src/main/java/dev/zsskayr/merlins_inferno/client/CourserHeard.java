@@ -36,28 +36,28 @@ final class CourserHeard {
         HEARD.put(TIRED, new Heard(ModSounds.COURSER_TIRED, 1, 1, true, 0, .5));
         HEARD.put(WALK_TIRED, new Heard(ModSounds.COURSER_TIRED, 1, 1.12F, true, 0, .5));
         HEARD.put(SLEEP, new Heard(ModSounds.COURSER_SLEEP, 1, 1, true, 0, .5));
-        // one sound for all four feet: one for each is a rattle
-        HEARD.put(RUN, new Heard(ModSounds.COURSER_RUN, 1, 1, false, 0));
-        HEARD.put(SPRINT, new Heard(ModSounds.COURSER_RUN, 1, 1.05F, false, 0));
         HEARD.put(SWIM, new Heard(ModSounds.COURSER_SWIM, 1, 1, false, 0));
         HEARD.put(SWIM_IDLE, new Heard(ModSounds.COURSER_SWIM, .5F, .95F, false, 0));
         HEARD.put(SHAKE, new Heard(ModSounds.COURSER_SHAKE, 1, 1, false, 0));
         // the claws come back over the ground from here, and again .6 seconds on, as they do in the recordings
         HEARD.put(PAW_GROUND, new Heard(ModSounds.COURSER_PAW, 1, 1, false, .26));
     }
-    /** Its feet, for the clips where something else may be heard as well. */
+    /** Its feet, once a stride at the most: every one of them, or every stride at a run, is a rattle. */
     static final Map<CourserClip, Heard> FEET = new EnumMap<>(CourserClip.class);
     static {
-        for (CourserClip clip : new CourserClip[]{WALK, WALK_LOADED, WALK_TIRED}) FEET.put(clip, new Heard(ModSounds.COURSER_STEP, .8F, 1, false, 0, .5));
-        FEET.put(BACK_UP, new Heard(ModSounds.COURSER_STEP, .7F, 1, false, .2, .7));
-        // both feet of a trot, three a second, would be a rattle: one of them is heard
+        for (CourserClip clip : new CourserClip[]{WALK, WALK_LOADED, WALK_TIRED}) FEET.put(clip, new Heard(ModSounds.COURSER_STEP, .8F, 1, false, 0));
+        FEET.put(BACK_UP, new Heard(ModSounds.COURSER_STEP, .7F, 1, false, .2));
         FEET.put(TROT, new Heard(ModSounds.COURSER_STEP, 1, .95F, false, .4));
+        for (CourserClip clip : new CourserClip[]{RUN, SPRINT}) FEET.put(clip, new Heard(ModSounds.COURSER_RUN, 1, 1, false, 0));
     }
     /** How far through its clip it opens its mouth, and how far it is heard, times 16 blocks. */
     static final double CALLS = .26;
     private static final float FAR = 3, YOUNG_FAR = 1.5F;
-    /** Fewest ticks from one stride heard to the next, however fast the clip runs. */
-    static final int GAP = 6;
+    /** Fewest ticks from one footfall of it to the next, however fast it goes: at a run every other stride is heard. And from one sound of its body to the next. */
+    static final int STRIDE = 12, GAP = 6;
+    /** Fewest ticks from a footfall of any to one of another that is not the player's own mount: a family on its way is not a drum roll. */
+    static final int OTHERS = 9;
+    private static long trodden;
 
     /** How many of those shares were come by from {@code before} to {@code now}, in times round the clip. */
     static int passed(double before, double now, double... at) {
@@ -68,7 +68,7 @@ final class CourserHeard {
 
     private final Throat.Last last = new Throat.Last();
     private CourserClip shown;
-    private int serial, since = GAP, trod = GAP;
+    private int serial, since = GAP, trod = STRIDE;
     private double round;
     private Throat breath;
 
@@ -101,9 +101,14 @@ final class CourserHeard {
         double before = round;
         round += motion.rate() / (seconds * 20);
         Heard feet = FEET.get(clip);
-        if (feet != null && trod >= GAP && passed(before, round, feet.at) > 0) {
-            trod = 0;
-            sound(courser, feet);
+        if (feet != null && trod >= STRIDE && passed(before, round, feet.at) > 0) {
+            long now = courser.level().getGameTime();
+            boolean mine = courser.hasPassenger(Minecraft.getInstance().player);
+            if (mine || Math.abs(now - trodden) >= OTHERS) {
+                trod = 0;
+                trodden = now;
+                sound(courser, feet);
+            }
         }
         // in a scene its call is told by the scene
         if (clip == CALL && !motion.inScene() && before < 1 && passed(before, round, CALLS) > 0)
