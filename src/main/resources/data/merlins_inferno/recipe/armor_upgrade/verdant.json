@@ -1,0 +1,12 @@
+{
+  "type": "merlins_inferno:armor_upgrade",
+  "upgrade": "verdant",
+  "material": {
+    "item": "merlins_inferno:verdant_scale",
+    "count": 2
+  },
+  "binding": {
+    "item": "merlins_inferno:monster_leather",
+    "count": 1
+  }
+}

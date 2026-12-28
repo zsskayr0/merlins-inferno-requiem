@@ -1,0 +1,12 @@
+{
+  "type": "merlins_inferno:armor_upgrade",
+  "upgrade": "solstice",
+  "material": {
+    "item": "merlins_inferno:solstice_scale",
+    "count": 2
+  },
+  "binding": {
+    "item": "merlins_inferno:monster_leather",
+    "count": 1
+  }
+}

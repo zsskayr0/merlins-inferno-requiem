@@ -124,6 +124,8 @@ public final class MountHud {
         registerCharge(ModEntityTypes.KRANDAL.get(), "krandal", "roll");
         InspectionRig.register(ModEntityTypes.KRANDAL.get(), dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity.class,
                 krandal -> new InspectionRig(5.8, 8.8, 1.5, 2.4, 4.6, 1.3));
+        InspectionRig.register(net.minecraft.world.entity.EntityType.PLAYER, net.minecraft.world.entity.player.Player.class,
+                player -> new InspectionRig(.5, .5, .75, 2.3, .2, 1.6)); // with horns and shoulders
         InspectionRig.register(ModEntityTypes.DRUID.get(), dev.zsskayr.merlins_inferno.entity.DruidEntity.class,
                 druid -> new InspectionRig(.6, .6, .7, 2.75, .3, 1.75));
         InspectionRig.register(ModEntityTypes.SACRED_PRIEST.get(), dev.zsskayr.merlins_inferno.entity.SacredPriestEntity.class,

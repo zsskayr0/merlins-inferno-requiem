@@ -33,7 +33,7 @@ public class MerlinsJeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         var helper = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new PandoraJeiCategory(helper), new HellForgeJeiCategory(helper), new HellForgeMaterialsJeiCategory(helper), new MagmaticMeltingJeiCategory(helper));
+        registration.addRecipeCategories(new PandoraJeiCategory(helper), new HellForgeJeiCategory(helper), new HellForgeMaterialsJeiCategory(helper), new MagmaticMeltingJeiCategory(helper), new ArmorUpgradeJeiCategory(helper));
     }
 
     @Override
@@ -51,6 +51,7 @@ public class MerlinsJeiPlugin implements IModPlugin {
                     .map(dev.zsskayr.merlins_inferno.forge.HellForgeDisplayRecipe::new).toList());
             registration.addRecipes(MagmaticMeltingJeiCategory.TYPE, dev.zsskayr.merlins_inferno.forge.ForgeThermalData.meltings(Minecraft.getInstance().level));
             registration.addRecipes(HellForgeMaterialsJeiCategory.TYPE, dev.zsskayr.merlins_inferno.forge.ForgeThermalData.materialTable(Minecraft.getInstance().level));
+            registration.addRecipes(ArmorUpgradeJeiCategory.TYPE, dev.zsskayr.merlins_inferno.upgrade.UpgradeGoods.all(Minecraft.getInstance().level).stream().map(RecipeHolder::value).toList());
         }
     }
 
@@ -61,6 +62,7 @@ public class MerlinsJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.BLIGHTED_HELLFORGE_CONTROLLER.get()), HellForgeJeiCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.HELL_FORGE_CONTROLLER.get()), RecipeTypes.BLASTING);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.HELL_FORGE_CONTROLLER.get()), HellForgeMaterialsJeiCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ARTIFICERS_TABLE.get()), ArmorUpgradeJeiCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.MAGMATIC_CORE.get()), MagmaticMeltingJeiCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.BLIGHTED_HELLFORGE_CONTROLLER.get()), HellForgeMaterialsJeiCategory.TYPE);
     }

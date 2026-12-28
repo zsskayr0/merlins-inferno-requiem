@@ -159,6 +159,7 @@ public final class ModEntityRenderers {
         event.register(ModMenuTypes.PROFILE.get(), CreatureProfileScreen::new);
         event.register(ModMenuTypes.HELL_FORGE.get(), HellForgeScreen::new);
         event.register(ModMenuTypes.TRADER.get(), TraderScreen::new);
+        event.register(ModMenuTypes.ARTIFICERS_TABLE.get(), ArtificersScreen::new);
         event.register(ModMenuTypes.PANDORA_BOX.get(), PandoraBoxScreen::new);
         event.register(dev.zsskayr.merlins_inferno.nest.NestContent.NEST_MENU.get(), NestScreen::new);
         event.register(dev.zsskayr.merlins_inferno.nest.NestContent.EGG_MENU.get(), EggScreen::new);

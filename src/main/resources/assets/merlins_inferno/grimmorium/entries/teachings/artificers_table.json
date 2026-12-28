@@ -1,0 +1,81 @@
+{
+  "category": "lessons",
+  "circle": 2,
+  "order": 6,
+  "icon": "merlins_inferno:artificers_table",
+  "items": [
+    "merlins_inferno:artificers_table"
+  ],
+  "discover": {
+    "always": true
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "step",
+      "key": "step.build"
+    },
+    {
+      "type": "prose",
+      "key": "build"
+    },
+    {
+      "type": "recipe",
+      "id": "merlins_inferno:artificers_table"
+    },
+    {
+      "type": "step",
+      "key": "step.upgrade"
+    },
+    {
+      "type": "prose",
+      "key": "upgrade"
+    },
+    {
+      "type": "warning",
+      "key": "upgrade.lost"
+    },
+    {
+      "type": "rubric",
+      "title": "count_title",
+      "key": "count"
+    },
+    {
+      "type": "step",
+      "key": "step.choose"
+    },
+    {
+      "type": "note",
+      "item": "merlins_inferno:solstice_scale",
+      "key": "gives.solstice"
+    },
+    {
+      "type": "note",
+      "item": "merlins_inferno:boreal_scale",
+      "key": "gives.boreal"
+    },
+    {
+      "type": "note",
+      "item": "merlins_inferno:tempest_scale",
+      "key": "gives.tempest"
+    },
+    {
+      "type": "note",
+      "item": "merlins_inferno:verdant_scale",
+      "key": "gives.verdant"
+    },
+    {
+      "type": "note",
+      "item": "merlins_inferno:krandal_scute",
+      "key": "gives.krandal"
+    },
+    {
+      "type": "note",
+      "item": "merlins_inferno:hyde_fur",
+      "key": "gives.hyde"
+    }
+  ]
+}

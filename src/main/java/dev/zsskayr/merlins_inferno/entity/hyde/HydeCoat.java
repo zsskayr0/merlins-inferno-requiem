@@ -86,6 +86,12 @@ public final class HydeCoat implements Coat {
     /** Its colours are in all those of one of those three. */
     public boolean first() { return coat.first != null && shade == 0 && Arrays.equals(coat.first, shown); }
 
+    /** A colour, in OKLab, on one of that shade, from -1 to 1: lighter and a little warmer, or darker and colder. */
+    public static double[] tint(double[] c, double shade) {
+        double by = shade * .05;
+        return new double[]{Math.clamp(c[0] + by * (.4 + c[0]), 0, .97), c[1], c[2] + by * .12};
+    }
+
     /** The same with another coat, of which it carries nothing else; likewise for the others. */
     public HydeCoat with(HydePhenotype other) { return new HydeCoat(other, other, genes(), shade, melanin); }
     public HydeCoat with(Part part, int role) {

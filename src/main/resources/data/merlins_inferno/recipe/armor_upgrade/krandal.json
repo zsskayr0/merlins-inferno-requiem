@@ -1,0 +1,12 @@
+{
+  "type": "merlins_inferno:armor_upgrade",
+  "upgrade": "krandal",
+  "material": {
+    "item": "merlins_inferno:krandal_scute",
+    "count": 2
+  },
+  "binding": {
+    "item": "merlins_inferno:monster_leather",
+    "count": 1
+  }
+}

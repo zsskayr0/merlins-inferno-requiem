@@ -58,6 +58,7 @@
     "EpicFightInspectionMixin",
     "EpicFightGeoChestMixin",
     "EpicFightGeoLimbMixin",
+    "EpicFightUpgradeMeshMixin",
     "ItemRendererMixin",
     "EntityMixin",
     "LocalPlayerMixin",

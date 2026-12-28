@@ -33,6 +33,9 @@ public final class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<dev.zsskayr.merlins_inferno.menu.TraderMenu>> TRADER = MENU_TYPES.register("trader",
             () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(dev.zsskayr.merlins_inferno.menu.TraderMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<dev.zsskayr.merlins_inferno.menu.ArtificersMenu>> ARTIFICERS_TABLE = MENU_TYPES.register("artificers_table",
+            () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(dev.zsskayr.merlins_inferno.menu.ArtificersMenu::new));
+
     private ModMenuTypes() {
     }
 

@@ -1,0 +1,12 @@
+{
+  "type": "merlins_inferno:armor_upgrade",
+  "upgrade": "hyde",
+  "material": {
+    "item": "merlins_inferno:hyde_fur",
+    "count": 2
+  },
+  "binding": {
+    "item": "merlins_inferno:monster_leather",
+    "count": 1
+  }
+}

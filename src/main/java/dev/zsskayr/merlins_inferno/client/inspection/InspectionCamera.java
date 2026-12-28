@@ -75,6 +75,9 @@ public final class InspectionCamera {
         /** Share of the window's width left free for the creature. */
         double gap = 1;
         float lastBody;
+        /** The player looks at themselves, turned to face this way meanwhile, and once it is over looks where they did. */
+        boolean self, released;
+        float front, ownYaw, ownPitch;
         long last = Util.getNanos();
 
         Session(Screen owner, LivingEntity subject, float motion, float side) {
@@ -92,8 +95,38 @@ public final class InspectionCamera {
     /** The same, for one that had better face the left ({@code side} below 0) or the right of the window. */
     public static void open(Screen owner, LivingEntity subject, float motion, float side) {
         double amount = session != null && session.subject == subject ? session.amount : 0;
+        drop();
         session = new Session(owner, subject, motion, side);
         session.amount = amount;
+    }
+
+    /** The player themselves, seen from outside and facing {@code front}, a yaw, for as long as it lasts. */
+    public static void openOnSelf(Screen owner, net.minecraft.client.player.LocalPlayer player, float motion, float front) {
+        open(owner, player, motion, 0);
+        session.self = true;
+        session.front = front;
+        session.ownYaw = player.getYRot();
+        session.ownPitch = player.getXRot();
+    }
+    private static void look(LivingEntity one, float yaw, float pitch) {
+        one.setYRot(yaw);
+        one.yRotO = yaw;
+        one.setXRot(pitch);
+        one.xRotO = pitch;
+    }
+    private static void stand(LivingEntity one, float yaw) { one.yBodyRot = one.yBodyRotO = one.yHeadRot = one.yHeadRotO = yaw; }
+    /** On the way back they may walk already: only the body still stands as it was seen. */
+    private static void release(Session s) {
+        if (!s.self || s.released) return;
+        s.released = true;
+        look(s.subject, s.ownYaw, s.ownPitch);
+    }
+    private static void drop() {
+        Session was = session;
+        session = null;
+        if (was == null || !was.self) return;
+        release(was);
+        stand(was.subject, was.subject.getYRot());
     }
 
     /** Starts the way back; the screen may close at once or a moment later. */
@@ -201,8 +234,16 @@ public final class InspectionCamera {
         double span = s.leaving ? s.leave : s.enter;
         s.amount = span <= 0 ? (s.leaving ? 0 : 1) : Mth.clamp(s.amount + (s.leaving ? -ms : ms) / span, 0, 1);
         if (s.leaving && s.amount <= 0) {
-            session = null;
+            drop();
             return null;
+        }
+        if (s.self) {
+            if (s.leaving) release(s);
+            else look(s.subject, s.front, 0);
+            stand(s.subject, s.front);
+            // once they look about again, it is to there that the view returns
+            yaw = s.released ? s.subject.getYRot() : s.ownYaw;
+            pitch = s.released ? s.subject.getXRot() : s.ownPitch;
         }
         InspectionRig rig = InspectionRig.of(s.subject);
         float body = Mth.rotLerp(partial, s.subject.yBodyRotO, s.subject.yBodyRot);
@@ -252,7 +293,7 @@ public final class InspectionCamera {
         s.placed = true;
 
         double e = ease(s.amount);
-        boolean riding = viewer.getVehicle() == s.subject;
+        boolean riding = s.self || viewer.getVehicle() == s.subject; // either way it begins inside what is looked at
         // From the saddle the turn waits for the climb.
         float turn = (float) (riding ? ease(Mth.clamp((s.amount - .22) / .78, 0, 1)) : e);
         Vec3 from = eye.subtract(focus);
@@ -439,7 +480,7 @@ public final class InspectionCamera {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || s.subject.isRemoved() || s.subject.level() != mc.level
                 || mc.getCameraEntity() != mc.player || !mc.player.isAlive()) {
-            session = null;
+            drop();
             return false;
         }
         if (mc.screen != s.owner) s.leaving = true;
@@ -447,7 +488,7 @@ public final class InspectionCamera {
     }
 
     @SubscribeEvent static void tick(ClientTickEvent.Post event) { if (session != null) valid(session); }
-    @SubscribeEvent static void logout(ClientPlayerNetworkEvent.LoggingOut event) { session = null; }
+    @SubscribeEvent static void logout(ClientPlayerNetworkEvent.LoggingOut event) { drop(); }
 
     // ---- what belongs to the player's own view is left out of this one. First in line: Epic Fight draws its own hands and HUD.
 

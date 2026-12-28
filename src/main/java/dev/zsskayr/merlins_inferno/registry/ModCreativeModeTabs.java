@@ -289,6 +289,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.MINOR_SIGHT_POTION.get());
                         output.accept(ModItems.BENCH.get());
                         output.accept(ModItems.DRYING_RACK_ITEM.get());
+                        output.accept(ModItems.ARTIFICERS_TABLE_ITEM.get());
                         output.accept(ModItems.SACRED_ALTAR_ITEM.get());
                         output.accept(ModItems.CORRUPTED_OBSIDIAN_ITEM.get());
                         output.accept(ModItems.BLACK_STEM_ITEM.get());

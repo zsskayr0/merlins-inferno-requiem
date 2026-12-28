@@ -9,10 +9,10 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 
 /** Whom the things made of a wyvern work on: never their bearer, nor what is theirs or on their side. */
-final class Foes {
+public final class Foes {
     private Foes() {}
 
-    static boolean fair(Entity by, LivingEntity victim) {
+    public static boolean fair(Entity by, LivingEntity victim) {
         if (victim == by || !victim.isAlive() || victim.isInvulnerable() || victim.isSpectator() || victim instanceof ArmorStand) return false;
         if (by == null) return true;
         if (victim.isPassengerOfSameVehicle(by) || victim.hasPassenger(by)) return false;
@@ -21,7 +21,7 @@ final class Foes {
         return !by.isAlliedTo(victim);
     }
     /** Of those, only what means them harm. */
-    static boolean hostile(Player by, LivingEntity victim) {
+    public static boolean hostile(Player by, LivingEntity victim) {
         return fair(by, victim) && victim instanceof Mob mob && (victim instanceof Enemy || mob.getTarget() == by);
     }
 }

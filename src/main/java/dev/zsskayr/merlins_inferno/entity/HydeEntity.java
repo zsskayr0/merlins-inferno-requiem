@@ -669,11 +669,21 @@ public class HydeEntity extends dev.zsskayr.merlins_inferno.entity.creature.Crea
             HydeBehaviour.tell(owner, "stage", getDisplayName(), net.minecraft.network.chat.Component.translatable(stage.translationKey()));
         if (owned()) shed(dev.zsskayr.merlins_inferno.entity.hyde.HydeAge.moult(stage));
     }
-    /** Tufts of its coat, left where it stands. Only a tamed one's are ever found: see {@code HydeAge#moult}. */
+    /** Tufts of its coat, in its colours, left where it stands. Only a tamed one's are ever found: see {@code HydeAge#moult}. */
     private void shed(int tufts) {
         if (tufts <= 0) return;
         spawnAtLocation(new ItemStack(ModItems.HYDE_FUR.get(), tufts), getBbHeight() * .6F);
         playSound(net.minecraft.sounds.SoundEvents.ARMADILLO_BRUSH, .8F, getVoicePitch());
+    }
+    /** Its fur, and the pelt left at its death, keep its colours. */
+    @Override public net.minecraft.world.entity.item.ItemEntity spawnAtLocation(ItemStack stack, float up) {
+        var colours = dev.zsskayr.merlins_inferno.registry.ModDataComponents.FUR_COLOURS.get();
+        boolean pelt = stack.is(ModItems.HYDE_PELT.get());
+        if ((pelt || stack.is(ModItems.HYDE_FUR.get())) && !stack.has(colours)) {
+            var own = dev.zsskayr.merlins_inferno.entity.hyde.FurColours.of(coat());
+            stack.set(colours, pelt ? dev.zsskayr.merlins_inferno.entity.hyde.FurColours.pelt(own) : own);
+        }
+        return super.spawnAtLocation(stack, up);
     }
     /**
      * Hyde Kibble: one more day of growth, nothing else. No healing, no breath, no cure and no friendship: maxima move

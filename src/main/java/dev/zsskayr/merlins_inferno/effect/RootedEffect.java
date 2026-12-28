@@ -79,7 +79,7 @@ public class RootedEffect extends MobEffect {
         if (!(bearer.level() instanceof ServerLevel world) || bearer.tickCount % 20 != 0) return true;
         Entity by = bearer.getPersistentData().hasUUID(BY) ? world.getEntity(bearer.getPersistentData().getUUID(BY)) : null;
         int spared = bearer.invulnerableTime;
-        bearer.hurt(new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DAMAGE_TYPE), by), DAMAGE_PER_SECOND);
+        bearer.hurt(new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DAMAGE_TYPE), null, by), DAMAGE_PER_SECOND); // not from their hand, or the weapon in it would strike too
         bearer.invulnerableTime = spared; // it takes nothing from the next blow
         world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), bearer.getX(), bearer.getY() + .2, bearer.getZ(), 8, bearer.getBbWidth() / 2, .1, bearer.getBbWidth() / 2, .05);
         return true;

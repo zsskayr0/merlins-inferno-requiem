@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "item": "merlins_inferno:monster_leather"
+    },
+    "M": {
+      "tag": "merlins_inferno:circle_2_metals"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "LML",
+    "PPP",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "merlins_inferno:artificers_table"
+  }
+}

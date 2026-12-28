@@ -61,6 +61,20 @@ public final class ModDataComponents {
                     .networkSynchronized(dev.zsskayr.merlins_inferno.entity.krandal.ScuteColours.STREAM_CODEC)
                     .build());
 
+    /** The colours of the Hyde that shed a tuft of fur (see entity.hyde.FurColours). One without them is the plain Basalt's. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<dev.zsskayr.merlins_inferno.entity.hyde.FurColours>> FUR_COLOURS =
+            DATA_COMPONENTS.register("fur_colours", () -> DataComponentType.<dev.zsskayr.merlins_inferno.entity.hyde.FurColours>builder()
+                    .persistent(dev.zsskayr.merlins_inferno.entity.hyde.FurColours.CODEC)
+                    .networkSynchronized(dev.zsskayr.merlins_inferno.entity.hyde.FurColours.STREAM_CODEC)
+                    .build());
+
+    /** What a piece of Circle 2 armour was upgraded with at an Artificer's Table (see upgrade.ArmorUpgrade). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<dev.zsskayr.merlins_inferno.upgrade.ArmorUpgrade>> ARMOR_UPGRADE =
+            DATA_COMPONENTS.register("armor_upgrade", () -> DataComponentType.<dev.zsskayr.merlins_inferno.upgrade.ArmorUpgrade>builder()
+                    .persistent(dev.zsskayr.merlins_inferno.upgrade.ArmorUpgrade.CODEC)
+                    .networkSynchronized(dev.zsskayr.merlins_inferno.upgrade.ArmorUpgrade.STREAM_CODEC)
+                    .build());
+
     /** Things made of a wyvern (see item.wyvern.CharmItem): woken by its breath, woken further by a bonded one, and what they hold. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> TEMPERED = DATA_COMPONENTS.register("tempered",
             () -> DataComponentType.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());

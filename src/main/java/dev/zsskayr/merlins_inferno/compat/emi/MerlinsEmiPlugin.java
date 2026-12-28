@@ -24,6 +24,7 @@ public final class MerlinsEmiPlugin implements EmiPlugin {
     public static final EmiRecipeCategory HELL_FORGE = new EmiRecipeCategory(id("hell_forge_smelting"), EmiStack.of(ModBlocks.HELL_FORGE_CONTROLLER.get()));
     public static final EmiRecipeCategory MAGMATIC_MELTING = new EmiRecipeCategory(id("magmatic_melting"), EmiStack.of(ModBlocks.MAGMATIC_CORE.get()));
     public static final EmiRecipeCategory HELL_FORGE_MATERIALS = new EmiRecipeCategory(id("hell_forge_materials"), EmiStack.of(ModBlocks.DEMONIC_CORE.get()));
+    public static final EmiRecipeCategory ARMOR_UPGRADE = new EmiRecipeCategory(id("armor_upgrade"), EmiStack.of(ModBlocks.ARTIFICERS_TABLE.get()));
 
     static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, path); }
 
@@ -78,6 +79,9 @@ public final class MerlinsEmiPlugin implements EmiPlugin {
         for (int i = 0; i < table.size(); i++) {
             registry.addRecipe(new HellForgeMaterialEmiRecipe(table.get(i), i));
         }
+        registry.addCategory(ARMOR_UPGRADE);
+        registry.addWorkstation(ARMOR_UPGRADE, EmiStack.of(ModBlocks.ARTIFICERS_TABLE.get()));
+        for (var holder : dev.zsskayr.merlins_inferno.upgrade.UpgradeGoods.all(net.minecraft.client.Minecraft.getInstance().level)) registry.addRecipe(new ArmorUpgradeEmiRecipe(holder));
         // Where the Lyrium with no recipe of its own comes from (cluster drops, loot).
         for (String name : new String[] {"lyrium_raw", "lyrium_refined", "red_lyrium_raw", "red_lyrium_refined"}) {
             var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id(name));

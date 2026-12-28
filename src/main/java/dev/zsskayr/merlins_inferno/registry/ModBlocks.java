@@ -1191,6 +1191,12 @@ public final class ModBlocks {
             dev.zsskayr.merlins_inferno.block.BenchBlock::new, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion());
 
+    /** Where Circle 2 armour is upgraded: see block.ArtificersTableBlock. */
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.ArtificersTableBlock> ARTIFICERS_TABLE = BLOCKS.registerBlock("artificers_table",
+            dev.zsskayr.merlins_inferno.block.ArtificersTableBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
     public static final DeferredBlock<DryingRackBlock> DRYING_RACK = BLOCKS.registerBlock("drying_rack",
             DryingRackBlock::new, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)

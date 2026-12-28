@@ -65,11 +65,7 @@ public final class HydePaint {
         double[] c = Oklab.rgb(tint(Oklab.of(rgb), shade));
         return CoatPaint.argb(c[0], c[1], c[2]);
     }
-    /** Lighter and a little warmer, or darker and colder. */
-    private static double[] tint(double[] c, double shade) {
-        double by = shade * .05;
-        return new double[]{Math.clamp(c[0] + by * (.4 + c[0]), 0, .97), c[1], c[2] + by * .12};
-    }
+    private static double[] tint(double[] c, double shade) { return HydeCoat.tint(c, shade); }
 
     /** What each region is painted with, by its light. */
     private static double[][][] ramps(HydeCoat coat) {

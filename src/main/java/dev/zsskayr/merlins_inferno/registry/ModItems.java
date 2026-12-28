@@ -1246,6 +1246,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.BENCH);
 
     public static final DeferredItem<BlockItem> DRYING_RACK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DRYING_RACK);
+    public static final DeferredItem<BlockItem> ARTIFICERS_TABLE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ARTIFICERS_TABLE);
 
     /** Points at the nearest boss/miniboss instead of world spawn - see ChampionSeekerItem and ModTags.EntityTypes.BOSS_COMPASS_TARGETS. */
     public static final DeferredItem<ChampionSeekerItem> CHAMPION_SEEKER = ITEMS.registerItem("champion_seeker",
