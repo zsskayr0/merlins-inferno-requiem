@@ -315,7 +315,13 @@ class KrandalMotionTest {
             assertEquals(rises, m.clip());
             tick(m, 6, medium, false);
             assertNotEquals(Group.FALLEN, m.clip().group);
-            assertTrue(m.shut(1, true) < .5);
+            // The young blink when they please: over more ticks than a blink lasts, the eye is open at some point.
+            float open = m.shut(1, true);
+            for (int i = 0; i < 8; i++) {
+                tick(m, 1, medium, false);
+                open = Math.min(open, m.shut(1, true));
+            }
+            assertTrue(open < .5);
         }
     }
     @Test void nobodyCameAndItDoesNotFallTwice() {
