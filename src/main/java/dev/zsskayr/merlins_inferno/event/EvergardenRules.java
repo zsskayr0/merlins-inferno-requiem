@@ -65,8 +65,11 @@ public final class EvergardenRules {
     private EvergardenRules() {
     }
 
+    /** The open land, the ground under tree crowns included: only rock and roofs make cover, never leaves. */
     private static boolean surface(ServerLevelAccessor level, BlockPos pos) {
-        return level.getFluidState(pos).isEmpty() && level.canSeeSky(pos);
+        return level.getFluidState(pos).isEmpty()
+                && pos.getY() >= level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        pos.getX(), pos.getZ());
     }
 
     /** Monster counts per 16-block section for the current tick; server thread only. */
