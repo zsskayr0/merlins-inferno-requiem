@@ -2,7 +2,7 @@
 
 > Survive the inferno. Conquer the unknown.
 
-A Minecraft mod for **NeoForge 1.21.1** built around three lineages of equipment, each with its own origin, creatures and playstyle. Currently in early alpha (`0.0.21-alpha`), so expect rough edges.
+A Minecraft mod for **NeoForge 1.21.1** built around three lineages of equipment, each with its own origin, creatures and playstyle. Currently in early alpha (`0.1.0-alpha`), so expect rough edges.
 
 ## The Three Roads
 
