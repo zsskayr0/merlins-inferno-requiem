@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.zsskayr.merlins_inferno.entity.creature.scene.Breed;
+import dev.zsskayr.merlins_inferno.entity.creature.scene.CourserBreed;
 import dev.zsskayr.merlins_inferno.entity.creature.scene.Figure;
 import dev.zsskayr.merlins_inferno.entity.creature.scene.HydeBreed;
 import dev.zsskayr.merlins_inferno.entity.creature.scene.KrandalBreed;
@@ -31,6 +32,8 @@ class FiguresTest {
     @Test void theServersMeasuresOfTheWyvernsAreThoseOfTheModels() throws Exception { same(Stream.of(WyvernSpecies.values()).map(k -> (Breed) WyvernBreed.of(k)).toList()); }
     @Test void andThoseOfTheHydes() throws Exception { same(List.of(HydeBreed.HYDE)); }
     @Test void andThoseOfTheKrandals() throws Exception { same(List.of(KrandalBreed.KRANDAL)); }
+
+    @Test void andThoseOfTheCoursers() throws Exception { same(List.of(CourserBreed.COURSER)); }
 
     private static void same(List<Breed> breeds) throws Exception {
         record One(Breed breed, boolean female, int days) {}

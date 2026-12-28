@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype;
+import dev.zsskayr.merlins_inferno.entity.courser.CourserDye;
+import dev.zsskayr.merlins_inferno.entity.courser.CourserKind;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalDye;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalVariant;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernSpecies;
@@ -26,6 +28,7 @@ class XaeroIconsTest {
         for (var species : WyvernSpecies.values()) wyverns(species.id());
         faces("hyde", Stream.concat(Stream.of(HydePhenotype.values()).map(HydePhenotype::id), Stream.of("albino", "melanistic")).toList());
         faces("krandal", Stream.concat(Stream.of(KrandalVariant.values()).map(KrandalVariant::id), Stream.concat(KrandalDye.of(KrandalDye.Part.HIDE).stream().map(KrandalDye::id), Stream.of("albino", "melanistic"))).toList());
+        faces("courser", Stream.concat(Stream.of(CourserKind.values()).map(CourserKind::id), Stream.concat(CourserDye.of(CourserDye.Part.COAT).stream().map(CourserDye::id), Stream.of("albino", "melanistic"))).toList());
     }
 
     /** Theirs are painted as they are met, but for the coats from before the regions. */

@@ -79,8 +79,10 @@ public final class WyvernGoTo {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return null;
         if (player.getVehicle() instanceof WyvernEntity mob) return mob.steeredBy(player) ? mob : null;
-        return player.getVehicle() instanceof HydeEntity mob && mob.getFirstPassenger() == player ? mob : null;
+        return player.getVehicle() instanceof CreatureMount mob && runs(mob) && mob.getFirstPassenger() == player ? mob : null;
     }
+    /** It goes over the ground. */
+    static boolean runs(net.minecraft.world.entity.Entity mob) { return mob instanceof HydeEntity || mob instanceof dev.zsskayr.merlins_inferno.entity.courser.CourserEntity; }
     private static boolean may(CreatureMount mob) { return mob != null && mob.mayTravel() && !shut(mob); }
     /** It flies, and there is no sky to fly in. */
     private static boolean shut(CreatureMount mob) { return mob instanceof WyvernEntity && mob.level().dimensionType().hasCeiling(); }
@@ -92,8 +94,8 @@ public final class WyvernGoTo {
         TripPlace place = place(find(said, 0));
         if (place == null || !place.dimension().equals(mob.level().dimension())) return said;
         String command = "/" + COMMAND + " " + (int) Math.floor(place.x()) + " " + (int) Math.floor(place.z()) + " " + place.dimension().location() + " " + place.name();
-        Component hint = Component.translatable("chat.merlins_inferno.go_to.hint" + (mob instanceof HydeEntity ? "_run" : "")).append("\n")
-                .append(MutableComponent.create(new Way(place, mob instanceof HydeEntity ? HydeTrip.PACE : TripPlace.PACE)).withStyle(ChatFormatting.GRAY));
+        Component hint = Component.translatable("chat.merlins_inferno.go_to.hint" + (runs(mob) ? "_run" : "")).append("\n")
+                .append(MutableComponent.create(new Way(place, mob)).withStyle(ChatFormatting.GRAY));
         return said.copy().append(" ").append(Component.translatable("chat.merlins_inferno.go_to").withStyle(Style.EMPTY.withColor(ChatFormatting.GOLD).withUnderlined(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hint))));
     }
@@ -128,11 +130,11 @@ public final class WyvernGoTo {
         return WrittenPlace.read((open < 0 ? name.replace("#", "") : name.substring(open + 1).replace(")", "")) + " " + at);
     }
     /** How far it is and how long it takes, from wherever the player is as it is read. */
-    private record Way(TripPlace place, double pace) implements PlainTextContents {
+    private record Way(TripPlace place, CreatureMount mob) implements PlainTextContents {
         @Override public String text() {
             LocalPlayer player = Minecraft.getInstance().player;
             double far = player == null ? 0 : place.far(player.getX(), player.getZ());
-            return TripPlace.told(far, far / pace);
+            return TripPlace.told(far, WyvernTrip.takes(mob, far));
         }
         @Override public <T> java.util.Optional<T> visit(FormattedText.ContentConsumer<T> to) { return to.accept(text()); }
         @Override public <T> java.util.Optional<T> visit(FormattedText.StyledContentConsumer<T> to, Style style) { return to.accept(style, text()); }

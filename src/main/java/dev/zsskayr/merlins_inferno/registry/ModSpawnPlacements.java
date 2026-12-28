@@ -25,6 +25,9 @@ public final class ModSpawnPlacements {
     static void onRegisterSpawnPlacements(RegisterSpawnPlacementsEvent event) {
         event.register(ModEntityTypes.HYDE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour::spawnAllowed, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        // A family at a time, on open ground by day; which breed is the land's own (tags courser_<breed>, biome_modifier/courser_spawns.json).
+        event.register(ModEntityTypes.COURSER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                dev.zsskayr.merlins_inferno.entity.courser.CourserEntity::spawns, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         // Standard ground-dweller placement (same as most vanilla passive mobs) - the actual "only
         // in Hallowed Grove" restriction isn't here at all, it's simply that ModBiomeProvider only
         // ever adds ModEntityTypes.DRUID to that one biome's mob spawn list.

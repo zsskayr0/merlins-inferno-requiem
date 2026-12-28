@@ -1,0 +1,78 @@
+{
+  "category": "creatures",
+  "circle": 2,
+  "order": 2,
+  "route": "mundane",
+  "icon": "merlins_inferno:spring_courser_spawn_egg",
+  "discover": {
+    "entity": "merlins_inferno:courser"
+  },
+  "blocks": [
+    {
+      "type": "prose",
+      "key": "prose"
+    },
+    {
+      "type": "gate",
+      "at": "faced"
+    },
+    {
+      "type": "nature",
+      "rows": [
+        "health",
+        "damage",
+        "armour",
+        "danger"
+      ],
+      "danger": 2,
+      "notes": {
+        "damage": "nature.toss"
+      }
+    },
+    {
+      "type": "rubric",
+      "title": "herd_title",
+      "key": "herd"
+    },
+    {
+      "type": "rubric",
+      "title": "taming_title",
+      "key": "taming"
+    },
+    {
+      "type": "heading",
+      "key": "mount"
+    },
+    {
+      "type": "items",
+      "items": [
+        "merlins_inferno:courser_kibble",
+        "merlins_inferno:monster_saddle",
+        "merlins_inferno:great_monster_saddle",
+        "minecraft:chest",
+        "merlins_inferno:soul_vessel"
+      ]
+    },
+    {
+      "type": "rubric",
+      "key": "growth"
+    },
+    {
+      "type": "rubric",
+      "title": "riding_title",
+      "key": "riding"
+    },
+    {
+      "type": "rubric",
+      "title": "bond_title",
+      "key": "bond"
+    },
+    {
+      "type": "rewards",
+      "items": [
+        "minecraft:leather",
+        "minecraft:feather"
+      ]
+    }
+  ]
+}

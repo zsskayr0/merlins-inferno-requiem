@@ -68,7 +68,7 @@ class MountHudTest {
             texture("banner/small/" + dye.old, 54, 42);
             cloth(dye.old);
         }
-        for (String beast : new String[]{"hyde", "krandal", "solstice", "tempest", "boreal", "verdant"}) {
+        for (String beast : new String[]{"hyde", "krandal", "courser", "solstice", "tempest", "boreal", "verdant"}) {
             var symbol = texture("symbol/" + beast, 256, 256);
             // At 59px, from x 9, it keeps inside the banner's ruled line.
             for (int y = 0; y < 256; y++)
@@ -79,7 +79,7 @@ class MountHudTest {
                     }
             assertNotNull(MountHudTest.class.getResource("/assets/merlins_inferno/textures/gui/mount_hud/symbol/" + beast + ".png.mcmeta"));
         }
-        for (String icon : new String[]{"charge/hyde", "charge/krandal", "charge/solstice", "fire/solstice", "charge/tempest", "fire/tempest", "fire/boreal", "charge/verdant", "fire/verdant", "dismount", "reins", "pin"}) {
+        for (String icon : new String[]{"charge/hyde", "charge/krandal", "charge/courser", "charge/solstice", "fire/solstice", "charge/tempest", "fire/tempest", "fire/boreal", "charge/verdant", "fire/verdant", "dismount", "reins", "pin"}) {
             texture("symbol/" + icon, 224, 224);
             assertNotNull(MountHudTest.class.getResource("/assets/merlins_inferno/textures/gui/mount_hud/symbol/" + icon + ".png.mcmeta"));
         }
@@ -148,7 +148,8 @@ class MountHudTest {
     @Test void theGroundsLineHoldsBothBeasts() {
         var hyde = GroundPace.hyde(24, dev.zsskayr.merlins_inferno.entity.hyde.HydeMovementState.SPRINT, 24);
         var krandal = GroundPace.krandal(30, dev.zsskayr.merlins_inferno.entity.krandal.KrandalLocomotion.Medium.SURFACE, false, false, 1);
-        for (var pace : new GroundPace[]{hyde, krandal})
+        var courser = GroundPace.courser(30, dev.zsskayr.merlins_inferno.entity.courser.CourserTuning.BASE, false, false, true);
+        for (var pace : new GroundPace[]{hyde, krandal, courser})
             for (int i = 1; i < pace.notches().length; i++) assertTrue(pace.at(pace.notches()[i - 1], 5) + 2 < pace.at(pace.notches()[i], 5));
         for (int push : new int[]{0, SpeedGauge.DIGIT, 2 * SpeedGauge.DIGIT}) assertTrue(hyde.at(400, push) + 12 < SpeedGauge.METRES - push - 12);
         // its tail stays on the slip, and the lower line too

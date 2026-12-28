@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#merlins_inferno:courser_habitat",
+  "spawners": {
+    "type": "merlins_inferno:courser",
+    "weight": 3,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

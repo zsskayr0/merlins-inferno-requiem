@@ -130,7 +130,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         imageHeight = height;
         if (menu.creature != null && !inspecting) {
             inspecting = true;
-            if (!menu.guest && (menu.creature instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity || menu.creature instanceof HydeEntity)) cruise = new CruisePage(menu.creature);
+            if (!menu.guest && (menu.creature instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity || menu.creature instanceof HydeEntity || menu.creature instanceof dev.zsskayr.merlins_inferno.entity.courser.CourserEntity)) cruise = new CruisePage(menu.creature);
             InspectionCamera.open(this, menu.creature, weight());
             if (carries()) {
                 turnSheet(CreatureProfileMenu.PACK);
@@ -655,9 +655,14 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
         boolean locked = !h.isOwnedBy(minecraft.player), hover = !locked && over(a, hunt());
         if (cruise != null) {
             boolean far = !h.mayEscape(), dead = locked || far;
-            a.text("Allow Hunting", IN + 3, 48, 13, locked ? MUTED : INK, false, 104);
-            a.text("Hunts nearby prey when hungry.", IN + 3, 60, 9.5F, MUTED, true, 104);
-            a.toggle(OUT - 28, 50, h.huntingAllowed(), hover, locked);
+            if (h.grazes()) {
+                a.text("Grazes", IN + 3, 48, 13, INK, false, 140);
+                a.text("Eats grass when hungry.", IN + 3, 60, 9.5F, MUTED, true, 140);
+            } else {
+                a.text("Allow Hunting", IN + 3, 48, 13, locked ? MUTED : INK, false, 104);
+                a.text("Hunts nearby prey when hungry.", IN + 3, 60, 9.5F, MUTED, true, 104);
+                a.toggle(OUT - 28, 50, h.huntingAllowed(), hover, locked);
+            }
             a.text("Quick Escape", IN + 3, 71, 13, dead ? PALE : INK, false, 104);
             a.text(far ? "Requires Loyal" : "Carries you off when badly hurt.", IN + 3, 83, 9.5F, dead ? PALE : MUTED, true, 104);
             a.toggle(OUT - 28, 73, h.escapes(), !dead && over(a, ESCAPE), dead);
@@ -772,11 +777,12 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
             if (!worn) a.icon(saddle || !(menu.creature instanceof HydeEntity) ? Mark.SADDLE : Mark.ARMOR, x + 8, y + 8, 16, hover ? INK : MUTED);
             int youth = saddle ? menu.youthSeconds() : menu.armorYouthSeconds();
             boolean hyde = menu.creature instanceof HydeEntity, wyvern = menu.creature instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity;
-            String from = wyvern ? "From Adult" : saddle ? "From Teen" : "From Young Adult";
-            a.text(saddle ? "Saddle" : hyde ? "Armor" : wyvern ? "Load" : "Second seat or pack", x + 28, y - 3, 13, INK, false, 114);
+            boolean courser = menu.creature instanceof dev.zsskayr.merlins_inferno.entity.courser.CourserEntity;
+            String from = courser ? "From Young Adult" : wyvern ? "From Adult" : saddle ? "From Teen" : "From Young Adult";
+            a.text(saddle ? "Saddle" : hyde ? "Armor" : wyvern || courser ? "Load" : "Second seat or pack", x + 28, y - 3, 13, INK, false, 114);
             a.note(worn ? slot.getItem().getHoverName().getString() : youth > 0 ? from : "None",
                     x + 28, y + 10, 114);
-            if (!worn && hover) tip = youth > 0 ? from : wyvern ? saddle ? "Monster Saddle or Great Monster Saddle" : menu.creature.hasSaddle() ? "Chest" : "Needs a saddle"
+            if (!worn && hover) tip = youth > 0 ? from : wyvern || courser ? saddle ? "Monster Saddle or Great Monster Saddle" : menu.creature.hasSaddle() ? "Chest" : "Needs a saddle"
                     : saddle ? "Monster Saddle" : hyde ? "Hyde armor" : "Monster Saddle or Chest";
             if (worn && hover && !saddle && menu.creature.opensLoad()) tip = "Right-click to open";
         }
@@ -886,7 +892,7 @@ public final class CreatureProfileScreen extends AbstractContainerScreen<Creatur
             if (does == LineageSheet.Click.OPENS) tree = new FamilyTree();
             if (does != LineageSheet.Click.NONE) return true;
         }
-        if (page == 2 && button == 0 && turning() < 0 && over(left, hunt()) && menu.creature.isOwnedBy(minecraft.player))
+        if (page == 2 && button == 0 && turning() < 0 && over(left, hunt()) && !menu.creature.grazes() && menu.creature.isOwnedBy(minecraft.player))
             PacketDistributor.sendToServer(new HydeHuntingPayload(menu.creature.getId(), !menu.creature.huntingAllowed()));
         else if (page == 2 && button == 0 && turning() < 0 && over(left, ESCAPE)
                 && menu.creature.mayEscape() && menu.creature.isOwnedBy(minecraft.player))

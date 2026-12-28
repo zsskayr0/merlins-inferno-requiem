@@ -57,6 +57,7 @@ public class Merlins_inferno {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(dev.zsskayr.merlins_inferno.entity.hyde.HydeDiet::register);
         modEventBus.addListener(dev.zsskayr.merlins_inferno.entity.krandal.KrandalDiet::register);
+        modEventBus.addListener(dev.zsskayr.merlins_inferno.entity.courser.CourserDiet::register);
         modEventBus.addListener(ModDataGenerators::gatherData);
         modEventBus.addListener(dev.zsskayr.merlins_inferno.compat.framedblocks.FramedBlocksCompat::enqueue);
         if (net.neoforged.fml.ModList.get().isLoaded("curios")) {

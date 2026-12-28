@@ -122,6 +122,13 @@ public final class ModTags {
         }
     }
 
+    public static final class Biomes {
+        /** Where Coursers of a breed live. */
+        public static TagKey<net.minecraft.world.level.biome.Biome> courser(dev.zsskayr.merlins_inferno.entity.courser.CourserKind kind) {
+            return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "courser_" + kind.id()));
+        }
+    }
+
     public static final class Blocks {
         /** The natural ground a nest makes its bed in. See {@code nest.NestBlockEntity}. */
         public static final TagKey<Block> NEST_GROUND = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "nest_ground"));

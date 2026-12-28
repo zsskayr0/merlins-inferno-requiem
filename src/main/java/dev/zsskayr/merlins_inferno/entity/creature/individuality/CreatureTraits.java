@@ -17,6 +17,8 @@ public final class CreatureTraits {
     public static final String HYDE = "hyde";
     /** The Krandal reads the same traits: the charge is its roll, the climb its dive, the jump its breach. */
     public static final String KRANDAL = "krandal";
+    /** The Courser's charge is the run it rams at, or in a female her kick. */
+    public static final String COURSER = "courser";
     /** The wyverns' first. Its climb is the climb of its wings, its charge everything it does by force: strike, breath, charge. */
     public static final String SOLSTICE = "solstice";
     /** Every creature has one or two. */
@@ -33,7 +35,7 @@ public final class CreatureTraits {
     public static final Trait RELENTLESS = positive("relentless", "charge", Map.of(CHARGE_COST, -.15));
     public static final Trait RESILIENT = positive("resilient", "toughness", Map.of(ARMOR_TOUGHNESS, 2D, HEALING, .10));
     /** Climbing and footing: a creature of the ground. */
-    public static final Trait SUREFOOTED = register(new Trait("surefooted", false, "verticality", Set.of(HYDE, KRANDAL),
+    public static final Trait SUREFOOTED = register(new Trait("surefooted", false, "verticality", Set.of(HYDE, KRANDAL, COURSER),
             Map.of(CLIMB_COST, -.15, GRIP, .25)));
     public static final Trait SECOND_WIND = positive("second_wind", "recovery", Map.of(STAMINA_RECOVERY, .20));
 

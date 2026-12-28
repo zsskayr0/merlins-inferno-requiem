@@ -1,11 +1,11 @@
 package dev.zsskayr.merlins_inferno.client.wyvern;
 
-import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeRoute;
 import net.minecraft.client.Minecraft;
 
 /**
- * Where a ridden Hyde is by the time what is asked of it now is done. It runs on the server; here it is drawn some ticks behind,
+ * Where a ridden Hyde, or a Courser, is by the time what is asked of it now is done. It runs on the server; here it is drawn some ticks behind,
  * which at a sprint is as many metres: steered by what is seen, it would turn for a trunk when it is already in it.
  */
 public final class HydeWhere {
@@ -14,7 +14,7 @@ public final class HydeWhere {
     /** Further than this in a tick it was set down somewhere else. */
     private static final double JUMP = 6;
 
-    private final HydeEntity mob;
+    private final CreatureMount mob;
     /** Its pace is taken over so many ticks: what the server says comes now none and now two at once. */
     private static final int OVER = 4;
     private final double[] wentX = new double[OVER], wentZ = new double[OVER];
@@ -22,7 +22,7 @@ public final class HydeWhere {
     private int ticks;
     private boolean known;
 
-    public HydeWhere(HydeEntity mob) { this.mob = mob; }
+    public HydeWhere(CreatureMount mob) { this.mob = mob; }
 
     /** Once a tick. */
     public void tick(HydeRoute.Land land) {

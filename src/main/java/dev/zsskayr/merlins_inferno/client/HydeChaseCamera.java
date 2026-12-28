@@ -150,6 +150,7 @@ public final class HydeChaseCamera {
     /** A body fourteen blocks long needs the chase views further back to be seen whole. */
     private static float reach() {
         if (subject instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern) return dev.zsskayr.merlins_inferno.client.wyvern.WyvernView.reach(wyvern);
+        if (subject instanceof dev.zsskayr.merlins_inferno.entity.courser.CourserEntity courser) return .7F + .3F * courser.getScale() + .15F * courser.poise().rush(1);
         // And the faster it goes the further the view falls behind it, coming back in as it slows.
         return subject instanceof dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity krandal
                 ? 2F * krandal.getScale() * (1 + dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.VIEW_BACK * krandal.rush(1)) : 1F;

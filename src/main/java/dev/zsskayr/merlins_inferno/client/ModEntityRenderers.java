@@ -59,6 +59,7 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntityTypes.CINDER.get(), CinderRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.HYDE.get(), HydeRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.KRANDAL.get(), KrandalRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.COURSER.get(), CourserRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SOLSTICE_WYVERN.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.TEMPEST_WYVERN.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.BOREAL_WYVERN.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernRenderer::new);

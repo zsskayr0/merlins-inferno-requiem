@@ -2,11 +2,13 @@ package dev.zsskayr.merlins_inferno.client.scene;
 
 import com.mojang.logging.LogUtils;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.client.ages.CourserBody;
 import dev.zsskayr.merlins_inferno.client.ages.MountAges;
 import dev.zsskayr.merlins_inferno.client.wyvern.WyvernBody;
 import dev.zsskayr.merlins_inferno.client.wyvern.WyvernModels;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.entity.creature.scene.Breed;
+import dev.zsskayr.merlins_inferno.entity.creature.scene.CourserBreed;
 import dev.zsskayr.merlins_inferno.entity.creature.scene.KrandalBreed;
 import dev.zsskayr.merlins_inferno.entity.creature.scene.WyvernBreed;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.Vec;
@@ -95,7 +97,7 @@ public final class Duets {
         });
     }
     private static Body body(Breed breed, boolean female, double days) {
-        return breed instanceof WyvernBreed wyvern ? new WyvernBody(WyvernModels.body(wyvern.kind, female, days), wyvern.kind, days) : (breed == KrandalBreed.KRANDAL ? MountAges.KRANDAL : MountAges.HYDE).scene(days, female);
+        return breed instanceof WyvernBreed wyvern ? new WyvernBody(WyvernModels.body(wyvern.kind, female, days), wyvern.kind, days) : breed == CourserBreed.COURSER ? CourserBody.of(days, female) : (breed == KrandalBreed.KRANDAL ? MountAges.KRANDAL : MountAges.HYDE).scene(days, female);
     }
     private static boolean ends(Showing one) {
         one.over = true;

@@ -38,6 +38,11 @@ public final class HydeRoute {
         default double fall(double drop) { return Math.max(0, drop - 1) * .15; }
         /** How wide a hole it clears in a bound, in blocks; none for one that keeps its feet on the ground. */
         default int leaps() { return 0; }
+        /** Whether there is nothing there that would bear it, but room to go over it in a bound: a hole it does not come out of whole. */
+        default boolean hole(int x, int z, double y) { return false; }
+        /** Whether a bound has room there. */
+        default boolean clears(int x, int z, double y) { return true; }
+        default HydeLegs legs() { return HydeLegs.HYDE; }
     }
     /** {@code climbs}: the way to it is straight up the wall it is on top of. {@code leaps}: over a hole, in one bound. */
     public record Point(double x, double y, double z, boolean climbs, boolean leaps) {
@@ -110,6 +115,10 @@ public final class HydeRoute {
                     if ((dx == 0 || dz == 0) && at.y - stands > STEPS) leap(land, all, open, at, dx, dz, goalX, goalZ);
                 } else {
                     if (dx != 0 && dz != 0) continue;
+                    if (land.hole(nx, nz, at.y)) {
+                        leap(land, all, open, at, dx, dz, goalX, goalZ);
+                        continue;
+                    }
                     stands = land.ledge(nx, nz, dx, dz, at.y);
                     if (Double.isNaN(stands)) continue;
                     climbs = true;
@@ -139,9 +148,12 @@ public final class HydeRoute {
     }
     /** Over the hole that begins there, to where the ground goes on about as high. */
     private static void leap(Land land, Map<Spot, Node> all, PriorityQueue<Open> open, Node at, int dx, int dz, double goalX, double goalZ) {
+        if (!land.clears(at.x + dx, at.z + dz, at.y)) return;
         for (int far = 2; far <= land.leaps(); far++) {
             int x = at.x + dx * far, z = at.z + dz * far;
+            if (!land.clears(x, z, at.y)) return;
             double y = land.known(x, z) ? land.stand(x, z, at.y) : Double.NaN;
+            if (Double.isNaN(y) && land.hole(x, z, at.y)) continue;
             if (Double.isNaN(y) || y > at.y + .1) return;
             if (at.y - y > STEPS) continue;
             double toll = land.toll(x, z, y);

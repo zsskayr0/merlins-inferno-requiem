@@ -26,7 +26,7 @@ interface TemperChart {
     };
 
     static TemperChart of(String species) {
-        return species.equals(CreatureTraits.HYDE) ? TemperFangs.PAW : species.equals(CreatureTraits.KRANDAL) ? TemperFangs.HEAD : WING;
+        return species.equals(CreatureTraits.HYDE) ? TemperFangs.PAW : species.equals(CreatureTraits.KRANDAL) ? TemperFangs.HEAD : species.equals(CreatureTraits.COURSER) ? TemperCrest.CREST : WING;
     }
 
     /** The folder of its species' marks, from the wyverns'. */

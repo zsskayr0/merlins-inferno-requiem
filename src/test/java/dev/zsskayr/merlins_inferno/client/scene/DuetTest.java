@@ -115,6 +115,22 @@ class DuetTest {
             assertTrue(found.bytes() < 60_000, t + " " + found.bytes());
         });
     }
+    /** The Coursers do what the wyverns do, but for how they court; with each other, with their young and with others. */
+    @Test void norDoTheCoursers() {
+        record Try(Scene scene, String a, String b, Grounds ground, int seed) {}
+        List.of(new Try(Scene.COURT, "courser:m25", "courser:f25", Grounds.SLOPE, 1), new Try(Scene.COURT, "courser:m60", "courser:f25", Grounds.TREES, 1), new Try(Scene.PLAY, "courser:m25", "courser:f25", Grounds.HILLS, 1),
+                new Try(Scene.SLEEP, "courser:m25", "courser:f25", Grounds.HILLS, 1), new Try(Scene.SLEEP, "courser:f25", "krandal:f260", Grounds.FLAT, 2), new Try(Scene.CONSOLE, "courser:m25", "courser:f25", Grounds.FLAT, 1),
+                new Try(Scene.ASK, "courser:m25", "verdant:f50", Grounds.FLAT, 1), new Try(Scene.PLAY, "courser:f25", "hyde:m25", Grounds.FLAT, 1), new Try(Scene.GREET, "courser:f25", "hyde:m25", Grounds.SLOPE, 2),
+                new Try(Scene.DISPUTE, "courser:m25", "courser:m40", Grounds.FLAT, 1), new Try(Scene.HIDE, "solstice:m50", "courser:m25", Grounds.FLAT, 1), new Try(Scene.NEST, "courser:f25", "courser:f1", Grounds.HILLS, 1),
+                new Try(Scene.TAIL, "courser:f25", "courser:m5", Grounds.FLAT, 1), new Try(Scene.GROOM, "courser:f25", "courser:f1", Grounds.SLOPE, 1), new Try(Scene.LESSON, "courser:m40", "courser:f11", Grounds.TREES, 2),
+                new Try(Scene.PLAY, "courser:f1", "courser:m1", Grounds.FLAT, 1), new Try(Scene.PLAY, "courser:f5", "courser:m5", Grounds.HILLS, 1), new Try(Scene.PLAY, "courser:m1", "courser:f11", Grounds.TREES, 1)).parallelStream().forEach(t -> {
+            var found = DuetTrial.run(t.scene, DuetTrial.Who.of(t.a), DuetTrial.Who.of(t.b), t.ground, t.seed);
+            assertNotNull(found, t + "");
+            assertTrue(found.into().deep() < .45, t + " " + found.into());
+            assertTrue(found.jump().deep() < 14, t + " " + found.jump());
+            assertTrue(found.bytes() < 60_000, t + " " + found.bytes());
+        });
+    }
     /** Two that have never met, each with another mind about it, and neither walks over their owner. */
     @Test void norDoTwoThatMeet() {
         record Try(Scene scene, String a, String b, Grounds ground) {}

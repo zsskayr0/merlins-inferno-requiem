@@ -121,6 +121,8 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
     // ---- how it is doing
     public abstract int hungerShown();
     public abstract boolean huntingAllowed();
+    /** It eats what grows and hunts for nothing: there is no hunting to allow it. */
+    public boolean grazes() { return false; }
     /** Hunger a piece of this gives back; 0 when it is not food to this species. */
     public abstract int foodValue(ItemStack stack);
     /** The profile's second page when the species does not draw its own: condition first, then movement. */
@@ -131,6 +133,8 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
     public abstract ItemStack getSaddleItem();
     public abstract void setSaddleItem(ItemStack stack);
     public abstract boolean isSaddleItem(ItemStack stack);
+    /** A saddle that one of its size can wear. */
+    public boolean fitsSaddle(ItemStack stack) { return isSaddleItem(stack); }
     public abstract int youthSeconds();
     public abstract int armorYouthSeconds();
     /** Whether what it carries can be opened from its profile, by the other button on the chest it wears. */

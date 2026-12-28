@@ -55,7 +55,8 @@ public final class HydeControls {
         INSTANCE;
         @Override public boolean isActive() {
             var player = Minecraft.getInstance().player;
-            return Aboard.INSTANCE.isActive() && !(player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern && wyvern.behind(player));
+            return Aboard.INSTANCE.isActive() && !(player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern && wyvern.behind(player))
+                    && !(player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.courser.CourserEntity courser && courser.behind(player));
         }
         @Override public boolean conflicts(IKeyConflictContext other) {
             // NeoForge suppresses unmodified bindings while Ctrl, Shift or Alt is held
@@ -174,13 +175,13 @@ public final class HydeControls {
         event.getInput().shiftKeyDown = heldTicks == HOLD_TICKS;
     }
 
-    private static boolean drainClicks(KeyMapping key) {
+    static boolean drainClicks(KeyMapping key) {
         boolean pressed = false;
         while (key.consumeClick()) pressed = true;
         return pressed;
     }
 
-    private static boolean sprintHeld(Minecraft mc) {
+    static boolean sprintHeld(Minecraft mc) {
         if (SPRINT.isDown()) return true;
         // A press before mounting never reached the mounted key context. Respect custom bindings.
         var key = SPRINT.getKey();
@@ -205,6 +206,7 @@ public final class HydeControls {
         }
         if (mc.player == null || mc.player.getVehicle() != cruising) cruise = null;
         if (mc.player == null || !(mc.player.getVehicle() instanceof HydeEntity)) left();
+        if (mc.player == null || !(mc.player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.courser.CourserEntity)) CourserControls.left();
         if (mc.player != null && mc.player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity wyvern) {
             if (wyvern.behind(mc.player)) dev.zsskayr.merlins_inferno.client.wyvern.WyvernControls.left();
             else dev.zsskayr.merlins_inferno.client.wyvern.WyvernControls.tick(mc, wyvern, active);
@@ -218,6 +220,11 @@ public final class HydeControls {
             return;
         }
         KrandalControls.left();
+        if (mc.player != null && mc.player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.courser.CourserEntity courser) {
+            if (courser.behind(mc.player)) CourserControls.left();
+            else CourserControls.tick(mc, courser, active);
+            return;
+        }
         if (mc.player == null || !(mc.player.getVehicle() instanceof HydeEntity hyde)) return;
         // Open menus send neutral intent, so a held input cannot keep accelerating in the background.
         float forward = active ? (mc.options.keyUp.isDown() ? 1 : 0) - (mc.options.keyDown.isDown() ? 1 : 0) : 0;
@@ -408,7 +415,7 @@ public final class HydeControls {
     }
     /** Out of its saddle. */
     private static void left() {
-        HydeTrip.leave();
+        if (!(Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.courser.CourserEntity)) HydeTrip.leave();
         REINS.end();
         pressed = begun = carried = false;
         returning = 0;
@@ -418,7 +425,7 @@ public final class HydeControls {
         bound = 0;
     }
     /** How far the hold that ends a cruise or a trip has come, for the HUD; -1 with none. */
-    static float letting(Entity mount) { return mount instanceof HydeEntity ? REINS.progress() : -1; }
+    static float letting(Entity mount) { return mount instanceof HydeEntity ? REINS.progress() : mount instanceof dev.zsskayr.merlins_inferno.entity.courser.CourserEntity ? CourserControls.letting() : -1; }
 
     /** The pace still being carried when no movement key is down. */
     private static Gait coasting(HydeMovementState state) {
@@ -432,7 +439,7 @@ public final class HydeControls {
         };
     }
 
-    private static void announce(Minecraft mc, Gait gait) {
+    static void announce(Minecraft mc, Gait gait) {
         String key = "message.merlins_inferno.hyde.cruise_";
         MountNotice.say(gait == null ? Component.translatable(key + "off") : Component.translatable(key + "on",
                 Component.translatable(key + gait.name().toLowerCase(Locale.ROOT))));
@@ -453,6 +460,11 @@ public final class HydeControls {
             float lean = net.minecraft.util.Mth.clamp(krandal.bank((float) event.getPartialTick()) * dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.VIEW_ROLL,
                     -dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.VIEW_ROLL_MOST, dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.VIEW_ROLL_MOST);
             event.setRoll(event.getRoll() + WingsBank.CAMERA_SIGN * lean);
+            return;
+        }
+        if (mc.player.getVehicle() instanceof dev.zsskayr.merlins_inferno.entity.courser.CourserEntity courser) {
+            HydeChaseCamera.updateZoom(event, courser);
+            event.setRoll(event.getRoll() + WingsBank.CAMERA_SIGN * .22F * courser.poise().bank((float) event.getPartialTick()));
             return;
         }
         if (!(mc.player.getVehicle() instanceof HydeEntity hyde)) {

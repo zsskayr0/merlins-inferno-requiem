@@ -12,11 +12,12 @@ import net.minecraft.world.entity.LivingEntity;
 import org.joml.Vector3f;
 
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.courser.CourserEntity;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity;
 
 /**
- * Puts {@link RiderStance} on a player riding a Hyde. The renderer leans the whole figure about the hips; here the legs and
+ * Puts {@link RiderStance} on a player riding a Hyde or a Courser. The renderer leans the whole figure about the hips; here the legs and
  * head are turned back against that lean, and the arms take the reins. An arm that is swinging or using something goes back to
  * what vanilla makes of it.
  */
@@ -32,10 +33,12 @@ public final class RiderPose {
     private RiderPose() {}
 
     /** The rider's posture, eased towards what the Hyde's speed asks for, at any frame rate. */
-    private static float fold(LivingEntity rider, HydeEntity hyde) {
+    private static float fold(LivingEntity rider, HydeEntity hyde) { return fold(rider, RiderStance.fold(hyde.groundSpeed())); }
+    /** Over the neck of a Courser at a gallop; the one behind sits up and holds on. */
+    private static float fold(LivingEntity rider, CourserEntity courser) { return fold(rider, courser.behind(rider) ? .12F : RiderStance.fold(courser.groundSpeed())); }
+    private static float fold(LivingEntity rider, float target) {
         Seat seat = SEATS.computeIfAbsent(rider, key -> new Seat());
         long now = Util.getMillis();
-        float target = RiderStance.fold(hyde.groundSpeed());
         seat.fold += (target - seat.fold) * (1 - (float) Math.exp(-(now - seat.at) / EASE_MS));
         seat.at = now;
         return seat.fold;
@@ -45,6 +48,7 @@ public final class RiderPose {
     public static float lean(LivingEntity entity) {
         if (entity.getVehicle() instanceof KrandalEntity krandal) return KrandalRiderPose.lean(entity, krandal);
         if (entity.getVehicle() instanceof WyvernEntity wyvern) return WyvernRiderPose.lean(entity, wyvern);
+        if (entity.getVehicle() instanceof CourserEntity courser) return RiderStance.lean(fold(entity, courser));
         if (!(entity.getVehicle() instanceof HydeEntity hyde)) return 0;
         return RiderStance.lean(fold(entity, hyde)) * (1 - hyde.wallAmount(1));
     }
@@ -69,9 +73,10 @@ public final class RiderPose {
             WyvernRiderPose.apply(model, entity, wyvern);
             return;
         }
-        if (!(entity.getVehicle() instanceof HydeEntity hyde)) return;
-
-        float fold = fold(entity, hyde) * (1 - hyde.wallAmount(1));
+        float fold;
+        if (entity.getVehicle() instanceof CourserEntity courser) fold = fold(entity, courser);
+        else if (entity.getVehicle() instanceof HydeEntity hyde) fold = fold(entity, hyde) * (1 - hyde.wallAmount(1));
+        else return;
         float lean = lean(entity);
         leg(model.rightLeg, 1, lean);
         leg(model.leftLeg, -1, lean);

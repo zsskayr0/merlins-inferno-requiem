@@ -204,6 +204,10 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.DRUID_SPAWN_EGG.get());
                         output.accept(ModItems.HYDE_SPAWN_EGG.get());
                         output.accept(ModItems.KRANDAL_SPAWN_EGG.get());
+                        output.accept(ModItems.SPRING_COURSER_SPAWN_EGG.get());
+                        output.accept(ModItems.SUMMER_COURSER_SPAWN_EGG.get());
+                        output.accept(ModItems.AUTUMN_COURSER_SPAWN_EGG.get());
+                        output.accept(ModItems.WINTER_COURSER_SPAWN_EGG.get());
                         output.accept(ModItems.SOLSTICE_WYVERN_SPAWN_EGG.get());
                         output.accept(ModItems.TEMPEST_WYVERN_SPAWN_EGG.get());
                         output.accept(ModItems.BOREAL_WYVERN_SPAWN_EGG.get());
@@ -214,6 +218,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.GREAT_MONSTER_SADDLE.get());
                         output.accept(ModItems.HYDE_KIBBLE.get());
                         output.accept(ModItems.KRANDAL_KIBBLE.get());
+                        output.accept(ModItems.COURSER_KIBBLE.get());
                         output.accept(ModItems.WYVERN_KIBBLE.get());
                         output.accept(ModItems.PRIME_CUT.get());
                         output.accept(ModItems.COOKED_PRIME_CUT.get());

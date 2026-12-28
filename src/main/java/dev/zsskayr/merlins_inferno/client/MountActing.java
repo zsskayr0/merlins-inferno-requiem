@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.cache.object.GeoBone;
 
 /**
- * A Hyde or a Krandal at something with another of its owner's: the scene has all of its joints, and gives them back when it is over. It goes from how
+ * A Hyde, a Krandal or a Courser at something with another of its owner's: the scene has all of its joints, and gives them back when it is over. It goes from how
  * it was into that, and out of it again, without a jump.
  */
 final class MountActing {
@@ -83,8 +83,8 @@ final class MountActing {
         ears += (to[0] - ears) * soon;
         flop += (Math.max(to[1], hangs) - flop) * soon;
         if (Math.abs(ears) + flop < 1e-3) return;
-        for (int side = -1; side <= 1; side += 2) {
-            int e = model.bone(side > 0 ? "ear_L" : "ear_R");
+        for (String ear : new String[]{"ear_R", "ear_L"}) {
+            int e = model.bone(ear), side = model.pivot[e][0] > 0 ? 1 : -1; // a Hyde's _L is on its right
             double[] l = L[e];
             L[e] = Skeleton.local(Skeleton.mul(l, Skeleton.euler(ears * Mth.RAD_TO_DEG - 26 * flop, side * 10 * flop, -side * 34 * flop)), l[9], l[10], l[11]);
         }

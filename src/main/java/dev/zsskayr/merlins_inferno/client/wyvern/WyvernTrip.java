@@ -1,10 +1,12 @@
 package dev.zsskayr.merlins_inferno.client.wyvern;
 
-import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour.Order;
+import dev.zsskayr.merlins_inferno.entity.wyvern.TripClock;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity;
+import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning;
+import dev.zsskayr.merlins_inferno.entity.wyvern.flight.FlightBreath;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.FlightJourney;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.FlightJourney.Stage;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.FlightSim;
@@ -38,7 +40,7 @@ public final class WyvernTrip {
     /** Breath under which it is not driven on, that from which it is again, and ticks its ribbon stays out once it is down. */
     private static final double SPARE = .15, AGAIN = .3;
     private static final int LINGER = 80;
-    /** Blocks a second under which it is not getting anywhere. */
+    /** Blocks a second nearer under which it is not getting anywhere. */
     private static final double SLOW = 1.5;
     /** Leaps that got it nowhere before it gives up. */
     private static final int TRIES = 3;
@@ -48,18 +50,24 @@ public final class WyvernTrip {
 
     private static WyvernTrip now;
 
-    /** The place that is marked, how far it was and is, and the pace it is being made at, blocks a second. */
+    /** The place that is marked, and how far it was and is. */
     private static TripPlace aim;
-    private static double whole, away, speed = -1, lastX, lastZ;
+    private static double whole, away;
+    /** How long it still takes, whose way that is, and whether it has gone all of it by itself. */
+    private static TripClock clock;
+    private static UUID clocked;
+    private static boolean alone;
+    /** What each of them made of its last trips, as a share of what it should have: the best there is to tell of the next. */
+    private static final Map<UUID, Double> MADE = new HashMap<>();
     private static int reached = -1;
 
     private final WyvernEntity mob;
     private TripPlace place;
     private final Level level;
     private final FlightJourney way;
-    private double pace = TripPlace.PACE, left, best;
+    private double left, best;
     private int tries, done = -1, hurt;
-    private boolean flown, resting, blown, weary, sought;
+    private boolean hurried, flown, resting, blown, weary, sought;
     private float flash;
 
     private WyvernTrip(WyvernEntity mob, TripPlace place) {
@@ -106,11 +114,13 @@ public final class WyvernTrip {
     public static void mark(Entity mob, TripPlace place) {
         aim = place;
         reached = -1;
+        clock = null;
         // of one in another dimension the way is only counted from there
         whole = away = place != null && place.dimension().equals(mob.level().dimension()) ? place.far(mob.getX(), mob.getZ()) : 0;
     }
     /** It has been to the marked place. */
     static void there() {
+        if (clock != null && alone && clock.made() > 0) MADE.merge(clocked, clock.made(), (was, made) -> (was + made) / 2);
         WyvernGoTo.drop(aim);
         aim = null;
     }
@@ -123,7 +133,9 @@ public final class WyvernTrip {
     /** Sends the mount this player rides on its way; a wyvern takes off by itself. */
     public static void start(CreatureMount mob, TripPlace place) {
         if (aim == null || !aim.key().equals(place.key()) || reached >= 0) mark(mob, place);
-        if (mob instanceof HydeEntity hyde) HydeTrip.start(hyde, place);
+        clock = null;
+        alone = true;
+        if (WyvernGoTo.runs(mob)) HydeTrip.start(mob, place);
         else if (mob instanceof WyvernEntity wyvern) now = new WyvernTrip(wyvern, place);
     }
     /** Where it is bound for, or null when it is not on a trip. */
@@ -143,7 +155,7 @@ public final class WyvernTrip {
         now = null;
         told = false;
         // the way of one that goes on foot is still being counted
-        if (Minecraft.getInstance().player == null || !(Minecraft.getInstance().player.getVehicle() instanceof HydeEntity)) speed = -1;
+        if (Minecraft.getInstance().player == null || !WyvernGoTo.runs(Minecraft.getInstance().player.getVehicle())) clock = null;
         common = Double.MAX_VALUE;
         KNOWN.clear();
     }
@@ -151,7 +163,8 @@ public final class WyvernTrip {
     public static void forget() {
         leave();
         HydeTrip.leave();
-        speed = -1;
+        clock = null;
+        MADE.clear();
         aim = null;
         MapPlaces.forget();
         WyvernGoTo.forget();
@@ -177,21 +190,62 @@ public final class WyvernTrip {
     }
     /** Keeps count of the way to the marked place while its rider is taking it there. */
     static void follow(CreatureMount mob) {
-        double gone = Math.hypot(mob.getX() - lastX, mob.getZ() - lastZ) * 20;
-        lastX = mob.getX();
-        lastZ = mob.getZ();
-        // the first tick in the saddle and a teleport say nothing of its pace
-        if (speed < 0) speed = 0;
-        else if (gone < 200) speed += (gone - speed) * (speed < 1 ? 1 : .05);
         if (aim == null || !aim.dimension().equals(mob.level().dimension())) return;
         away = aim.far(mob.getX(), mob.getZ());
         whole = Math.max(whole, away);
+        count(mob);
         if (now != null || HydeTrip.on()) return;
         if (reached < 0 && away < ring(mob)) reached = 0;
         if (reached >= 0 && ++reached > LINGER) {
             there();
             mark(mob, null);
         }
+    }
+    /** From so far off it comes down where it is to land, and the seconds that takes. */
+    private static final double DOWN_FROM = 100, DOWN = 14;
+    private static final double TICK = .05;
+    /** What is left of its speed over the ground, with all its ups and downs. */
+    private static final double LEVEL = .95;
+    private static void count(CreatureMount mob) {
+        if (clock == null || !mob.getUUID().equals(clocked)) {
+            clock = new TripClock(MADE.getOrDefault(mob.getUUID(), 1.0));
+            clocked = mob.getUUID();
+        }
+        boolean trip = now != null || HydeTrip.on();
+        if (trip && (bound(mob) == null || now != null && now.way.stage() == Stage.CIRCLE)) return; // it is there
+        if (now != null && now.way.stage() == Stage.LAND && !now.way.resting()) {
+            clock.lands(DOWN, TICK);
+            return;
+        }
+        boolean lands = now != null && lands(mob);
+        double rest = Math.max(0, away - (lands ? DOWN_FROM : ring(mob))), usual = should(mob, false), lasts = now != null ? now.driven() : HydeTrip.driven();
+        double goes = lasts > 0 ? should(mob, true) : usual;
+        clock.tick(away, rest, lands ? DOWN : 0, goes, TripClock.hurried(goes, usual, lasts, rest), TICK);
+        if (trip) return;
+        alone = false;
+        clock.led(goes);
+    }
+    /** Seconds its breath lasts yet, hurried on; 0 when it is not. */
+    private double driven() { return hurried ? Math.max(0, breath() - SPARE) * mob.tuned().stamina() / mob.tuned().thirst().racing() : 0; }
+    private static boolean lands(CreatureMount mob) { return mob instanceof WyvernEntity wyvern && WyvernEntity.lands(wyvern.habits()); }
+    /** Seconds it still takes to the marked place. */
+    static double time() { return clock == null ? 0 : clock.left(); }
+    /** What this one should make of its way, blocks a second, by what it is and how high it is sent; {@code hurried}: driven on for as long as its breath lasts. */
+    private static double should(CreatureMount mob, boolean hurried) {
+        if (!(mob instanceof WyvernEntity wyvern)) return HydeTrip.pace(mob, hurried);
+        double height = WyvernEntity.height(wyvern.habits()), seen = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16;
+        return hurried ? LEVEL * Math.min(Math.min(wyvern.tuned().sprint(), FlightJourney.most(height, seen)), common * .95) : pace(wyvern.tuned(), height, seen, common);
+    }
+    /** It cruises until it has to glide for its breath, and near the ground or with others no faster than it may. */
+    static double pace(FlightSpecies kind, double height, double seen, double common) {
+        double cruise = Math.min(Math.min(kind.cruise(), FlightJourney.most(height, seen)), common * .95), spent = (FlightBreath.PLENTY - FlightBreath.LOW) * kind.stamina();
+        double flies = spent / kind.thirst().cruising(), glides = spent / WyvernTuning.GLIDE_REST;
+        return LEVEL * (cruise * flies + Math.min(cruise, kind.glide()) * glides) / (flies + glides);
+    }
+    /** Seconds a trip that long would take this one. */
+    public static double takes(CreatureMount mob, double far) {
+        boolean lands = lands(mob);
+        return Math.max(1, Math.max(0, far - (lands ? DOWN_FROM : ring(mob))) / Math.max(1, should(mob, false) * MADE.getOrDefault(mob.getUUID(), 1.0)) + (lands ? DOWN : 0));
     }
     private boolean tick(Minecraft mc, boolean taken) {
         if (mob.hurtTime > hurt) flash = 1;
@@ -312,7 +366,7 @@ public final class WyvernTrip {
     }
     static FlightJourney.Reins steer(FlightSim sim, boolean hurry, double dt) {
         sim.most = now.way.most();
-        now.pace += (Math.hypot(sim.v[0], sim.v[2]) - now.pace) * (1 - Math.exp(-dt / 12)); // slow and fast stretches told as one
+        now.hurried = hurry;
         return now.way.steer(sim, hurry, dt);
     }
 
@@ -324,7 +378,7 @@ public final class WyvernTrip {
     public static Sign sign() { return sign; }
     static void say(Sign as) { sign = as; }
     /** How near a place one is there: a wyvern goes round it. */
-    private static double ring(Entity mount) { return mount instanceof HydeEntity ? HydeTrip.RING : FlightJourney.RING; }
+    private static double ring(Entity mount) { return WyvernGoTo.runs(mount) ? HydeTrip.RING : FlightJourney.RING; }
     /** How much of the way is behind it, or -1 with no trip. */
     public static float progress(Entity mount) {
         float afoot = HydeTrip.progress(mount, whole);
@@ -335,16 +389,16 @@ public final class WyvernTrip {
         double ring = FlightJourney.RING, rest = Math.max(0, t.left - ring);
         sign = new Sign(t.place.name(), there ? Component.translatable("gui.merlins_inferno.mount_hud.arrived").getString()
                 : t.resting ? Component.translatable("gui.merlins_inferno.mount_hud.resting").getString()
-                : TripPlace.told(t.left, rest / Math.clamp(t.pace, 15, 100)), there, t.flash);
+                : TripPlace.told(t.left, time()), there, t.flash);
         return there ? 1 : (float) Math.clamp(1 - rest / Math.max(1, whole - ring), 0, .99);
     }
-    /** The same with the rider leading it: the time is at the pace it is going, and is left out while it goes nowhere. */
+    /** The same with the rider leading it: the time is left out while it comes no nearer. */
     private static float ahead(Entity mount) {
-        if (aim == null || !(mount instanceof WyvernEntity || mount instanceof HydeEntity) || !aim.dimension().equals(mount.level().dimension())) return -1;
+        if (aim == null || !(mount instanceof WyvernEntity || WyvernGoTo.runs(mount)) || !aim.dimension().equals(mount.level().dimension())) return -1;
         double ring = ring(mount), rest = Math.max(0, away - ring);
         boolean there = reached >= 0;
         sign = new Sign(aim.name(), there ? Component.translatable("gui.merlins_inferno.mount_hud.arrived").getString()
-                : speed < SLOW ? TripPlace.distance(away) : TripPlace.told(away, rest / speed), there, 0);
+                : clock == null || clock.nears() < SLOW ? TripPlace.distance(away) : TripPlace.told(away, time()), there, 0);
         return there ? 1 : (float) Math.clamp(1 - rest / Math.max(1, whole - ring), 0, .99);
     }
 }

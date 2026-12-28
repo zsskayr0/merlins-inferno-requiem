@@ -10,6 +10,7 @@ import dev.zsskayr.merlins_inferno.client.paper.PaperPiece;
 import dev.zsskayr.merlins_inferno.client.wyvern.WyvernCloth;
 import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.wyvern.CallKind;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCoat;
 import dev.zsskayr.merlins_inferno.entity.creature.MountVitals;
 import dev.zsskayr.merlins_inferno.mixin.ChatLinesAccessor;
@@ -77,11 +78,13 @@ public final class MountHud {
 
     /** A coat's cloth. A wyvern's, whose coat tells every part's colour, is dyed as it is needed. */
     private static ResourceLocation banner(String coat) {
+        if (CallKind.of(coat) == CallKind.COURSER) return WyvernCloth.courser("banner", coat);
         var wyvern = wyvern(coat);
         if (wyvern == null && WyvernCloth.pigment(coat) != Pigment.OWN) return WyvernCloth.pigmented("banner", WyvernCloth.pigment(coat), false);
         return wyvern != null ? WyvernCloth.banner(wyvern) : BANNERS.computeIfAbsent(coat, key -> tex("banner/" + key));
     }
     private static ResourceLocation ribbon(String coat) {
+        if (CallKind.of(coat) == CallKind.COURSER) return WyvernCloth.courser("ribbon", coat);
         var wyvern = wyvern(coat);
         if (wyvern == null && WyvernCloth.pigment(coat) != Pigment.OWN) return WyvernCloth.pigmented("ribbon", WyvernCloth.pigment(coat), false);
         return wyvern != null ? WyvernCloth.ribbon(wyvern) : RIBBONS.computeIfAbsent(coat, key -> tex("ribbon/" + key));
@@ -124,6 +127,9 @@ public final class MountHud {
         registerCharge(ModEntityTypes.KRANDAL.get(), "krandal", "roll");
         InspectionRig.register(ModEntityTypes.KRANDAL.get(), dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity.class,
                 krandal -> new InspectionRig(5.8, 8.8, 1.5, 2.4, 4.6, 1.3));
+        register(ModEntityTypes.COURSER.get(), dev.zsskayr.merlins_inferno.entity.courser.CourserEntity.class, "courser", CoatFace::of);
+        registerCharge(ModEntityTypes.COURSER.get(), "courser", "leap");
+        InspectionRig.register(ModEntityTypes.COURSER.get(), dev.zsskayr.merlins_inferno.entity.courser.CourserEntity.class, courser -> new InspectionRig(2.6, 2.7, .9, 2.7, 2.2, 1.7));
         InspectionRig.register(net.minecraft.world.entity.EntityType.PLAYER, net.minecraft.world.entity.player.Player.class,
                 player -> new InspectionRig(.5, .5, .75, 2.3, .2, 1.6)); // with horns and shoulders
         InspectionRig.register(ModEntityTypes.DRUID.get(), dev.zsskayr.merlins_inferno.entity.DruidEntity.class,

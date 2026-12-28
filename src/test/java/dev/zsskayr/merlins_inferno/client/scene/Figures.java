@@ -1,5 +1,6 @@
 package dev.zsskayr.merlins_inferno.client.scene;
 
+import dev.zsskayr.merlins_inferno.client.ages.CourserBodies;
 import dev.zsskayr.merlins_inferno.client.ages.HydeBodies;
 import dev.zsskayr.merlins_inferno.client.ages.KrandalBodies;
 import dev.zsskayr.merlins_inferno.client.wyvern.WyvernBodies;
@@ -27,7 +28,8 @@ final class Figures {
      */
     record Kind(Bodies bodies, Legs legs, String[] thicks, String[] trunk, double[] off, String neck, boolean rears, boolean sides) {}
     private static final Map<String, Kind> KINDS = Map.of("hyde", new Kind(HydeBodies::body, HydeBodies::leg, new String[]{"neck", "neck", "body"}, new String[]{"body", "neck", "tail"}, new double[]{0, -2, -1}, "neck", true, false),
-            "krandal", new Kind(KrandalBodies::body, KrandalBodies::leg, new String[]{"neck", "nape", "body"}, new String[]{"body", "neck", "tail_01"}, new double[]{0, 2, -3}, "neck|nape", false, false));
+            "krandal", new Kind(KrandalBodies::body, KrandalBodies::leg, new String[]{"neck", "nape", "body"}, new String[]{"body", "neck", "tail_01"}, new double[]{0, 2, -3}, "neck|nape", false, false),
+            "courser", new Kind(CourserBodies::body, CourserBodies::leg, new String[]{"neck_1", "neck_2", "chest"}, new String[]{"body", "chest", "pelvis"}, new double[3], "neck_.*", false, true));
     private static Kind kind(Breed breed) {
         return breed instanceof WyvernBreed w ? new Kind((female, days) -> WyvernBodies.body(w.kind, female, days), (female, days) -> WyvernBodies.leg(w.kind, female, days), new String[]{"neck_1", "neck_2", "chest"},
                 new String[]{"body", "chest", "pelvis"}, new double[3], "neck_.*", false, true) : KINDS.get(breed.id());

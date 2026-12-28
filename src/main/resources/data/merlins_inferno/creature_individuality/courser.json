@@ -1,0 +1,30 @@
+{
+  "_comment": "How wild Coursers are drawn: the Hyde's rules (one personality, one or two traits, the first always a strength), with a grazing animal's leanings: more of them calm or curious than aggressive, and more athletic or tireless than powerful. What a male does about whoever comes near his family hangs on his personality. Weights are relative; 0 removes an option.",
+  "personality_weights": {
+    "bold": 9,
+    "calm": 15,
+    "aggressive": 7,
+    "cautious": 12,
+    "curious": 11
+  },
+  "trait_weights": {
+    "athletic": 14,
+    "robust": 10,
+    "tireless": 14,
+    "powerful": 7,
+    "explosive": 10,
+    "nimble": 13,
+    "relentless": 7,
+    "resilient": 9,
+    "surefooted": 13,
+    "second_wind": 11,
+    "fragile": 10,
+    "sluggish": 10,
+    "easily_winded": 10,
+    "frail": 12,
+    "clumsy": 9,
+    "restless": 10
+  },
+  "second_trait_chance": 0.4,
+  "flaw_chance": 0.35
+}

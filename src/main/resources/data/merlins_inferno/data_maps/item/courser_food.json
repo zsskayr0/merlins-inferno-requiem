@@ -1,0 +1,46 @@
+{
+  "values": {
+    "minecraft:wheat": {
+      "hunger": 5
+    },
+    "minecraft:hay_block": {
+      "hunger": 30
+    },
+    "minecraft:apple": {
+      "hunger": 8
+    },
+    "minecraft:carrot": {
+      "hunger": 8
+    },
+    "minecraft:golden_carrot": {
+      "hunger": 22
+    },
+    "minecraft:golden_apple": {
+      "hunger": 30
+    },
+    "minecraft:beetroot": {
+      "hunger": 6
+    },
+    "minecraft:potato": {
+      "hunger": 5
+    },
+    "minecraft:melon_slice": {
+      "hunger": 4
+    },
+    "minecraft:sweet_berries": {
+      "hunger": 3
+    },
+    "minecraft:glow_berries": {
+      "hunger": 4
+    },
+    "minecraft:sugar": {
+      "hunger": 2
+    },
+    "minecraft:bread": {
+      "hunger": 12
+    },
+    "minecraft:kelp": {
+      "hunger": 2
+    }
+  }
+}

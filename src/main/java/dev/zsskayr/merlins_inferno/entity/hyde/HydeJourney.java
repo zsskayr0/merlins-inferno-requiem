@@ -14,10 +14,8 @@ import java.util.Map;
 public final class HydeJourney {
     /** Blocks from the place at which it is there; and from the end of the way when the place itself cannot be stood on. */
     public static final double ARRIVED = 3.5, NEARLY = 10;
-    /** What it can turn at speed, in radians a tick, a little under what it could; how wide of a corner it may run. */
-    private static final double TURN = .09, WIDE = .15;
-    /** What it sheds in a tick by letting itself fall back, and on the last stretch. */
-    private static final double SHEDS = .045, STOPS = .07;
+    /** How wide of a corner it may run. What it can turn at speed, and what it sheds, is its legs' (see {@link HydeLegs}). */
+    private static final double WIDE = .15;
     /** Burning low it sheds that much above a run: its fire answers sooner than its legs. */
     private static final double DAMPS = .09;
     static final double CREEPS = .15;
@@ -72,6 +70,9 @@ public final class HydeJourney {
             @Override public double fall(double drop) { return land.fall(drop); }
             @Override public boolean wet(int x, int z, double y) { return land.wet(x, z, y); }
             @Override public int leaps() { return land.leaps(); }
+            @Override public boolean hole(int x, int z, double y) { return land.hole(x, z, y); }
+            @Override public boolean clears(int x, int z, double y) { return land.clears(x, z, y); }
+            @Override public HydeLegs legs() { return land.legs(); }
             @Override public double toll(int x, int z, double y) {
                 return land.toll(x, z, y) + Math.min(12, 1.5 * (worn.getOrDefault(key(x >> 2, z >> 2), 1) - 1)) + shut.getOrDefault(key(x, z), 0.0);
             }
@@ -140,15 +141,18 @@ public final class HydeJourney {
         double[] on = to.climbs() || to.leaps() ? null : along(land, fromX, fromZ, to, b.x, b.y, b.z, b.speed);
         float yaw = to.climbs() ? up(b.x, b.z, to) : on == null ? yaw(to.x() - b.x, to.z() - b.z) : yaw(on[0] - b.x, on[1] - b.z);
         boolean easy = breath.eases(b.breath);
-        double most = bend(land, way, at, goalX, goalZ, b.x, b.z, b.yaw, yaw, lit, true);
-        if (to.leaps() || b.skims) most = Math.max(most, HydeLocomotion.RUN_SPEED); // any slower and the water lets it through
-        if (seen < Double.MAX_VALUE) most = Math.min(most, slowing(CREEPS, seen - EDGE, lit));
+        double run = land.legs().run(), most = bend(land, way, at, goalX, goalZ, b.x, b.z, b.yaw, yaw, lit, true);
+        if (to.leaps() || b.skims) most = Math.max(most, run); // any slower and the water lets it through
+        else if (!land.legs().sure() && (at + 1 >= way.size() || !way.get(at + 1).leaps())) most = Math.min(most, brink(land, b.x, b.y, b.z, b.yaw, b.speed));
+        if (seen < Double.MAX_VALUE) most = Math.min(most, slowing(land, CREEPS, seen - EDGE, lit));
         boolean spares = b.breath > (b.skims ? GASPS : SPARE), wet = b.skims || b.burns > b.sprint && crosses(b);
         // whether there is room for its fire is told by how soon it would shed it again, not by its legs
         double room = lit || b.burns <= 0 ? most : bend(land, way, at, goalX, goalZ, b.x, b.z, b.yaw, yaw, true, true);
         burns(b, left, room, spares && (hurry || !easy || wet), wet);
-        double top = lit ? b.burns : b.sprint, pace = lit ? top : hurry ? spares ? top : HydeLocomotion.RUN_SPEED : easy ? HydeLocomotion.RUN_SPEED : top;
-        return new Reins(yaw, to.climbs() ? HydeLocomotion.RUN_SPEED : Math.min(pace, most), false, leaps(way, at, fromX, fromZ, b.x, b.z, b.speed, LEAD), lit);
+        double top = lit ? b.burns : b.sprint, pace = lit ? top : hurry ? spares ? top : run : easy ? run : top;
+        if (b.grounded) most = Math.min(most, lip(land, way, at, fromX, fromZ, b.x, b.z, b.yaw));
+        if (!to.leaps() && sweeps(land, b.x, b.y, b.z, b.yaw, yaw, b.speed)) return new Reins(b.yaw, 0, false);
+        return new Reins(yaw, to.climbs() ? run : Math.min(pace, most), false, leaps(land, way, at, fromX, fromZ, b.x, b.z, b.yaw, b.speed, land.legs().asked() + .3), lit);
     }
     /** Far enough for it to be worth catching fire, near enough to go out; ticks of room before the one, and of none before the other. */
     private static final double KINDLES = 90, DIES = 8;
@@ -279,7 +283,7 @@ public final class HydeJourney {
     /** The same, and with no way to keep the ground straight before it: at a sprint a way from where it is now would begin beside it or behind. */
     static List<HydeRoute.Point> onward(HydeRoute.Land land, List<HydeRoute.Point> way, int at, double x, double y, double z, float faces, double speed) {
         var kept = kept(land, way, at, x, y, z, faces, speed);
-        if (!kept.isEmpty() || speed <= HydeLocomotion.RUN_SPEED || at < way.size() && (way.get(at).climbs() || way.get(at).leaps())) return kept;
+        if (!kept.isEmpty() || speed <= land.legs().run() || at < way.size() && (way.get(at).climbs() || way.get(at).leaps())) return kept;
         double[] on = ahead(faces);
         double toX = x + on[0] * speed * SLIDES, toZ = z + on[1] * speed * SLIDES, stands = HydeRoute.height(land, x, y, z, toX, toZ);
         return Double.isNaN(stands) ? kept : new ArrayList<>(List.of(new HydeRoute.Point(toX, stands, toZ, false)));
@@ -313,16 +317,14 @@ public final class HydeJourney {
             at++;
         }
     }
-    /** Ticks from asking for a turn to the first of it. */
-    private static final double ASKED = 2.2;
     /**
      * Whether to turn for the place after that one now: so far before the bend that it comes out of it on the way and not beside it,
      * where it can cut across, or else no sooner than it takes to be asked.
      */
     static boolean turns(HydeRoute.Land land, double fromX, double fromZ, HydeRoute.Point to, HydeRoute.Point then, double x, double y, double z, double speed) {
         double off = Math.hypot(to.x() - x, to.z() - z);
-        if (then == null || off < speed * ASKED) return off < speed * ASKED;
-        double early = early(fromX, fromZ, to, then, speed);
+        if (then == null || off < speed * land.legs().asked()) return off < speed * land.legs().asked();
+        double early = early(land.legs(), fromX, fromZ, to, then, speed);
         if (off > early) return false;
         // and never through what the way itself goes round
         double dearest = Math.max(toll(land, to), toll(land, then)) + .6;
@@ -330,9 +332,9 @@ public final class HydeJourney {
         return HydeRoute.open(land, x, y, z, to.x() + (then.x() - to.x()) * part, to.z() + (then.z() - to.z()) * part, HydeRoute.REACH, dearest);
     }
     private static double toll(HydeRoute.Land land, HydeRoute.Point at) { return land.toll((int) Math.round(at.x()), (int) Math.round(at.z()), at.y()); }
-    private static double early(double fromX, double fromZ, HydeRoute.Point to, HydeRoute.Point then, double speed) {
+    private static double early(HydeLegs legs, double fromX, double fromZ, HydeRoute.Point to, HydeRoute.Point then, double speed) {
         double by = Math.toRadians(Math.abs(HydeLocomotion.wrap(yaw(then.x() - to.x(), then.z() - to.z()) - yaw(to.x() - fromX, to.z() - fromZ))));
-        return Math.min(8, speed * (ASKED + Math.tan(Math.min(by, 2) / 2) / TURN));
+        return Math.min(8, speed * (legs.asked() + Math.tan(Math.min(by, 2) / 2) / legs.turn().applyAsDouble(speed)));
     }
     /**
      * Whether it has gone by a place on its way from the one before, however far to the side: what it missed it does not turn back
@@ -342,15 +344,26 @@ public final class HydeJourney {
         double dx = to.x() - fromX, dz = to.z() - fromZ, far = Math.hypot(dx, dz);
         return far < .05 || (to.x() - x) * dx + (to.z() - z) * dz <= share * far;
     }
-    /** Ticks from asking for a bound to being off the ground. */
-    private static final double LEAD = 2.5;
+    /** So nearly it has to face the way it bounds, in degrees, if a fall can hurt it. */
+    private static final double SQUARE = 12;
+    /** The most one that a fall can hurt may go at for the bound that comes, so that it comes down where it means to; it stands before the edge until it faces that way. No limit where none comes. */
+    static double lip(HydeRoute.Land land, List<HydeRoute.Point> way, int at, double fromX, double fromZ, double x, double z, float faces) {
+        int over = at < way.size() && way.get(at).leaps() ? at : at + 1 < way.size() && way.get(at + 1).leaps() ? at + 1 : -1;
+        HydeLegs legs = land.legs();
+        if (over < 0 || legs.sure()) return Double.MAX_VALUE;
+        double edgeX = over == at ? fromX : way.get(at).x(), edgeZ = over == at ? fromZ : way.get(at).z(), left = Math.hypot(edgeX - x, edgeZ - z);
+        if (over == at && left < 1.5 && Math.abs(HydeLocomotion.wrap(yaw(way.get(at).x() - edgeX, way.get(at).z() - edgeZ) - faces)) >= SQUARE) return 0;
+        return over == at ? legs.run() : Math.sqrt(legs.run() * legs.run() + 2 * legs.sheds() * Math.max(0, left - 1));
+    }
     /** Whether to bound now: the edge comes within so many ticks, and at that speed it would not simply run over the hole. */
-    static boolean leaps(List<HydeRoute.Point> way, int at, double fromX, double fromZ, double x, double z, double speed, double lead) {
+    static boolean leaps(HydeRoute.Land land, List<HydeRoute.Point> way, int at, double fromX, double fromZ, double x, double z, float faces, double speed, double lead) {
         int over = at < way.size() && way.get(at).leaps() ? at : at + 1 < way.size() && way.get(at + 1).leaps() ? at + 1 : -1;
         if (over < 0) return false;
         HydeRoute.Point to = way.get(over);
         double edgeX = over == at ? fromX : way.get(at).x(), edgeZ = over == at ? fromZ : way.get(at).z();
         double dx = to.x() - edgeX, dz = to.z() - edgeZ, wide = Math.hypot(dx, dz), left = ((edgeX - x) * dx + (edgeZ - z) * dz) / wide;
+        // one that a fall can hurt gathers itself at the edge and goes over even from a stand
+        if (!land.legs().sure()) return Math.abs(HydeLocomotion.wrap(yaw(dx, dz) - faces)) < SQUARE && left > -.6 && left < Math.max(.45, speed * lead) && Math.hypot(edgeX - x, edgeZ - z) < 5;
         return speed > .4 && speed < wide * .4 && left > -.6 && left < speed * lead && Math.hypot(edgeX - x, edgeZ - z) < 5;
     }
     /** The way a wall is met: along the blocks. */
@@ -426,11 +439,12 @@ public final class HydeJourney {
     }
     /** {@code land}: what it runs over, for the room it has at each corner; null for none to spare. */
     static double bend(HydeRoute.Land land, List<HydeRoute.Point> way, int at, double goalX, double goalZ, double x, double z, float faces, float yaw, boolean lit, boolean stops) {
+        HydeLegs legs = land == null ? HydeLegs.HYDE : land.legs();
         HydeRoute.Point to = way.get(at);
         double far = Math.max(3, Math.hypot(to.x() - x, to.z() - z)), off = Math.toRadians(Math.abs(HydeLocomotion.wrap(yaw - faces))), most = Double.MAX_VALUE;
         double[] nose = ahead(faces);
         double room = wide(land, to, nose[0], nose[1], to.x() - x, to.z() - z);
-        if (off > .17) most = Math.max(CREEPS, TURN * (land == null ? far : far + room) / (2 * Math.sin(Math.min(off, Math.PI / 2)))) * (off > Math.PI / 2 ? .5 : 1);
+        if (off > .17) most = Math.max(CREEPS, legs.round((land == null ? far : far + room) / (2 * Math.sin(Math.min(off, Math.PI / 2))))) * (off > Math.PI / 2 ? .5 : 1);
         double fromX = x, fromZ = z, on = 0;
         way = smooth(way, at, x, z);
         for (int i = 0; i < way.size(); i++) {
@@ -439,13 +453,13 @@ public final class HydeJourney {
             on += Math.hypot(dx, dz);
             if (i == way.size() - 1) {
                 boolean end = Math.hypot(p.x() - goalX, p.z() - goalZ) < NEARLY;
-                if (!end || stops) most = Math.min(most, end ? Math.max(CREEPS, Math.sqrt(2 * STOPS * on)) : slowing(HydeLocomotion.WALK_SPEED, on, lit));
+                if (!end || stops) most = Math.min(most, end ? Math.max(CREEPS, Math.sqrt(2 * legs.stops() * on)) : slowing(land, legs.trot(), on, lit));
                 break;
             }
             HydeRoute.Point then = way.get(i + 1);
             double corner = then.climbs() ? HydeLocomotion.WALK_SPEED * 1.5
-                    : corner(Math.abs(Math.toRadians(HydeLocomotion.wrap(yaw(then.x() - p.x(), then.z() - p.z()) - yaw(dx, dz)))), wide(land, p, dx, dz, then.x() - p.x(), then.z() - p.z()));
-            most = Math.min(most, slowing(corner, on, lit));
+                    : corner(legs, Math.abs(Math.toRadians(HydeLocomotion.wrap(yaw(then.x() - p.x(), then.z() - p.z()) - yaw(dx, dz)))), wide(land, p, dx, dz, then.x() - p.x(), then.z() - p.z()));
+            most = Math.min(most, slowing(land, corner, on, lit));
             if (then.climbs()) break;
             fromX = p.x();
             fromZ = p.z();
@@ -453,17 +467,18 @@ public final class HydeJourney {
         return Math.max(CREEPS, most);
     }
     /** How fast a corner of so many radians can be run without going wide of it. */
-    static double corner(double by) { return corner(by, WIDE); }
-    static double corner(double by, double wide) {
+    static double corner(double by) { return corner(HydeLegs.HYDE, by, WIDE); }
+    static double corner(HydeLegs legs, double by, double wide) {
         double half = Math.min(by, 3) / 2;
-        return half < .05 ? Double.MAX_VALUE : Math.max(HydeLocomotion.WALK_SPEED, TURN * wide / (1 / Math.cos(half) - 1));
+        return half < .05 ? Double.MAX_VALUE : Math.max(legs.trot(), legs.round(wide / (1 / Math.cos(half) - 1)));
     }
     /** What it may be going at so many blocks before it has to be down to that. */
-    static double slowing(double to, double blocks) { return to == Double.MAX_VALUE ? to : Math.sqrt(to * to + 2 * SHEDS * Math.max(0, blocks)); }
-    static double slowing(double to, double blocks, boolean lit) {
-        if (!lit || to == Double.MAX_VALUE) return slowing(to, blocks);
-        double run = Math.max(to, HydeLocomotion.RUN_SPEED), legs = (run * run - to * to) / (2 * SHEDS);
-        return blocks <= legs ? slowing(to, blocks) : Math.sqrt(run * run + 2 * DAMPS * (blocks - legs));
+    private static double slowing(HydeLegs own, double to, double blocks) { return to == Double.MAX_VALUE ? to : Math.sqrt(to * to + 2 * own.sheds() * Math.max(0, blocks)); }
+    static double slowing(HydeRoute.Land land, double to, double blocks, boolean lit) {
+        HydeLegs own = land == null ? HydeLegs.HYDE : land.legs();
+        if (!lit || to == Double.MAX_VALUE) return slowing(own, to, blocks);
+        double run = Math.max(to, own.run()), legs = (run * run - to * to) / (2 * own.sheds());
+        return blocks <= legs ? slowing(own, to, blocks) : Math.sqrt(run * run + 2 * DAMPS * (blocks - legs));
     }
 
     private void still(Body b) {
@@ -485,6 +500,89 @@ public final class HydeJourney {
     private static final int MINDS = 24;
     /** The most it goes at with that before it: down to a run for a wall it climbs, to a trot for one it cannot pass and for a drop with no bottom. */
     public static double minds(HydeRoute.Land land, double x, double y, double z, float yaw) { return minds(land, x, y, z, yaw, false); }
+    /** Blocks before a hole at which one that a fall can hurt stands still. */
+    private static final double BRINK = 1.4;
+    /** The most one that a fall can hurt may go at with what is before it: it has to be able to stand before a hole, and not to fly off a slope. No limit where there is neither. */
+    static double brink(HydeRoute.Land land, double x, double y, double z, float yaw, double speed) {
+        double[] on = ahead(yaw);
+        HydeLegs legs = land.legs();
+        double far = Math.min(36, 8 + speed * (legs.asked() + 1) + speed * speed / legs.stops());
+        int lastX = (int) Math.round(x), lastZ = (int) Math.round(z), n = 1;
+        double[] high = new double[(int) (far * 2) + 2];
+        high[0] = y;
+        for (double i = .5; i <= far; i += .5) {
+            int nx = (int) Math.round(x + on[0] * i), nz = (int) Math.round(z + on[1] * i);
+            if (nx != lastX || nz != lastZ) {
+                if (!land.known(nx, nz)) break;
+                double stands = land.stand(nx, nz, y);
+                if (Double.isNaN(stands)) {
+                    if (land.hole(nx, nz, y)) high[n++] = Double.NaN;
+                    break;
+                }
+                y = stands;
+                lastX = nx;
+                lastZ = nz;
+            }
+            high[n++] = y;
+        }
+        double hole = Double.isNaN(high[n - 1]) ? (n - 1) * .5 - BRINK : Double.MAX_VALUE;
+        for (double pace = Math.max(speed + .05, .15); pace > .06; pace *= .85) if (stands(high, n, hole, pace, legs)) return pace > speed ? Double.MAX_VALUE : pace;
+        return 0;
+    }
+    /** Whether one at such a pace that begins to hold back now comes to a stand without a fall, over land so high every half a block. On its way down from a step it holds nothing back. */
+    private static boolean stands(double[] high, int n, double hole, double pace, HydeLegs legs) {
+        double y = high[0], top = y, falls = 0, on = 0;
+        boolean air = false;
+        for (int t = 1; t < 120; t++) {
+            if (!air && t > legs.asked()) pace -= legs.stops();
+            if (pace <= 0) return true;
+            on += pace;
+            if (on > hole) return false;
+            if (on * 2 >= n) return true;
+            double under = high[(int) (on * 2)];
+            if (!air) {
+                if (under >= y - .01) {
+                    y = under;
+                    continue;
+                }
+                air = true;
+                top = y;
+                falls = 0;
+            }
+            y -= falls == 0 ? .08 : falls;
+            falls = falls == 0 ? .078 : (falls + .08) * .98;
+            if (y > under) continue;
+            y = under;
+            air = false;
+            if (top - y > legs.drop()) return false;
+        }
+        return true;
+    }
+    /** Whether one that a fall can hurt would run out over a hole on its way round to there: it has to stop first, and turn then. */
+    static boolean sweeps(HydeRoute.Land land, double x, double y, double z, float faces, float yaw, double speed) {
+        HydeLegs legs = land.legs();
+        double left = HydeLocomotion.wrap(yaw - faces), at = faces;
+        if (legs.sure() || speed < .15 || Math.abs(left) < 20) return false;
+        for (double t = -legs.asked(); t < 40 && Math.abs(left) > 5; t++) {
+            if (t >= 0) {
+                double by = Math.toDegrees(legs.turn().applyAsDouble(speed));
+                by = Math.clamp(left, -by, by);
+                at += by;
+                left -= by;
+                speed = Math.max(legs.trot(), speed - legs.sheds());
+            }
+            double[] on = ahead((float) at);
+            x += on[0] * speed;
+            z += on[1] * speed;
+            int nx = (int) Math.round(x + on[0]), nz = (int) Math.round(z + on[1]);
+            double stands = land.known(nx, nz) ? land.stand(nx, nz, y) : Double.NaN;
+            if (Double.isNaN(stands)) return land.known(nx, nz) && land.hole(nx, nz, y);
+            y = stands;
+        }
+        return false;
+    }
+    /** {@code speed}: what it goes at now. One that a fall can hurt also minds that it does not fly off a slope. */
+    public static double minds(HydeRoute.Land land, double x, double y, double z, float yaw, double speed) { return Math.min(minds(land, x, y, z, yaw, false), land.legs().sure() ? Double.MAX_VALUE : brink(land, x, y, z, yaw, speed)); }
     public static double minds(HydeRoute.Land land, double x, double y, double z, float yaw, boolean lit) {
         double[] on = ahead(yaw);
         boolean along = Math.abs(on[0]) >= Math.abs(on[1]);
@@ -501,7 +599,7 @@ public final class HydeJourney {
             if (Double.isNaN(stands)) {
                 int dx = along ? (int) Math.signum(on[0]) : 0, dz = along ? 0 : (int) Math.signum(on[1]);
                 boolean climbs = !Double.isNaN(land.ledge(nx, nz, dx, dz, y));
-                return slowing(climbs ? HydeLocomotion.RUN_SPEED : HydeLocomotion.WALK_SPEED, i - 1.5, lit);
+                return land.legs().sure() || !land.hole(nx, nz, y) ? slowing(land, climbs ? land.legs().run() : land.legs().trot(), i - 1.5, lit) : slowing(land, 0, i - BRINK - .5, lit);
             }
             y = stands;
             lastX = nx;

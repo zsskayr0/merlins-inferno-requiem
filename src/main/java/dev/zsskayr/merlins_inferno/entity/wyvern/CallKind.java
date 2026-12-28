@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** What the animal behind a note is, told by its coat: a wyvern's own, or for the others the species and its coat after a stroke. */
 public enum CallKind {
-    HYDE(15), KRANDAL(8), WYVERN(Measure.PACE);
+    HYDE(15), KRANDAL(8), COURSER(11), WYVERN(Measure.PACE);
 
     /** Blocks a second it makes on its way to its owner while the way is only counted. */
     public final double pace;

@@ -36,6 +36,10 @@ public final class FlightJourney {
         all = stage == Stage.CIRCLE ? round : Math.min(all - bend * BESIDE, round + .2 * Math.max(0, away - WIDER - NEARS));
         return Math.max(SLOWEST, all * (1 - .3 * clamp((strung - 50) / 60, 0, 1)));
     }
+    /** How far the land has to be there for it not to be blind. */
+    private static final double SEEN = 150;
+    /** The most it goes at on its way at that height, with the land there so far around it. */
+    public static double most(double height, double seen) { return height >= LOW ? Double.MAX_VALUE : seen < SEEN - STRIDE ? SLOWLY : SAFELY; }
     public enum Stage { WAY, CIRCLE, LAND }
     /** What it asks of the flight: the keys and the view of a rider who knew the way. */
     public record Reins(Keys keys, double yaw, double pitch) {}
@@ -305,7 +309,7 @@ public final class FlightJourney {
         }
         off = chosen;
         course = best.yaw;
-        blind = best.known < Math.min(reach, 150) - STRIDE;
+        blind = best.known < Math.min(reach, SEEN) - STRIDE;
         rise = best.steep < .06 ? -1 : best.steep;
         if (!Double.isNaN(best.base)) level = best.base + over(left);
         // seen from here, each thing ahead lifts it only as soon as it has to

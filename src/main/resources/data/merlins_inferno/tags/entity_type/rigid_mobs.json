@@ -37,6 +37,7 @@
     "minecraft:turtle",
     "minecraft:wolf",
     "merlins_inferno:grove_wolf",
-    "merlins_inferno:grove_pig"
+    "merlins_inferno:grove_pig",
+    "merlins_inferno:courser"
   ]
 }

@@ -10,10 +10,11 @@ import java.util.function.DoubleBinaryOperator;
 abstract class TemperFangs implements TemperChart {
     static final TemperChart PAW = new Paw(), HEAD = new Head();
 
-    private static final int LEFT = 4, TOP = 56, SIDE = 152, COUNT = 5;
-    private static final double LEAST = .28;
-    private static final int INK = 0xff38271f, BONE = 0xff685040, PENCIL = 0xff8f7a64, BORN = 0xfffaeed2, PAPER = 0xffe4d3b1, HATCH = 0xffd4c19e;
-    private static final int[] RED = {0xffc44e3e, 0xffa32f2a, 0xff7c1f1f, 0xff541619};
+    static final int LEFT = 4, TOP = 56, SIDE = 152;
+    private static final int COUNT = 5;
+    static final double LEAST = .28;
+    static final int INK = 0xff38271f, BONE = 0xff685040, PENCIL = 0xff8f7a64, BORN = 0xfffaeed2, PAPER = 0xffe4d3b1, HATCH = 0xffd4c19e;
+    static final int[] RED = {0xffc44e3e, 0xffa32f2a, 0xff7c1f1f, 0xff541619};
 
     /** Where each one comes out, on the sheet, and how long it can be. */
     final double[][] root;
@@ -37,7 +38,7 @@ abstract class TemperFangs implements TemperChart {
         return pen.px;
     }
 
-    private static double share(double value) { return LEAST + (1 - LEAST) * value / 100; }
+    static double share(double value) { return LEAST + (1 - LEAST) * value / 100; }
     /** How long one is that has so much of its full length. */
     final double length(int i, double share) { return most[i] * share; }
 
@@ -87,7 +88,7 @@ abstract class TemperFangs implements TemperChart {
         }
         pen.line(p, colour, on, off, inside, 0);
     }
-    private static double[][] points(double... xy) {
+    static double[][] points(double... xy) {
         double[][] p = new double[xy.length / 2][];
         for (int i = 0; i < p.length; i++) p[i] = new double[]{xy[2 * i], xy[2 * i + 1]};
         return p;
@@ -253,7 +254,7 @@ abstract class TemperFangs implements TemperChart {
     // ---- the hand
 
     /** Draws in the sheet's units on the picture's pixels. */
-    private static final class Pen {
+    static final class Pen {
         private final double dots;
         private final int n, left, top;
         final int[] px;

@@ -26,6 +26,7 @@ public final class ModEntityAttributes {
     static void onEntityAttributeCreation(EntityAttributeCreationEvent event) {
         event.put(ModEntityTypes.HYDE.get(), dev.zsskayr.merlins_inferno.entity.HydeEntity.createAttributes().build());
         event.put(ModEntityTypes.KRANDAL.get(), dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity.createAttributes().build());
+        event.put(ModEntityTypes.COURSER.get(), dev.zsskayr.merlins_inferno.entity.courser.CourserEntity.createAttributes().build());
         event.put(ModEntityTypes.SOLSTICE_WYVERN.get(), dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity.createAttributes(dev.zsskayr.merlins_inferno.entity.wyvern.WyvernSpecies.SOLSTICE).build());
         event.put(ModEntityTypes.TEMPEST_WYVERN.get(), dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity.createAttributes(dev.zsskayr.merlins_inferno.entity.wyvern.WyvernSpecies.TEMPEST).build());
         event.put(ModEntityTypes.BOREAL_WYVERN.get(), dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity.createAttributes(dev.zsskayr.merlins_inferno.entity.wyvern.WyvernSpecies.BOREAL).build());

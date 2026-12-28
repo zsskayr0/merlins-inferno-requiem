@@ -22,6 +22,7 @@ public final class ClientStateCleanup {
         HydeTrail.forget();
         HydeVoice.forgetAll();
         KrandalVoice.forgetAll();
+        CourserHeard.forgetAll();
         KrandalWake.forgetAll();
         HydeSigns.forgetAll();
         MountActing.forgetAll();

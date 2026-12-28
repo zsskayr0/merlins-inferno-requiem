@@ -183,6 +183,28 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> KRANDAL_SPLASH_SMALL = register("entity.krandal.splash_small");
     public static final DeferredHolder<SoundEvent, SoundEvent> KRANDAL_SPLASH_BIG = register("entity.krandal.splash_big");
     public static final DeferredHolder<SoundEvent, SoundEvent> KRANDAL_SURFACE = register("entity.krandal.surface");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_MURMUR = register("entity.courser.murmur");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_WARN = register("entity.courser.warn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_HURT = register("entity.courser.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_DEATH = register("entity.courser.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_CHIRP = register("entity.courser.chirp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_LOST = register("entity.courser.lost");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_SNORT = register("entity.courser.snort");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_TIRED = register("entity.courser.tired");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_SLEEP = register("entity.courser.sleep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_SNIFF = register("entity.courser.sniff");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_RUN = register("entity.courser.run");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_JUMP = register("entity.courser.jump");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_LAND = register("entity.courser.land");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_LAND_HEAVY = register("entity.courser.land_heavy");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_SHAKE = register("entity.courser.shake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_PAW = register("entity.courser.paw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_ANTLERS = register("entity.courser.antlers");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_CHEW = register("entity.courser.chew");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_SWIM = register("entity.courser.swim");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_CALL = register("entity.courser.call");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_STEP = register("entity.courser.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COURSER_BRAKE = register("entity.courser.brake");
 
     // The Hyde: wolf and bear, and the weight of it on the ground.
     public static final DeferredHolder<SoundEvent, SoundEvent> HYDE_ROAR = register("entity.hyde.roar");

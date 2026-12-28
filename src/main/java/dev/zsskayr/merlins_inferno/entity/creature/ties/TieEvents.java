@@ -90,7 +90,7 @@ final class TieEvents {
             ctx.getSource().sendFailure(Component.literal(scene.lava() ? switch (scene) {
                 case SWIM, RIDE, LEAP, BED -> "Takes a grown Krandal and one under 8 days old, within 24 blocks of each other, both in the lava and with nothing else to do.";
                 default -> "Takes two Krandals " + (scene == Scene.TAG ? "under 8 days old, or two grown ones, " : "that are grown ") + "within 24 blocks of each other, both in the lava and with nothing else to do.";
-            } : scene.nursery() ? "Takes a grown mount and a young one of its kind (a wyvern under 15 days old, a Hyde under 8, a Krandal from 8 to 29), within 24 blocks of each other, on dry ground and with nothing else to do." : "Takes two grown mounts within 24 blocks of each other, on dry ground and with nothing else to do."));
+            } : scene.nursery() ? "Takes a grown mount and a young one of its kind (a wyvern under 15 days old, a Hyde under 8, a Courser under 15, a Krandal from 8 to 29), within 24 blocks of each other, on dry ground and with nothing else to do." : "Takes two grown mounts within 24 blocks of each other, on dry ground and with nothing else to do."));
             return 0;
         }));
         return all;

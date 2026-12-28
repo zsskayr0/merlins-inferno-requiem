@@ -6,12 +6,13 @@ import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 class TemperChartTest {
-    private static final TemperChart[] ALL = {TemperChart.of("solstice"), TemperChart.of("hyde"), TemperChart.of("krandal")};
+    private static final TemperChart[] ALL = {TemperChart.of("solstice"), TemperChart.of("hyde"), TemperChart.of("krandal"), TemperChart.of("courser")};
 
     @Test void everySpeciesHasItsOwn() {
         assertEquals("", ALL[0].marks());
         assertEquals("hyde/", ALL[1].marks());
         assertEquals("krandal/", ALL[2].marks());
+        assertEquals("courser/", ALL[3].marks());
     }
     @Test void onePulledSaysWhereItEnds() {
         for (TemperChart chart : ALL) for (int i = 0; i < 5; i++) {

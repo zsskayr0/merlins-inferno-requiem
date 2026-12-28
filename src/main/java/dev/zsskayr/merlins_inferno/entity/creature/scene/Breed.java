@@ -28,7 +28,7 @@ public abstract class Breed {
     }
     public final String id() { return id; }
     public static Breed of(String id) {
-        return id.equals(HydeBreed.HYDE.id()) ? HydeBreed.HYDE : id.equals(KrandalBreed.KRANDAL.id()) ? KrandalBreed.KRANDAL : WyvernBreed.of(WyvernSpecies.valueOf(id.toUpperCase(Locale.ROOT)));
+        return id.equals(CourserBreed.COURSER.id()) ? CourserBreed.COURSER : id.equals(HydeBreed.HYDE.id()) ? HydeBreed.HYDE : id.equals(KrandalBreed.KRANDAL.id()) ? KrandalBreed.KRANDAL : WyvernBreed.of(WyvernSpecies.valueOf(id.toUpperCase(Locale.ROOT)));
     }
 
     /** How much larger than its model it is. */

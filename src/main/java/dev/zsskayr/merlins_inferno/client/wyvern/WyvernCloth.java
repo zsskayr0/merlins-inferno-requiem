@@ -3,6 +3,7 @@ package dev.zsskayr.merlins_inferno.client.wyvern;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.entity.creature.Melanin;
 import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
+import dev.zsskayr.merlins_inferno.entity.courser.CourserDye;
 import dev.zsskayr.merlins_inferno.entity.wyvern.CallKind;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCoat;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernDye;
@@ -88,15 +89,25 @@ public final class WyvernCloth {
     /** The same by the coat a note has, whatever animal it is about. */
     public static int main(String coat) {
         if (pigment(coat) != Pigment.OWN) return pigment(coat) == Pigment.ALBINO ? WHITE : BLACK;
-        return CallKind.of(coat).flies() ? main(WyvernCoat.byId(coat)) : COATS.computeIfAbsent(coat, c -> most(WyvernPaint.read(AT + "ribbon/" + c)));
+        return CallKind.of(coat).flies() ? main(WyvernCoat.byId(coat)) : COATS.computeIfAbsent(coat, c -> most(CallKind.of(c) == CallKind.COURSER ? dyed(WyvernPaint.read(AT + "ribbon/wyvern"), CourserDye.cloth(c)) : WyvernPaint.read(AT + "ribbon/" + c)));
     }
     /** Its small banner; the Krandal has none of its own, and the page's serves. Only a wyvern's has a grey half. */
     public static ResourceLocation small(String coat) {
         return switch (CallKind.of(coat)) {
             case WYVERN -> smallBanner(WyvernCoat.byId(coat));
             case HYDE -> pigment(coat) != Pigment.OWN ? pigmented("banner/small", pigment(coat), false) : texture("banner/small/" + coat);
+            case COURSER -> courser("banner/small", coat);
             case KRANDAL -> pigment(coat) != Pigment.OWN ? pigmented("banner/small", pigment(coat), false) : texture("banner/" + coat);
         };
+    }
+    /** A Courser's, dyed in the colour of its coat as a wyvern's is; it has no grey half. {@code what} as for {@link #pigmented}. */
+    public static ResourceLocation courser(String what, String coat) {
+        if (pigment(coat) != Pigment.OWN) return pigmented(what, pigment(coat), false);
+        return WyvernPaint.painted(what + "/" + coat, () -> {
+            int[][] cloth = WyvernPaint.read(AT + what + "/wyvern");
+            if (what.endsWith("small")) for (int y = 0; y < cloth.length; y++) cloth[y] = java.util.Arrays.copyOf(cloth[y], 27);
+            return dyed(cloth, CourserDye.cloth(coat));
+        });
     }
     private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "textures/" + AT + name + ".png"); }
 

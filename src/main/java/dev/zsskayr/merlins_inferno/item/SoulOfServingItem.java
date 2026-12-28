@@ -3,6 +3,8 @@ package dev.zsskayr.merlins_inferno.item;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour;
+import dev.zsskayr.merlins_inferno.entity.courser.CourserBehaviour;
+import dev.zsskayr.merlins_inferno.entity.courser.CourserEntity;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalBehaviour;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity;
@@ -50,7 +52,7 @@ public final class SoulOfServingItem extends Item {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
 
         Player player = event.getEntity();
-        boolean strengthening = mob instanceof HydeEntity hyde && hyde.owned() || mob instanceof KrandalEntity krandal && krandal.owned();
+        boolean strengthening = mob instanceof HydeEntity hyde && hyde.owned() || mob instanceof KrandalEntity krandal && krandal.owned() || mob instanceof CourserEntity courser && courser.owned();
         String reason = tryUse(player, mob);
         if (reason != null) {
             player.displayClientMessage(Component.translatable(soul.getDescriptionId() + "." + reason), true);
@@ -62,7 +64,9 @@ public final class SoulOfServingItem extends Item {
         } else if (strengthening && mob instanceof KrandalEntity krandal) {
             KrandalBehaviour.tell(player, "bond", Component.translatable("message.merlins_inferno.hyde."
                     + krandal.friendship().name().toLowerCase(java.util.Locale.ROOT)));
-        } else if (mob instanceof KrandalEntity || mob instanceof WyvernEntity) {
+        } else if (strengthening && mob instanceof CourserEntity courser) {
+            CourserBehaviour.tell(player, "bond", Component.translatable("message.merlins_inferno.hyde." + courser.friendship().name().toLowerCase(java.util.Locale.ROOT)));
+        } else if (mob instanceof KrandalEntity || mob instanceof CourserEntity || mob instanceof WyvernEntity) {
             // Its own taming has already said so and settled it.
         } else {
             mob.getNavigation().stop();
@@ -88,6 +92,11 @@ public final class SoulOfServingItem extends Item {
             if (!krandal.owned()) return krandal.bind(player) ? null : "unavailable";
             if (!krandal.mayRide(player)) return "owned";
             return krandal.advanceCreativeBond(player) ? null : "maximum";
+        }
+        if (mob instanceof CourserEntity courser) {
+            if (!courser.owned()) return courser.bind(player) ? null : "unavailable";
+            if (!courser.mayRide(player)) return "owned";
+            return courser.advanceCreativeBond(player) ? null : "maximum";
         }
         if (mob instanceof WyvernEntity wyvern) {
             if (!wyvern.owned()) return wyvern.bind(player) ? null : "unavailable";

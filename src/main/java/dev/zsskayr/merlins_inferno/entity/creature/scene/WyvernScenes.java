@@ -496,7 +496,8 @@ final class WyvernScenes {
                 B.set("lie_chin", .9);
                 B.away(.8);
                 B.pause(.7);
-                if (near) B.touch(Part.CHIN, Aim.bone(0, "neck_5", 0, A.body.over(5) + .10, 0), f.way(.55, -.12, -.80), -.10, 1);
+                int last = A.body.breed.neck.length;
+                if (near) B.touch(Part.CHIN, Aim.bone(0, "neck_" + last, 0, A.body.over(last) + .10, 0), f.way(.55, -.12, -.80), -.10, 1);
                 B.pause(1.2);
                 B.face("closed");
                 B.set("sleep_chin", 1.2);

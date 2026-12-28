@@ -25,6 +25,10 @@ import dev.zsskayr.merlins_inferno.entity.hyde.HydeCoat;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalCoat;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalDye;
+import dev.zsskayr.merlins_inferno.entity.courser.CourserCoat;
+import dev.zsskayr.merlins_inferno.entity.courser.CourserDye;
+import dev.zsskayr.merlins_inferno.entity.courser.CourserEntity;
+import dev.zsskayr.merlins_inferno.entity.courser.CourserKind;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalVariant;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCoat;
@@ -424,6 +428,7 @@ public final class BeastEditorScreen extends Screen {
         int down = 26;
         if (beast instanceof HydeEntity) hydeDyes(a);
         else if (beast instanceof KrandalEntity) krandalDyes(a);
+        else if (beast instanceof CourserEntity) courserDyes(a);
         else dyes(a);
         a.rule(IN, 124 + down, WIDE, RULE);
         a.text("Sex", IN, 134 + down, 13, INK, false, 40);
@@ -467,6 +472,7 @@ public final class BeastEditorScreen extends Screen {
             boolean on = is == to.shown(), hover = spot(a, x, 48, w, 15, i == 0 ? "Its own colours" : i == 1 ? "White, whatever its colours" : "Black, whatever its colours", () -> {
                 if (pigment() == to.shown()) return;
                 now.dyes = beast instanceof HydeEntity ? HydeCoat.byId(now.dyes).with(to).id() : beast instanceof KrandalEntity ? KrandalCoat.byId(now.dyes).with(to).id()
+                        : beast instanceof CourserEntity ? CourserCoat.byId(now.dyes).with(to).id()
                         : WyvernCoat.byId(now.dyes).with(to).id();
                 change(COAT);
             });
@@ -478,7 +484,7 @@ public final class BeastEditorScreen extends Screen {
         }
     }
     private Pigment pigment() {
-        return beast instanceof HydeEntity ? HydeCoat.byId(now.dyes).pigment() : beast instanceof KrandalEntity ? KrandalCoat.byId(now.dyes).pigment() : WyvernCoat.byId(now.dyes).pigment();
+        return beast instanceof HydeEntity ? HydeCoat.byId(now.dyes).pigment() : beast instanceof KrandalEntity ? KrandalCoat.byId(now.dyes).pigment() : beast instanceof CourserEntity ? CourserCoat.byId(now.dyes).pigment() : WyvernCoat.byId(now.dyes).pigment();
     }
     /** The part being dyed, and its colour: one that cannot be seen on it is told to be hidden. */
     private void dyed(ProfileArt a, String part, String colour, boolean hides) {
@@ -579,6 +585,37 @@ public final class BeastEditorScreen extends Screen {
         var part = parts[dyed];
         var table = new ArrayList<>(KrandalDye.of(part));
         for (var first : KrandalVariant.values()) table.add(KrandalDye.of(first));
+        for (int i = 0; i < table.size(); i++) {
+            var dye = table.get(i);
+            choose(a, IN + 4 + i % 12 * 11, 106 + i / 12 * 13, 10, word(dye.translationKey()) + (dye.rare() ? " \u00b7 rare" : ""), dye.colour(part), coat.shown(part) == dye, () -> coat.with(part, dye).id());
+        }
+    }
+    private static final String[] COURSER_PARTS = {"Coat", "Belly", "Feathers and claws", "Horns", "Eyes", "Breed"};
+    private void courserDyes(ProfileArt a) {
+        var coat = CourserCoat.byId(now.dyes);
+        var parts = CourserDye.Part.values();
+        int n = COURSER_PARTS.length, breed = n - 1, x = IN + (WIDE - (n - 1) * 23 - 17) / 2;
+        String[] shows = new String[n];
+        for (int i = 0; i < n; i++) {
+            String under = "";
+            if (i == breed) {
+                shows[i] = word(coat.breed.breedKey());
+                if (coat.carriedBreed != coat.breed) under = word(coat.carriedBreed.breedKey());
+            } else {
+                shows[i] = word(coat.shown(parts[i]).translationKey());
+                if (coat.carried(parts[i]) != coat.shown(parts[i])) under = word(coat.carried(parts[i]).translationKey());
+            }
+            pick(a, i, x + i * 23, 17, COURSER_PARTS[i] + " \u00b7 " + shows[i] + (under.isEmpty() ? "" : ", carries " + under), i == breed ? coat.breed.colour(CourserDye.Part.COAT) : coat.shown(parts[i]).colour(parts[i]));
+            if (i == breed) a.g.fill(x + i * 23 + 1, 76, x + i * 23 + 16, 83, 0xff000000 | coat.breed.colour(CourserDye.Part.FEATHERS));
+        }
+        dyed(a, COURSER_PARTS[dyed], shows[dyed], dyed != breed);
+        if (dyed == breed) {
+            for (var one : CourserKind.values()) choose(a, IN + WIDE / 2 - 41 + one.ordinal() * 22, 111, 16, word(one.breedKey()), one.colour(CourserDye.Part.COAT), coat.breed == one, () -> coat.with(one).id());
+            return;
+        }
+        var part = parts[dyed];
+        var table = new ArrayList<>(CourserDye.of(part));
+        for (var first : CourserKind.values()) table.add(CourserDye.of(first));
         for (int i = 0; i < table.size(); i++) {
             var dye = table.get(i);
             choose(a, IN + 4 + i % 12 * 11, 106 + i / 12 * 13, 10, word(dye.translationKey()) + (dye.rare() ? " \u00b7 rare" : ""), dye.colour(part), coat.shown(part) == dye, () -> coat.with(part, dye).id());
@@ -840,7 +877,7 @@ public final class BeastEditorScreen extends Screen {
             if (on) a.g.blit(SEAL, x + 10, 198, 0, 0, 12, 13, 12, 13);
         }
         a.rule(IN, 226, WIDE, RULE);
-        option(a, "Allow Hunting", "Looks for its own prey when hungry.", 231, now.hunting, null, () -> {
+        if (!beast.grazes()) option(a, "Allow Hunting", "Looks for its own prey when hungry.", 231, now.hunting, null, () -> {
             now.hunting = !now.hunting;
             change(HUNTING);
         });

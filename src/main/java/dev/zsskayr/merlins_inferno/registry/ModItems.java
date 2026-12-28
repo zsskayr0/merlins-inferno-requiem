@@ -825,6 +825,9 @@ public final class ModItems {
     /** The Krandal's: some days of growth at a mouthful, for an animal that grows for a thousand of them. */
     public static final DeferredItem<Item> KRANDAL_KIBBLE =
             ITEMS.registerSimpleItem("krandal_kibble", new Item.Properties().stacksTo(16));
+    /** The Courser's: grain, apple and honey, days of growth at a mouthful. */
+    public static final DeferredItem<Item> COURSER_KIBBLE =
+            ITEMS.registerSimpleItem("courser_kibble", new Item.Properties().stacksTo(16));
     /** The wyverns', all four of them: see WyvernParts for what it is worth. */
     public static final DeferredItem<Item> WYVERN_KIBBLE =
             ITEMS.registerSimpleItem("wyvern_kibble", new Item.Properties().stacksTo(16));
@@ -878,6 +881,20 @@ public final class ModItems {
 
     public static final DeferredItem<DeferredSpawnEggItem> KRANDAL_SPAWN_EGG = ITEMS.registerItem("krandal_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.KRANDAL, 0x2A3A34, 0x58D6C0, props));
+
+    /** One for each breed of the Courser, whatever land it is used in. */
+    public static final DeferredItem<DeferredSpawnEggItem> SPRING_COURSER_SPAWN_EGG = courserEgg("spring", 0x8A6A43, 0x55602F);
+    public static final DeferredItem<DeferredSpawnEggItem> SUMMER_COURSER_SPAWN_EGG = courserEgg("summer", 0xC4924E, 0x96441F);
+    public static final DeferredItem<DeferredSpawnEggItem> AUTUMN_COURSER_SPAWN_EGG = courserEgg("autumn", 0x4E392C, 0x9C8468);
+    public static final DeferredItem<DeferredSpawnEggItem> WINTER_COURSER_SPAWN_EGG = courserEgg("winter", 0x7F8A92, 0x3A4856);
+    static { ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "courser_spawn_egg"), SPRING_COURSER_SPAWN_EGG.getId()); }
+    private static DeferredItem<DeferredSpawnEggItem> courserEgg(String breed, int back, int spots) {
+        net.minecraft.nbt.CompoundTag one = new net.minecraft.nbt.CompoundTag();
+        one.putString("id", Merlins_inferno.MODID + ":courser");
+        one.putString(dev.zsskayr.merlins_inferno.entity.courser.CourserEntity.BREED, breed);
+        return ITEMS.registerItem(breed + "_courser_spawn_egg", props -> new DeferredSpawnEggItem(ModEntityTypes.COURSER, back, spots,
+                props.component(net.minecraft.core.component.DataComponents.ENTITY_DATA, net.minecraft.world.item.component.CustomData.of(one))));
+    }
 
     public static final DeferredItem<DeferredSpawnEggItem> SOLSTICE_WYVERN_SPAWN_EGG = ITEMS.registerItem("solstice_wyvern_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntityTypes.SOLSTICE_WYVERN, 0xB98A4E, 0xF07A24, props));

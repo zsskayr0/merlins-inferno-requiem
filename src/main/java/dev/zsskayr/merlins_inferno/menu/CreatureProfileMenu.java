@@ -156,7 +156,7 @@ public final class CreatureProfileMenu extends AbstractContainerMenu {
             @Override public int getMaxStackSize() { return 1; }
             @Override public boolean isActive() { return shown == GEAR; }
             @Override public boolean mayPlace(ItemStack stack) {
-                return creature != null && youthSeconds() == 0 && creature.isSaddleItem(stack);
+                return creature != null && youthSeconds() == 0 && creature.fitsSaddle(stack);
             }
         });
         for (int row=0; row<4; row++) for (int col=0; col<9; col++)

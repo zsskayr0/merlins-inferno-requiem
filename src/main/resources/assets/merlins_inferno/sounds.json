@@ -1864,5 +1864,411 @@
       "merlins_inferno:entity/krandal/surface_5",
       "merlins_inferno:entity/krandal/surface_6"
     ]
+  },
+  "entity.courser.murmur": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.murmur",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/murmur_1",
+        "volume": 0.45
+      },
+      {
+        "name": "merlins_inferno:entity/courser/murmur_2",
+        "volume": 0.45
+      },
+      {
+        "name": "merlins_inferno:entity/courser/murmur_3",
+        "volume": 0.45
+      },
+      {
+        "name": "merlins_inferno:entity/courser/murmur_4",
+        "volume": 0.45
+      },
+      {
+        "name": "merlins_inferno:entity/courser/murmur_5",
+        "volume": 0.45
+      },
+      {
+        "name": "merlins_inferno:entity/courser/murmur_6",
+        "volume": 0.45
+      },
+      {
+        "name": "merlins_inferno:entity/courser/murmur_7",
+        "volume": 0.45
+      },
+      {
+        "name": "merlins_inferno:entity/courser/murmur_8",
+        "volume": 0.45
+      },
+      {
+        "name": "merlins_inferno:entity/courser/murmur_9",
+        "volume": 0.45
+      }
+    ]
+  },
+  "entity.courser.warn": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.warn",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/warn_1"
+      },
+      {
+        "name": "merlins_inferno:entity/courser/warn_2"
+      }
+    ]
+  },
+  "entity.courser.hurt": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.hurt",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/hurt_1",
+        "volume": 0.8
+      },
+      {
+        "name": "merlins_inferno:entity/courser/hurt_2",
+        "volume": 0.8
+      },
+      {
+        "name": "merlins_inferno:entity/courser/hurt_3",
+        "volume": 0.8
+      },
+      {
+        "name": "merlins_inferno:entity/courser/hurt_4",
+        "volume": 0.8
+      },
+      {
+        "name": "merlins_inferno:entity/courser/hurt_5",
+        "volume": 0.8
+      },
+      {
+        "name": "merlins_inferno:entity/courser/hurt_6",
+        "volume": 0.8
+      },
+      {
+        "name": "merlins_inferno:entity/courser/hurt_7",
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.courser.death": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.death",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/death_1",
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.courser.chirp": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.chirp",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/chirp_1",
+        "volume": 0.4
+      },
+      {
+        "name": "merlins_inferno:entity/courser/chirp_2",
+        "volume": 0.4
+      },
+      {
+        "name": "merlins_inferno:entity/courser/chirp_3",
+        "volume": 0.4
+      },
+      {
+        "name": "merlins_inferno:entity/courser/chirp_4",
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.courser.lost": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.lost",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/lost_1",
+        "volume": 0.55
+      },
+      {
+        "name": "merlins_inferno:entity/courser/lost_2",
+        "volume": 0.55
+      }
+    ]
+  },
+  "entity.courser.snort": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.snort",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/snort_1",
+        "volume": 0.7
+      },
+      {
+        "name": "merlins_inferno:entity/courser/snort_2",
+        "volume": 0.7
+      },
+      {
+        "name": "merlins_inferno:entity/courser/snort_3",
+        "volume": 0.7
+      },
+      {
+        "name": "merlins_inferno:entity/courser/snort_4",
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.courser.tired": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.tired",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/tired_1",
+        "volume": 0.5
+      },
+      {
+        "name": "merlins_inferno:entity/courser/tired_2",
+        "volume": 0.5
+      },
+      {
+        "name": "merlins_inferno:entity/courser/tired_3",
+        "volume": 0.5
+      },
+      {
+        "name": "merlins_inferno:entity/courser/tired_4",
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.courser.sleep": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.sleep",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/sleep_1",
+        "volume": 0.3
+      },
+      {
+        "name": "merlins_inferno:entity/courser/sleep_2",
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.courser.sniff": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.sniff",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/sniff_1",
+        "volume": 0.45
+      },
+      {
+        "name": "merlins_inferno:entity/courser/sniff_2",
+        "volume": 0.45
+      }
+    ]
+  },
+  "entity.courser.run": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.run",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/run_1",
+        "volume": 0.7
+      },
+      {
+        "name": "merlins_inferno:entity/courser/run_2",
+        "volume": 0.7
+      },
+      {
+        "name": "merlins_inferno:entity/courser/run_3",
+        "volume": 0.7
+      },
+      {
+        "name": "merlins_inferno:entity/courser/run_4",
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.courser.jump": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.jump",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/jump_1",
+        "volume": 0.45
+      },
+      {
+        "name": "merlins_inferno:entity/courser/jump_2",
+        "volume": 0.45
+      }
+    ]
+  },
+  "entity.courser.land": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.land",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/land_1",
+        "volume": 0.5
+      },
+      {
+        "name": "merlins_inferno:entity/courser/land_2",
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.courser.land_heavy": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.land_heavy",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/land_heavy_1",
+        "volume": 0.85
+      }
+    ]
+  },
+  "entity.courser.shake": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.shake",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/shake_1",
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.courser.paw": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.paw",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/paw_1",
+        "volume": 0.6
+      },
+      {
+        "name": "merlins_inferno:entity/courser/paw_2",
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.courser.antlers": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.antlers",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/antlers_1",
+        "volume": 0.8
+      },
+      {
+        "name": "merlins_inferno:entity/courser/antlers_2",
+        "volume": 0.8
+      },
+      {
+        "name": "merlins_inferno:entity/courser/antlers_3",
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.courser.chew": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.chew",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/chew_1",
+        "volume": 0.7
+      },
+      {
+        "name": "merlins_inferno:entity/courser/chew_2",
+        "volume": 0.7
+      },
+      {
+        "name": "merlins_inferno:entity/courser/chew_3",
+        "volume": 0.7
+      },
+      {
+        "name": "merlins_inferno:entity/courser/chew_4",
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.courser.swim": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.swim",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/swim_1",
+        "volume": 0.35
+      },
+      {
+        "name": "merlins_inferno:entity/courser/swim_2",
+        "volume": 0.35
+      },
+      {
+        "name": "merlins_inferno:entity/courser/swim_3",
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.courser.call": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.call",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/call_1"
+      },
+      {
+        "name": "merlins_inferno:entity/courser/call_2"
+      }
+    ]
+  },
+  "entity.courser.step": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.step",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/step_1",
+        "volume": 0.85
+      },
+      {
+        "name": "merlins_inferno:entity/courser/step_2",
+        "volume": 0.85
+      },
+      {
+        "name": "merlins_inferno:entity/courser/step_3",
+        "volume": 0.85
+      },
+      {
+        "name": "merlins_inferno:entity/courser/step_4",
+        "volume": 0.85
+      },
+      {
+        "name": "merlins_inferno:entity/courser/step_5",
+        "volume": 0.85
+      },
+      {
+        "name": "merlins_inferno:entity/courser/step_6",
+        "volume": 0.85
+      },
+      {
+        "name": "merlins_inferno:entity/courser/step_7",
+        "volume": 0.85
+      },
+      {
+        "name": "merlins_inferno:entity/courser/step_8",
+        "volume": 0.85
+      },
+      {
+        "name": "merlins_inferno:entity/courser/step_9",
+        "volume": 0.85
+      },
+      {
+        "name": "merlins_inferno:entity/courser/step_10",
+        "volume": 0.85
+      },
+      {
+        "name": "merlins_inferno:entity/courser/step_11",
+        "volume": 0.85
+      },
+      {
+        "name": "merlins_inferno:entity/courser/step_12",
+        "volume": 0.85
+      }
+    ]
+  },
+  "entity.courser.brake": {
+    "subtitle": "subtitles.merlins_inferno.entity.courser.brake",
+    "sounds": [
+      {
+        "name": "merlins_inferno:entity/courser/brake_1",
+        "volume": 0.6
+      },
+      {
+        "name": "merlins_inferno:entity/courser/brake_2",
+        "volume": 0.6
+      }
+    ]
   }
 }

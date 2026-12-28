@@ -50,6 +50,9 @@ public final class HydeWay {
             @Override public boolean known(int x, int z) { return land.known(x, z); }
             @Override public double fall(double drop) { return land.fall(drop); }
             @Override public int leaps() { return land.leaps(); }
+            @Override public boolean hole(int x, int z, double y) { return land.hole(x, z, y); }
+            @Override public boolean clears(int x, int z, double y) { return land.clears(x, z, y); }
+            @Override public HydeLegs legs() { return land.legs(); }
             @Override public double toll(int x, int z, double y) { return land.toll(x, z, y) + (shut.isEmpty() ? 0 : shut.getOrDefault(key(x, z), 0.0)); }
         };
     }
@@ -76,6 +79,12 @@ public final class HydeWay {
     private static final double ON = 14;
     private float set;
     private double outX, outZ;
+    private boolean back;
+    /** Ticks after which one that cannot climb owns that there is no going on, if it has come no further on its course by then; how far it had come, and when. */
+    private static final int STUCK = 300;
+    private double gained;
+    private float gainedOn;
+    private int gainedAt;
     /**
      * Once a tick for one that only holds its rider's course, in the game's degrees: which way to go now, round what is in the way and
      * then back on it; null while nothing is. Where it means to come out stays the same for as long as that takes.
@@ -87,8 +96,19 @@ public final class HydeWay {
             outX = x + dx * AHEAD;
             outZ = z + dz * AHEAD;
         }
+        double gains = x * dx + z * dz;
+        if (now - asked > FORGETS || now < asked || Math.abs(HydeLocomotion.wrap(course - gainedOn)) > 8 || gains > gained + 1) {
+            gainedOn = course;
+            gained = gains;
+            gainedAt = now;
+        } else if (!land.legs().sure() && now - gainedAt > STUCK) {
+            asked = now;
+            return new Aim(x, z, faces, 0, false, false, true);
+        }
         Aim aim = to(x, y, z, faces, speed, outX, outZ, x + dx * AHEAD, z + dz * AHEAD, 1, grounded, now);
-        return round() && (speed < .1 || Math.abs(HydeLocomotion.wrap(aim.yaw - course)) < ASTRAY) ? aim : null;
+        // out of a dead end one that cannot climb goes all the way back, once it has stood in it
+        back = round() && !land.legs().sure() && (back || speed < .1);
+        return round() && (back || speed < .1 || Math.abs(HydeLocomotion.wrap(aim.yaw - course)) < ASTRAY) ? aim : null;
     }
 
     /**
@@ -155,7 +175,8 @@ public final class HydeWay {
         return aim(x, y, z, faces, speed, toX, toZ, true);
     }
     private Aim aim(double x, double y, double z, float faces, double speed, double toX, double toZ, boolean grounded) {
-        if (!round()) return new Aim(toX, toZ, HydeJourney.yaw(toX - x, toZ - z), ended ? HydeLocomotion.WALK_SPEED : Double.MAX_VALUE, false, false, ended);
+        if (!round() && HydeJourney.sweeps(land, x, y, z, faces, HydeJourney.yaw(toX - x, toZ - z), speed)) return new Aim(toX, toZ, faces, 0, false, false, ended);
+        if (!round()) return new Aim(toX, toZ, HydeJourney.yaw(toX - x, toZ - z), minds(x, y, z, faces, speed, ended ? land.legs().trot() : Double.MAX_VALUE), false, false, ended);
         HydeRoute.Point to = way.get(at);
         if (to.climbs()) {
             float up = HydeJourney.up(x, z, to);
@@ -165,10 +186,15 @@ public final class HydeWay {
         }
         double[] on = ridden && grounded && !to.leaps() ? HydeJourney.along(land, fromX, fromZ, to, x, y, z, speed) : new double[]{to.x(), to.z()};
         float yaw = HydeJourney.yaw(on[0] - x, on[1] - z);
+        if (!to.leaps() && HydeJourney.sweeps(land, x, y, z, faces, yaw, speed)) return new Aim(to.x(), to.z(), faces, 0, false, false, false);
         double most = ridden ? HydeJourney.bend(land, way, at, toX, toZ, x, z, faces, yaw, lit, false) : bend(x, z, faces, speed);
-        if (to.leaps()) most = Math.max(most, HydeLocomotion.RUN_SPEED);
-        return new Aim(to.x(), to.z(), yaw, most, false, HydeJourney.leaps(way, at, fromX, fromZ, x, z, speed, ridden ? 2.5 : 1), false);
+        if (to.leaps()) most = Math.max(most, land.legs().run());
+        else if (at + 1 >= way.size() || !way.get(at + 1).leaps()) most = minds(x, y, z, faces, speed, most);
+        if (grounded) most = Math.min(most, HydeJourney.lip(land, way, at, fromX, fromZ, x, z, faces));
+        return new Aim(to.x(), to.z(), yaw, most, false, HydeJourney.leaps(land, way, at, fromX, fromZ, x, z, faces, speed, ridden ? land.legs().asked() + .3 : 1), false);
     }
+    /** One that a fall can hurt also looks to where it faces, whatever its way is. */
+    private double minds(double x, double y, double z, float faces, double speed, double most) { return land.legs().sure() ? most : Math.min(most, HydeJourney.brink(land, x, y, z, faces, speed)); }
     /** The most it may go at to make the bends that come on its own legs. */
     private double bend(double x, double z, float faces, double speed) {
         // what it has not turned to yet it slides past
@@ -265,7 +291,7 @@ public final class HydeWay {
     private static final double SWINGS = 9;
     /** Whether that is open before it, and still is once it has turned there: until then it goes on for where it faces. */
     private boolean swings(double x, double y, double z, float faces, double speed, double toX, double toZ, double sees) {
-        double off = Math.abs(HydeLocomotion.wrap(HydeJourney.yaw(toX - x, toZ - z) - faces)), slides = speed * off / SWINGS / 2;
+        double off = Math.abs(HydeLocomotion.wrap(HydeJourney.yaw(toX - x, toZ - z) - faces)), slides = speed * off / (land.legs() == HydeLegs.HYDE ? SWINGS : Math.toDegrees(land.legs().turn().applyAsDouble(speed))) / 2;
         if (!open(x, y, z, toX, toZ, sees)) return false;
         if (!ridden || slides < .4) return true;
         double outX = x - Math.sin(Math.toRadians(faces)) * slides, outZ = z + Math.cos(Math.toRadians(faces)) * slides, stands = HydeRoute.height(land, x, y, z, outX, outZ);

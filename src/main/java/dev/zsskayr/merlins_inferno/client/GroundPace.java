@@ -4,6 +4,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.client.paper.PaperArt;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.courser.CourserEntity;
+import dev.zsskayr.merlins_inferno.entity.courser.CourserTuning;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeMovementState;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity;
@@ -33,7 +35,7 @@ import net.minecraft.world.entity.Entity;
  */
 record GroundPace(Beast beast, float top, float speed, int tone, boolean easing, float[] notches, int row, float beat) {
     enum Beast {
-        HYDE(11), KRANDAL(13), SOLSTICE(10), TEMPEST(10), BOREAL(10), VERDANT(12);
+        HYDE(11), KRANDAL(13), COURSER(9), SOLSTICE(10), TEMPEST(10), BOREAL(10), VERDANT(12);
         /** How far behind its middle its trail begins. */
         final int back;
         final ResourceLocation sheet;
@@ -47,6 +49,7 @@ record GroundPace(Beast beast, float top, float speed, int tone, boolean easing,
             return switch (this) {
                 case HYDE -> HYDE_CLIPS;
                 case KRANDAL -> KRANDAL_CLIPS;
+                case COURSER -> COURSER_CLIPS;
                 case SOLSTICE -> SOLSTICE_CLIPS;
                 case TEMPEST -> TEMPEST_CLIPS;
                 case BOREAL -> BOREAL_CLIPS;
@@ -80,6 +83,7 @@ record GroundPace(Beast beast, float top, float speed, int tone, boolean easing,
     /** Each clip's length in seconds and the speed it is drawn for, 0 for one that keeps its own time; the sheets' rows. */
     private static final float[][] HYDE_CLIPS = {{7.6F, 0}, {.95F, 2.5F}, {.65F, 6}, {.55F, 15}, {.45F, 24}, {.45F, 33.6F}, {3.4F, 0}, {.9F, 5}, {.4F, 3.7F}},
             KRANDAL_CLIPS = {{3.8F, 0}, {1.12F, 1.5F}, {.57F, 4.6F}, {3.75F, 0}, {1.89F, 5.4F}, {1.04F, 20}, {.62F, 41}, {1.77F, 0}},
+            COURSER_CLIPS = {{8.0F, 0F}, {1.02F, 2.2F}, {0.66F, 6.4F}, {0.47F, 13.0F}, {0.36F, 21.0F}, {0.92F, 0F}},
             SOLSTICE_CLIPS = {{6, 0}, {1.4F, 2.02F}, {.6F, 13.1F}, {.54F, 14.6F}},
             TEMPEST_CLIPS = {{6, 0}, {1.4F, 2.089F}, {.6F, 13.579F}, {.54F, 15.088F}},
             BOREAL_CLIPS = {{7.5F, 0}, {1.4F, 2.517F}, {.66F, 14.874F}, {.66F, 14.874F}}, // it never charges, nor does the next: the last is the sheet's
@@ -89,6 +93,7 @@ record GroundPace(Beast beast, float top, float speed, int tone, boolean easing,
     static GroundPace of(Entity mount) {
         if (mount instanceof HydeEntity hyde) return hyde(hyde.groundSpeed() * 20, hyde.movementState(), hyde.baseSprint());
         if (mount instanceof KrandalEntity krandal) return krandal(krandal.groundSpeed() * 20, krandal.medium(), krandal.footed(), krandal.rolling(), (float) krandal.tuning().speed());
+        if (mount instanceof CourserEntity courser) return courser(courser.groundSpeed() * 20, courser.tuning(), courser.swims(), !courser.onGround(), courser.four());
         if (mount instanceof WyvernEntity wyvern && !wyvern.flying()) return wyvern(Beast.of(wyvern.kind()), wyvern.species(), Math.abs(wyvern.pace()), wyvern.clip().name().startsWith("charge"), wyvern.breathing());
         return null;
     }
@@ -104,6 +109,15 @@ record GroundPace(Beast beast, float top, float speed, int tone, boolean easing,
         int row = air ? 6 : state.swimming() ? 7 : speed < STANDS ? 0 : state.climbing() ? 8 : charge ? 5
                 : speed < 4.4F ? 1 : speed < 9 ? 2 : speed < notches[1] ? 3 : 4;
         return new GroundPace(Beast.HYDE, TOP, speed, tone, easing, notches, row, beat(HYDE_CLIPS[row], speed));
+    }
+
+    static GroundPace courser(float speed, CourserTuning of, boolean swims, boolean air, boolean four) {
+        float trot = (float) of.trot() * 20, run = (float) of.run() * 20, sprint = (float) of.sprint() * 20;
+        float[] notches = {trot * 1.3F, (run + sprint) / 2};
+        // as CourserEffort has it: up to a trot its breath comes back
+        boolean easing = speed < notches[0] && !swims && !air;
+        int row = swims ? 5 : speed < STANDS ? 0 : speed < (of.walk() * 20 + trot) / 2 ? 1 : speed < notches[0] && !four ? 2 : speed < notches[1] ? 3 : 4;
+        return new GroundPace(Beast.COURSER, TOP, speed, easing ? REST : speed < notches[1] ? ASH : FLAME, easing, notches, row, beat(COURSER_CLIPS[row], speed));
     }
 
     static GroundPace krandal(float speed, KrandalLocomotion.Medium medium, boolean footed, boolean rolling, float swift) {
@@ -157,7 +171,7 @@ record GroundPace(Beast beast, float top, float speed, int tone, boolean easing,
 
     /** One at a run, its feet on a line at 0 and its middle here, somewhat smaller than on its own slip: {@code step} of the way through its stride. In the colour that is set. */
     static void runs(GuiGraphics g, dev.zsskayr.merlins_inferno.entity.wyvern.CallKind kind, float step, float middle, int pixels) {
-        Beast beast = kind == dev.zsskayr.merlins_inferno.entity.wyvern.CallKind.KRANDAL ? Beast.KRANDAL : Beast.HYDE;
+        Beast beast = kind == dev.zsskayr.merlins_inferno.entity.wyvern.CallKind.KRANDAL ? Beast.KRANDAL : kind == dev.zsskayr.merlins_inferno.entity.wyvern.CallKind.COURSER ? Beast.COURSER : Beast.HYDE;
         int row = beast == Beast.KRANDAL ? 2 : 4, w = FRAME_W * pixels * 3 / 4, h = FRAME_H * pixels * 3 / 4;
         g.blit(beast.sheet, Math.round((middle - MIDDLE * .75F) * pixels), -h * FEET / FRAME_H, Mth.clamp((int) (step * FRAMES), 0, FRAMES - 1) * w, row * h, w, h, FRAMES * w, beast.rows() * h);
     }

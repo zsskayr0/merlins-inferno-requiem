@@ -147,6 +147,11 @@ public final class WyvernRoster extends SavedData {
                         tag.putBoolean("KrandalFemale", female);
                         if (order != null) tag.putString("KrandalOrder", order.name());
                     }
+                    case COURSER -> {
+                        tag.putString("CourserCoat", its);
+                        tag.putBoolean("CourserFemale", female);
+                        if (order != null) tag.putString("CourserOrder", order.name());
+                    }
                     case WYVERN -> {
                         tag.putString("WyvernCoat", WyvernCoat.byId(coat).id());
                         tag.putBoolean("WyvernFemale", female);

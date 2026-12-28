@@ -18,8 +18,6 @@ import net.minecraft.world.level.Level;
  * number among the player's own places, 0 for a map's; {@code list} is the one its map keeps it in, empty for the player's own.
  */
 public record TripPlace(String key, String name, int color, ResourceKey<Level> dimension, double x, double z, boolean favorite, int saved, String list) {
-    /** Blocks a second a wyvern goes at on its own, for how long a trip will take. */
-    public static final double PACE = Measure.PACE;
     private static final String HOME = "home:";
     private static final int[] INKS = {0xff4a784a, 0xff946822, 0xff46688c, 0xff703e80, 0xff823a30, 0xff5c5c5c, 0xff2f7a78, 0xff8a4668};
 

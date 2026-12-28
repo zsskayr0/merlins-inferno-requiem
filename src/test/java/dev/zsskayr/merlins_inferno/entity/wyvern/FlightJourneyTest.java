@@ -199,6 +199,44 @@ class FlightJourneyTest {
         assertTrue(wrong.isEmpty(), String.join("\n", wrong));
     }
 
+    /** What the ribbon says it will take is what it takes, over any land and for each of them, from the start on. */
+    @Test
+    void itTellsHowLongItTakes() {
+        List<String> told = new ArrayList<>();
+        double worst = 0, all = 0, before = 0;
+        int n = 0;
+        for (var kind : new FlightSpecies[]{FlightSpecies.SOLSTICE, FlightSpecies.TEMPEST, FlightSpecies.BOREAL, FlightSpecies.VERDANT}) for (String land : new String[]{"hills", "range", "cliff"}) for (double far : new double[]{1300, 6000}) for (boolean hurried : new boolean[]{false, true}) for (boolean late : new boolean[]{false, true}) {
+            Trip trip = new Trip(kind, 0, -far, Height.MIDDLE, false, LANDS.get(land));
+            trip.hurried = hurried;
+            var clock = new TripClock(1);
+            double should = Math.min(hurried ? kind.sprint() : kind.cruise() * .95, FlightJourney.most(Height.MIDDLE.blocks, LOADED) * .95);
+            List<double[]> said = new ArrayList<>();
+            double pace = 50;
+            while (trip.time < 900 && trip.journey.stage() == Stage.WAY) {
+                loaded = late && trip.time % 25 < 12 ? 110 : LOADED; // the land comes by fits and starts
+                trip.step2();
+                double left = trip.journey.left(trip.sim), rest = Math.max(0, left - FlightJourney.RING);
+                clock.tick(left, rest, 0, should, should, .05);
+                pace += (Math.hypot(trip.sim.v[0], trip.sim.v[2]) - pace) * (1 - Math.exp(-.05 / 12));
+                said.add(new double[]{trip.time, clock.left(), rest / Math.clamp(pace, 15, 100)});
+            }
+            loaded = LOADED;
+            double off = 0, old = 0;
+            for (double[] s : said) {
+                off += Math.abs(s[1] - (trip.time - s[0])) / said.size() / trip.time;
+                old += Math.abs(s[2] - (trip.time - s[0])) / said.size() / trip.time;
+            }
+            told.add(String.format(java.util.Locale.ROOT, "%.0f %s %.0f m%s: took %.0f s (%.0f m/s), said %.0f s at first; off by %.0f %% of it, before %.0f %%", kind.cruise(), land, far, (hurried ? " hurried" : "") + (late ? " late land" : ""), trip.time, far / trip.time, said.getFirst()[1], off * 100, old * 100));
+            worst = Math.max(worst, off);
+            all += off;
+            before += old;
+            n++;
+        }
+        told.add(String.format(java.util.Locale.ROOT, "all: %.1f %%, before %.1f %%, worst %.1f %%", all / n * 100, before / n * 100, worst * 100));
+        System.out.println(String.join("\n", told));
+        assertTrue(all / n < .06 && all < before && worst < .2, told.getLast());
+    }
+
     /** With others at its side it goes at what the slowest of them can keep up, round bends that all of them can follow, and still touches nothing. */
     @Test
     void itTakesTheOthersAlong() {

@@ -31,7 +31,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The Royal Cruise, on the Behavior page of a wyvern: how it likes to travel, the places it can be sent to, and the word to go.
- * A Hyde has the same without the first of these: it goes by the ground, and there is nothing to choose about that.
+ * A Hyde or a Courser has the same without the first of these: it goes by the ground, and there is nothing to choose about that.
  */
 final class CruisePage {
     private static final int IN = 13, OUT = 151, ROW_H = 16, FAR = 146;
@@ -52,7 +52,6 @@ final class CruisePage {
     private final CreatureMount mob;
     /** The same one, or null when it is none. */
     private final WyvernEntity flier;
-    private final double pace;
     /** The list, further up and longer for one without the choices over it. */
     private final int up, rowY, rowsShown;
     private final int[] dimensionAt, listAt;
@@ -72,7 +71,6 @@ final class CruisePage {
     CruisePage(CreatureMount mob) {
         this.mob = mob;
         flier = mob instanceof WyvernEntity wyvern ? wyvern : null;
-        pace = flier != null ? TripPlace.PACE : HydeTrip.PACE;
         up = flier != null ? 0 : 34;
         rowY = 170 - up;
         rowsShown = flier != null ? 5 : 7;
@@ -271,7 +269,7 @@ final class CruisePage {
         if (place.favorite()) bits(a, STAR, 35 + Math.min(room, a.width(place.name(), 11.5F, false)), y + 4, dead ? PALE : GOLD);
         if (here()) {
             double far = place.far(mob.getX(), mob.getZ());
-            a.right(TripPlace.told(far, far / pace), FAR, y + 4, 10, dead ? PALE : MUTED, true, 50);
+            a.right(TripPlace.told(far, WyvernTrip.takes(mob, far)), FAR, y + 4, 10, dead ? PALE : MUTED, true, 50);
         }
     }
 

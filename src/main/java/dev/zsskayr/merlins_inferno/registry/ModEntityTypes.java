@@ -51,6 +51,14 @@ public final class ModEntityTypes {
                     .eyeHeight(1.5F).fireImmune().clientTrackingRange(12).updateInterval(1)
                     .build(Merlins_inferno.MODID + ":krandal"));
 
+    // What the peoples of the Evergarden ride. Its box is the trunk; head, neck, hips and tail are parts.
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.courser.CourserEntity>> COURSER =
+            ENTITY_TYPES.register("courser", () -> EntityType.Builder
+                    .of(dev.zsskayr.merlins_inferno.entity.courser.CourserEntity::new, MobCategory.CREATURE)
+                    .sized(dev.zsskayr.merlins_inferno.entity.courser.CourserTuning.WIDTH, dev.zsskayr.merlins_inferno.entity.courser.CourserTuning.HEIGHT)
+                    .eyeHeight(2.1F).clientTrackingRange(12).updateInterval(1)
+                    .build(Merlins_inferno.MODID + ":courser"));
+
     // The first of the wyverns. Its box is the torso; head, neck, tail and open wings are parts.
     public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity>> SOLSTICE_WYVERN =
             ENTITY_TYPES.register("solstice_wyvern", () -> EntityType.Builder

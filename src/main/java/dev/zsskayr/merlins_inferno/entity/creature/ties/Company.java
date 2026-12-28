@@ -517,6 +517,8 @@ public final class Company {
         ties().setDirty();
     }
 
+    /** Whether that is the one that bore it, wild or not. */
+    public boolean bornOf(CreatureMount other) { return other.getUUID().equals(life().mother); }
     /** Its mother if she is about and on her feet, or else its father, or null. */
     public CreatureMount parent(double within) { return parents(within).stream().findFirst().orElse(null); }
     /** Those of the two that are, the mother first. */
