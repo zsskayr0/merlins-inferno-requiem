@@ -23,7 +23,7 @@ import net.minecraft.world.item.crafting.ShapelessRecipe;
 
 /** Recipes written as any other, whose result takes the colours most of its wyvern scales have. */
 public final class ScaleRecipe {
-    private static final TagKey<Item> SCALES = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "wyvern_scales"));
+    public static final TagKey<Item> SCALES = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "wyvern_scales"));
     private ScaleRecipe() {}
 
     private static ItemStack coloured(ItemStack made, CraftingInput input) {

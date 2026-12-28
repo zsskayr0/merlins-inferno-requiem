@@ -6,6 +6,8 @@ import com.mojang.serialization.JsonOps;
 import dev.zsskayr.merlins_inferno.entity.hyde.FurColours;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeCoat;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype;
+import dev.zsskayr.merlins_inferno.entity.krandal.ScuteColours;
+import dev.zsskayr.merlins_inferno.entity.wyvern.ScaleColours;
 import dev.zsskayr.merlins_inferno.upgrade.ArmorUpgrade;
 import dev.zsskayr.merlins_inferno.upgrade.UpgradeMaterial;
 import java.util.Arrays;
@@ -29,6 +31,20 @@ class FurColoursTest {
         assertEquals(FurColours.pelt(moss), FurColours.most(Arrays.asList(moss, russet, pale, moss)), "as many of each: the first");
         assertNull(FurColours.most(Arrays.asList(null, moss, null, russet)));
         assertNull(FurColours.most(List.of()));
+    }
+    @Test void calledByItsCoat() {
+        for (HydePhenotype coat : HydePhenotype.values()) for (int shade : new int[]{-100, -35, 0, 20, 100}) {
+            FurColours fur = FurColours.of(HydeCoat.of(coat).with(shade)) instanceof FurColours own ? own : FurColours.PLAIN;
+            assertEquals(coat.translationKey(), fur.name(), coat + " " + shade);
+            if (FurColours.pelt(fur) instanceof FurColours pelt) assertEquals(coat.translationKey(), pelt.name());
+        }
+        assertEquals(List.of("dye.merlins_inferno.charcoal", "dye.merlins_inferno.ash"), new ScaleColours(0x3B393D, 0x8A8882).names());
+        assertEquals(List.of("dye.merlins_inferno.jet"), new ScaleColours(0x232127, 0x232127).names());
+        assertEquals(List.of("pigment.merlins_inferno.melanistic"), new ScaleColours(0x212224, 0x343539).names());
+        assertEquals(List.of("phenotype.merlins_inferno.krandal.blight"), ScuteColours.PLAIN.names());
+        assertEquals(List.of("dye.merlins_inferno.moss", "dye.merlins_inferno.bone"), new ScuteColours(0x58602F, 0xCBBD9D).names());
+        assertEquals(List.of(), new ArmorUpgrade(UpgradeMaterial.TEMPEST, List.of()).names());
+        assertEquals(List.of("phenotype.merlins_inferno.hyde.basalt"), new ArmorUpgrade(UpgradeMaterial.HYDE, List.of()).names());
     }
     @Test void saved() {
         for (HydePhenotype coat : HydePhenotype.values()) if (FurColours.of(HydeCoat.of(coat)) instanceof FurColours fur)

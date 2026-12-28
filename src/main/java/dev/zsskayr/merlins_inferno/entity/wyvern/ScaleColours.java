@@ -2,11 +2,16 @@ package dev.zsskayr.merlins_inferno.entity.wyvern;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.zsskayr.merlins_inferno.entity.creature.Oklab;
+import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernDye.Part;
 import io.netty.buffer.ByteBuf;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -31,6 +36,16 @@ public record ScaleColours(int body, int wings) {
             case MELANISTIC -> MELANISTIC;
             case OWN -> new ScaleColours(coat.shown(Part.BODY).colour(Part.BODY), coat.shown(Part.MEMBRANE).colour(Part.MEMBRANE));
         };
+    }
+
+    /** The names of its colours, body and wings, as translation keys. */
+    public List<String> names() {
+        if (equals(ALBINO)) return List.of(Pigment.ALBINO.translationKey());
+        if (equals(MELANISTIC)) return List.of(Pigment.MELANISTIC.translationKey());
+        return Stream.of(name(Part.BODY, body), name(Part.MEMBRANE, wings)).distinct().toList();
+    }
+    private static String name(Part part, int rgb) {
+        return Arrays.stream(WyvernDye.values()).filter(dye -> dye.fits(part)).min(Comparator.comparingDouble(dye -> Oklab.apart(dye.colour(part), rgb))).orElseThrow().translationKey();
     }
 
     /** What most of them have, null being a scale that keeps none; of as many, what comes first. */

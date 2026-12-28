@@ -9,6 +9,7 @@ import io.netty.buffer.ByteBuf;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import org.jetbrains.annotations.Nullable;
@@ -30,6 +31,28 @@ public record FurColours(int shadow, int under, int coat, int light, int tips) {
 
     private static FurColours of(List<Integer> all) { return new FurColours(all.get(0), all.get(1), all.get(2), all.get(3), all.get(4)); }
     public List<Integer> list() { return List.of(shadow, under, coat, light, tips); }
+
+    private static final Map<FurColours, String> NAMES = new ConcurrentHashMap<>();
+    /** The name of the coat it is of, whatever its shade, as a translation key. */
+    public String name() {
+        FurColours hair = new FurColours(shadow, under, coat, light, light);
+        if (hair.equals(ALBINO)) return Pigment.ALBINO.translationKey();
+        if (hair.equals(MELANISTIC)) return Pigment.MELANISTIC.translationKey();
+        if (NAMES.size() > 512) NAMES.clear();
+        return NAMES.computeIfAbsent(hair, FurColours::named);
+    }
+    private static String named(FurColours hair) {
+        HydePhenotype nearest = HydePhenotype.BASALT;
+        double least = Double.MAX_VALUE;
+        for (HydePhenotype kind : HydePhenotype.values()) for (int shade = -100; shade <= 100; shade++) {
+            double far = Oklab.apart(shaded(kind.tone(2), shade), hair.coat) + Oklab.apart(shaded(kind.tone(3), shade), hair.light);
+            if (far < least) {
+                least = far;
+                nearest = kind;
+            }
+        }
+        return nearest.translationKey();
+    }
 
     /** As a pelt keeps them: without the belly's, which it does not show, so that alike pelts stack. Null for the plain one. */
     @Nullable public static FurColours pelt(@Nullable FurColours fur) {

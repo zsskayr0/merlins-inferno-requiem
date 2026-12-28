@@ -20,6 +20,12 @@ public final class Oklab {
                 shown(-.0041960863 * l - .7034186147 * m + 1.707614701 * s)};
     }
 
+    /** How far apart two colours are to the eye. */
+    public static double apart(int a, int b) {
+        double[] one = of(a), other = of(b);
+        return Math.hypot(Math.hypot(one[0] - other[0], one[1] - other[1]), one[2] - other[2]);
+    }
+
     private static double linear(int part) {
         double c = part / 255.0;
         return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);

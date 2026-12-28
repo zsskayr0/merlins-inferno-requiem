@@ -2,6 +2,7 @@ package dev.zsskayr.merlins_inferno.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import dev.zsskayr.merlins_inferno.entity.creature.Oklab;
 import dev.zsskayr.merlins_inferno.upgrade.ArmorUpgrade;
 import dev.zsskayr.merlins_inferno.upgrade.UpgradeMaterial;
 import java.util.List;
@@ -68,7 +69,7 @@ final class UpgradePaint {
         return frames;
     }
 
-    /** The parts of a material's palette, in the order of its maps: digits and u to X are the animal's, the rest the species' own. */
+    /** The parts of a material's palette, in the order of its maps: digits and u to X are its body and wings, the rest its edges, horns, claws and light. */
     static String letters(UpgradeMaterial material) {
         return switch (material) {
             case SOLSTICE -> "01234vwWkKeEhHiI";
@@ -82,29 +83,34 @@ final class UpgradePaint {
     /** Which of those shine: the Solstice's embers and the Tempest's sparks. */
     private static String embers(UpgradeMaterial material) { return material == UpgradeMaterial.SOLSTICE || material == UpgradeMaterial.TEMPEST ? "eE" : ""; }
 
+    /** All of it in the animal's own colours, but fire, sparks and ice. */
     static int[] palette(UpgradeMaterial material, List<Integer> colours) {
         int[] c = colours.stream().mapToInt(Integer::intValue).toArray();
         return switch (material) {
-            case SOLSTICE -> joined(warm(c[0]), middle(warm(c[1])), 0x1B1418, 0x2C2226, 0xE8641A, 0xFFC04A, 0x3A2B2A, 0x55413C, 0x77605A, 0xA08A7C);
+            case SOLSTICE -> joined(warm(c[0]), middle(warm(c[1])), deep(c[0], .1), deep(c[0], .16), 0xE8641A, 0xFFC04A,
+                    tone(c[0], -.2, .6), tone(c[0], .1, .6), tone(c[0], .28, .6), tone(c[0], .46, .6));
             case BOREAL -> {
                 double[] light = {.42, .64, .84, 1.04, 1.26};
                 yield joined(ramp(c[0], 1, light, -4, 2, 12), middle(ramp(c[1], 1, light, -4, 2, 12)),
-                        0x10151F, 0x5B5753, 0x8C857B, 0xB3AB9E, 0xCFC8BA, 0xE2DCD0, 0x5D86A3, 0x8FB4C8, 0xBCD6E0, 0xEEF7F8, 0xBCD6E0);
+                        deep(c[0], .1), tone(c[0], .08, .6), tone(c[0], .3, .6), tone(c[0], .45, .6), tone(c[0], .58, .6), tone(c[0], .7, .6),
+                        0x5D86A3, 0x8FB4C8, 0xBCD6E0, 0xEEF7F8, 0xBCD6E0);
             }
             case TEMPEST -> {
                 double[] light = {.4, .62, .84, 1.06, 1.32};
-                yield joined(ramp(c[0], 1, light, 4, -1, 6), middle(ramp(c[1], 1, light, 4, -1, 6)), 0x180C10, 0xA87A48, 0xD2A066, 0xEBCB92, 0x3C8CF0, 0x9BE6FF);
+                yield joined(ramp(c[0], 1, light, 4, -1, 6), middle(ramp(c[1], 1, light, 4, -1, 6)), deep(c[0], .1), tone(c[1], .16, .8), tone(c[1], .34, .8), tone(c[1], .54, .8), 0x3C8CF0, 0x9BE6FF);
             }
             case VERDANT -> {
                 double[] light = {.42, .64, .86, 1.08, 1.32};
-                yield joined(ramp(c[0], 1, light, -2, 3, 5), ramp(c[1], 1, light, -2, 3, 5), 0x0D1715, 0x46531F, 0x6E7F30, 0x95A548, 0x8C857B, 0xB3AB9E, 0xCFC8BA);
+                yield joined(ramp(c[0], 1, light, -2, 3, 5), ramp(c[1], 1, light, -2, 3, 5), deep(c[0], .1), tone(c[0], .1, 1), tone(c[0], .24, 1), tone(c[0], .4, 1),
+                        tone(c[1], .3, .6), tone(c[1], .48, .6), tone(c[1], .64, .6));
             }
             case KRANDAL -> { // its plates are raised to where their relief can be told
                 double[] light = {.42, .64, .86, 1.08, 1.34};
-                yield joined(ramp(c[0], 1.15, light, -1, 1, 6), ramp(c[1], Math.min(1.6, 98 / Math.max(1, luminance(c[1]))), light, -1, 1, 6), 0x12150F, 0x4E2B2C, 0x82664C, 0xA58C6C, 0xCBBB9C);
+                yield joined(ramp(c[0], 1.15, light, -1, 1, 6), ramp(c[1], Math.min(1.6, 98 / Math.max(1, luminance(c[1]))), light, -1, 1, 6), deep(c[0], .1), tone(c[0], -.25, 1), tone(c[0], .2, .8), tone(c[0], .36, .8), tone(c[0], .54, .8));
             }
             case HYDE -> joined(new int[]{mixed(c[0], .5, c[1], .5), c[1], mixed(c[1], .55, c[2], .45), c[2], mixed(c[2], .6, c[3], .4)},
-                    new int[]{mixed(c[4], .8, 0, 0), mixed(c[4], .95, 0, 0), mixed(c[4], 1.05, 0, 0)}, 0x14121A, 0x4A2630, 0x6B3541, 0x24232A, 0x3B3940, 0x56525A, 0x79747A, 0x9A949A);
+                    new int[]{mixed(c[4], .8, 0, 0), mixed(c[4], .95, 0, 0), mixed(c[4], 1.05, 0, 0)}, deep(c[2], .1), tone(c[2], -.4, 1), tone(c[2], -.2, 1),
+                    tone(c[2], -.35, .8), tone(c[2], -.1, .8), tone(c[2], .12, .8), tone(c[2], .3, .8), tone(c[2], .46, .8));
         };
     }
     private static int[] joined(int[] first, int[] second, int... own) {
@@ -114,6 +120,16 @@ final class UpgradePaint {
         return all;
     }
     private static int[] middle(int[] ramp) { return new int[]{ramp[1], ramp[2], ramp[3]}; }
+    /** The outline: nearly black, and still of that colour. */
+    private static int deep(int rgb, double least) {
+        double[] c = Oklab.of(rgb);
+        return CoatPaint.argb(new double[]{least + .3 * c[0], c[1] * .7, c[2] * .7});
+    }
+    /** That colour some way to white, or below 0 to black, as {@code pure} as it is or less. */
+    private static int tone(int rgb, double way, double pure) {
+        double[] c = Oklab.of(rgb);
+        return CoatPaint.argb(new double[]{way > 0 ? c[0] + (1 - c[0]) * way : c[0] * (1 + way), c[1] * pure, c[2] * pure});
+    }
     /** A colour from its shadow to its light; the shadows lean to a hue of the species, and the lights away from it. */
     private static int[] ramp(int rgb, double up, double[] light, double r, double g, double b) {
         int[] tones = new int[light.length];

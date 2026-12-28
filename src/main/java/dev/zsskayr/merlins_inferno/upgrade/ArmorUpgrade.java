@@ -2,6 +2,9 @@ package dev.zsskayr.merlins_inferno.upgrade;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.zsskayr.merlins_inferno.entity.hyde.FurColours;
+import dev.zsskayr.merlins_inferno.entity.krandal.ScuteColours;
+import dev.zsskayr.merlins_inferno.entity.wyvern.ScaleColours;
 import dev.zsskayr.merlins_inferno.registry.ModArmorMaterials;
 import dev.zsskayr.merlins_inferno.registry.ModDataComponents;
 import io.netty.buffer.ByteBuf;
@@ -27,6 +30,16 @@ public record ArmorUpgrade(UpgradeMaterial material, List<Integer> colours) {
 
     /** What it is painted with: always as many as its material has. */
     public List<Integer> shown() { return colours.isEmpty() ? material.plain : colours; }
+
+    /** The names of those colours, as translation keys; none for a wyvern's that kept none. */
+    public List<String> names() {
+        List<Integer> c = shown();
+        return switch (material) {
+            case KRANDAL -> new ScuteColours(c.get(0), c.get(1)).names();
+            case HYDE -> List.of(new FurColours(c.get(0), c.get(1), c.get(2), c.get(3), c.get(4)).name());
+            default -> colours.isEmpty() ? List.of() : new ScaleColours(c.get(0), c.get(1)).names();
+        };
+    }
 
     @Nullable public static ArmorUpgrade of(@Nullable ItemStack stack) { return stack == null ? null : stack.get(ModDataComponents.ARMOR_UPGRADE.get()); }
 

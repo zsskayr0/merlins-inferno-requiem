@@ -2,11 +2,16 @@ package dev.zsskayr.merlins_inferno.entity.krandal;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.zsskayr.merlins_inferno.entity.creature.Oklab;
+import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalDye.Part;
 import io.netty.buffer.ByteBuf;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import org.jetbrains.annotations.Nullable;
@@ -34,6 +39,17 @@ public record ScuteColours(int hide, int plates) {
     }
     private static ScuteColours own(KrandalCoat coat) {
         return new ScuteColours(coat.shown(Part.HIDE).colour(Part.HIDE), coat.shown(Part.PLATES).colour(Part.PLATES));
+    }
+
+    /** The names of its colours, hide and plates, as translation keys. */
+    public List<String> names() {
+        if (equals(ALBINO)) return List.of(Pigment.ALBINO.translationKey());
+        if (equals(MELANISTIC)) return List.of(Pigment.MELANISTIC.translationKey());
+        return Stream.of(name(Part.HIDE, hide), name(Part.PLATES, plates)).distinct().toList();
+    }
+    private static String name(Part part, int rgb) {
+        return Stream.concat(KrandalDye.of(part).stream(), Arrays.stream(KrandalVariant.values()).map(KrandalDye::of))
+                .min(Comparator.comparingDouble(dye -> Oklab.apart(dye.colour(part), rgb))).orElseThrow().translationKey();
     }
 
     /** What most of them have, null being the Blight's; of as many, what comes first. */
