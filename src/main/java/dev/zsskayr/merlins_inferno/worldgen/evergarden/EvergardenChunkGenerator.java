@@ -29,6 +29,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Column;
 import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Noise;
+import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.WaterSeal;
 import dev.zsskayr.merlins_inferno.worldgen.wildnest.NestGround;
 
 /**
@@ -41,7 +42,8 @@ import dev.zsskayr.merlins_inferno.worldgen.wildnest.NestGround;
  * <li>The rock of the volcanoes, laid over what the surface rules made of the cone.</li>
  * <li>No strongholds, and none of the structures that exist to house the undead (ocean ruins, trial chambers): the
  * Evergarden has no undead. It keeps every other structure its biomes allow.</li>
- * <li>No ravines: canyon carvers are skipped, including the ones the vanilla oceans and beaches list. Caves stay.</li>
+ * <li>No ravines: canyon carvers are skipped, including the ones the vanilla oceans and beaches list. Caves stay, but none
+ * is dug through a river, lake or crater lake ({@link WaterSeal}).</li>
  * <li>The wild nests of the wyverns have their ground to themselves ({@link NestGround}).</li>
  * </ul>
  *
@@ -123,7 +125,7 @@ public final class EvergardenChunkGenerator extends NoiseBasedChunkGenerator {
         }
     }
 
-    /** Vanilla's carving pass, minus the canyon carvers. */
+    /** Vanilla's carving pass, minus the canyon carvers, and with the waters that stand above the sea left whole. */
     @Override
     public void applyCarvers(WorldGenRegion level, long seed, RandomState random, net.minecraft.world.level.biome.BiomeManager biomeManager,
             StructureManager structureManager, ChunkAccess chunk, net.minecraft.world.level.levelgen.GenerationStep.Carving step) {
@@ -148,6 +150,8 @@ public final class EvergardenChunkGenerator extends NoiseBasedChunkGenerator {
         net.minecraft.world.level.levelgen.carver.CarvingContext context = new net.minecraft.world.level.levelgen.carver.CarvingContext(
                 this, level.registryAccess(), chunk.getHeightAccessorForGeneration(), noiseChunk, random, generatorSettings().value().surfaceRule());
         net.minecraft.world.level.chunk.CarvingMask mask = ((net.minecraft.world.level.chunk.ProtoChunk) chunk).getOrCreateCarvingMask(step);
+        WaterSeal seal = new WaterSeal(center.x, center.z, EvergardenTerrain::column);
+        mask.setAdditionalMask(seal::holds);
         for (int dx = -8; dx <= 8; dx++) {
             for (int dz = -8; dz <= 8; dz++) {
                 ChunkPos from = new ChunkPos(center.x + dx, center.z + dz);

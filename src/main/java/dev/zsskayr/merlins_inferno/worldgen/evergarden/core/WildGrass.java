@@ -3,6 +3,7 @@ package dev.zsskayr.merlins_inferno.worldgen.evergarden.core;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -20,6 +21,8 @@ public final class WildGrass {
     private static final int STEP = 2, MARGIN = 16, SIDE = (16 + 2 * MARGIN) / STEP + 1;
     /** Of those points, the ones that cover the chunk itself, and how many points to each side they are averaged over. */
     private static final int FIRST = MARGIN / STEP, INNER = 16 / STEP + 1, SPREAD = 4;
+    /** The tiles kept are those of a square this many chunks wide, a power of two. */
+    private static final int TILES = 64;
     private static final double FAR = Math.exp(-MARGIN / 5.0);
 
     /** The patch field at every 2.5 % of its range. It reads the same at every patch size, so all biomes without a pull share it. */
@@ -78,6 +81,8 @@ public final class WildGrass {
     private final EvergardenWorld world;
     private final Noise noise;
     private final long seed;
+    /** The land already read, by chunk: neighbours overlap, and each would read the same points nine times over. Newer tiles take the place of older ones. */
+    private final AtomicReferenceArray<Tile> tiles = new AtomicReferenceArray<>(TILES * TILES);
 
     public WildGrass(EvergardenWorld world) {
         this.world = world;
@@ -149,6 +154,41 @@ public final class WildGrass {
         double drift = Math.clamp(.5 + .55 * noise.noise(x / 19.0 + 71.3, z / 19.0 - 44.6), 0, 1);
         double load = .5 * chance(x, z, 41) + .5 * drift - .22 * Math.max(0, 1 - trunk / 5) + (chance(x, z, 43) < .025 ? .5 : 0);
         return load < .4 ? 1 : load < .6 ? 2 : load < .8 ? 3 : 4;
+    }
+
+    /** Every second column of one chunk. Immutable once shared, and the same whichever thread reads it. */
+    private static final class Tile {
+        static final int SIDE = 16 / STEP;
+        final int chunkX, chunkZ;
+        final byte[] biome = new byte[SIDE * SIDE];
+        final short[] top = new short[SIDE * SIDE];
+        final boolean[] wet = new boolean[SIDE * SIDE];
+        final EvergardenBiome[] stream = new EvergardenBiome[SIDE * SIDE];
+
+        Tile(EvergardenWorld world, int chunkX, int chunkZ) {
+            this.chunkX = chunkX;
+            this.chunkZ = chunkZ;
+            Column column = new Column();
+            for (int at = 0; at < SIDE * SIDE; at++) {
+                world.sample((chunkX << 4) + at % SIDE * STEP, (chunkZ << 4) + at / SIDE * STEP, column);
+                biome[at] = (byte) column.biome.ordinal();
+                top[at] = (short) column.top;
+                wet[at] = column.top < (column.fluidTop != Column.NO_FLUID && !column.lava ? column.fluidTop : EvergardenWorld.SEA_TOP);
+                EvergardenBiome land = column.biome == EvergardenBiome.RIVER ? EvergardenWorld.banks(column)
+                        : column.biome == EvergardenBiome.GLOOMMIRE && wet[at] ? EvergardenBiome.GLOOMMIRE : null;
+                if (land != null && WildFlora.STREAMS.containsKey(land)) stream[at] = land;
+            }
+        }
+    }
+
+    private Tile tile(int chunkX, int chunkZ) {
+        int slot = (chunkZ & TILES - 1) * TILES + (chunkX & TILES - 1);
+        Tile tile = tiles.get(slot);
+        if (tile == null || tile.chunkX != chunkX || tile.chunkZ != chunkZ) {
+            tile = new Tile(world, chunkX, chunkZ);
+            tiles.set(slot, tile);
+        }
+        return tile;
     }
 
     private double chance(int x, int z, long salt) {
@@ -246,19 +286,17 @@ public final class WildGrass {
 
         Ground(int x0, int z0) {
             int[] biome = new int[SIDE * SIDE];
-            Column column = new Column();
+            Tile tile = null;
             for (int j = 0; j < SIDE; j++) {
                 for (int i = 0; i < SIDE; i++) {
-                    int at = j * SIDE + i;
-                    world.sample(x0 - MARGIN + i * STEP, z0 - MARGIN + j * STEP, column);
-                    biome[at] = column.biome.ordinal();
-                    tops[at] = column.top;
-                    int water = column.fluidTop != Column.NO_FLUID && !column.lava ? column.fluidTop : EvergardenWorld.SEA_TOP;
-                    wet[at] = column.top < water ? 0 : MARGIN;
-                    river[at] = column.biome == EvergardenBiome.RIVER;
-                    boolean pool = column.biome == EvergardenBiome.GLOOMMIRE && wet[at] == 0;
-                    EvergardenBiome land = river[at] ? EvergardenWorld.banks(column) : pool ? EvergardenBiome.GLOOMMIRE : null;
-                    if (land != null && WildFlora.STREAMS.containsKey(land)) stream[at] = land;
+                    int at = j * SIDE + i, x = x0 - MARGIN + i * STEP, z = z0 - MARGIN + j * STEP;
+                    if (tile == null || tile.chunkX != x >> 4 || tile.chunkZ != z >> 4) tile = tile(x >> 4, z >> 4);
+                    int from = (z & 15) / STEP * Tile.SIDE + (x & 15) / STEP;
+                    biome[at] = tile.biome[from];
+                    tops[at] = tile.top[from];
+                    wet[at] = tile.wet[from] ? 0 : MARGIN;
+                    river[at] = biome[at] == EvergardenBiome.RIVER.ordinal();
+                    stream[at] = tile.stream[from];
                 }
             }
             biomes = Arrays.stream(biome).distinct().toArray();
@@ -295,14 +333,20 @@ public final class WildGrass {
             wet[at] = Math.min(wet[at], wet[by] + far + Math.max(0, tops[at] - tops[by] - 1) * .8);
         }
 
+        /** The mean of a field of whole numbers round each point: rows first, then columns, which for whole numbers is exact. */
         private double[] smooth(double[] field) {
-            double[] out = new double[INNER * INNER];
+            double[] rows = new double[SIDE * INNER], out = new double[INNER * INNER];
+            for (int j = 0; j < SIDE; j++) {
+                for (int i = 0; i < INNER; i++) {
+                    double sum = 0;
+                    for (int p = -SPREAD; p <= SPREAD; p++) sum += field[j * SIDE + FIRST + i + p];
+                    rows[j * INNER + i] = sum;
+                }
+            }
             for (int j = 0; j < INNER; j++) {
                 for (int i = 0; i < INNER; i++) {
                     double sum = 0;
-                    for (int q = -SPREAD; q <= SPREAD; q++) {
-                        for (int p = -SPREAD; p <= SPREAD; p++) sum += field[(FIRST + j + q) * SIDE + FIRST + i + p];
-                    }
+                    for (int q = -SPREAD; q <= SPREAD; q++) sum += rows[(FIRST + j + q) * INNER + i];
                     out[j * INNER + i] = sum / ((2 * SPREAD + 1) * (2 * SPREAD + 1));
                 }
             }

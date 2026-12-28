@@ -50,7 +50,7 @@ public final class EvergardenWorld {
     private final long seed;
     private final Noise nCont, nWarp, nBelt, nRidge, nHill, nEro, nIsle, nClimate, nMeander, nDetail;
     private final ConcurrentHashMap<Long, Region> regions = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<Long, float[]> cellSegments = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, Waters> cellWaters = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, Volcano> volcanoes = new ConcurrentHashMap<>();
 
     public EvergardenWorld(long seed) {
@@ -391,17 +391,66 @@ public final class EvergardenWorld {
 
     // ---------------------------------------------------------------------------------------------- river segments
 
-    /** Every river sub-segment that can shape a column of this cell. */
-    private float[] segments(int cx, int cz) {
-        long k = key(cx, cz);
-        float[] s = cellSegments.get(k);
-        if (s == null) {
-            if (cellSegments.size() > 8192) {
-                cellSegments.clear();
+    /** The rivers and lakes that can shape a column of one cell. */
+    private static final class Waters {
+        final float[] segments;
+        /** Per segment, the box round it and its greatest half width: {@value #BOX} floats, min x, max x, min z, max z, half width. */
+        final float[] boxes;
+        /** Basins that may hold a lake: x, z, flow and level of each. */
+        final double[] basins;
+
+        Waters(float[] segments, double[] basins) {
+            this.segments = segments;
+            this.basins = basins;
+            boxes = new float[segments.length / SEG * BOX];
+            for (int i = 0, b = 0; i < segments.length; i += SEG, b += BOX) {
+                boxes[b] = Math.min(segments[i], segments[i + 2]);
+                boxes[b + 1] = Math.max(segments[i], segments[i + 2]);
+                boxes[b + 2] = Math.min(segments[i + 1], segments[i + 3]);
+                boxes[b + 3] = Math.max(segments[i + 1], segments[i + 3]);
+                boxes[b + 4] = Math.max(segments[i + 4], segments[i + 5]);
             }
-            s = cellSegments.computeIfAbsent(k, kk -> buildSegments(cx, cz));
         }
-        return s;
+
+        /** Whether the water's edge of a segment surely lies more than {@code reach} blocks from a point. */
+        boolean beyond(int b, double x, double z, double reach) {
+            double dx = Math.max(0, Math.max(boxes[b] - x, x - boxes[b + 1])), dz = Math.max(0, Math.max(boxes[b + 2] - z, z - boxes[b + 3]));
+            double far = reach + boxes[b + 4] + 0.01; // the hundredth covers rounding
+            return far < 0 || dx * dx + dz * dz > far * far;
+        }
+    }
+
+    private static final int BOX = 5;
+
+    private Waters waters(int cx, int cz) {
+        long k = key(cx, cz);
+        Waters w = cellWaters.get(k);
+        if (w == null) {
+            if (cellWaters.size() > 8192) {
+                cellWaters.clear();
+            }
+            w = cellWaters.computeIfAbsent(k, kk -> new Waters(buildSegments(cx, cz), buildBasins(cx, cz)));
+        }
+        return w;
+    }
+
+    private double[] buildBasins(int cx, int cz) {
+        double[] buf = new double[4 * 25];
+        int count = 0;
+        Node n = new Node();
+        for (int j = cz - 2; j <= cz + 2; j++) {
+            for (int i = cx - 2; i <= cx + 2; i++) {
+                node(i, j, n);
+                if (n.sea || !n.basin || n.flow < MIN_FLOW) {
+                    continue;
+                }
+                buf[count++] = n.x;
+                buf[count++] = n.z;
+                buf[count++] = n.flow;
+                buf[count++] = n.level;
+            }
+        }
+        return java.util.Arrays.copyOf(buf, count);
     }
 
     private float[] buildSegments(int cx, int cz) {
@@ -496,28 +545,39 @@ public final class EvergardenWorld {
         public int level;
         /** Highest level among the channels within a bank's width of the point, or {@link Integer#MIN_VALUE}. */
         public int held;
+        /** What the search found on the way, for the rest of the same column: its cell's waters and its place after the meander warp. */
+        private Waters waters;
+        private double mx, mz;
     }
 
-    /** Finds the river whose bank is nearest to a column (after the meander warp). */
     /**
      * The ground beside the rivers, for a column outside every channel: each river within reach pulls the ground down
      * toward its water along a valley side about one block down for five across, and each holds its banks up above its
      * water near it. Taking the lowest pull and the highest hold over all of them (not just the nearest river) keeps the
      * ground continuous where two reaches at different levels pass close, instead of standing a wall between them.
      *
+     * @param hit what {@link #river} found for this very column
      * @param uplift mountain uplift here: lesser rivers' valleys fade out as it grows (they do not cut the ranges)
      */
-    private double valleyGround(double x, double z, double natural, double e, double uplift) {
+    private double valleyGround(RiverHit hit, double natural, double e, double uplift) {
         double fade = Noise.smoothstep(MOUNTAIN_FOOT * 0.4, MOUNTAIN_FOOT * 2.5, uplift);
-        // the channels wander at two scales: broad loops, and the smaller bends within them
-        double mx = x + 52.0 * nMeander.fbm(x / 420.0, z / 420.0, 2) + 26.0 * nMeander.fbm(x / 150.0 + 311.0, z / 150.0 - 97.0, 2)
-                + 6.0 * nMeander.fbm(x / 55.0 - 71.0, z / 55.0 + 13.0, 1);
-        double mz = z + 52.0 * nMeander.fbm(x / 420.0 + 57.0, z / 420.0 - 41.0, 2) + 26.0 * nMeander.fbm(x / 150.0 - 233.0, z / 150.0 + 179.0, 2)
-                + 6.0 * nMeander.fbm(x / 55.0 + 88.0, z / 55.0 - 140.0, 1);
-        float[] s = segments(Math.floorDiv((int) Math.floor(x), CELL), Math.floorDiv((int) Math.floor(z), CELL));
+        double mx = hit.mx, mz = hit.mz;
+        Waters waters = hit.waters;
+        float[] s = waters.segments;
         int coastCap = SEA_TOP + (int) (e * 400.0);
         double low = natural, hold = -1e9;
-        for (int i = 0; i < s.length; i += SEG) {
+        // no pull below brings the ground under this, so a bank that would hold it no higher does not count
+        double least = Math.min(natural, SEA_TOP) - 0.01;
+        for (int i = 0, b = 0; i < s.length; i += SEG, b += BOX) {
+            if (fade >= 1.0 && waters.boxes[b + 4] * 2 < GIANT_RIVER - 0.01) {
+                continue;
+            }
+            // past both the foot of its valley side and the reach of its bank, a river changes nothing here
+            double lowest = Math.min(Math.min(s[i + 6], s[i + 7]) - 1.0, coastCap), highest = Math.min(Math.max(s[i + 6], s[i + 7]) + 0.01, coastCap + 1);
+            double sides = Math.max(12.0 + 0.24 * waters.boxes[b + 4], Math.min(MAX_VALLEY, 6.0 + (natural - (lowest + 1.2)) * 5.0));
+            if (waters.beyond(b, mx, mz, Math.max(sides, 4.0 + (highest + 0.3 - least) / 0.4))) {
+                continue;
+            }
             double ax = s[i], az = s[i + 1], dx = s[i + 2] - ax, dz = s[i + 3] - az;
             double len2 = dx * dx + dz * dz;
             double t = len2 < 1e-6 ? 0 : ((mx - ax) * dx + (mz - az) * dz) / len2;
@@ -568,15 +628,23 @@ public final class EvergardenWorld {
      */
     private static final double BANK_RAMP = 18.0;
 
+    /** Finds the river whose bank is nearest to a column (after the meander warp). */
     public void river(double x, double z, RiverHit hit) {
         // the channels wander at two scales: broad loops, and the smaller bends within them
         double mx = x + 52.0 * nMeander.fbm(x / 420.0, z / 420.0, 2) + 26.0 * nMeander.fbm(x / 150.0 + 311.0, z / 150.0 - 97.0, 2)
                 + 6.0 * nMeander.fbm(x / 55.0 - 71.0, z / 55.0 + 13.0, 1);
         double mz = z + 52.0 * nMeander.fbm(x / 420.0 + 57.0, z / 420.0 - 41.0, 2) + 26.0 * nMeander.fbm(x / 150.0 - 233.0, z / 150.0 + 179.0, 2)
                 + 6.0 * nMeander.fbm(x / 55.0 + 88.0, z / 55.0 - 140.0, 1);
-        float[] s = segments(Math.floorDiv((int) Math.floor(x), CELL), Math.floorDiv((int) Math.floor(z), CELL));
+        Waters waters = waters(Math.floorDiv((int) Math.floor(x), CELL), Math.floorDiv((int) Math.floor(z), CELL));
+        float[] s = waters.segments;
+        hit.waters = waters;
+        hit.mx = mx;
+        hit.mz = mz;
         double best = Double.MAX_VALUE, bestW = 0, bestL = 0, held = -1e9;
-        for (int i = 0; i < s.length; i += SEG) {
+        for (int i = 0, b = 0; i < s.length; i += SEG, b += BOX) {
+            if (waters.beyond(b, mx, mz, Math.max(best, 5.0))) {
+                continue;
+            }
             double ax = s[i], az = s[i + 1], dx = s[i + 2] - ax, dz = s[i + 3] - az;
             double len2 = dx * dx + dz * dz;
             double t = len2 < 1e-6 ? 0 : ((mx - ax) * dx + (mz - az) * dz) / len2;
@@ -762,7 +830,7 @@ public final class EvergardenWorld {
             // the valley side runs as far back as the drop needs, about one block down for every five across, so a
             // river lies in a valley and never at the foot of a wall
             if (hit.edge >= 0 || dry) {
-                h = valleyGround(x, z, natural, e, mountains * coast);
+                h = valleyGround(hit, natural, e, mountains * coast);
             } else if (hit.edge < 0) {
                 // toward the coast a river comes down to the sea in single steps
                 int level = Math.min(hit.level, SEA_TOP + (int) (e * 400.0));
@@ -779,7 +847,7 @@ public final class EvergardenWorld {
                     }
                 }
             }
-            h = lake(x, z, e, floor, h, c);
+            h = lake(hit.waters.basins, x, z, e, floor, h, c);
         }
         h = volcano(x, z, h, c);
         if (h > MAX_HEIGHT) {
@@ -801,40 +869,34 @@ public final class EvergardenWorld {
     private static final ThreadLocal<Node> NODE = ThreadLocal.withInitial(Node::new);
 
     /** A basin holds a lake wherever its floor lies under the level its rivers arrive at, out to a radius set by its flow. */
-    private double lake(int x, int z, double e, double floor, double h, Column c) {
-        int cx = Math.floorDiv(x, CELL), cz = Math.floorDiv(z, CELL);
-        Node n = NODE.get();
+    private double lake(double[] basins, int x, int z, double e, double floor, double h, Column c) {
         double mx = Double.NaN, mz = 0;
-        for (int j = cz - 2; j <= cz + 2; j++) {
-            for (int i = cx - 2; i <= cx + 2; i++) {
-                node(i, j, n);
-                if (n.sea || !n.basin || n.flow < MIN_FLOW) {
-                    continue;
+        for (int i = 0; i < basins.length; i += 4) {
+            double nx = basins[i], nz = basins[i + 1];
+            int flow = (int) basins[i + 2], level = (int) basins[i + 3];
+            if (Double.isNaN(mx)) {
+                mx = x + 22.0 * nMeander.fbm(x / 140.0 + 9.0, z / 140.0, 2);
+                mz = z + 22.0 * nMeander.fbm(x / 140.0, z / 140.0 + 9.0, 2);
+            }
+            double radius = lakeRadius(flow);
+            double d = Math.sqrt((mx - nx) * (mx - nx) + (mz - nz) * (mz - nz));
+            if (d >= radius + 90.0) {
+                continue;
+            }
+            double pond = 30.0 + radius * 0.12;
+            double under = d < pond ? Math.max(level + 1.5 - floor, 3.0 * (1.0 - d / pond)) : level + 1.5 - floor;
+            if (d < radius && under > 0 && e > 0.012) {
+                double fade = Math.min(1.0, (radius - d) / 24.0);
+                double bed = level - 1.0 - Math.min(14.0, under * 2.5) * fade;
+                h = Math.min(h, bed);
+                if (h < level) {
+                    c.water = Column.WATER_LAKE;
+                    c.riverWidth = 0;
+                    c.fluidTop = level > SEA_TOP ? level : Column.NO_FLUID;
                 }
-                if (Double.isNaN(mx)) {
-                    mx = x + 22.0 * nMeander.fbm(x / 140.0 + 9.0, z / 140.0, 2);
-                    mz = z + 22.0 * nMeander.fbm(x / 140.0, z / 140.0 + 9.0, 2);
-                }
-                double radius = lakeRadius(n.flow);
-                double d = Math.sqrt((mx - n.x) * (mx - n.x) + (mz - n.z) * (mz - n.z));
-                if (d >= radius + 90.0) {
-                    continue;
-                }
-                double pond = 30.0 + radius * 0.12;
-                double under = d < pond ? Math.max(n.level + 1.5 - floor, 3.0 * (1.0 - d / pond)) : n.level + 1.5 - floor;
-                if (d < radius && under > 0 && e > 0.012) {
-                    double fade = Math.min(1.0, (radius - d) / 24.0);
-                    double bed = n.level - 1.0 - Math.min(14.0, under * 2.5) * fade;
-                    h = Math.min(h, bed);
-                    if (h < n.level) {
-                        c.water = Column.WATER_LAKE;
-                        c.riverWidth = 0;
-                        c.fluidTop = n.level > SEA_TOP ? n.level : Column.NO_FLUID;
-                    }
-                } else if (c.water != Column.WATER_RIVER) {
-                    // the rim holds the lake in and falls away gently behind it, never as a wall
-                    h = Math.max(h, n.level + 0.3 - Math.max(0, d - radius - 6.0) * 0.4);
-                }
+            } else if (c.water != Column.WATER_RIVER) {
+                // the rim holds the lake in and falls away gently behind it, never as a wall
+                h = Math.max(h, level + 0.3 - Math.max(0, d - radius - 6.0) * 0.4);
             }
         }
         return h;
