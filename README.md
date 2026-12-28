@@ -87,8 +87,6 @@ Available in English and Brazilian Portuguese.
 
 The ten imported conifers in Frostpine Woods were adapted from Bealzechan's SprucePack.
 
-The Winter's Orb, the Ember Flask, the Gale Fan, the Moss Mantle, the Verdant vine and the Collector's Lens are made from drawings in Glionox's [Items pack](https://glionox.itch.io/items16).
-
 The wyvern's sounds are mixed and slowed down from recordings on Freesound. Two of them are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
 
 - [Lion Roar](https://freesound.org/s/212764/) by [qubodup](https://freesound.org/people/qubodup/)
