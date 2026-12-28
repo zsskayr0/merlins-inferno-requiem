@@ -242,6 +242,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         builder.define(BIRTH, -1);
         builder.define(CRADLE, BlockPos.ZERO);
         builder.define(CLIMB, new org.joml.Quaternionf());
+        builder.define(PERCH, 0);
         builder.define(LOAD, (byte) 0);
         builder.define(HABITS, habits(FlightJourney.USUAL, false));
     }
@@ -1374,7 +1375,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         if (kind.breath.ice() && source.is(DamageTypeTags.IS_FREEZING)) return true;
         if (source.is(DamageTypes.FALL) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN)) return true;
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.isInvulnerableTo(source);
-        return down() || emerging() || untouchable() || fromOwner(source.getEntity()) || fromOwner(source.getDirectEntity()) || super.isInvulnerableTo(source);
+        return down() || emerging() || perched() && source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) || untouchable() || fromOwner(source.getEntity()) || fromOwner(source.getDirectEntity()) || super.isInvulnerableTo(source);
     }
     private boolean fromOwner(Entity entity) { return entity instanceof Player player && owned() && isOwnedBy(player); }
     @Override public boolean causeFallDamage(float distance, float multiplier, DamageSource source) { return false; }
@@ -1745,7 +1746,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     public void hatches(WyvernCoat coat, boolean female, java.util.UUID keeper) {
         setFemale(female);
         setCoat(coat);
-        setAge(0);
+        setAge(0L);
         setHealth(getMaxHealth());
         vitals.hunger(45);
         hatchling = true;
@@ -1795,6 +1796,29 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         tellCradle();
         return way;
     }
+    /** Out of its egg and nobody's yet: it stays where it climbed out until it is fed. */
+    private boolean awaitsKeeper() { return hatchling && !owned() && !flight.flying(); }
+    // ---- on a shoulder
+
+    private static final EntityDataAccessor<Integer> PERCH = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.INT);
+    private final WyvernPerch perch = new WyvernPerch(this);
+    public boolean perched() { return perchedOn() != 0; }
+    /** The id of whoever it sits on, or 0. */
+    int perchedOn() { return entityData.get(PERCH); }
+    void perchedOn(int id) { entityData.set(PERCH, id); }
+    HydeBehaviour.Order order() { return behaviour.order(); }
+    @Override public boolean isPickable() { return !perched() && super.isPickable(); }
+    /** Client, once everything has moved: it goes where its keeper is drawn. */
+    public void clientPerch() {
+        if (!perched() || !(level().getEntity(perchedOn()) instanceof Player owner)) return;
+        Vec3 from = WyvernPerch.shoulder(new Vec3(owner.xo, owner.yo, owner.zo), owner.yBodyRotO);
+        perch.follow();
+        xo = xOld = from.x;
+        yo = yOld = from.y;
+        zo = zOld = from.z;
+        yRotO = yBodyRotO = yHeadRotO = owner.yBodyRotO;
+    }
+
     /** The first meal, from the one it waits for: it is theirs from then on. */
     private InteractionResult adopts(Player player, ItemStack stack) {
         boolean food = KrandalDiet.hunger(stack) > 0;
@@ -1854,6 +1878,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
             if (!level().isClientSide && !flying() && ground.act("pet")) behaviour.cared();
         } else if (!level().isClientSide) {
             if (!flying() && (ground.spent() || ground.rising())) return InteractionResult.FAIL;
+            if (stack.isEmpty() && perch.climbs(player)) return InteractionResult.SUCCESS;
             if (!rideable()) {
                 WyvernBehaviour.tell(player, "too_young");
                 return InteractionResult.FAIL;
@@ -1985,8 +2010,9 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
             if (tickCount % 20 == 0) carried.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0, true, false, false));
         }
         hold();
+        perch.tick();
         if (down()) lie();
-        else if (!isNoAi()) behaviour.tick();
+        else if (!isNoAi() && !awaitsKeeper() && !perched()) behaviour.tick();
         manners.tick();
         if (!down()) liveVitals();
         if (tickCount % 20 == 0) note.keep();
@@ -2027,6 +2053,11 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
             calculateEntityAnimation(false);
             return;
         }
+        if (perched()) {
+            perch.follow();
+            calculateEntityAnimation(false);
+            return;
+        }
         Player rider = isAlive() && !down() ? rider() : null;
         long now = level().getGameTime();
         Vec3 from = position();
@@ -2035,7 +2066,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
             flight.tick(rider);
         } else if (rider == null && behaviour.together().leads() && isAlive() && !down() && !isVehicle()) behaviour.together().walk();
         else {
-            Step step = rider != null ? walked(rider, now) : isNoAi() || isDeadOrDying() || down() ? Step.stand(ground.yaw) : behaviour.step();
+            Step step = rider != null ? walked(rider, now) : isNoAi() || isDeadOrDying() || down() || awaitsKeeper() ? Step.stand(ground.yaw) : behaviour.step();
             ground.tick(hasEffect(dev.zsskayr.merlins_inferno.registry.ModEffects.ROOTED) ? step.dragging(1 - dev.zsskayr.merlins_inferno.effect.RootedEffect.DRAG) : step);
         }
         if (rider != null) behaviour.travelled(position().distanceTo(from));
@@ -2080,7 +2111,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
      * would never come out of it by easing over. It is put where it is told to be at once.
      */
     @Override public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
-        if (cradle.lies()) return; // it is where the clock of its egg has it
+        if (cradle.lies() || perched()) return; // it is where the clock of its egg has it, or on a shoulder
         if (piloted == null && !landHere()) moveTo(x, y, z, yRot, xRot);
         if (aloft || piloted != null) {
             landing = new Vec3(x, y, z);

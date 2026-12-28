@@ -15,7 +15,7 @@ final class WyvernTogether extends Together {
         this.mob = mob;
     }
     @Override protected boolean spare() { return mob.behaviour().spare(); }
-    @Override protected boolean fit() { return !mob.flying() && !mob.emerging(); }
+    @Override protected boolean fit() { return !mob.flying() && !mob.emerging() && !mob.perched(); }
     @Override protected boolean lies() { return mob.ground().in("lie"); }
     @Override protected boolean stands() { return mob.ground().in("stand"); }
     @Override protected boolean asleep() { return mob.ground().in("sleep"); }

@@ -410,7 +410,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
             if (young == null) continue;
             young.setFemale(one.female());
             young.setCoat(KrandalCoat.byId(one.coat()));
-            young.setAge(0);
+            young.setAge(0L);
             Individuality nature = Individuality.decode(one.nature(), SPECIES);
             if (nature != null) young.setIndividuality(nature);
             young.setHealth(young.getMaxHealth());

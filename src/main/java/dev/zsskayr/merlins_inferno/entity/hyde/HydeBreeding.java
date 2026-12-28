@@ -105,7 +105,7 @@ public final class HydeBreeding {
         if (cub == null) return false;
         cub.moveTo(mother.getX(), mother.getY(), mother.getZ(), mother.getYRot(), 0);
         cub.finalizeSpawn(level, level.getCurrentDifficultyAt(mother.blockPosition()), MobSpawnType.BREEDING, null);
-        cub.setAge(0); // born today
+        cub.setAge(0L); // born today
         if (!level.noCollision(cub)) {
             cub.discard();
             return false;

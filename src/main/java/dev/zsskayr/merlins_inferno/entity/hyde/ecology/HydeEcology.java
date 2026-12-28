@@ -373,7 +373,7 @@ public final class HydeEcology {
         cub.moveTo(mother.getX(), mother.getY(), mother.getZ(), mother.getYRot(), 0);
         if (!level.noCollision(cub)) return;
         cub.finalizeSpawn(level, level.getCurrentDifficultyAt(mother.blockPosition()), MobSpawnType.BREEDING, null);
-        cub.setAge(0); // born today
+        cub.setAge(0L); // born today
         // A father who is not here to ask is as any of the land.
         HydeCoat father = kin.mate() != null && level.getEntity(kin.mate()) instanceof HydeEntity mate ? mate.coat() : habitat.rollCoat(cub.getRandom());
         cub.setCoat(HydeCoat.young(mother.coat(), father, cub.getRandom()));

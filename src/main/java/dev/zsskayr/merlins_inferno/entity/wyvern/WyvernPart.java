@@ -31,7 +31,7 @@ public final class WyvernPart extends PartEntity<WyvernEntity> {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {}
     @Override protected void readAdditionalSaveData(CompoundTag tag) {}
     @Override protected void addAdditionalSaveData(CompoundTag tag) {}
-    @Override public boolean isPickable() { return getParent().isAlive(); }
+    @Override public boolean isPickable() { return getParent().isAlive() && !getParent().perched(); }
     @Override public boolean hurt(DamageSource source, float damage) { return !isInvulnerableTo(source) && getParent().hurt(source, damage); }
     @Override public InteractionResult interact(Player player, InteractionHand hand) { return getParent().interact(player, hand); }
     @Override public boolean is(Entity entity) { return this == entity || getParent() == entity; }
