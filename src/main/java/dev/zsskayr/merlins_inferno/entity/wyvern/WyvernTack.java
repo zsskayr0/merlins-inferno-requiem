@@ -43,8 +43,8 @@ public final class WyvernTack {
     /** The great one needs a longer back. */
     static boolean fits(ItemStack stack, double days) { return great(stack) ? days >= WyvernAge.Stage.MATURE.fromDay : saddle(stack) && days >= WyvernAge.ADULT; }
 
-    /** Rows of nine its load has at that age; a Boreal carries twice what another does. */
-    public static int rows(WyvernSpecies kind, double days) { return WyvernAge.packs(days) * (kind.steady() ? 2 : 1); }
+    /** Rows of nine its load has at that age; two for an adult and one more with each age, and a Boreal two over that. */
+    public static int rows(WyvernSpecies kind, double days) { return WyvernAge.grown(days) ? WyvernAge.packs(days) + (kind.steady() ? 3 : 1) : 0; }
     /** What is left of its speed under a load that fills this much of what it has room for. */
     public static double pace(WyvernSpecies kind, double share) { return kind.steady() ? 1 : 1 - HEAVY * Math.clamp(share, 0, 1); }
 

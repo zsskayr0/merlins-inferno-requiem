@@ -50,6 +50,11 @@ public final class FlightMind {
         recent.add(name);
         if (recent.size() > 4) recent.removeFirst();
     }
+    /** Out of what it is doing into a held one, without starting over: it is as far in as where that goes round. */
+    public void goOn(String pool) {
+        react(pool);
+        t = library.gesture(now).from();
+    }
     public void react(String pool) {
         play(pick(pool));
         wait = 2.5;

@@ -1340,8 +1340,10 @@
   "entity.hyde.jump": {
     "subtitle": "subtitles.merlins_inferno.entity.hyde.jump",
     "sounds": [
-      "merlins_inferno:entity/hyde/jump_1",
-      "merlins_inferno:entity/hyde/jump_2"
+      "merlins_inferno:entity/hyde/gallop_1",
+      "merlins_inferno:entity/hyde/gallop_2",
+      "merlins_inferno:entity/hyde/gallop_3",
+      "merlins_inferno:entity/hyde/gallop_4"
     ]
   },
   "entity.hyde.land": {
@@ -1368,6 +1370,499 @@
     "sounds": [
       "merlins_inferno:entity/hyde/glide_1",
       "merlins_inferno:entity/hyde/glide_2"
+    ]
+  },
+  "charm.temper": {
+    "subtitle": "subtitles.merlins_inferno.charm.temper",
+    "sounds": [
+      "merlins_inferno:item/charm/temper"
+    ]
+  },
+  "item.ember_flask.throw": {
+    "subtitle": "subtitles.merlins_inferno.item.ember_flask.throw",
+    "sounds": [
+      "merlins_inferno:item/ember_flask/throw"
+    ]
+  },
+  "item.ember_flask.break": {
+    "subtitle": "subtitles.merlins_inferno.item.ember_flask.break",
+    "sounds": [
+      "merlins_inferno:item/ember_flask/break"
+    ]
+  },
+  "item.ember_flask.charge": {
+    "subtitle": "subtitles.merlins_inferno.item.ember_flask.charge",
+    "sounds": [
+      "merlins_inferno:item/ember_flask/charge_1",
+      "merlins_inferno:item/ember_flask/charge_2"
+    ]
+  },
+  "item.ember_flask.refill": {
+    "subtitle": "subtitles.merlins_inferno.item.ember_flask.refill",
+    "sounds": [
+      "merlins_inferno:item/ember_flask/refill"
+    ]
+  },
+  "item.ember_flask.hot": {
+    "subtitle": "subtitles.merlins_inferno.item.ember_flask.hot",
+    "sounds": [
+      "merlins_inferno:item/ember_flask/hot_1",
+      "merlins_inferno:item/ember_flask/hot_2"
+    ]
+  },
+  "item.ember_flask.burn": {
+    "subtitle": "subtitles.merlins_inferno.item.ember_flask.burn",
+    "sounds": [
+      "merlins_inferno:item/ember_flask/burn"
+    ]
+  },
+  "item.ember_flask.breath_start": {
+    "subtitle": "subtitles.merlins_inferno.item.ember_flask.breath_start",
+    "sounds": [
+      "merlins_inferno:item/ember_flask/breath_start_1",
+      "merlins_inferno:item/ember_flask/breath_start_2"
+    ]
+  },
+  "item.ember_flask.breath_end": {
+    "sounds": [
+      "merlins_inferno:item/ember_flask/breath_end_1",
+      "merlins_inferno:item/ember_flask/breath_end_2"
+    ]
+  },
+  "item.ember_flask.breath": {
+    "sounds": [
+      "merlins_inferno:item/ember_flask/breath_1",
+      "merlins_inferno:item/ember_flask/breath_2"
+    ]
+  },
+  "item.gale_fan.stroke": {
+    "subtitle": "subtitles.merlins_inferno.item.gale_fan.stroke",
+    "sounds": [
+      "merlins_inferno:item/gale_fan/stroke_1",
+      "merlins_inferno:item/gale_fan/stroke_2"
+    ]
+  },
+  "item.gale_fan.jump": {
+    "subtitle": "subtitles.merlins_inferno.item.gale_fan.jump",
+    "sounds": [
+      "merlins_inferno:item/gale_fan/jump_1",
+      "merlins_inferno:item/gale_fan/jump_2"
+    ]
+  },
+  "item.gale_fan.breath_start": {
+    "subtitle": "subtitles.merlins_inferno.item.gale_fan.breath_start",
+    "sounds": [
+      "merlins_inferno:item/gale_fan/breath_start_1",
+      "merlins_inferno:item/gale_fan/breath_start_2"
+    ]
+  },
+  "item.gale_fan.breath_end": {
+    "sounds": [
+      "merlins_inferno:item/gale_fan/breath_end_1",
+      "merlins_inferno:item/gale_fan/breath_end_2"
+    ]
+  },
+  "item.gale_fan.breath": {
+    "sounds": [
+      "merlins_inferno:item/gale_fan/breath_1",
+      "merlins_inferno:item/gale_fan/breath_2"
+    ]
+  },
+  "item.moss_mantle.vanish": {
+    "subtitle": "subtitles.merlins_inferno.item.moss_mantle.vanish",
+    "sounds": [
+      "merlins_inferno:item/moss_mantle/vanish_1",
+      "merlins_inferno:item/moss_mantle/vanish_2"
+    ]
+  },
+  "item.moss_mantle.appear": {
+    "subtitle": "subtitles.merlins_inferno.item.moss_mantle.appear",
+    "sounds": [
+      "merlins_inferno:item/moss_mantle/appear_1",
+      "merlins_inferno:item/moss_mantle/appear_2"
+    ]
+  },
+  "item.moss_mantle.roots": {
+    "subtitle": "subtitles.merlins_inferno.item.moss_mantle.roots",
+    "sounds": [
+      "merlins_inferno:item/moss_mantle/roots_1",
+      "merlins_inferno:item/moss_mantle/roots_2"
+    ]
+  },
+  "item.winter_orb.shard": {
+    "subtitle": "subtitles.merlins_inferno.item.winter_orb.shard",
+    "sounds": [
+      "merlins_inferno:item/winter_orb/shard_1",
+      "merlins_inferno:item/winter_orb/shard_2"
+    ]
+  },
+  "item.winter_orb.hit": {
+    "subtitle": "subtitles.merlins_inferno.item.winter_orb.hit",
+    "sounds": [
+      "merlins_inferno:item/winter_orb/hit_1",
+      "merlins_inferno:item/winter_orb/hit_2"
+    ]
+  },
+  "item.winter_orb.freeze": {
+    "subtitle": "subtitles.merlins_inferno.item.winter_orb.freeze",
+    "sounds": [
+      "merlins_inferno:item/winter_orb/freeze_1",
+      "merlins_inferno:item/winter_orb/freeze_2"
+    ]
+  },
+  "item.winter_orb.parry": {
+    "subtitle": "subtitles.merlins_inferno.item.winter_orb.parry",
+    "sounds": [
+      "merlins_inferno:item/winter_orb/parry"
+    ]
+  },
+  "item.winter_orb.build": {
+    "subtitle": "subtitles.merlins_inferno.item.winter_orb.build",
+    "sounds": [
+      "merlins_inferno:item/winter_orb/build_1",
+      "merlins_inferno:item/winter_orb/build_2",
+      "merlins_inferno:item/winter_orb/build_3",
+      "merlins_inferno:item/winter_orb/build_4",
+      "merlins_inferno:item/winter_orb/build_5",
+      "merlins_inferno:item/winter_orb/build_6",
+      "merlins_inferno:item/winter_orb/build_7",
+      "merlins_inferno:item/winter_orb/build_8"
+    ]
+  },
+  "item.winter_orb.breath_start": {
+    "subtitle": "subtitles.merlins_inferno.item.winter_orb.breath_start",
+    "sounds": [
+      "merlins_inferno:item/winter_orb/breath_start_1"
+    ]
+  },
+  "item.winter_orb.breath_end": {
+    "sounds": [
+      "merlins_inferno:item/winter_orb/breath_end_1"
+    ]
+  },
+  "item.winter_orb.breath": {
+    "sounds": [
+      "merlins_inferno:item/winter_orb/breath_1"
+    ]
+  },
+  "item.winter_orb.frostbite": {
+    "subtitle": "subtitles.merlins_inferno.item.winter_orb.frostbite",
+    "sounds": [
+      "merlins_inferno:item/winter_orb/frostbite"
+    ]
+  },
+  "item.verdant_vine.throw": {
+    "subtitle": "subtitles.merlins_inferno.item.verdant_vine.throw",
+    "sounds": [
+      "merlins_inferno:item/verdant_vine/throw_1",
+      "merlins_inferno:item/verdant_vine/throw_2"
+    ]
+  },
+  "item.verdant_vine.latch": {
+    "subtitle": "subtitles.merlins_inferno.item.verdant_vine.latch",
+    "sounds": [
+      "merlins_inferno:item/verdant_vine/latch_1",
+      "merlins_inferno:item/verdant_vine/latch_2"
+    ]
+  },
+  "item.verdant_vine.swing": {
+    "subtitle": "subtitles.merlins_inferno.item.verdant_vine.swing",
+    "sounds": [
+      "merlins_inferno:item/verdant_vine/swing"
+    ]
+  },
+  "item.verdant_vine.pull": {
+    "subtitle": "subtitles.merlins_inferno.item.verdant_vine.pull",
+    "sounds": [
+      "merlins_inferno:item/verdant_vine/pull_1",
+      "merlins_inferno:item/verdant_vine/pull_2"
+    ]
+  },
+  "item.verdant_vine.release": {
+    "subtitle": "subtitles.merlins_inferno.item.verdant_vine.release",
+    "sounds": [
+      "merlins_inferno:item/verdant_vine/release_1",
+      "merlins_inferno:item/verdant_vine/release_2"
+    ]
+  },
+  "block.nest.give": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.give",
+    "sounds": [
+      "merlins_inferno:block/nest/give_1",
+      "merlins_inferno:block/nest/give_2"
+    ]
+  },
+  "block.nest.coming_solstice": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.coming_solstice",
+    "sounds": [
+      "merlins_inferno:block/nest/coming_solstice_1",
+      "merlins_inferno:block/nest/coming_solstice_2",
+      "merlins_inferno:block/nest/coming_solstice_3"
+    ]
+  },
+  "block.nest.land_solstice": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.land",
+    "sounds": [
+      "merlins_inferno:block/nest/land_solstice_1",
+      "merlins_inferno:block/nest/land_solstice_2",
+      "merlins_inferno:block/nest/land_solstice_3",
+      "merlins_inferno:block/nest/land_solstice_4"
+    ]
+  },
+  "block.nest.coming_tempest": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.coming_tempest",
+    "sounds": [
+      "merlins_inferno:block/nest/coming_tempest_1",
+      "merlins_inferno:block/nest/coming_tempest_2",
+      "merlins_inferno:block/nest/coming_tempest_3",
+      "merlins_inferno:block/nest/coming_tempest_4",
+      "merlins_inferno:block/nest/coming_tempest_5",
+      "merlins_inferno:block/nest/coming_tempest_6"
+    ]
+  },
+  "block.nest.land_tempest": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.land",
+    "sounds": [
+      "merlins_inferno:block/nest/land_tempest_1",
+      "merlins_inferno:block/nest/land_tempest_2",
+      "merlins_inferno:block/nest/land_tempest_3",
+      "merlins_inferno:block/nest/land_tempest_4"
+    ]
+  },
+  "block.nest.coming_verdant": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.coming_verdant",
+    "sounds": [
+      "merlins_inferno:block/nest/coming_verdant_1",
+      "merlins_inferno:block/nest/coming_verdant_2",
+      "merlins_inferno:block/nest/coming_verdant_3"
+    ]
+  },
+  "block.nest.land_verdant": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.land",
+    "sounds": [
+      "merlins_inferno:block/nest/land_verdant_1",
+      "merlins_inferno:block/nest/land_verdant_2",
+      "merlins_inferno:block/nest/land_verdant_3",
+      "merlins_inferno:block/nest/land_verdant_4"
+    ]
+  },
+  "block.nest.coming_boreal": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.coming_boreal",
+    "sounds": [
+      "merlins_inferno:block/nest/coming_boreal_1",
+      "merlins_inferno:block/nest/coming_boreal_2",
+      "merlins_inferno:block/nest/coming_boreal_3"
+    ]
+  },
+  "block.nest.land_boreal": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.land",
+    "sounds": [
+      "merlins_inferno:block/nest/land_boreal_1",
+      "merlins_inferno:block/nest/land_boreal_2",
+      "merlins_inferno:block/nest/land_boreal_3",
+      "merlins_inferno:block/nest/land_boreal_4"
+    ]
+  },
+  "block.nest.whole_tempest": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.whole_tempest",
+    "sounds": [
+      "merlins_inferno:block/nest/whole_tempest_1",
+      "merlins_inferno:block/nest/whole_tempest_2"
+    ]
+  },
+  "block.nest.whole_verdant": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.whole_verdant",
+    "sounds": [
+      "merlins_inferno:block/nest/whole_verdant_1",
+      "merlins_inferno:block/nest/whole_verdant_2"
+    ]
+  },
+  "block.wyvern_egg.knock": {
+    "subtitle": "subtitles.merlins_inferno.block.wyvern_egg.knock",
+    "sounds": [
+      "merlins_inferno:block/wyvern_egg/knock_1",
+      "merlins_inferno:block/wyvern_egg/knock_2",
+      "merlins_inferno:block/wyvern_egg/knock_3",
+      "merlins_inferno:block/wyvern_egg/knock_4",
+      "merlins_inferno:block/wyvern_egg/knock_5",
+      "merlins_inferno:block/wyvern_egg/knock_6",
+      "merlins_inferno:block/wyvern_egg/knock_7",
+      "merlins_inferno:block/wyvern_egg/knock_8"
+    ]
+  },
+  "block.wyvern_egg.crack": {
+    "subtitle": "subtitles.merlins_inferno.block.wyvern_egg.crack",
+    "sounds": [
+      "merlins_inferno:block/wyvern_egg/crack_1",
+      "merlins_inferno:block/wyvern_egg/crack_2"
+    ]
+  },
+  "block.wyvern_egg.open_solstice": {
+    "subtitle": "subtitles.merlins_inferno.block.wyvern_egg.open_solstice",
+    "sounds": [
+      "merlins_inferno:block/wyvern_egg/open_solstice_1"
+    ]
+  },
+  "block.wyvern_egg.open_tempest": {
+    "subtitle": "subtitles.merlins_inferno.block.wyvern_egg.open_tempest",
+    "sounds": [
+      "merlins_inferno:block/wyvern_egg/open_tempest_1",
+      "merlins_inferno:block/wyvern_egg/open_tempest_2"
+    ]
+  },
+  "block.wyvern_egg.open_verdant": {
+    "subtitle": "subtitles.merlins_inferno.block.wyvern_egg.open_verdant",
+    "sounds": [
+      "merlins_inferno:block/wyvern_egg/open_verdant_1",
+      "merlins_inferno:block/wyvern_egg/open_verdant_2"
+    ]
+  },
+  "block.wyvern_egg.open_boreal": {
+    "subtitle": "subtitles.merlins_inferno.block.wyvern_egg.open_boreal",
+    "sounds": [
+      "merlins_inferno:block/wyvern_egg/open_boreal_1"
+    ]
+  },
+  "block.wyvern_egg.lift": {
+    "subtitle": "subtitles.merlins_inferno.block.wyvern_egg.lift",
+    "sounds": [
+      "merlins_inferno:block/wyvern_egg/lift_1",
+      "merlins_inferno:block/wyvern_egg/lift_2"
+    ]
+  },
+  "block.wyvern_egg.set": {
+    "subtitle": "subtitles.merlins_inferno.block.wyvern_egg.set",
+    "sounds": [
+      "merlins_inferno:block/wyvern_egg/set_1"
+    ]
+  },
+  "block.nest.whole_solstice": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.whole_solstice",
+    "sounds": [
+      "merlins_inferno:block/nest/whole_solstice_1"
+    ]
+  },
+  "block.nest.whole_boreal": {
+    "subtitle": "subtitles.merlins_inferno.block.nest.whole_boreal",
+    "sounds": [
+      "merlins_inferno:block/nest/whole_boreal_1",
+      "merlins_inferno:block/nest/whole_boreal_2"
+    ]
+  },
+  "block.wyvern_egg.cool": {
+    "subtitle": "subtitles.merlins_inferno.block.wyvern_egg.cool",
+    "sounds": [
+      "merlins_inferno:block/wyvern_egg/cool_1"
+    ]
+  },
+  "item.collectors_lens.look": {
+    "subtitle": "subtitles.merlins_inferno.item.collectors_lens.look",
+    "sounds": [
+      "merlins_inferno:item/collectors_lens/look_1",
+      "merlins_inferno:item/collectors_lens/look_2",
+      "merlins_inferno:item/collectors_lens/look_3",
+      "merlins_inferno:item/collectors_lens/look_4",
+      "merlins_inferno:item/collectors_lens/look_5",
+      "merlins_inferno:item/collectors_lens/look_6"
+    ]
+  },
+  "item.collectors_glasses.equip": {
+    "subtitle": "subtitles.merlins_inferno.item.collectors_glasses.equip",
+    "sounds": [
+      {
+        "name": "merlins_inferno:item/collectors_glasses/equip_1",
+        "volume": 0.5
+      },
+      {
+        "name": "merlins_inferno:item/collectors_glasses/equip_2",
+        "volume": 0.5
+      },
+      {
+        "name": "merlins_inferno:item/collectors_glasses/equip_3",
+        "volume": 0.5
+      },
+      {
+        "name": "merlins_inferno:item/collectors_glasses/equip_4",
+        "volume": 0.5
+      },
+      {
+        "name": "merlins_inferno:item/collectors_glasses/equip_5",
+        "volume": 0.5
+      },
+      {
+        "name": "merlins_inferno:item/collectors_glasses/equip_6",
+        "volume": 0.5
+      },
+      {
+        "name": "merlins_inferno:item/collectors_glasses/equip_7",
+        "volume": 0.5
+      },
+      {
+        "name": "merlins_inferno:item/collectors_glasses/equip_8",
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.krandal.murmur": {
+    "subtitle": "subtitles.merlins_inferno.entity.krandal.murmur",
+    "sounds": [
+      "merlins_inferno:entity/krandal/murmur_1",
+      "merlins_inferno:entity/krandal/murmur_2",
+      "merlins_inferno:entity/krandal/murmur_3",
+      "merlins_inferno:entity/krandal/murmur_4",
+      "merlins_inferno:entity/krandal/murmur_5",
+      "merlins_inferno:entity/krandal/murmur_6"
+    ]
+  },
+  "entity.krandal.chirp": {
+    "subtitle": "subtitles.merlins_inferno.entity.krandal.chirp",
+    "sounds": [
+      "merlins_inferno:entity/krandal/chirp_1",
+      "merlins_inferno:entity/krandal/chirp_2"
+    ]
+  },
+  "entity.krandal.whine": {
+    "subtitle": "subtitles.merlins_inferno.entity.krandal.whine",
+    "sounds": [
+      "merlins_inferno:entity/krandal/whine_1",
+      "merlins_inferno:entity/krandal/whine_2"
+    ]
+  },
+  "entity.krandal.splash_small": {
+    "subtitle": "subtitles.merlins_inferno.entity.krandal.splash_small",
+    "sounds": [
+      "merlins_inferno:entity/krandal/splash_small_1",
+      "merlins_inferno:entity/krandal/splash_small_2",
+      "merlins_inferno:entity/krandal/splash_small_3",
+      "merlins_inferno:entity/krandal/splash_small_4",
+      "merlins_inferno:entity/krandal/splash_small_5",
+      "merlins_inferno:entity/krandal/splash_small_6",
+      "merlins_inferno:entity/krandal/splash_small_7",
+      "merlins_inferno:entity/krandal/splash_small_8",
+      "merlins_inferno:entity/krandal/splash_small_9",
+      "merlins_inferno:entity/krandal/splash_small_10"
+    ]
+  },
+  "entity.krandal.splash_big": {
+    "subtitle": "subtitles.merlins_inferno.entity.krandal.splash_big",
+    "sounds": [
+      "merlins_inferno:entity/krandal/splash_big_1",
+      "merlins_inferno:entity/krandal/splash_big_2",
+      "merlins_inferno:entity/krandal/splash_big_3",
+      "merlins_inferno:entity/krandal/splash_big_4",
+      "merlins_inferno:entity/krandal/splash_big_5",
+      "merlins_inferno:entity/krandal/splash_big_6"
+    ]
+  },
+  "entity.krandal.surface": {
+    "subtitle": "subtitles.merlins_inferno.entity.krandal.surface",
+    "sounds": [
+      "merlins_inferno:entity/krandal/surface_1",
+      "merlins_inferno:entity/krandal/surface_2",
+      "merlins_inferno:entity/krandal/surface_3",
+      "merlins_inferno:entity/krandal/surface_4",
+      "merlins_inferno:entity/krandal/surface_5",
+      "merlins_inferno:entity/krandal/surface_6"
     ]
   }
 }

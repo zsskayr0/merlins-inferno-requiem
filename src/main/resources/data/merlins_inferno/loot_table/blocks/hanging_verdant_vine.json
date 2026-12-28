@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "merlins_inferno:hanging_verdant_vine",
+          "properties": {
+            "part": "ready"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "merlins_inferno:verdant_vine"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "merlins_inferno:blocks/hanging_verdant_vine"
+}

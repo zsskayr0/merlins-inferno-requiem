@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "merlins_inferno:scale_shapeless",
   "category": "equipment",
   "ingredients": [
     {
@@ -17,6 +17,6 @@
   ],
   "result": {
     "id": "merlins_inferno:ember_flask",
-    "count": 2
+    "count": 1
   }
 }

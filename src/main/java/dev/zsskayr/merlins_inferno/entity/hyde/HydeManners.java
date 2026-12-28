@@ -107,8 +107,10 @@ public final class HydeManners {
         if (mob.vitals().calmTicks() <= AT_EASE || mob.behaviour().occupied() || errand != null || round != null) return;
         Player with = listener();
         if (with == null || !speaks()) return;
-        if (show < 0) show = own().nextShow(roll());
-        if (--show < 0 && likely(own().shows)) show();
+        if (!mob.company.mourns()) {
+            if (show < 0) show = own().nextShow(roll());
+            if (--show < 0 && likely(own().shows)) show();
+        }
         if (mob.vitals().hungry() && --plead < 0) {
             plead = (int) (PLEADS * (.6 + roll()));
             say(0, () -> look(true));
@@ -379,6 +381,7 @@ public final class HydeManners {
         if (round.left <= 0) {
             over();
             mob.felt(Scale.PLAY, .5);
+            mob.lives(dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Experience.PLAY, 1);
             mob.felt(Scale.COMPANIONSHIP, .2);
             // off its feet once, and then down on its elbows before them
             if (mob.onGround() && firm(to.x, to.z) && HydeAge.glides(mob.ageTicks()) && roll() < .6) {
@@ -426,6 +429,8 @@ public final class HydeManners {
             say(18, () -> roar(it));
         }
     }
+    /** At another of its owner's that it cannot stand. */
+    public void growls() { act(HydeLife.Event.ROAR); }
     private boolean roar(LivingEntity at) {
         if (roared > 0) return true;
         // Going somewhere, or with somebody on its back, it goes on doing that and roars as it goes.

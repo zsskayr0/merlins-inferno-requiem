@@ -216,6 +216,7 @@ public final class KrandalCombat {
     public boolean fairGame(LivingEntity victim) {
         if (victim == mob || !victim.isAlive() || victim.isInvulnerable() || victim instanceof ArmorStand
                 || victim.isSpectator() || mob.hasPassenger(victim) || !mob.canAttack(victim)) return false;
+        if (mob.company.fights(victim)) return true;
         if (mob.owned()) {
             if (victim instanceof Player) return false;
             if (victim instanceof OwnableEntity pet && pet.getOwnerUUID() != null) return false;

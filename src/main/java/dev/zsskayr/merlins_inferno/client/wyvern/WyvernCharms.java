@@ -2,10 +2,13 @@ package dev.zsskayr.merlins_inferno.client.wyvern;
 
 import dev.zsskayr.merlins_inferno.entity.wyvern.BreathShape;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WindPulse;
+import dev.zsskayr.merlins_inferno.item.wyvern.GaleFanItem;
 import dev.zsskayr.merlins_inferno.item.wyvern.GaleStroke;
 import dev.zsskayr.merlins_inferno.item.wyvern.MossMantleItem;
 import dev.zsskayr.merlins_inferno.network.WyvernCharmPayload;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** The things made of a wyvern, as they are seen in somebody's hands. */
@@ -23,6 +26,12 @@ public final class WyvernCharms {
             return;
         }
         Vec3 look = by.getLookAngle(), from = by.getEyePosition().add(look.scale(.9)).add(0, -.35, 0);
+        // drawing in, the wave comes from the far end of its reach
+        if (by instanceof LivingEntity bearer && GaleFanItem.pulls(bearer, bearer.getMainHandItem().getItem() instanceof GaleFanItem
+                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND)) {
+            from = from.add(look.scale(GaleStroke.REACH));
+            look = look.reverse();
+        }
         WyvernFlame.gust(WindPulse.of(from, look, Vec3.ZERO, STROKE), STROKE, GaleStroke.REACH, new WyvernGale.Charge(0, 0), level.random);
     }
 }

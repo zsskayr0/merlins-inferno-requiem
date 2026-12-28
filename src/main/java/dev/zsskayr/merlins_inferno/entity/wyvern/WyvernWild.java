@@ -47,9 +47,11 @@ public final class WyvernWild {
             WyvernDye body = i == 0 ? null : genes[0][0], top = gene(species, parts.get(i), body, null, random);
             genes[i] = new WyvernDye[]{top, random.nextDouble() < PURE ? top : gene(species, parts.get(i), body, top, random)};
         }
-        return new WyvernCoat(species, genes);
+        return new WyvernCoat(species, genes, dev.zsskayr.merlins_inferno.entity.creature.Melanin.wild(random));
     }
 
+    /** Any that one of them may have there, its body being that. */
+    static WyvernDye any(WyvernSpecies species, Part part, WyvernDye body, RandomSource random) { return gene(species, part, body, null, random); }
     /** {@code over}: the one it is to be hidden under, or null. */
     private static WyvernDye gene(WyvernSpecies species, Part part, WyvernDye body, WyvernDye over, RandomSource random) {
         List<WyvernDye> usual = COMMON.get(species).get(part), all = of(part).stream().filter(d -> over == null || over.covers(d)).toList();

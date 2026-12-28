@@ -19,13 +19,13 @@ import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
-/** GeckoLib resolves the eye glowmask from the first coat that each is painted on: all have the same eyes. */
+/** GeckoLib resolves the eye glowmask from the first coat that each is painted on, or from an albino's eyes. */
 public final class HydeRenderer extends dev.zsskayr.merlins_inferno.client.ages.AgedRenderer<HydeEntity> {
     public HydeRenderer(EntityRendererProvider.Context context) {
         super(context, new HydeModel());
         // Order matters: coat, its glow, then worn gear. A saddle layer belongs before the armor.
         addRenderLayer(new AutoGlowingGeoLayer<>(this) {
-            @Override protected ResourceLocation getTextureResource(HydeEntity hyde) { return HydePaint.drawing(hyde.coat()); }
+            @Override protected ResourceLocation getTextureResource(HydeEntity hyde) { return HydePaint.eyes(hyde.coat()); }
             @Override public void render(PoseStack pose, HydeEntity hyde, BakedGeoModel model, RenderType type,
                                          MultiBufferSource buffers, VertexConsumer buffer, float partialTick,
                                          int light, int overlay) {
@@ -54,7 +54,7 @@ public final class HydeRenderer extends dev.zsskayr.merlins_inferno.client.ages.
                                      MultiBufferSource buffers, VertexConsumer buffer, float partialTick,
                                      int light, int overlay) {
             if (type == null || hyde.isInvisible() || !hyde.motion().eyesShut()) return;
-            hydes.over(pose, hyde, model, HydePaint.lids(hyde.coat()), buffers, partialTick, light, overlay);
+            hydes.over(pose, hyde, model, HydePaint.lids(hyde.coat()), hyde.coat().pigment(), buffers, partialTick, light, overlay);
         }
     }
 
@@ -91,6 +91,9 @@ public final class HydeRenderer extends dev.zsskayr.merlins_inferno.client.ages.
     /** Whether what is drawn now is a part of its shape, is its own skin, is of its head, goes dark with it, and is a flat piece of fur. */
     private boolean taking, skinning, head, darkens, card;
     private float partial;
+    /** How much of it is drawn where this is its shadow, and the faces that are left out. */
+    private int much;
+    private java.util.Set<GeoQuad> unseen = java.util.Set.of();
 
     @Override public void render(HydeEntity hyde, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         charge = HydeCharge.of(hyde);
@@ -98,6 +101,8 @@ public final class HydeRenderer extends dev.zsskayr.merlins_inferno.client.ages.
         shape = charge == null || flat ? null : charge.begin();
         stride = flat ? null : HydeStride.begin(hyde);
         partial = partialTick;
+        // what a charge or its paws do is taken from all of it
+        much = charge == null && stride == null ? FarShadow.of(hyde, partialTick) : FarShadow.WHOLE;
         darkens = true;
         try {
             super.render(hyde, yaw, partialTick, pose, buffers, light);
@@ -107,11 +112,15 @@ public final class HydeRenderer extends dev.zsskayr.merlins_inferno.client.ages.
             stride = null;
             body = null;
             taking = false;
+            unseen = java.util.Set.of();
         }
     }
     @Override public void actuallyRender(PoseStack pose, HydeEntity hyde, BakedGeoModel model, RenderType type, MultiBufferSource buffers,
                                          VertexConsumer buffer, boolean again, float partialTick, int light, int overlay, int colour) {
-        if (!again) body = model;
+        if (!again) {
+            body = model;
+            unseen = dev.zsskayr.merlins_inferno.client.ages.MountAges.HYDE.unseen(model, hyde.female(), much);
+        }
         skinning = !again;
         // the body once, and what it wears that has a shape of its own
         taking = shape != null && (!again || model != body);
@@ -130,6 +139,7 @@ public final class HydeRenderer extends dev.zsskayr.merlins_inferno.client.ages.
         super.renderCube(pose, cube, buffer, light, overlay, colour);
     }
     @Override public void createVerticesOfQuad(GeoQuad quad, Matrix4f pose, Vector3f normal, VertexConsumer buffer, int light, int overlay, int colour) {
+        if (!unseen.isEmpty() && unseen.contains(quad)) return;
         if (taking) {
             var corners = quad.vertices();
             Vector3f[] at = new Vector3f[4];

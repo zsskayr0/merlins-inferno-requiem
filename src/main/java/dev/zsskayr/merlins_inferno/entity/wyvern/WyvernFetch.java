@@ -301,7 +301,7 @@ final class WyvernFetch {
                 double[] look = Vec.heading(Vec.fromGameYaw(owner.getYRot()), 0);
                 double off = 4 + 2.2 * size;
                 Vec3 before = owner.position().add(look[0] * off, 0, look[2] * off);
-                if (Roaming.apart(mob.position(), before) > 3 && !mob.horizontalCollision) return Step.go(ground.bearing(before), away > 12 ? RUN * .7 : WALK * 1.3);
+                if (Roaming.apart(mob.position(), before) > 3 && !mob.horizontalCollision) return mob.goes(before, away > 12 ? RUN * .7 : WALK * 1.3);
                 invites();
                 return Step.face(yaw);
             }
@@ -313,13 +313,14 @@ final class WyvernFetch {
                 double far = Roaming.apart(mob.position(), prize.position());
                 if (far < 4.4 * size && Math.abs(prize.getY() - mob.getY()) < 4) takes();
                 else if (far > 24 && mob.canTakeWing()) return new Step(ground.yaw, 0, false, true, false, false, false);
-                else return Step.go(ground.bearing(prize.position()), far > 9 ? RUN * .7 : WALK * 1.3);
+                else return mob.goes(prize.position(), far > 9 ? RUN * .7 : WALK * 1.3);
                 return Step.stand(ground.yaw);
             }
             case BRINGS -> {
-                if (away > 2 + 3 * size) return away > 30 && mob.canTakeWing() ? new Step(ground.yaw, 0, false, true, false, false, false) : Step.go(yaw, away > 12 ? RUN * .7 : WALK * 1.3);
+                if (away > 2 + 3 * size) return away > 30 && mob.canTakeWing() ? new Step(ground.yaw, 0, false, true, false, false, false) : mob.goes(owner.position(), away > 12 ? RUN * .7 : WALK * 1.3);
                 handsBack(true);
                 mob.felt(Scale.PLAY, .8);
+                mob.lives(CreatureBond.Experience.PLAY, .5); // it is thrown more than once
                 mob.felt(Scale.COMPANIONSHIP, .5);
                 if (--throwsLeft > 0) invites();
                 else {

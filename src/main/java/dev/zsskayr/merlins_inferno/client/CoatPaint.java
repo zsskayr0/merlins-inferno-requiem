@@ -3,6 +3,7 @@ package dev.zsskayr.merlins_inferno.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.entity.creature.Oklab;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -60,5 +61,9 @@ final class CoatPaint {
     private static int turned(int c) { return c & 0xff00ff00 | c << 16 & 0xff0000 | c >> 16 & 0xff; }
 
     static int whole(double part) { return (int) (Math.clamp(part, 0, 1) * 255 + .5); }
+    static int argb(double[] lab) {
+        double[] c = Oklab.rgb(lab);
+        return argb(c[0], c[1], c[2]);
+    }
     static int argb(double r, double g, double b) { return 0xff000000 | whole(r) << 16 | whole(g) << 8 | whole(b); }
 }

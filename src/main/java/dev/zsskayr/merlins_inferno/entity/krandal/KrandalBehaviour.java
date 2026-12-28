@@ -3,6 +3,7 @@ package dev.zsskayr.merlins_inferno.entity.krandal;
 import static dev.zsskayr.merlins_inferno.entity.krandal.KrandalTuning.*;
 
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond;
+import dev.zsskayr.merlins_inferno.entity.creature.ties.Breeding;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Personality;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Temperament.Scale;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour.Order;
@@ -56,6 +57,9 @@ public final class KrandalBehaviour {
     private Vec3 stuckFrom;
     /** What it keeps to when it is let wander. */
     private final dev.zsskayr.merlins_inferno.entity.wyvern.Roaming roaming;
+    private final KrandalTogether together;
+    /** Ticks left to go back to where it was told to stay, after something it did with another. */
+    private int returns;
 
     public KrandalBehaviour(KrandalEntity mob, CreatureBond bond, HydeVitals vitals) {
         this.mob = mob;
@@ -63,6 +67,63 @@ public final class KrandalBehaviour {
         this.vitals = vitals;
         route = new KrandalRoute(mob);
         roaming = new dev.zsskayr.merlins_inferno.entity.wyvern.Roaming(mob);
+        together = new KrandalTogether(mob);
+    }
+    /** The lava she is on her way to, to have her young in; ticks she has been, or, under 0, until she looks for some again. */
+    private BlockPos pool;
+    private int bearing;
+    private static final int BEARS_WITHIN = 900, AGAIN = 1200;
+    /** One that is due has them in the lava, whatever she was told of staying, and comes back. */
+    private boolean bears() {
+        if (bearing < 0) {
+            bearing++;
+            return false;
+        }
+        if (pool == null) {
+            if ((mob.tickCount + mob.getId()) % 40 != 0 || !Breeding.settled(mob) || mob.company.due().isEmpty()) return false;
+            up();
+            pool = mob.pool();
+            if (pool == null) {
+                bearing = -AGAIN;
+                return false;
+            }
+        }
+        if (++bearing > BEARS_WITHIN || !Breeding.settled(mob)) {
+            pool = null;
+            bearing = -AGAIN;
+            return false;
+        }
+        settle(KrandalMood.NEUTRAL);
+        if (bearing > 60 && mob.isInLava() && mob.position().closerThan(Vec3.atCenterOf(pool), 3 + mob.bodyLength() / 4)) {
+            mob.bears();
+            bearing = 0;
+            leftOff(false);
+            pool = null;
+        } else steer(Vec3.atCenterOf(pool), 0);
+        return true;
+    }
+    public KrandalTogether together() { return together; }
+    /** Nobody wants anything of it, and it is not on its way anywhere. */
+    boolean spare() {
+        return !mob.helpless() && state != State.FIGHT && target == null && pool == null && called == 0 && returns == 0 && !trailing && (bank == null || mob.mood().lying()) && !homing() && !mob.effort().tired() && !(order == Order.GUARD && mob.guardsHome());
+    }
+    /** It is back from something it did with another, and stays lying if it lay there. */
+    void leftOff(boolean lies) {
+        goal = null;
+        idle = lies ? 401 : 0;
+        pause = lies ? 500 + mob.getRandom().nextInt(700) : 100;
+        state = lies && order == Order.WANDER ? State.BASK : State.ROAM;
+        returns = order == Order.STAY && post != null && !mob.position().closerThan(Vec3.atBottomCenterOf(post), 3) ? 600 : 0;
+    }
+    /** Whether it is still on its way back there. */
+    private boolean comesBack() {
+        if (returns == 0 || --returns == 0 || mob.position().closerThan(Vec3.atBottomCenterOf(post), 2)) {
+            returns = 0;
+            return false;
+        }
+        settle(KrandalMood.NEUTRAL);
+        steer(Vec3.atBottomCenterOf(post), 0);
+        return true;
     }
 
     public Drive drive() { return drive; }
@@ -86,7 +147,9 @@ public final class KrandalBehaviour {
         if (called > 0 && (mob.isVehicle() || !mob.owned() || --called == 0)) answered();
         roaming.tick(order == Order.WANDER);
         if (target != null && (!target.isAlive() || target.level() != mob.level() || target.isRemoved())) target = null;
-        if (mob.taming().yielding() || mob.isVehicle()) {
+        if (mob.owned()) together.tick(spare());
+        else together.stop();
+        if (mob.taming().yielding() || mob.isVehicle() || mob.helpless()) {
             if (mob.isVehicle()) state = State.ROAM;
             return;
         }
@@ -195,9 +258,9 @@ public final class KrandalBehaviour {
 
     /** Struck: whoever did it is what it fights now. */
     public void wounded(LivingEntity attacker) {
-        if (attacker == null || attacker == mob || mob.taming().yielding() || !attacker.isAlive()) return;
+        if (attacker == null || attacker == mob || mob.helpless() || mob.taming().yielding() || !attacker.isAlive()) return;
         if (mob.owned()) {
-            if (mob.isOwnedBy(attacker) || attacker instanceof Player) return;
+            if (mob.isOwnedBy(attacker) || attacker instanceof Player || attacker instanceof dev.zsskayr.merlins_inferno.entity.creature.CreatureMount other && other.owned() && !mob.company.fights(other)) return;
             if (order != Order.STAY || bond.friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal()) attack(attacker);
         } else if (!(attacker instanceof Player p) || mob.canAttack(p)) {
             hunting = false;
@@ -210,7 +273,15 @@ public final class KrandalBehaviour {
         if (challenger != null && challenger.isAlive()) attack(challenger);
     }
 
+    /** It goes for another of its owner's. */
+    void setsOn(LivingEntity other) {
+        up();
+        attack(other);
+    }
+    /** A friend of its was hurt by that. */
+    void backs(LivingEntity by) { if (state != State.FIGHT && !mob.tadpole() && hostile(by, mob.getOwner())) attack(by); }
     private void attack(LivingEntity victim) {
+        together.stop();
         target = victim;
         state = State.FIGHT;
         lost = 0;
@@ -373,11 +444,23 @@ public final class KrandalBehaviour {
         post = mob.blockPosition();
         pause = 100;
     }
+    /** Its life has given out: whatever it was at is over. */
+    void fell() {
+        forgetTarget();
+        answered();
+        hunting = false;
+        paceCap = 0;
+        drive = null;
+    }
     boolean roamsWithOwner() { return roaming.with(); }
     void homeward() { roaming.sendHome(); }
     boolean homing() { return roaming.homing(); }
     /** Whatever it was lying down for is over. */
     private void up() {
+        together.stop();
+        returns = 0;
+        pool = null;
+        bearing = Math.min(bearing, 0);
         bank = null;
         goal = null;
         idle = pause = 0;
@@ -444,15 +527,28 @@ public final class KrandalBehaviour {
             var threat = dev.zsskayr.merlins_inferno.entity.creature.Party.threat(mob, master, one -> hostile(one, master));
             if (threat != null) attack(threat);
         }
+        // What killed one of theirs is not forgiven by every one of them.
+        if (state != State.FIGHT && mob.tickCount % 10 == 0) {
+            var foe = mob.company.grudge(one -> hostile(one, master));
+            if (foe != null) attack(foe);
+        }
         // Watching its home it goes out after what is hostile about it.
         if (state != State.FIGHT && order == Order.GUARD && mob.tickCount % 10 == 0) {
             var foe = dev.zsskayr.merlins_inferno.entity.creature.Party.prowler(mob, one -> hostile(one, master));
             if (foe != null) attack(foe);
         }
         if (state == State.FIGHT) return;
+        if (together.on()) {
+            bank = null;
+            if (together.leads() || together.waitsLying()) return;
+            if (state == State.BASK) state = State.ROAM;
+            settle(KrandalMood.NEUTRAL);
+            return;
+        }
+        if (bears()) return;
         // on guard away from home it goes with its owner, as when told to follow
         switch (order == Order.GUARD && !mob.guardsHome() ? Order.FOLLOW : order) {
-            case STAY -> rest(owner, true);
+            case STAY -> { if (!comesBack()) rest(owner, true); }
             case FOLLOW -> {
                 if (owner == null || owner.level() != mob.level()) { rest(owner, false); return; }
                 follow(owner, head, master);
@@ -473,7 +569,9 @@ public final class KrandalBehaviour {
                     steer(about, roaming.beyond(about) > 0 ? 2 : 1);
                     return;
                 }
-                if (about != null && goal == null && pause == 1 && mob.getRandom().nextInt(2) == 0) drift(about);
+                Vec3 grave = goal == null && pause == 1 && mob.getRandom().nextInt(3) == 0 ? mob.company.grave() : null;
+                if (grave != null && mob.position().closerThan(grave, 24)) post = BlockPos.containing(grave); // to where one of them died
+                else if (about != null && goal == null && pause == 1 && mob.getRandom().nextInt(2) == 0) drift(about);
                 if (vitals.hungry() && vitals.allowHunting() && mob.tickCount % 40 == 0) {
                     LivingEntity prey = prey(18);
                     if (prey != null) {
@@ -662,8 +760,9 @@ public final class KrandalBehaviour {
     }
 
     void obey(Order next) {
+        together.stop();
         order = next;
-        called = 0;
+        called = returns = 0;
         roaming.stop();
         bank = null;
         post = mob.blockPosition();
@@ -681,13 +780,11 @@ public final class KrandalBehaviour {
 
     /** {@code mend}: the share of full health a Prime Cut pays out instead of the ordinary healing (see MealMend). */
     public boolean care(int food, float mend) {
-        boolean hurt = mob.getHealth() < mob.getMaxHealth(), dying = mob.getHealth() < mob.getMaxHealth() * .2F;
-        if (food <= 0 || vitals.full() && !hurt) return false;
-        if (!vitals.full()) vitals.feed(food);
-        if (hurt && mend > 0) mob.mend(mend);
-        else if (hurt) mob.heal(food * .6F);
+        boolean dying = mob.getHealth() < mob.getMaxHealth() * .2F;
+        if (!eats(food, mend)) return false;
         if (careDelay == 0) {
             careDelay = 200;
+            together.cared();
             share(CreatureBond.Experience.CARE);
             // Fed when it was all but dead, it does not forget who did it.
             mob.felt(Scale.COMPANIONSHIP, dying ? 3 : .5);
@@ -696,12 +793,17 @@ public final class KrandalBehaviour {
         return true;
     }
 
-    public void share(CreatureBond.Experience experience) {
-        if (!mob.owned() || !bond.share(experience)) return;
-        Player owner = mob.level().getPlayerByUUID(bond.owner());
-        if (owner != null) tell(owner, "bond", Component.translatable(
-                "message.merlins_inferno.hyde." + bond.friendship().name().toLowerCase(java.util.Locale.ROOT)));
+    /** The meal alone, whoever it is from. */
+    boolean eats(int food, float mend) {
+        boolean hurt = mob.getHealth() < mob.getMaxHealth();
+        if (food <= 0 || vitals.full() && !hurt) return false;
+        if (!vitals.full()) vitals.feed(food);
+        if (hurt && mend > 0) mob.mend(mend);
+        else if (hurt) mob.heal(food * .6F);
+        return true;
     }
+
+    public void share(CreatureBond.Experience experience) { mob.lives(experience, 1); }
 
     /** Blocks covered under a rider: enough of them is a journey made together. */
     public void travelled(double blocks) {

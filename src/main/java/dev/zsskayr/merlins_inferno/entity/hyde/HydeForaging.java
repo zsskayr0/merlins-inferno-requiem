@@ -242,6 +242,7 @@ public final class HydeForaging {
         rest.shrink(1);
         if (rest.isEmpty()) item.discard();
         else item.setItem(rest);
+        mob.company.ate();
         vitals.feed(points);
         mob.heal(HydeBehaviour.forageHealing(points));
         mob.drinking().ate();

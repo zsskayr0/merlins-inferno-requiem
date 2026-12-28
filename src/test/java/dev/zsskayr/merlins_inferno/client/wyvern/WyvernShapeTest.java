@@ -94,5 +94,33 @@ class WyvernShapeTest {
         assertTrue(light[0] < light[1] * .75, "born " + light[0] / light[1]);
         assertTrue(light[2] > light[1] * .97, "old " + light[2] / light[1]);
     }
+    /** White or black from the first day to the last. */
+    @ParameterizedTest @CsvSource({"SOLSTICE", "TEMPEST", "BOREAL", "VERDANT"})
+    void whatHasNoColoursKeepsItsOwnAtEveryAge(WyvernSpecies kind) throws Exception {
+        for (String sex : new String[]{"male", "female"}) {
+            int[][] map = picture(kind, sex + "_map");
+            WyvernHide hide = new WyvernHide(model(kind, sex), map, picture(kind, sex + "_wear"));
+            for (var melanin : java.util.List.of(dev.zsskayr.merlins_inferno.entity.creature.Melanin.ALBINO, dev.zsskayr.merlins_inferno.entity.creature.Melanin.MELANISTIC)) {
+                WyvernCoat coat = WyvernCoat.of(kind).with(melanin);
+                double[][] colours = WyvernPaint.colours(coat, sex.equals("female"));
+                boolean white = melanin.white() == 2;
+                double grown = light(hide.paint(coat, colours, 50));
+                assertTrue(white ? grown > 140 : grown < 25, kind + " " + sex + " " + melanin + ": " + grown);
+                for (double days : new double[]{0, 10, 400, 1200}) {
+                    double light = light(hide.paint(coat, colours, days));
+                    assertTrue(white ? light > grown * .95 : light < 25, kind + " " + sex + " " + melanin + " at " + days + " days: " + light);
+                }
+            }
+        }
+    }
+    private static double light(int[][] skin) {
+        double light = 0;
+        int all = 0;
+        for (int[] row : skin) for (int c : row) if (c != 0) {
+            light += bright(c);
+            all++;
+        }
+        return light / all;
+    }
     private static double bright(int c) { return (c >> 16 & 255) * .3 + (c >> 8 & 255) * .59 + (c & 255) * .11; }
 }

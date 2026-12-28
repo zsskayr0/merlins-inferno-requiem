@@ -132,6 +132,7 @@ final class WyvernTag {
         mob.voice().say(WyvernVoice.TRILL);
         if (phase == Phase.CHASES) mob.flight().gestures("joy_waggle");
         mob.felt(Scale.PLAY, .8);
+        mob.lives(CreatureBond.Experience.PLAY, 1);
         mob.felt(Scale.COMPANIONSHIP, .5);
         stop();
     }

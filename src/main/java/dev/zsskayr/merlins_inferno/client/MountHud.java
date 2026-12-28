@@ -8,6 +8,7 @@ import dev.zsskayr.merlins_inferno.client.paper.PaperArt;
 import dev.zsskayr.merlins_inferno.client.paper.PaperMotion;
 import dev.zsskayr.merlins_inferno.client.paper.PaperPiece;
 import dev.zsskayr.merlins_inferno.client.wyvern.WyvernCloth;
+import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCoat;
 import dev.zsskayr.merlins_inferno.entity.creature.MountVitals;
@@ -77,12 +78,20 @@ public final class MountHud {
     /** A coat's cloth. A wyvern's, whose coat tells every part's colour, is dyed as it is needed. */
     private static ResourceLocation banner(String coat) {
         var wyvern = wyvern(coat);
+        if (wyvern == null && WyvernCloth.pigment(coat) != Pigment.OWN) return WyvernCloth.pigmented("banner", WyvernCloth.pigment(coat), false);
         return wyvern != null ? WyvernCloth.banner(wyvern) : BANNERS.computeIfAbsent(coat, key -> tex("banner/" + key));
     }
     private static ResourceLocation ribbon(String coat) {
         var wyvern = wyvern(coat);
+        if (wyvern == null && WyvernCloth.pigment(coat) != Pigment.OWN) return WyvernCloth.pigmented("ribbon", WyvernCloth.pigment(coat), false);
         return wyvern != null ? WyvernCloth.ribbon(wyvern) : RIBBONS.computeIfAbsent(coat, key -> tex("ribbon/" + key));
     }
+    /** White times {@code rgb}, for what is drawn next. */
+    static void tinted(int rgb, float light, float alpha) {
+        RenderSystem.setShaderColor((rgb >> 16 & 255) / 255f * light, (rgb >> 8 & 255) / 255f * light, (rgb & 255) / 255f * light, alpha);
+    }
+    /** Gold is lost on a white ribbon: there what is ready is told in a darker one. */
+    private static int gold(String coat) { return WyvernCloth.words(coat, GOLD) == GOLD ? GOLD : 0x96600f; }
     private static WyvernCoat wyvern(String coat) { return coat.indexOf('.') < 0 ? null : WyvernCoat.read(coat.substring(coat.indexOf('/') + 1)); }
 
     /**
@@ -106,15 +115,19 @@ public final class MountHud {
 
     @SubscribeEvent
     static void layers(RegisterGuiLayersEvent event) {
-        register(ModEntityTypes.HYDE.get(), HydeEntity.class, "hyde", hyde -> hyde.phenotype().id());
+        register(ModEntityTypes.HYDE.get(), HydeEntity.class, "hyde", CoatFace::of);
         registerCharge(ModEntityTypes.HYDE.get(), "hyde", "charge");
         InspectionRig.register(ModEntityTypes.HYDE.get(), HydeEntity.class,
                 hyde -> new InspectionRig(1.7, 1.3, .6, 1.9, 1.15, 1.5));
         register(ModEntityTypes.KRANDAL.get(), dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity.class,
-                "krandal", krandal -> krandal.coat().cloth());
+                "krandal", CoatFace::of);
         registerCharge(ModEntityTypes.KRANDAL.get(), "krandal", "roll");
         InspectionRig.register(ModEntityTypes.KRANDAL.get(), dev.zsskayr.merlins_inferno.entity.krandal.KrandalEntity.class,
                 krandal -> new InspectionRig(5.8, 8.8, 1.5, 2.4, 4.6, 1.3));
+        InspectionRig.register(ModEntityTypes.DRUID.get(), dev.zsskayr.merlins_inferno.entity.DruidEntity.class,
+                druid -> new InspectionRig(.6, .6, .7, 2.75, .3, 1.75));
+        InspectionRig.register(ModEntityTypes.SACRED_PRIEST.get(), dev.zsskayr.merlins_inferno.entity.SacredPriestEntity.class,
+                priest -> new InspectionRig(.6, .6, .6, 2.05, .3, 1.7));
         wyvern(ModEntityTypes.SOLSTICE_WYVERN.get(), "solstice", "fire");
         wyvern(ModEntityTypes.TEMPEST_WYVERN.get(), "tempest", "gust");
         wyvern(ModEntityTypes.BOREAL_WYVERN.get(), "boreal", "frost");
@@ -123,7 +136,7 @@ public final class MountHud {
     }
     private static void wyvern(EntityType<dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity> type, String beast, String breath) {
         register(type, dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity.class, beast, wyvern -> wyvern.coat().id());
-        if (type != ModEntityTypes.BOREAL_WYVERN.get()) registerCharge(type, beast, type == ModEntityTypes.VERDANT_WYVERN.get() ? "unseen" : "charge");
+        registerCharge(type, beast, type == ModEntityTypes.VERDANT_WYVERN.get() ? "unseen" : type == ModEntityTypes.BOREAL_WYVERN.get() ? "ice_wall" : "charge");
         FIRES.put(type, new Charge(tex("symbol/fire/" + beast), breath));
         InspectionRig.register(type, dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity.class,
                 wyvern -> wyvern.kind() == dev.zsskayr.merlins_inferno.entity.wyvern.WyvernSpecies.BOREAL ? new InspectionRig(5.6, 8.9, wyvern.flying() ? 7.8 : 2.9, 5.7, 4.4, 3.7)
@@ -171,7 +184,7 @@ public final class MountHud {
                 v.friendship().ordinal(), mount.getHealth(), mount.getMaxHealth(), v.mountStamina(),
                 v.mountMaxStamina(), v.mountExhausted(), v.mountJumpProgress(), v.mountChargeProgress(), v.mountFireProgress(),
                 dev.zsskayr.merlins_inferno.client.wyvern.WyvernTrip.progress(mount),
-                dev.zsskayr.merlins_inferno.client.wyvern.WyvernControls.letting(mount), exit);
+                Math.max(HydeControls.letting(mount), dev.zsskayr.merlins_inferno.client.wyvern.WyvernControls.letting(mount)), exit);
         if (ridden == null && !motion.visible()) shown.clear();
         if (motion.visible() && !mc.options.hideGui)
             draw(graphics, mc, mount, MountHudConfig.OPACITY.get().floatValue());
@@ -265,11 +278,11 @@ public final class MountHud {
                 blit(g, cloth, 11 + dx, 0, BANNER_W, BANNER_H);
                 float veil = motion.veil();
                 if (veil < 1) {
-                    RenderSystem.setShaderColor(1, 1, 1, cover * (1 - veil));
+                    tinted(WyvernCloth.mark(coat), 1, cover * (1 - veil));
                     blit(g, beast.symbol(), 9 + dx, 12, 59, 59);
                 }
                 if (veil > 0) {
-                    RenderSystem.setShaderColor(1, 1, 1, cover * veil);
+                    tinted(WyvernCloth.mark(coat), 1, cover * veil);
                     blit(g, UNSEEN, 9 + dx, 12, 59, 59);
                 }
                 g.pose().popPose();
@@ -380,10 +393,12 @@ public final class MountHud {
     static void beast(GuiGraphics g, LivingEntity mount, int x, int y, float alpha) {
         var beast = BEASTS.get(mount.getType());
         if (beast == null) return;
-        var cloth = banner(beast.coat().apply(mount));
+        String coat = beast.coat().apply(mount);
+        var cloth = banner(coat);
         shadow(g, cloth, x + 2, y + 3, BANNER_W, BANNER_H, .37f * alpha);
         RenderSystem.setShaderColor(1, 1, 1, alpha);
         blit(g, cloth, x, y, BANNER_W, BANNER_H);
+        tinted(WyvernCloth.mark(coat), 1, alpha);
         blit(g, beast.symbol(), x - 2, y + 12, 59, 59);
         RenderSystem.setShaderColor(1, 1, 1, 1);
     }
@@ -436,7 +451,7 @@ public final class MountHud {
             RenderSystem.setShaderColor(light, light, light, alpha);
             g.blit(cloth, x, y, 0, RIBBON_H, lit, RIBBON_H, RIBBON_W, sheet);
             if (lit < RIBBON_W) g.blit(cloth, x + lit, y, lit, 0, RIBBON_W - lit, RIBBON_H, RIBBON_W, sheet);
-            RenderSystem.setShaderColor(1, 1, 1, alpha);
+            tinted(WyvernCloth.words(coat, 0xffffff), 1, alpha);
             if (state != motion.jump) {
                 g.pose().pushPose();
                 g.pose().translate(0, -1.5F, 0);
@@ -448,7 +463,7 @@ public final class MountHud {
             float size = Math.min(11, 46 * 16F / Math.max(1, font.width(word)));
             // A leap wound up all the way turns to gold; so does what can be used again.
             write(g, font, word, x + RIBBON_UNDER + 29, y + 14, size, Math.round(alpha * 255),
-                    rested || state == motion.jump && state.fullyCharged() ? GOLD : CREAM);
+                    rested || state == motion.jump && state.fullyCharged() ? gold(coat) : WyvernCloth.words(coat, CREAM));
         } finally {
             RenderSystem.disableScissor();
             g.pose().popPose();
@@ -489,13 +504,12 @@ public final class MountHud {
             drawnOut(g, cloth, x, y, lit, LONG_W, 0, RIBBON_W, 2 * RIBBON_H);
             RenderSystem.setShaderColor(1, 1, 1, 1);
             // A key held to take the reins back: the pin and the place give way to the hand, and come back if it lets go.
-            int ink = sign.there() ? GOLD : CREAM;
+            int ink = sign.there() ? gold(coat) : WyvernCloth.words(coat, CREAM);
             float way = Math.max(0, 1 - 2 * motion.reins), hand = Math.max(0, 2 * motion.reins - 1);
             int opacity = Math.round(alpha * way * 255), other = Math.round(alpha * hand * 255);
             RenderSystem.enableBlend();
             if (opacity >= 8) {
-                if (sign.there()) RenderSystem.setShaderColor(1, .86f, .55f, alpha * way);
-                else RenderSystem.setShaderColor(1, 1, 1, alpha * way);
+                tinted(sign.there() ? gold(coat) == GOLD ? 0xffdb8c : gold(coat) : WyvernCloth.words(coat, 0xffffff), 1, alpha * way);
                 sign(g, PIN_ICON, x);
                 Component name = styled(sign.name(), ITALIC), told = styled(sign.told(), ITALIC);
                 float size = Math.min(12, 66 * 16F / Math.max(1, font.width(name))), small = Math.min(11, 68 * 16F / Math.max(1, font.width(told)));
@@ -503,10 +517,10 @@ public final class MountHud {
                 write(g, font, told, x + LONG_W - 19 - font.width(told) * small / 16, y + 14, small, opacity, ink);
             }
             if (other >= 8) {
-                RenderSystem.setShaderColor(1, 1, 1, alpha * hand);
+                tinted(WyvernCloth.words(coat, 0xffffff), 1, alpha * hand);
                 sign(g, REINS_ICON, x);
                 Component word = Component.translatable("gui.merlins_inferno.mount_hud.reins").withStyle(s -> s.withFont(ITALIC));
-                write(g, font, word, x + 30, y + 14, Math.min(12, 134 * 16F / Math.max(1, font.width(word))), other, CREAM);
+                write(g, font, word, x + 30, y + 14, Math.min(12, 134 * 16F / Math.max(1, font.width(word))), other, WyvernCloth.words(coat, CREAM));
             }
         } finally {
             RenderSystem.disableScissor();

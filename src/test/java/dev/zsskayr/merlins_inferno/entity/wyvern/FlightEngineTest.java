@@ -16,6 +16,7 @@ import dev.zsskayr.merlins_inferno.entity.wyvern.flight.FlightSpecies;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.FlightState;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.Gestures;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.Vec;
+import dev.zsskayr.merlins_inferno.entity.wyvern.flight.WyvernPose;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -160,6 +161,36 @@ class FlightEngineTest {
         double[][] fire = MALE.clip("breath", .3), step = MALE.clip("walk", .5), both = MALE.stepping(fire, step, 1);
         for (String bone : new String[]{"thigh_R", "wing_arm_L", "tail_2", "body"}) assertEquals(step[MALE.bone(bone)], both[MALE.bone(bone)], bone);
         for (String bone : new String[]{"neck_1", "head", "jaw"}) assertEquals(fire[MALE.bone(bone)], both[MALE.bone(bone)], bone);
+    }
+
+    /** The fire that throws it hands over to a held one with the mouth open from first to last, in degrees, and without a jump. */
+    @Test
+    void theFireGoesOnAfterItThrowsIt() {
+        WyvernLibrary library = WyvernSpecies.SOLSTICE.library;
+        WyvernPose still = new FlightBody().pose();
+        for (String fire : library.pool("air_breath")) {
+            Gestures.Layers acts = new Gestures(json("/assets/merlins_inferno/wyvern/solstice_gestures.json"), library).new Layers();
+            FlightMind mind = new FlightMind(new FlightSim(FlightSpecies.SOLSTICE, () -> .5), library, () -> .5, name -> { });
+            mind.play(WyvernTuning.BOLT);
+            acts.play(WyvernTuning.BOLT);
+            mind.holding = true;
+            double jaw = 0;
+            for (int i = 1; i < 300; i++) {
+                if (i == 66) { // 1.1 s
+                    mind.goOn("air_breath");
+                    assertTrue(library.pool("air_breath").contains(mind.now()));
+                    assertTrue(mind.age() > WyvernSpecies.SOLSTICE.draws());
+                    acts.goOn(fire);
+                }
+                acts.advance(1 / 60.0);
+                if (i % 3 == 0) mind.tick(.05);
+                double now = acts.over(still, 0).jaw;
+                if (i > 24) assertTrue(now > 20 && Math.abs(now - jaw) < 4, fire + " at " + i / 60.0 + " s: " + jaw + " to " + now);
+                jaw = now;
+            }
+            assertEquals(fire, acts.current());
+            assertTrue(mind.now() != null && !mind.now().equals(WyvernTuning.BOLT));
+        }
     }
 
     /** Held, a breath goes round without a jump; let go, it is over. */

@@ -90,7 +90,7 @@ public final class HydeLibrary {
 
     public static Set<String> clips() { return java.util.Collections.unmodifiableSet(CLIPS.keySet()); }
     public static Set<String> pools() { return java.util.Collections.unmodifiableSet(POOLS.keySet()); }
-    static Clip clip(String name) { return CLIPS.get(name); }
+    public static Clip clip(String name) { return CLIPS.get(name); }
     public static boolean has(String clip) { return CLIPS.containsKey(clip); }
     public static int ticks(String clip) {
         var c = CLIPS.get(clip);

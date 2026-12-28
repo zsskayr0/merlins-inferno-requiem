@@ -9,6 +9,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
 import dev.zsskayr.merlins_inferno.recipe.HellForgeRecipe;
+import dev.zsskayr.merlins_inferno.recipe.ScaleRecipe;
+import dev.zsskayr.merlins_inferno.recipe.ScuteRecipe;
 
 public final class ModRecipeSerializers {
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, Merlins_inferno.MODID);
@@ -17,6 +19,10 @@ public final class ModRecipeSerializers {
     // smelting serializer default.
     public static final DeferredHolder<RecipeSerializer<?>, SimpleCookingSerializer<HellForgeRecipe>> HELL_FORGE_SMELTING = RECIPE_SERIALIZERS.register(
             "hell_forge_smelting", () -> new SimpleCookingSerializer<>(HellForgeRecipe::new, 200));
+
+    public static final DeferredHolder<RecipeSerializer<?>, ScuteRecipe.Serializer> SCUTE_SHAPED = RECIPE_SERIALIZERS.register("scute_shaped", ScuteRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, ScaleRecipe.ShapedSerializer> SCALE_SHAPED = RECIPE_SERIALIZERS.register("scale_shaped", ScaleRecipe.ShapedSerializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, ScaleRecipe.ShapelessSerializer> SCALE_SHAPELESS = RECIPE_SERIALIZERS.register("scale_shapeless", ScaleRecipe.ShapelessSerializer::new);
 
     private ModRecipeSerializers() {
     }

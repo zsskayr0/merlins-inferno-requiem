@@ -119,7 +119,7 @@ public final class WyvernAge {
     public static boolean fights(double days) { return days >= Stage.YOUNG_ADULT.fromDay; }
     /** All that its kind can do: a breath held for as long as it has any, the bolt, the vanishing. */
     public static boolean grown(double days) { return days >= Stage.ADULT.fromDay; }
-    /** Rows of nine that lie on its back as its load. */
+    /** How much is seen to lie on its back as its load. */
     public static int packs(double days) { return days >= Stage.OLD.fromDay ? 3 : days >= Stage.MATURE.fromDay ? 2 : grown(days) ? 1 : 0; }
     /** Ticks it can hold a breath for before it has to draw another. */
     public static int holds(double days) {

@@ -11,6 +11,8 @@ import dev.zsskayr.merlins_inferno.client.paper.PaperMotion;
 import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
+import dev.zsskayr.merlins_inferno.entity.creature.Melanin;
+import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
 import dev.zsskayr.merlins_inferno.entity.creature.editor.BeastSheet;
 import dev.zsskayr.merlins_inferno.entity.creature.editor.Beasts;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureTraits;
@@ -417,7 +419,8 @@ public final class BeastEditorScreen extends Screen {
     // ---- first page
 
     private void identity(ProfileArt a) {
-        head(a, "Coat", 50, word(coat()));
+        head(a, "Coat", 50, null);
+        pigments(a);
         int down = 26;
         if (beast instanceof HydeEntity) hydeDyes(a);
         else if (beast instanceof KrandalEntity) krandalDyes(a);
@@ -451,6 +454,37 @@ public final class BeastEditorScreen extends Screen {
         a.rule(IN, under, WIDE, RULE);
         a.centered("Click a number to write it.", LEFT_W / 2, under + 9, 10, MUTED, true, WIDE);
     }
+    /** Its own colours, or none, or only black: the colours stay under either, and can be changed there for its young. */
+    private void pigments(ProfileArt a) {
+        Pigment is = pigment();
+        Melanin[] all = {Melanin.NONE, Melanin.ALBINO, Melanin.MELANISTIC};
+        int x = OUT + 1;
+        for (int i = all.length - 1; i >= 0; i--) {
+            Melanin to = all[i];
+            String name = i == 0 ? "Own" : word(to.shown().translationKey());
+            int w = a.width(name, 10, false) + 5;
+            x -= w + 1;
+            boolean on = is == to.shown(), hover = spot(a, x, 48, w, 15, i == 0 ? "Its own colours" : i == 1 ? "White, whatever its colours" : "Black, whatever its colours", () -> {
+                if (pigment() == to.shown()) return;
+                now.dyes = beast instanceof HydeEntity ? HydeCoat.byId(now.dyes).with(to).id() : beast instanceof KrandalEntity ? KrandalCoat.byId(now.dyes).with(to).id()
+                        : WyvernCoat.byId(now.dyes).with(to).id();
+                change(COAT);
+            });
+            int rim = on ? RED : hover ? INK : MUTED;
+            a.g.fill(x + 1, 48, x + w - 1, 63, rim);
+            a.g.fill(x, 49, x + w, 62, rim);
+            a.g.fill(x + 1, 49, x + w - 1, 62, on ? RED : hover ? 0xfff3e6c8 : 0xffeadbbd);
+            a.centered(name, x + w / 2, 50, 10, on ? CREAM : INK, false, w);
+        }
+    }
+    private Pigment pigment() {
+        return beast instanceof HydeEntity ? HydeCoat.byId(now.dyes).pigment() : beast instanceof KrandalEntity ? KrandalCoat.byId(now.dyes).pigment() : WyvernCoat.byId(now.dyes).pigment();
+    }
+    /** The part being dyed, and its colour: one that cannot be seen on it is told to be hidden. */
+    private void dyed(ProfileArt a, String part, String colour, boolean hides) {
+        a.text(part, IN, 91, 11, MUTED, true, 76);
+        a.right(hides && pigment() != Pigment.OWN ? "Hidden: " + colour : colour, OUT, 91, 11, RED, false, WIDE - 4 - Math.min(76, a.width(part, 11, true)));
+    }
     /** The part of a wyvern being dyed. */
     private Part part = Part.BODY;
     /** A dab of colour for each part of it, and under them the table for the one that is picked. */
@@ -465,8 +499,7 @@ public final class BeastEditorScreen extends Screen {
             dab(a, x, 67, 17, dye.colour(one), on ? RED : hover ? INK : MUTED, on);
             x += step;
         }
-        a.text(PARTS[part.ordinal()], IN, 91, 11, MUTED, true, 76);
-        a.right(word(coat.shown(part).translationKey()), OUT, 91, 11, RED, false, 60);
+        dyed(a, PARTS[part.ordinal()], word(coat.shown(part).translationKey()), true);
         var table = WyvernDye.of(part);
         for (int i = 0; i < table.size(); i++) {
             var dye = table.get(i);
@@ -503,8 +536,7 @@ public final class BeastEditorScreen extends Screen {
             pick(a, i, x + i * 23, 17, HYDE_PARTS[i] + " \u00b7 " + shows[i] + (under.isEmpty() ? "" : ", carries " + under), colour);
             if (i == tone) a.g.fill(x + i * 23 + 1, 76, x + i * 23 + 16, 83, 0xff000000 | coat.coat.tone(1));
         }
-        a.text(HYDE_PARTS[dyed], IN, 91, 11, MUTED, true, 70);
-        a.right(shows[dyed], OUT, 91, 11, RED, false, 66);
+        dyed(a, HYDE_PARTS[dyed], shows[dyed], dyed != tone);
         if (dyed == 0) for (var one : HydePhenotype.values())
             choose(a, IN + 4 + one.ordinal() % 6 * 23, 106 + one.ordinal() / 6 * 21, 16, word(one.translationKey()), one.tone(2), coat.coat == one, () -> coat.with(one).id());
         else if (dyed == tone) slider(a, 120, (coat.shade + 100) / 200.0, (HydeCoat.byId(before.sheet().dyes).shade + 100) / 200.0, new double[]{0, .5, 1}, COAT, v -> {
@@ -532,8 +564,7 @@ public final class BeastEditorScreen extends Screen {
             pick(a, i, x + i * 15, 13, KRANDAL_PARTS[i] + " \u00b7 " + shows[i] + (carries.isEmpty() ? "" : ", carries " + carries), dye.colour(part));
             if (marks) for (int band = 2; band < 12; band += 4) a.g.fill(x + i * 15 + 1, 67 + band, x + i * 15 + 12, 69 + band, 0xff000000 | coat.shown(KrandalDye.Part.BANDS).colour(KrandalDye.Part.BANDS));
         }
-        a.text(KRANDAL_PARTS[dyed], IN, 91, 11, MUTED, true, 76);
-        a.right(shows[dyed], OUT, 91, 11, RED, false, 60);
+        dyed(a, KRANDAL_PARTS[dyed], shows[dyed], dyed != parts.length);
         if (dyed == parts.length) {
             int left = IN + 4;
             for (var its : new KrandalVariant[]{KrandalVariant.MIRE, KrandalVariant.TERRACOTTA}) {
@@ -771,15 +802,23 @@ public final class BeastEditorScreen extends Screen {
                 });
         a.rule(IN, 91, WIDE, RULE);
         head(a, "Friendship", 97, tame ? title(Friendship.values()[now.bond]) : null);
-        for (int i = 0; i < 5; i++) {
-            int stage = i;
-            spot(a, IN + i * 27, 113, 27, 18, tame ? title(Friendship.values()[i]) : "Only a tamed one", !tame ? null : () -> {
-                now.bond = stage;
-                change(BOND);
-                if (!Order.values()[now.order].available(Friendship.values()[stage])) now.order = Order.STAY.ordinal();
-            });
-            diamond(a, IN + 14 + i * 27, 122, tame && i <= now.bond);
+        // a plain bar, filled up to the stage it is at; pressed or dragged anywhere along it
+        spot(a, IN, 114, WIDE, 15, tame ? null : "Only a tamed one", null);
+        a.g.fill(IN, 118, OUT, 125, MUTED);
+        a.g.fill(IN + 1, 117, OUT - 1, 126, MUTED);
+        a.g.fill(IN + 1, 118, OUT - 1, 125, 0xffdccba8);
+        if (tame) a.g.fill(IN + 1, 118, IN + 1 + Math.round((WIDE - 2) * (now.bond + 1) / 5F), 125, RED);
+        for (int i = 1; i < 5; i++) {
+            int x = IN + 1 + Math.round((WIDE - 2) * i / 5F);
+            a.g.fill(x, 118, x + 1, 125, tame && i <= now.bond ? 0xffecddc0 : LINE);
         }
+        if (tame) line(IN, WIDE, 114, 15, BOND, v -> {
+            int stage = Mth.clamp((int) (v * 5), 0, 4);
+            if (stage == now.bond) return;
+            now.bond = stage;
+            change(BOND);
+            if (!Order.values()[now.order].available(Friendship.values()[stage])) now.order = Order.STAY.ordinal();
+        });
         a.rule(IN, 136, WIDE, RULE);
         head(a, "Order", 142, tame ? word("gui.merlins_inferno.orders." + Order.values()[now.order].name().toLowerCase(Locale.ROOT)) : null);
         for (int i = 0; i < HydeOrderWheel.SECTORS.length; i++) {

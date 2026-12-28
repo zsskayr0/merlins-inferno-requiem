@@ -282,6 +282,7 @@ public final class HydeEcologyCommands {
         var habitat = HydeHabitat.of(level.dimension());
         int audited = 0, orphans = 0, mismatched = 0, emptyOccupied = 0;
         for (Territory t : toList(registry.all())) {
+            if (!t.species().equals(HydeEcology.SPECIES)) continue;
             if (t.state() == Territory.State.OCCUPIED && t.population() == 0) emptyOccupied++;
             if (level.isPositionEntityTicking(t.anchor())) { HydeEcology.audit(level, registry, t, habitat); audited++; }
         }

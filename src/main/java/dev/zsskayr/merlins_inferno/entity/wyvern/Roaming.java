@@ -24,7 +24,8 @@ public final class Roaming {
     /** Every tick; it only looks about it now and then. */
     public void tick(boolean wanders) {
         if (mob.tickCount % 10 != 0 && (!wanders || homed || with)) return;
-        if (!wanders || !mob.owned() || mob.ridden()) {
+        // a wild one keeps to the nest it was born to, if it has one
+        if (!wanders || mob.ridden() || !mob.owned() && mob.home() == null) {
             stop();
             return;
         }
@@ -32,8 +33,8 @@ public final class Roaming {
         boolean here = home != null && home.dimension() == mob.level().dimension();
         double away = here ? away(Vec3.atBottomCenterOf(home.pos())) : 0;
         homing &= here && away > ARRIVED;
-        homed = homing || here && WyvernHome.keeps(away, mob.reach(), homed);
-        with = !homed;
+        homed = homing || here && (!mob.owned() || WyvernHome.keeps(away, mob.reach(), homed));
+        with = !homed && mob.owned();
         alone = with && mob.note.lost();
     }
     public void stop() { homed = with = alone = back = homing = false; }

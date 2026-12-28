@@ -3,10 +3,12 @@ package dev.zsskayr.merlins_inferno.client;
 import static dev.zsskayr.merlins_inferno.client.ProfileArt.*;
 
 import dev.zsskayr.merlins_inferno.client.paper.Paper;
+import dev.zsskayr.merlins_inferno.client.wyvern.HydeTrip;
 import dev.zsskayr.merlins_inferno.client.wyvern.MapPlaces;
 import dev.zsskayr.merlins_inferno.client.wyvern.TripPlace;
 import dev.zsskayr.merlins_inferno.client.wyvern.WyvernGoTo;
 import dev.zsskayr.merlins_inferno.client.wyvern.WyvernTrip;
+import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.entity.wyvern.SavedPlace;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.FlightJourney;
@@ -27,10 +29,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** The Royal Cruise, on the Behavior page of a wyvern: how it likes to travel, the places it can be sent to, and the word to go. */
+/**
+ * The Royal Cruise, on the Behavior page of a wyvern: how it likes to travel, the places it can be sent to, and the word to go.
+ * A Hyde has the same without the first of these: it goes by the ground, and there is nothing to choose about that.
+ */
 final class CruisePage {
-    private static final int IN = 13, OUT = 151, ROW_Y = 170, ROW_H = 16, ROWS = 5, FAR = 146;
-    private static final int[] DIMENSION = {14, 153, 64, 14}, LIST = {80, 153, 72, 14}, PASTE = {14, 249, 134, 15}, WRITE = {14, 266, 134, 14}, GO = {36, 285, 92, 19};
+    private static final int IN = 13, OUT = 151, ROW_H = 16, FAR = 146;
+    private static final int[] PASTE = {14, 249, 134, 15}, WRITE = {14, 266, 134, 14}, GO = {36, 285, 92, 19};
     private static final int PALE = 0xffa8967e, SHADE = 0x96ceb990, CARD = 0xfff6ebd4, GOLD = 0xffbe8a28, CREAM = 0xfff3e6c8;
     private static final String[] STAR = {"...#...", "...#...", "#######", ".#####.", "..###..", ".##.##.", ".#...#."},
             DOWN = {"#####", ".###.", "..#.."}, PLUS = {"..#..", "..#..", "#####", "..#..", "..#.."}, CROSS = {"#...#", ".#.#.", "..#..", ".#.#.", "#...#"},
@@ -44,7 +49,13 @@ final class CruisePage {
     private static final Shelf ALL = new Shelf("All places", p -> true), FAVORITES = new Shelf("Favorites", TripPlace::favorite), SAVED = new Shelf("Saved here", p -> p.saved() != 0);
     private static Shelf shelf = ALL;
 
-    private final WyvernEntity mob;
+    private final CreatureMount mob;
+    /** The same one, or null when it is none. */
+    private final WyvernEntity flier;
+    private final double pace;
+    /** The list, further up and longer for one without the choices over it. */
+    private final int up, rowY, rowsShown;
+    private final int[] dimensionAt, listAt;
     private final Player player = Minecraft.getInstance().player;
     private ResourceKey<Level> dimension;
     private String writing;
@@ -58,8 +69,15 @@ final class CruisePage {
     /** Every place there is, as of this frame. */
     private List<TripPlace> everywhere;
 
-    CruisePage(WyvernEntity mob) {
+    CruisePage(CreatureMount mob) {
         this.mob = mob;
+        flier = mob instanceof WyvernEntity wyvern ? wyvern : null;
+        pace = flier != null ? TripPlace.PACE : HydeTrip.PACE;
+        up = flier != null ? 0 : 34;
+        rowY = 170 - up;
+        rowsShown = flier != null ? 5 : 7;
+        dimensionAt = new int[]{14, 153 - up, 64, 14};
+        listAt = new int[]{80, 153 - up, 72, 14};
         dimension = mob.level().dimension();
         everywhere = everywhere();
     }
@@ -70,6 +88,12 @@ final class CruisePage {
         var stars = new HashSet<>(player.getData(ModAttachments.WYVERN_STARS));
         var out = new ArrayList<>(player.getData(ModAttachments.WYVERN_PLACES).stream().map(TripPlace::of).toList());
         for (TripPlace place : MapPlaces.all()) out.add(stars.contains(place.key()) ? place.starred() : place);
+        if (flier == null && mob.home() != null) {
+            TripPlace home = TripPlace.home(mob.getUUID(), mob.home());
+            // it has moved since it was marked
+            if (marked(home) && WyvernTrip.bound(mob) == null && WyvernTrip.marked().far(home.x(), home.z()) > 0) WyvernTrip.mark(mob, home);
+            out.add(stars.contains(home.key()) ? home.starred() : home);
+        }
         TripPlace told = WyvernGoTo.told();
         if (told == null) return out;
         // once it is written down it is that one
@@ -102,12 +126,12 @@ final class CruisePage {
     /** The maps' lists with something in this dimension, by name, after the player's own. */
     private List<Shelf> shelves() {
         var out = new ArrayList<>(List.of(ALL, FAVORITES, SAVED));
-        everywhere.stream().filter(p -> p.saved() == 0 && !WyvernGoTo.told(p) && p.dimension().equals(dimension)).map(TripPlace::list).distinct().sorted(String.CASE_INSENSITIVE_ORDER).map(Shelf::map).forEach(out::add);
+        everywhere.stream().filter(p -> p.saved() == 0 && !p.home() && !WyvernGoTo.told(p) && p.dimension().equals(dimension)).map(TripPlace::list).distinct().sorted(String.CASE_INSENSITIVE_ORDER).map(Shelf::map).forEach(out::add);
         return out;
     }
     /** Why it cannot be sent off just now, or null. */
     private String kept() {
-        return player.getVehicle() != mob ? "Only from the saddle" : mob.level().dimensionType().hasCeiling() ? "No open sky here"
+        return player.getVehicle() != mob ? "Only from the saddle" : flier != null && mob.level().dimensionType().hasCeiling() ? "No open sky here"
                 : WyvernTrip.marked() == null ? "Choose a place" : !WyvernTrip.marked().dimension().equals(mob.level().dimension()) ? "Another dimension" : null;
     }
 
@@ -128,25 +152,27 @@ final class CruisePage {
         if (shelves().stream().noneMatch(s -> s.label.equals(shelf.label))) shelf = ALL;
         boolean dead = !may();
         a.rule(IN, 94, OUT - IN, 0xff8f7a64);
-        a.text("Royal Cruise", 16, 101, 14, dead ? PALE : INK, false, 110);
-        height(a, dead);
-        choices(a, 133, "On arrival", ENDS, WyvernEntity.lands(mob.habits()) ? 1 : 0, dead);
-        a.rule(IN, 150, OUT - IN, 0xff8f7a64);
+        a.text(flier != null ? "Royal Cruise" : "Go To", 16, 101, 14, dead ? PALE : INK, false, 110);
+        if (flier != null) {
+            height(a, dead);
+            choices(a, 133, "On arrival", ENDS, WyvernEntity.lands(flier.habits()) ? 1 : 0, dead);
+        }
+        a.rule(IN, 150 - up, OUT - IN, 0xff8f7a64);
 
         String where = called(dimension);
-        a.text(where, 16, 156, 12, dead ? PALE : on(a, DIMENSION) ? RED : INK, false, 54);
-        bits(a, DOWN, 18 + Math.min(54, a.width(where, 12, false)), 161, dead ? PALE : MUTED);
-        a.right(shelf.label, 143, 156, 12, dead ? PALE : on(a, LIST) ? RED : INK, false, 60);
-        bits(a, DOWN, 146, 161, dead ? PALE : MUTED);
+        a.text(where, 16, 156 - up, 12, dead ? PALE : on(a, dimensionAt) ? RED : INK, false, 54);
+        bits(a, DOWN, 18 + Math.min(54, a.width(where, 12, false)), 161 - up, dead ? PALE : MUTED);
+        a.right(shelf.label, 143, 156 - up, 12, dead ? PALE : on(a, listAt) ? RED : INK, false, 60);
+        bits(a, DOWN, 146, 161 - up, dead ? PALE : MUTED);
 
         List<TripPlace> rows = shown();
-        scroll = Mth.clamp(scroll, 0, Math.max(0, rows.size() - ROWS));
-        for (int i = 0; i < ROWS && i + scroll < rows.size(); i++) row(a, rows.get(i + scroll), ROW_Y + i * ROW_H, dead || !here());
-        if (rows.isEmpty()) a.lines(shelf == FAVORITES ? "No favorites here yet." : "No places here yet. Save the one where you stand.", 16, ROW_Y + 2, 126, dead ? PALE : MUTED);
-        if (rows.size() > ROWS) {
-            int tall = ROWS * ROW_H - 2, knob = Math.max(12, tall * ROWS / rows.size());
-            fill(a, 150, ROW_Y, 1, tall, 0xffb4a794);
-            fill(a, 149, ROW_Y + (tall - knob) * scroll / (rows.size() - ROWS), 3, knob, MUTED);
+        scroll = Mth.clamp(scroll, 0, Math.max(0, rows.size() - rowsShown));
+        for (int i = 0; i < rowsShown && i + scroll < rows.size(); i++) row(a, rows.get(i + scroll), rowY + i * ROW_H, dead || !here());
+        if (rows.isEmpty()) a.lines(shelf == FAVORITES ? "No favorites here yet." : "No places here yet. Save the one where you stand.", 16, rowY + 2, 126, dead ? PALE : MUTED);
+        if (rows.size() > rowsShown) {
+            int tall = rowsShown * ROW_H - 2, knob = Math.max(12, tall * rowsShown / rows.size());
+            fill(a, 150, rowY, 1, tall, 0xffb4a794);
+            fill(a, 149, rowY + (tall - knob) * scroll / (rows.size() - rowsShown), 3, knob, MUTED);
         }
         foot(a, dead);
         if (open != 0) menu(a);
@@ -181,7 +207,7 @@ final class CruisePage {
     private long asked;
     private boolean sliding;
 
-    private int height() { return wanted >= 0 ? wanted : WyvernEntity.height(mob.habits()); }
+    private int height() { return wanted >= 0 ? wanted : WyvernEntity.height(flier.habits()); }
     /** The lower heights, where a few blocks matter, have more of the line than those in the open sky. */
     private static final double BEND = 1.6;
     private static final int RANGE = FlightJourney.HIGHEST - FlightJourney.LOWEST;
@@ -195,7 +221,7 @@ final class CruisePage {
     }
     private void height(ProfileArt a, boolean dead) {
         if (sliding) want((float) from(a.mx));
-        else if (wanted >= 0 && (wanted == WyvernEntity.height(mob.habits()) || Util.getMillis() - asked > 1000)) wanted = -1;
+        else if (wanted >= 0 && (wanted == WyvernEntity.height(flier.habits()) || Util.getMillis() - asked > 1000)) wanted = -1;
         int height = height(), knob = at(height), clouds = clouds();
         boolean lit = sliding || on(a, HEIGHT);
         a.text("Height", 16, 119, 11, dead ? PALE : MUTED, true, 34);
@@ -210,7 +236,7 @@ final class CruisePage {
     private void want(float height) { wanted = Mth.clamp(Math.round(height / FlightJourney.STEP) * FlightJourney.STEP, FlightJourney.LOWEST, FlightJourney.HIGHEST); }
     private void ask() {
         asked = Util.getMillis();
-        PacketDistributor.sendToServer(WyvernTripPayload.habits(mob, WyvernEntity.habits(height(), WyvernEntity.lands(mob.habits()))));
+        PacketDistributor.sendToServer(WyvernTripPayload.habits(flier, WyvernEntity.habits(height(), WyvernEntity.lands(flier.habits()))));
     }
     /** The button is up. */
     void release() {
@@ -245,7 +271,7 @@ final class CruisePage {
         if (place.favorite()) bits(a, STAR, 35 + Math.min(room, a.width(place.name(), 11.5F, false)), y + 4, dead ? PALE : GOLD);
         if (here()) {
             double far = place.far(mob.getX(), mob.getZ());
-            a.right(TripPlace.told(far, far / TripPlace.PACE), FAR, y + 4, 10, dead ? PALE : MUTED, true, 50);
+            a.right(TripPlace.told(far, far / pace), FAR, y + 4, 10, dead ? PALE : MUTED, true, 50);
         }
     }
 
@@ -310,12 +336,12 @@ final class CruisePage {
     }
     private int menuX() { return open == 1 ? 14 : 68; }
     private int under(ProfileArt a, int lines) {
-        for (int i = 0; i < lines; i++) if (a.over(menuX(), 172 + i * MENU_ROW, 84, MENU_ROW)) return i;
+        for (int i = 0; i < lines; i++) if (a.over(menuX(), 172 - up + i * MENU_ROW, 84, MENU_ROW)) return i;
         return -1;
     }
     private void menu(ProfileArt a) {
         var lines = lines();
-        int x = menuX(), y = 168, h = 8 + lines.size() * MENU_ROW, under = under(a, lines.size());
+        int x = menuX(), y = 168 - up, h = 8 + lines.size() * MENU_ROW, under = under(a, lines.size());
         a.g.pose().pushPose();
         a.g.pose().translate(0, 0, 20);
         fill(a, x + 2, y + 3, 84, h, 0x50000000);
@@ -338,7 +364,7 @@ final class CruisePage {
 
     // ---- answering
 
-    /** Whether the wyvern was just sent off, which closes the page. */
+    /** Whether it was just sent off, which closes the page. */
     boolean click(ProfileArt a) {
         if (!may()) return false;
         everywhere = everywhere();
@@ -366,17 +392,17 @@ final class CruisePage {
             paste();
             return false;
         }
-        if (over(a, HEIGHT)) {
+        if (flier != null && over(a, HEIGHT)) {
             sliding = true;
             return false;
         }
-        int end = hit(a, 133, ENDS);
-        if (end >= 0) PacketDistributor.sendToServer(WyvernTripPayload.habits(mob, WyvernEntity.habits(height(), end == 1)));
-        if (over(a, DIMENSION)) open = 1;
-        else if (over(a, LIST)) open = 2;
+        int end = flier == null ? -1 : hit(a, 133, ENDS);
+        if (end >= 0) PacketDistributor.sendToServer(WyvernTripPayload.habits(flier, WyvernEntity.habits(height(), end == 1)));
+        if (over(a, dimensionAt)) open = 1;
+        else if (over(a, listAt)) open = 2;
         var rows = shown();
-        for (int i = 0; i < ROWS && i + scroll < rows.size(); i++) {
-            int y = ROW_Y + i * ROW_H;
+        for (int i = 0; i < rowsShown && i + scroll < rows.size(); i++) {
+            int y = rowY + i * ROW_H;
             if (!a.over(IN, y - 1, 135, ROW_H)) continue;
             TripPlace place = rows.get(i + scroll);
             if (a.over(STAR_X - 4, y - 1, 15, ROW_H) && WyvernGoTo.told(place)) {
@@ -398,7 +424,7 @@ final class CruisePage {
         return true;
     }
     void scroll(ProfileArt a, double by) {
-        if (on(a, HEIGHT)) {
+        if (flier != null && on(a, HEIGHT)) {
             want(height() + (float) Math.signum(by) * FlightJourney.STEP);
             ask();
             return;

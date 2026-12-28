@@ -123,6 +123,8 @@ public final class ModTags {
     }
 
     public static final class Blocks {
+        /** The natural ground a nest makes its bed in. See {@code nest.NestBlockEntity}. */
+        public static final TagKey<Block> NEST_GROUND = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "nest_ground"));
         /**
          * Ores a "Toque do Druida" tool gives extra drops from - redstone, lapis, emerald (via the
          * shared {@code c:ores/*} tags, so other mods' ores count) and glowstone. See
@@ -190,6 +192,12 @@ public final class ModTags {
     }
 
     public static final class Items {
+        /** What the free hand of somebody with an egg under their arm is still good for, besides food, drink, a shield and a one-handed blow. See {@code nest.EggCarrying}. */
+        public static final TagKey<Item> EGG_FREE_HAND = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "egg_free_hand"));
+        /** Weapons that take both hands: whoever carries an egg cannot strike with them. The ones Epic Fight has so, see {@code nest.EggCarrying}. */
+        public static final TagKey<Item> TWO_HANDED = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "two_handed"));
+        /** What a Nest block takes for one of its materials, or as the soul of a large one. See {@code nest.NestPlan}. */
+        public static TagKey<Item> nest(String what) { return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "nest/" + what)); }
         /** Common wrench tag: ours is in it (other mods read it), and any wrench in it works on the Hell Forge. */
         public static final TagKey<Item> WRENCHES = TagKey.create(Registries.ITEM,
                 ResourceLocation.fromNamespaceAndPath("c", "tools/wrench"));

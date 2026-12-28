@@ -3,6 +3,10 @@
   "values": [
     "merlins_inferno:withered_obsidian",
     "#merlins_inferno:circle_3_locked",
-    "merlins_inferno:boreal_ice"
+    "merlins_inferno:boreal_ice",
+    "merlins_inferno:solstice_egg",
+    "merlins_inferno:tempest_egg",
+    "merlins_inferno:verdant_egg",
+    "merlins_inferno:boreal_egg"
   ]
 }

@@ -15,14 +15,14 @@ class HydeBreedingTest {
     }
 
     @Test
-    void aGrownMaleAndFemaleOfOneOwnerPair() {
+    void aGrownMaleAndFemalePairWhosesoeverTheyAre() {
         Parent she = hyde(Sex.FEMALE, OWNER, true, null, null), he = hyde(Sex.MALE, OWNER, true, null, null);
         assertTrue(HydeBreeding.pair(she, he));
         assertTrue(HydeBreeding.pair(he, she));
         assertFalse(HydeBreeding.pair(she, she), "never with itself");
         assertFalse(HydeBreeding.pair(she, hyde(Sex.FEMALE, OWNER, true, null, null)), "same sex");
         assertFalse(HydeBreeding.pair(she, hyde(Sex.MALE, OWNER, false, null, null)), "a youngster");
-        assertFalse(HydeBreeding.pair(she, hyde(Sex.MALE, UUID.randomUUID(), true, null, null)), "another owner's");
+        assertTrue(HydeBreeding.pair(she, hyde(Sex.MALE, UUID.randomUUID(), true, null, null)), "another owner's");
         assertFalse(HydeBreeding.pair(hyde(Sex.FEMALE, null, true, null, null), hyde(Sex.MALE, null, true, null, null)), "wild ones");
     }
 

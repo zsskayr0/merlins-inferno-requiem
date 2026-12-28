@@ -137,10 +137,13 @@ public final class WyvernUnseen {
 
     /** Ahead of whatever else has a say in how a rider is drawn: that is asked again, for the thin one. */
     @SubscribeEvent(priority = EventPriority.HIGHEST) static void rider(RenderPlayerEvent.Pre event) {
-        if (again || !(event.getEntity().getVehicle() instanceof WyvernEntity mob) || !(event.getEntity() instanceof AbstractClientPlayer player) || mob.gone(event.getPartialTick()) == 0) return;
+        if (again || !(event.getEntity() instanceof AbstractClientPlayer player)) return;
+        WyvernEntity mob = player.getVehicle() instanceof WyvernEntity ridden && ridden.gone(event.getPartialTick()) != 0 ? ridden : null;
+        boolean cloaked = mob == null && mantled(player);
+        if (mob == null && !cloaked) return;
         event.setCanceled(true);
-        float shown = shown(mob, event.getPartialTick());
-        boolean framed = shown >= .02F, pencilled = pencilled(mob);
+        float shown = mob == null ? 0 : shown(mob, event.getPartialTick());
+        boolean framed = shown >= .02F, pencilled = mob == null ? !page && RenderSystem.getProjectionMatrix().m33() != 1 : pencilled(mob);
         if (!framed && !pencilled) return;
         ResourceLocation texture = player.getSkin().texture();
         RenderType skin = RenderType.entityTranslucent(texture);
@@ -152,6 +155,11 @@ public final class WyvernUnseen {
         } finally {
             again = false;
         }
+    }
+
+    /** Their own Moss Mantle's hiding, which only they see, and in pencil too. */
+    private static boolean mantled(net.minecraft.world.entity.player.Player player) {
+        return player == Minecraft.getInstance().player && dev.zsskayr.merlins_inferno.item.wyvern.MossMantleItem.hides(player);
     }
 
     @SubscribeEvent static void frame(RenderFrameEvent.Pre event) {
@@ -166,8 +174,10 @@ public final class WyvernUnseen {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || CUTS.isEmpty()) return;
         var player = Minecraft.getInstance().player;
         var window = Minecraft.getInstance().getWindow();
-        if (player == null || !(player.getVehicle() instanceof WyvernEntity mob)) return;
-        float w = window.getGuiScaledWidth(), h = window.getGuiScaledHeight(), much = mob.gone(event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        if (player == null) return;
+        WyvernEntity mob = player.getVehicle() instanceof WyvernEntity ridden ? ridden : null;
+        if (mob == null && !mantled(player)) return;
+        float w = window.getGuiScaledWidth(), h = window.getGuiScaledHeight(), much = mob == null ? 1 : mob.gone(event.getPartialTick().getGameTimeDeltaPartialTick(false));
         CUTS.sort(Comparator.comparing(cut -> cut.rider));
         var stack = RenderSystem.getModelViewStack();
         RenderSystem.backupProjectionMatrix();

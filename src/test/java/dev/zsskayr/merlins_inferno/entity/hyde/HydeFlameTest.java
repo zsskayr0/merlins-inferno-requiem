@@ -115,4 +115,21 @@ class HydeFlameTest {
         attack.stopCharge();
         assertTrue(attack.cooldown() > 0);
     }
+    @Test void byItselfItBurnsAsItsReinsSayAndNoClickCounts() {
+        var f = new HydeFlame();
+        assertEquals(HydeFlame.Burn.LOW, f.led(false, true, true));
+        assertTrue(f.kept());
+        assertEquals(HydeFlame.Burn.FULL, f.led(true, true, true));
+        assertEquals(HydeFlame.Burn.LOW, f.led(false, true, true), "letting go of the key is no click");
+        assertEquals(HydeFlame.Burn.OFF, f.led(false, false, true));
+        assertEquals(HydeFlame.Burn.OFF, f.led(false, true, false), "only a Bonded one");
+    }
+    @Test void keptAtAPaceItGoesAtAShareOfItsFire() {
+        var m = new HydeLocomotion.Motion(0, 0, 0, 0, HydeMovementState.RUN, false, 0);
+        for (boolean road : new boolean[]{false, true}) {
+            var on = m;
+            for (int i = 0; i < 100; i++) on = HydeLocomotion.charge(on, 0, HydeTuning.BASE_SPRINT, 1, road, HydeLocomotion.Handling.NEUTRAL, true, .5);
+            assertEquals(HydeLocomotion.LOW_BOOST * HydeTuning.BASE_SPRINT / 2, Math.hypot(on.x(), on.z()), 1e-6);
+        }
+    }
 }

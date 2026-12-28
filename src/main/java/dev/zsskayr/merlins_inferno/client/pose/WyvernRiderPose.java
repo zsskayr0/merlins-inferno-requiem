@@ -56,12 +56,12 @@ final class WyvernRiderPose {
         model.head.zRot += .25F * limp;
         model.hat.copyFrom(model.head);
         boolean busy = model.rightArmPose.isTwoHanded() || model.leftArmPose.isTwoHanded();
-        hand(model.rightArm, 1, lean, saddle, !busy && RiderPose.free(model, rider, HumanoidArm.RIGHT, model.rightArmPose));
-        hand(model.leftArm, -1, lean, saddle, !busy && RiderPose.free(model, rider, HumanoidArm.LEFT, model.leftArmPose));
+        hand(model.rightArm, 1, lean, saddle, !busy && RiderPose.free(model, rider, HumanoidArm.RIGHT, model.rightArmPose), model.rightArmPose);
+        hand(model.leftArm, -1, lean, saddle, !busy && RiderPose.free(model, rider, HumanoidArm.LEFT, model.leftArmPose), model.leftArmPose);
     }
-    private static void hand(ModelPart arm, int side, float lean, WyvernGear.Seat saddle, boolean holds) {
+    private static void hand(ModelPart arm, int side, float lean, WyvernGear.Seat saddle, boolean holds, HumanoidModel.ArmPose pose) {
         if (holds) put(arm, SaddleStance.arm(saddle.hip(), saddle.hand(), side, lean, arm.x, arm.y, arm.z), RiderStance.ELBOW);
-        else RiderPose.turnBack(arm, lean);
+        else RiderPose.busy(arm, pose, lean);
     }
     private static void put(ModelPart part, RiderStance.Arm as, float joint) {
         part.xRot = as.xRot();
@@ -85,8 +85,8 @@ final class WyvernRiderPose {
         model.hat.copyFrom(model.head);
         boolean busy = model.rightArmPose.isTwoHanded() || model.leftArmPose.isTwoHanded();
         if (!busy && RiderPose.free(model, rider, HumanoidArm.RIGHT, model.rightArmPose)) RiderPose.arm(model.rightArm, 1, seat.fold);
-        else RiderPose.turnBack(model.rightArm, lean);
+        else RiderPose.busy(model.rightArm, model.rightArmPose, lean);
         if (!busy && RiderPose.free(model, rider, HumanoidArm.LEFT, model.leftArmPose)) RiderPose.arm(model.leftArm, -1, seat.fold);
-        else RiderPose.turnBack(model.leftArm, lean);
+        else RiderPose.busy(model.leftArm, model.leftArmPose, lean);
     }
 }

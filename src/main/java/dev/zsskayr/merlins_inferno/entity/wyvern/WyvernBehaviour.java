@@ -59,12 +59,18 @@ final class WyvernBehaviour {
     private final WyvernFetch fetch;
     private final WyvernTag tag;
     private final WyvernShield shield;
+    private final WyvernTogether together;
+    private final WyvernLaying laying;
+    private final NestWatch watch;
+    private final WyvernPair pair;
     /** Where it goes back to after it left a fight; null when it is not on its way there. */
     private Vec3 returning;
     /** It ran from where it was told to stay, and is to go back there. */
     private boolean fled;
     /** Blocks from which the grown ones come for a young one that is hurt. */
     private static final double GUARDS = 48;
+    /** Blocks from which one of the young goes to be with its mother, or its father. */
+    private static final double PARENTS = 40;
 
     WyvernBehaviour(WyvernEntity mob, CreatureBond bond) {
         this.mob = mob;
@@ -77,13 +83,24 @@ final class WyvernBehaviour {
         fetch = new WyvernFetch(mob);
         tag = new WyvernTag(mob);
         shield = new WyvernShield(mob);
+        together = new WyvernTogether(mob);
+        laying = new WyvernLaying(mob);
+        watch = new NestWatch(mob);
+        pair = new WyvernPair(mob);
     }
     WyvernFetch fetch() { return fetch; }
+    NestWatch watch() { return watch; }
+    WyvernPair pair() { return pair; }
+    /** It is up for no better reason than that it likes to be, and means to stay there for a while. */
+    boolean soars() { return mob.flying() && order == Order.WANDER && aloft > 100 && target == null && returning == null && called == 0 && hunt.game() == null && hunt.place() == null && !fetch.on() && !laying.on() && !mob.ridden(); }
     WyvernTag tag() { return tag; }
     WyvernShield shield() { return shield; }
     WyvernHunt hunt() { return hunt; }
+    WyvernTogether together() { return together; }
     /** The one thing its jaws are for just now, or null. */
     LivingEntity game() { return target == null ? hunt.game() : null; }
+    /** What throws it down on something out of the air just now, or null. */
+    WyvernStoop stoops() { return watch.on() ? watch.stoops() : game() != null && hunt.stoops() ? hunt : null; }
     static void tell(Player player, String key, Object... args) {
         player.displayClientMessage(Component.translatable("message.merlins_inferno.wyvern." + key, args), true);
     }
@@ -104,10 +121,11 @@ final class WyvernBehaviour {
         if (falling != null && !mob.flying() && mob.canTakeWing()) mob.takeWing(6, 12);
         if (called > 0 && (mob.ridden() || --called == 0)) answered();
         if (target != null && (!target.isAlive() || target.isRemoved() || target.level() != mob.level() || ++lost > 400
-                || mob.distanceToSqr(target) > 70 * 70 || WyvernEntity.unseen(target) || !mob.canAttack(target) || !WyvernAge.fights(mob.ageDays()))) target = null;
+                || mob.distanceToSqr(target) > 70 * 70 || mob.owned() && target instanceof CreatureMount other && other.owned() && !mob.company.fights(other) || WyvernEntity.unseen(target) || !mob.canAttack(target) || !WyvernAge.fights(mob.ageDays()))) target = null;
         if (target != null && mob.hasLineOfSight(target)) lost = 0;
         if (mob.ridden()) target = null;
         else if (mob.owned() && mob.tickCount % 10 == 0) defend();
+        watch.tick();
         mob.setTarget(target);
         fright.tick();
         owns();
@@ -119,7 +137,8 @@ final class WyvernBehaviour {
             } else if (!mob.flying()) post = mob.blockPosition();
         }
         if (post == null) post = mob.blockPosition();
-        roaming.tick(order == Order.WANDER);
+        // a wild one was never told to wander, and does
+        roaming.tick(!mob.owned() || order == Order.WANDER);
         // where it is left when its owner is gone all at once
         if (mob.tickCount % 10 == 0 && roaming.with() && !mob.flying() && roaming.about() != null) post = mob.blockPosition();
     }
@@ -132,10 +151,14 @@ final class WyvernBehaviour {
             else if (mob.flying()) bound(returning, Roaming.apart(mob.position(), returning) < 60 ? 0 : 200);
         }
         shield.tick(!retreat.on() && falling == null && called == 0 && !fright.scared() && !mob.ridden());
-        boolean free = target == null && !shield.on() && !retreat.on() && returning == null && falling == null && called == 0 && !fright.scared() && !mob.ridden();
+        together.tick(spare());
+        boolean free = target == null && !together.on() && !mob.company.mourns() && !shield.on() && !retreat.on() && returning == null && falling == null && called == 0 && !fright.scared() && !mob.ridden();
+        laying.tick(free && company() == null);
+        free &= !laying.on();
         fetch.tick(free && hunt.game() == null && hunt.place() == null);
-        hunt.tick(free && order == Order.WANDER && !roaming.homing() && !fetch.on());
+        hunt.tick((free || mob.company.mourns() && idles() && !together.on() && !laying.on()) && order == Order.WANDER && !roaming.homing() && !fetch.on());
         tag.tick(company(), free);
+        pair.tick(free && company() == null && !fetch.on() && hunt.game() == null && hunt.place() == null && !roaming.homing());
     }
     /** Flies there, and comes down there once that many ticks have gone by. */
     void bound(Vec3 to, int ticks) {
@@ -206,6 +229,10 @@ final class WyvernBehaviour {
             if (target == null && (order == Order.GUARD || order == Order.FOLLOW && bond.friendship().ordinal() >= CreatureBond.Friendship.LOYAL.ordinal())
                     && quarry != null && owner.tickCount - owner.getLastHurtMobTimestamp() < 100 && hostile(quarry)) attack(quarry);
         }
+        if (target == null) {
+            Mob foe = mob.company.grudge(this::hostile);
+            if (foe != null) attack(foe);
+        }
         if (order == Order.GUARD && target == null) {
             Mob foe = dev.zsskayr.merlins_inferno.entity.creature.Party.prowler(mob, this::hostile);
             if (foe != null) attack(foe);
@@ -213,6 +240,24 @@ final class WyvernBehaviour {
     }
     private boolean hostile(LivingEntity victim) {
         return victim.isAlive() && !(victim instanceof Player) && !(victim instanceof OwnableEntity owned && owned.getOwnerUUID() != null) && mob.fairGame(victim);
+    }
+    /** It goes for another of its owner's, with its teeth alone. */
+    void setsOn(CreatureMount other) {
+        settles();
+        attack(other);
+        mighty = false;
+    }
+    /** It has nothing better to do than to stand or walk about. */
+    boolean idles() { return target == null && !shield.on() && !retreat.on() && returning == null && falling == null && called == 0 && !fright.scared() && !mob.ridden(); }
+    /** The same, and nothing of its own under way either, nor anywhere to be. */
+    boolean spare() { return idles() && company() == null && !fetch.on() && !tag.on() && hunt.game() == null && hunt.place() == null && !roaming.homing() && !fled && !laying.on(); }
+    /** Whether it goes along with its owner. */
+    boolean along() { return mob.goesAlong(); }
+    /** It is back from something it did with another: told to stay somewhere, it goes back there. */
+    void leftOff() {
+        goal = null;
+        idle = stuck = 0;
+        fled |= order == Order.STAY && post != null && Roaming.apart(mob.position(), Vec3.atBottomCenterOf(post)) > 3;
     }
     private void attack(LivingEntity victim) {
         if (WyvernEntity.unseen(victim) || retreat.on()) return;
@@ -224,7 +269,17 @@ final class WyvernBehaviour {
         target = victim;
         lost = 0;
     }
+    /** It goes for whoever threatens its nest. */
+    void defends(LivingEntity foe) {
+        if (!mob.ridden() && !mob.down() && WyvernAge.fights(mob.ageDays()) && mob.canAttack(foe)) attack(foe);
+    }
+    /** Down out of the air beside somebody, not on them. */
+    void comesDownBy(LivingEntity one) {
+        Vec3 off = mob.position().subtract(one.position()).multiply(1, 0, 1);
+        bound(one.position().add(off.lengthSqr() < 1 ? Vec3.ZERO : off.normalize().scale(6)), 0);
+    }
     void wounded(LivingEntity by) {
+        watch.hurt(by);
         if (!WyvernAge.fights(mob.ageDays())) {
             guarded(by);
             if (mob.ridden()) return;
@@ -275,6 +330,9 @@ final class WyvernBehaviour {
         fetch.stop();
         tag.stop();
         shield.stop();
+        together.stop();
+        laying.stop();
+        pair.stop();
         returning = null;
     }
 
@@ -289,7 +347,12 @@ final class WyvernBehaviour {
         }
         // first them, and then whoever it is that attacks them
         if (shield.on()) return shield.step();
+        if (watch.on() && !fright.scared()) {
+            Step nests = watch.step();
+            if (nests != null) return nests;
+        }
         if (target != null) return fight();
+        if (watch.waits()) return Step.stand(yaw);
         LivingEntity owner = owner();
         if (fright.scared()) {
             boolean seen = fright.sees(owner);
@@ -299,6 +362,9 @@ final class WyvernBehaviour {
             return new Step(yaw, 0, false, true, false, false, false);
         }
         if (retreat.on()) return retreat.step();
+        Step with = together.step();
+        if (with != null) return with;
+        if (laying.on()) return laying.step();
         Step plays = fetch.step();
         if (plays != null) return plays;
         if (returning != null) {
@@ -307,7 +373,7 @@ final class WyvernBehaviour {
                 bound(returning, 200);
                 return new Step(yaw, 0, false, true, false, false, false);
             }
-            if (off > 3 && ++stuck < 600) return Step.go(toward(returning), off > 16 ? RUN : WALK);
+            if (off > 3 && ++stuck < 600) return mob.goes(returning, off > 16 ? RUN : WALK);
             post = BlockPos.containing(returning);
             returning = null;
             stuck = idle = 0;
@@ -331,7 +397,7 @@ final class WyvernBehaviour {
                 stuck = mob.horizontalCollision ? stuck + 1 : Math.max(0, stuck - 1);
                 return Step.go(way.yaw(), way.speed() / mob.goes());
             }
-            if (idle == 0 && greeted == 0 && mob.ground().free()) {
+            if (idle == 0 && greeted == 0 && mob.ground().free() && !mob.company.mourns()) {
                 greeted = 2400;
                 mob.ground().act("greet");
             }
@@ -341,7 +407,7 @@ final class WyvernBehaviour {
         if (mob.owned() && order == Order.STAY) {
             if (fled) {
                 Vec3 back = Vec3.atBottomCenterOf(post);
-                if (Roaming.apart(mob.position(), back) > 2.5 && ++stuck < 400) return Step.go(toward(back), WALK);
+                if (Roaming.apart(mob.position(), back) > 2.5 && ++stuck < 400) return mob.goes(back, WALK);
                 fled = false;
                 stuck = idle = 0;
             }
@@ -353,6 +419,10 @@ final class WyvernBehaviour {
             idle = stuck = 0;
             goal = null;
             return hunts;
+        }
+        if (pair.on() && mob.canTakeWing()) {
+            goal = null;
+            return new Step(yaw, 0, false, true, false, false, false);
         }
         // on guard at home, far from it: back on its wings
         if (mob.guardsHome() && mob.canTakeWing() && Roaming.apart(mob.position(), Vec3.atBottomCenterOf(post)) > 32) {
@@ -372,7 +442,7 @@ final class WyvernBehaviour {
                 goal = null;
                 return new Step(yaw, 0, false, true, false, false, false);
             }
-            if (roaming.homing()) return Step.go(toward(about), out > 12 ? RUN : WALK);
+            if (roaming.homing()) return mob.goes(about, out > 12 ? RUN : WALK);
             pause = 0;
         }
         if (goal == null) {
@@ -380,25 +450,44 @@ final class WyvernBehaviour {
             if (--pause > 0) return idle > 240 ? Step.rest(yaw, mob.level().isNight() && target == null) : Step.stand(yaw);
             idle = 0;
             var random = mob.getRandom();
-            if (range > 10 && random.nextInt(4) == 0 && mob.canTakeWing()) {
+            Vec3 grave = order == Order.WANDER && random.nextInt(3) == 0 ? mob.company.grave() : null;
+            if (grave != null && Roaming.apart(mob.position(), grave) > 6 && ranges(grave)) { // to where one of them died
+                if (Roaming.apart(mob.position(), grave) > 24 && mob.canTakeWing()) {
+                    aloft = 200;
+                    perch = grave;
+                    return new Step(yaw, 0, false, true, false, false, false);
+                }
+                goal = grave;
+                stuck = 0;
+                romps = false;
+                return mob.goes(goal, WALK);
+            }
+            if (range > 10 && !mob.company.mourns() && random.nextInt(4) == 0 && mob.canTakeWing()) {
                 aloft = 500 + random.nextInt(1100);
-                perch = about == null ? Vec3.atBottomCenterOf(post) : roaming.spot(about, 50);
+                // every other time a wild one comes back to its nest
+                perch = about == null ? Vec3.atBottomCenterOf(post) : !mob.owned() && random.nextBoolean() ? about : roaming.spot(about, 50);
                 return new Step(yaw, 0, false, true, false, false, false);
             }
-            double a = random.nextDouble() * Vec.TAU, r = 4 + random.nextDouble() * range;
-            Vec3 from = about == null ? Vec3.atBottomCenterOf(post) : mob.position();
-            goal = from.add(Math.cos(a) * r, 0, Math.sin(a) * r);
+            var parent = mob.rideable() ? null : mob.company.parent(PARENTS);
+            double r = parent != null ? parent.getBbWidth() * .5 + 1.5 + random.nextDouble() * 5 : 4 + random.nextDouble() * range;
+            Vec3 from = parent != null ? parent.position() : about == null ? Vec3.atBottomCenterOf(post) : mob.position(); // the young keep about their parents
+            // not into a wall or a trunk, if there is anywhere else
+            for (int i = 0; i < 6; i++) {
+                double a = random.nextDouble() * Vec.TAU;
+                goal = from.add(Math.cos(a) * r, 0, Math.sin(a) * r);
+                if (mob.stands(goal.x, goal.z, mob.getY())) break;
+            }
             if (about != null && Roaming.apart(goal, about) > mob.reach()) goal = from.add(about.subtract(from).multiply(1, 0, 1).normalize().scale(Math.min(r, roaming.away(about))));
             stuck = 0;
-            romps = !mob.rideable() && random.nextInt(5) < 3; // the young seldom walk where they can run
+            romps = !mob.rideable() && !mob.company.mourns() && random.nextInt(5) < 3; // the young seldom walk where they can run
         }
         double dx = goal.x - mob.getX(), dz = goal.z - mob.getZ();
         if (dx * dx + dz * dz < 9 || ++stuck > 400 || mob.horizontalCollision && stuck > 60) {
             goal = null;
-            pause = 160 + mob.getRandom().nextInt(400);
+            pause = (160 + mob.getRandom().nextInt(400)) * (mob.company.mourns() ? 3 : 1);
             return Step.stand(yaw);
         }
-        return Step.go(toward(goal), romps ? RUN : WALK);
+        return mob.goes(goal, romps ? RUN : WALK);
     }
 
     /** Ticks it has come no nearer to its owner in, how near it was, and where they stood then. */
@@ -411,7 +500,8 @@ final class WyvernBehaviour {
     private boolean kept(LivingEntity owner, double away) {
         double up = owner.getY() - mob.getY();
         boolean wants = called > 0 || away > 14 || up > 4 && mob.boxed();
-        if (!wants || away < nearest - 1 || Roaming.apart(stood, owner.position()) > 4) {
+        // on its way round something it is on its way to them
+        if (!wants || mob.way().rounds(mob.tickCount) && mob.way().left(mob.getX(), mob.getZ()) < (mob.canTakeWing() ? 26 : 80) || away < nearest - 1 || Roaming.apart(stood, owner.position()) > 4) {
             nearest = away;
             stood = owner.position();
             kept = 0;
@@ -444,9 +534,23 @@ final class WyvernBehaviour {
         var places = near.stream().filter(other -> other.isAlive() && other instanceof WyvernEntity wyvern && wyvern.getOwner() == owner).map(other -> ((WyvernEntity) other).herd()).filter(java.util.Objects::nonNull).toList();
         double yaw = mob.ground().yaw, goes = mob.goes(), most = RUN * goes * WyvernHerd.CATCHES_UP * mob.swiftness();
         var lead = ridden != null ? body(ridden) : new WyvernHerd.Body(owner.getX(), owner.getZ(), 0, 0, 1.5);
-        if (called > 0 && ridden == null) return herd.come(mob.getX(), mob.getZ(), yaw, mob.ground().pace(), room(mob), lead, about, (away > 14 ? RUN : WALK) * goes);
-        return herd.go(mob.getX(), mob.getZ(), yaw, mob.ground().pace(), room(mob), lead, Vec.fromGameYaw((ridden != null ? ridden : owner).getYRot()), places, about, most, ridden == null ? 9 : 0,
+        if (called > 0 && ridden == null) return round(owner.position(), herd.come(mob.getX(), mob.getZ(), yaw, mob.ground().pace(), room(mob), lead, about, (away > 14 ? RUN : WALK) * goes), about);
+        var way = herd.go(mob.getX(), mob.getZ(), yaw, mob.ground().pace(), room(mob), lead, Vec.fromGameYaw((ridden != null ? ridden : owner).getYRot()), places, about, most, ridden == null ? 9 : 0,
                 (x, z) -> Math.abs(mob.floorUnder(x, z) - owner.getY()) < 5 && mob.level().getFluidState(BlockPos.containing(x, mob.floorUnder(x, z) - .05, z)).isEmpty());
+        if (way.speed() <= 0) return way;
+        // where there is no room beside them it comes to them
+        boolean place = mob.stands(herd.placeX(), herd.placeZ(), owner.getY());
+        return round(place ? new Vec3(herd.placeX(), owner.getY(), herd.placeZ()) : owner.position(), way, about);
+    }
+    /** The same way for as long as nothing stands in it, and else round that, still clear of the others. */
+    private WyvernHerd.Way round(Vec3 to, WyvernHerd.Way way, List<WyvernHerd.Body> about) {
+        double goes = mob.goes();
+        var aim = mob.way().to(mob.getX(), mob.getY(), mob.getZ(), mob.ground().yaw, to.x, to.z, mob.tickCount);
+        double speed = Math.min(way.speed(), aim.most() * goes);
+        var bend = mob.way().next();
+        if (bend == null) return speed > 0 ? way : new WyvernHerd.Way(way.yaw(), 0);
+        herd.detours();
+        return herd.come(mob.getX(), mob.getZ(), mob.ground().yaw, mob.ground().pace(), room(mob), new WyvernHerd.Body(bend.x(), bend.z(), 0, 0, 0), about, Math.max(speed, WALK * goes));
     }
 
     /** Whether what it fights is too much for its teeth; for how many ticks it has been at it with its breath, and which way round it goes. */
@@ -456,12 +560,12 @@ final class WyvernBehaviour {
     private boolean spent;
     /** It is to be fought with the breath: strong, or up where no bite reaches. */
     private boolean breathed() {
-        return mighty || mob.rideable() && target.getY() - mob.floorUnder(target.getX(), target.getZ()) > 7;
+        return !watch.spares(target) && (mighty || mob.rideable() && !mob.company.fights(target) && target.getY() - mob.floorUnder(target.getX(), target.getZ()) > 7);
     }
     private boolean winged() {
         double share = mob.flight().sim.stamina / mob.flight().sim.capacity;
         spent = share < (spent ? .6 : .22);
-        return !spent && breathed();
+        return !spent && breathed() && !watch.leavesNest(); // between walls it stays on its feet
     }
     /** Single shots at first, and a held breath once they have not been enough. Whether one began. */
     private boolean blast() {
@@ -497,7 +601,7 @@ final class WyvernBehaviour {
             if (off < .5) blast();
             return Step.face(yaw);
         }
-        if (away > 20) return Step.go(yaw, RUN);
+        if (away > 20) return mob.goes(target.position(), RUN);
         return Step.go(yaw + side * (away < 9 ? 2 : 1.4), away < 9 ? RUN : WALK * 1.5);
     }
 
@@ -511,9 +615,9 @@ final class WyvernBehaviour {
             perch = null;
             return new Step(yaw, 0, false, true, false, false, false);
         }
-        if (!ground.free() || !mob.hasLineOfSight(target) && away > 6) return Step.go(yaw, RUN);
+        if (!ground.free() || !mob.hasLineOfSight(target) && away > 6) return mob.goes(target.position(), RUN);
         if (breathed()) return ring(away, yaw, off, reach);
-        boolean bites = mob.owned(); // the wild ones are not so sparing with it
+        boolean bites = mob.owned() || watch.spares(target); // the wild ones are not so sparing with it
         var random = mob.getRandom();
         if (cooldown == 0) {
             if (away < 6 * reach && off < .9 && ground.act("bite")) {
@@ -535,7 +639,7 @@ final class WyvernBehaviour {
             }
         }
         if (away < 5 * reach) return Step.face(yaw);
-        return Step.go(yaw, away > 9 ? RUN : WALK * 1.5);
+        return mob.goes(target.position(), away > 9 ? RUN : WALK * 1.5);
     }
 
     // ---- on the wing, going somewhere
@@ -652,6 +756,10 @@ final class WyvernBehaviour {
         var flight = mob.flight();
         var sim = flight.sim;
         Player company = company();
+        if (watch.on()) {
+            var nests = watch.fly();
+            if (nests != null) return flight.own(nests);
+        }
         // begun, it goes on until it is well over the edge
         climbs = (company != null || aloft > 1 || owner() != null && (mob.goesAlong() || called > 0) && owner().level() == mob.level() && owner().getY() > mob.getY() + (climbs ? -4 : 2))
                 && mob.boxed() && sim.stamina > 6 && mob.openAbove();
@@ -676,10 +784,14 @@ final class WyvernBehaviour {
             perch = null;
             return flight.own(hunts);
         }
+        if (pair.on() && target == null && sim.stamina > 6) {
+            aloft = Math.max(aloft, 2);
+            return flight.own(pair.fly(sim));
+        }
         // down to what lies there for it, whoever and whatever else it keeps to
         Vec3 lies = target != null ? null : fetch.on() && !fetch.brings() ? fetch.place() : hunt.place();
         if (lies != null) bound(lies, 0);
-        boolean own = lies != null || retreat.on() || returning != null;
+        boolean own = lies != null || retreat.on() || returning != null || laying.on();
         double low = flight.height(), high = 30;
         boolean down = --aloft <= 0 || sim.stamina < 14;
         LivingEntity owner = owner();
@@ -816,6 +928,7 @@ final class WyvernBehaviour {
         perch = order == Order.FOLLOW ? null : new Vec3(mob.getX(), mob.getY(), mob.getZ());
     }
     void landed() {
+        watch.landed();
         spot = null;
         bound = null;
         kept = 0;
@@ -828,7 +941,7 @@ final class WyvernBehaviour {
         idle = stuck = 0;
         pause = 200;
         if (retreat.on()) retreat.landed();
-        else if (returning != null) return;
+        else if (returning != null || laying.on()) return;
         else if (!mob.owned() || roaming.with() || order != Order.GUARD && order != Order.WANDER) post = mob.blockPosition();
     }
 
@@ -858,15 +971,12 @@ final class WyvernBehaviour {
     boolean cared() {
         if (careDelay > 0) return false;
         careDelay = 200;
+        together.cared();
         mob.felt(Scale.COMPANIONSHIP, .5);
         share(CreatureBond.Experience.CARE);
         return true;
     }
-    void share(CreatureBond.Experience experience) {
-        if (!mob.owned() || !bond.share(experience)) return;
-        Player owner = mob.level().getPlayerByUUID(bond.owner());
-        if (owner != null) tellBond(owner);
-    }
+    void share(CreatureBond.Experience experience) { mob.lives(experience, 1); }
     void tellBond(Player owner) {
         tell(owner, "bond", Component.translatable("message.merlins_inferno.hyde." + bond.friendship().name().toLowerCase(java.util.Locale.ROOT)));
     }
@@ -886,6 +996,7 @@ final class WyvernBehaviour {
         fetch.save(tag);
         tag().save(tag);
         shield.save(tag);
+        watch.save(tag);
         if (post != null) tag.put("WyvernPost", NbtUtils.writeBlockPos(post));
     }
     void load(CompoundTag tag) {
@@ -896,6 +1007,7 @@ final class WyvernBehaviour {
         fetch.load(tag);
         tag().load(tag);
         shield.load(tag);
+        watch.load(tag);
         post = NbtUtils.readBlockPos(tag, "WyvernPost").orElse(null);
     }
 }

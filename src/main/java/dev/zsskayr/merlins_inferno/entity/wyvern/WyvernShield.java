@@ -372,6 +372,7 @@ final class WyvernShield {
         if (phase == Phase.OPEN && ticks >= OPENS + lasts(lesser()) * 10) {
             mob.felt(Scale.COURAGE, .5);
             mob.felt(Scale.COMPANIONSHIP, .5);
+            mob.lives(CreatureBond.Experience.DEFEND, 2);
         }
         close();
         again = rest;

@@ -177,6 +177,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> KRANDAL_BURST = register("entity.krandal.burst");
     public static final DeferredHolder<SoundEvent, SoundEvent> KRANDAL_SWIM = register("entity.krandal.swim");
     public static final DeferredHolder<SoundEvent, SoundEvent> KRANDAL_DEEP = register("entity.krandal.deep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KRANDAL_MURMUR = register("entity.krandal.murmur");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KRANDAL_CHIRP = register("entity.krandal.chirp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KRANDAL_WHINE = register("entity.krandal.whine");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KRANDAL_SPLASH_SMALL = register("entity.krandal.splash_small");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KRANDAL_SPLASH_BIG = register("entity.krandal.splash_big");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KRANDAL_SURFACE = register("entity.krandal.surface");
 
     // The Hyde: wolf and bear, and the weight of it on the ground.
     public static final DeferredHolder<SoundEvent, SoundEvent> HYDE_ROAR = register("entity.hyde.roar");
@@ -208,6 +214,64 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> HYDE_LAND_HARD = register("entity.hyde.land_hard");
     public static final DeferredHolder<SoundEvent, SoundEvent> HYDE_MEMBRANE = register("entity.hyde.membrane");
     public static final DeferredHolder<SoundEvent, SoundEvent> HYDE_GLIDE = register("entity.hyde.glide");
+
+    // Things made of a wyvern (item.wyvern) and the Verdant Vine. Stand-ins in sounds.json until their own are made.
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHARM_TEMPER = register("charm.temper");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMBER_THROW = register("item.ember_flask.throw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMBER_BREAK = register("item.ember_flask.break");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMBER_CHARGE = register("item.ember_flask.charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMBER_REFILL = register("item.ember_flask.refill");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMBER_HOT = register("item.ember_flask.hot");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMBER_BURN = register("item.ember_flask.burn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMBER_BREATH = register("item.ember_flask.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMBER_BREATH_START = register("item.ember_flask.breath_start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMBER_BREATH_END = register("item.ember_flask.breath_end");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FAN_STROKE = register("item.gale_fan.stroke");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FAN_JUMP = register("item.gale_fan.jump");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FAN_BREATH = register("item.gale_fan.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FAN_BREATH_START = register("item.gale_fan.breath_start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FAN_BREATH_END = register("item.gale_fan.breath_end");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MANTLE_VANISH = register("item.moss_mantle.vanish");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MANTLE_APPEAR = register("item.moss_mantle.appear");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MANTLE_ROOTS = register("item.moss_mantle.roots");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ORB_SHARD = register("item.winter_orb.shard");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ORB_HIT = register("item.winter_orb.hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ORB_FREEZE = register("item.winter_orb.freeze");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ORB_PARRY = register("item.winter_orb.parry");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ORB_BUILD = register("item.winter_orb.build");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ORB_BREATH = register("item.winter_orb.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ORB_BREATH_START = register("item.winter_orb.breath_start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ORB_BREATH_END = register("item.winter_orb.breath_end");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ORB_FROSTBITE = register("item.winter_orb.frostbite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VINE_THROW = register("item.verdant_vine.throw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VINE_LATCH = register("item.verdant_vine.latch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VINE_SWING = register("item.verdant_vine.swing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VINE_PULL = register("item.verdant_vine.pull");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VINE_RELEASE = register("item.verdant_vine.release");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LENS_LOOK = register("item.collectors_lens.look");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLASSES_EQUIP = register("item.collectors_glasses.equip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_GIVE = register("block.nest.give");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_COMING_SOLSTICE = register("block.nest.coming_solstice");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_LAND_SOLSTICE = register("block.nest.land_solstice");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_COMING_TEMPEST = register("block.nest.coming_tempest");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_LAND_TEMPEST = register("block.nest.land_tempest");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_COMING_VERDANT = register("block.nest.coming_verdant");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_LAND_VERDANT = register("block.nest.land_verdant");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_COMING_BOREAL = register("block.nest.coming_boreal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_LAND_BOREAL = register("block.nest.land_boreal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_WHOLE_TEMPEST = register("block.nest.whole_tempest");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_WHOLE_VERDANT = register("block.nest.whole_verdant");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EGG_KNOCK = register("block.wyvern_egg.knock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EGG_CRACK = register("block.wyvern_egg.crack");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EGG_OPEN_SOLSTICE = register("block.wyvern_egg.open_solstice");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EGG_OPEN_TEMPEST = register("block.wyvern_egg.open_tempest");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EGG_OPEN_VERDANT = register("block.wyvern_egg.open_verdant");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EGG_OPEN_BOREAL = register("block.wyvern_egg.open_boreal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EGG_LIFT = register("block.wyvern_egg.lift");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EGG_SET = register("block.wyvern_egg.set");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_WHOLE_SOLSTICE = register("block.nest.whole_solstice");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEST_WHOLE_BOREAL = register("block.nest.whole_boreal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EGG_COOL = register("block.wyvern_egg.cool");
 
     private ModSounds() {
     }

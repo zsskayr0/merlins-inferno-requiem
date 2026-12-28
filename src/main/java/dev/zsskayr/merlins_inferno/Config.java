@@ -40,7 +40,7 @@ public class Config {
             .comment("The Tempest's gusts tear off leaves and plants, which drop what they would by hand, and put out fires. Held long enough on one place, they strip its grass down to dirt.")
             .define("tempestGriefing", false);
     private static final ModConfigSpec.BooleanValue BOREAL_GRIEFING = BUILDER
-            .comment("The Boreal's frost raises walls of ice, shuts creatures in it, freezes water over and kills grass and flowers. The ice melts by itself. Without it, they are still frozen in place, and frost still whitens the land.")
+            .comment("The Boreal raises a wall of ice, and its frost freezes water over and kills grass and flowers. The ice melts by itself. Without it, only its spikes come up, and frost still whitens the land.")
             .define("borealGriefing", true);
     private static final ModConfigSpec.BooleanValue VERDANT_GRIEFING = BUILDER
             .comment("The Verdant's breath brings the land into leaf, for good. Without it, it still roots creatures.")

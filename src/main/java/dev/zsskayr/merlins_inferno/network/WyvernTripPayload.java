@@ -6,6 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
 import java.util.function.Predicate;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.entity.wyvern.SavedPlace;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity;
 import dev.zsskayr.merlins_inferno.registry.ModAttachments;
@@ -34,7 +35,7 @@ public record WyvernTripPayload(byte act, int target, int value, String name) im
 
     public static WyvernTripPayload habits(WyvernEntity mob, int habits) { return new WyvernTripPayload(HABITS, mob.getId(), habits, ""); }
     /** Whether it is on its way somewhere by itself, with its rider on its back. */
-    public static WyvernTripPayload travels(WyvernEntity mob, boolean on) { return new WyvernTripPayload(TRAVELS, mob.getId(), on ? 1 : 0, ""); }
+    public static WyvernTripPayload travels(CreatureMount mob, boolean on) { return new WyvernTripPayload(TRAVELS, mob.getId(), on ? 1 : 0, ""); }
     public static WyvernTripPayload save(String name) { return new WyvernTripPayload(SAVE, 0, 0, SavedPlace.clean(name)); }
     public static WyvernTripPayload favor(int place) { return new WyvernTripPayload(FAVOR, place, 0, ""); }
     public static WyvernTripPayload forget(int place) { return new WyvernTripPayload(FORGET, place, 0, ""); }
@@ -73,7 +74,7 @@ public record WyvernTripPayload(byte act, int target, int value, String name) im
             return;
         }
         if (act == TRAVELS) {
-            if (player.getVehicle() instanceof WyvernEntity mob && mob.getId() == target) mob.travels(player, value != 0);
+            if (player.getVehicle() instanceof CreatureMount mob && mob.getId() == target) mob.travels(player, value != 0);
             return;
         }
         List<SavedPlace> all = player.getData(ModAttachments.WYVERN_PLACES), now = switch (act) {

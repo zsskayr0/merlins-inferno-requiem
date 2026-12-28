@@ -88,6 +88,29 @@ final class WyvernVoice {
         busy = line.lasts;
         mob.playSound(line.sound.get(), line.volume, pitch());
     }
+    /** Low and soft, for one who is not there any more. */
+    void mourns() {
+        if (busy > 0) return;
+        Line call = own(CALL);
+        busy = call.lasts;
+        mob.playSound(call.sound.get(), call.volume * .5F, pitch() * .9F);
+    }
+    /** Deep in its chest, for the one it courts. */
+    void hums() {
+        if (busy > 0) return;
+        Line trill = own(TRILL);
+        busy = trill.lasts;
+        mob.playSound(trill.sound.get(), trill.volume, pitch() * .8F);
+    }
+    /** A line of its own said otherwise, unless it is saying something: so much louder, and so much higher. */
+    void says(Line line, float louder, float higher, int lasts) {
+        if (busy > 0) return;
+        busy = lasts;
+        mob.playSound(own(line).sound.get(), own(line).volume * louder, pitch() * higher);
+    }
+    /** With all it has; a clip it roars in has said that already. */
+    void roars() { if (busy <= 30) say(ROAR); }
+    void breathes(SoundEvent sound, float volume, float pitch) { mob.playSound(sound, volume, pitch * pitch()); }
     /** What it says to itself while it stands about. */
     SoundEvent murmur() {
         if (busy > 0 || mob.flying() || breath() != null || !mob.ground().in("stand")) return null;

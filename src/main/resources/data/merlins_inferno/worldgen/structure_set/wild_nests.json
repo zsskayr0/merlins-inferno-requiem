@@ -1,0 +1,80 @@
+{
+  "placement": {
+    "type": "merlins_inferno:wild_nests",
+    "salt": 736218445,
+    "spacing": 80,
+    "separation": 20,
+    "sizes": [
+      4,
+      3,
+      3
+    ],
+    "homes": {
+      "solstice": [
+        "merlins_inferno:vestra",
+        "minecraft:beach",
+        "minecraft:stony_shore"
+      ],
+      "tempest": [
+        "merlins_inferno:amberwood",
+        "merlins_inferno:runic_highlands"
+      ],
+      "verdant": [
+        "merlins_inferno:everspring"
+      ],
+      "boreal": [
+        "merlins_inferno:frostpine_woods"
+      ]
+    }
+  },
+  "structures": [
+    {
+      "structure": "merlins_inferno:wild_nest_solstice_young",
+      "weight": 1
+    },
+    {
+      "structure": "merlins_inferno:wild_nest_solstice_settled",
+      "weight": 1
+    },
+    {
+      "structure": "merlins_inferno:wild_nest_solstice_ancient",
+      "weight": 1
+    },
+    {
+      "structure": "merlins_inferno:wild_nest_tempest_young",
+      "weight": 1
+    },
+    {
+      "structure": "merlins_inferno:wild_nest_tempest_settled",
+      "weight": 1
+    },
+    {
+      "structure": "merlins_inferno:wild_nest_tempest_ancient",
+      "weight": 1
+    },
+    {
+      "structure": "merlins_inferno:wild_nest_verdant_young",
+      "weight": 1
+    },
+    {
+      "structure": "merlins_inferno:wild_nest_verdant_settled",
+      "weight": 1
+    },
+    {
+      "structure": "merlins_inferno:wild_nest_verdant_ancient",
+      "weight": 1
+    },
+    {
+      "structure": "merlins_inferno:wild_nest_boreal_young",
+      "weight": 1
+    },
+    {
+      "structure": "merlins_inferno:wild_nest_boreal_settled",
+      "weight": 1
+    },
+    {
+      "structure": "merlins_inferno:wild_nest_boreal_ancient",
+      "weight": 1
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 package dev.zsskayr.merlins_inferno.client.wyvern;
 
+import dev.zsskayr.merlins_inferno.entity.HydeEntity;
 import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Friendship;
+import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour.Order;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.FlightJourney;
@@ -57,7 +59,7 @@ public final class WyvernTrip {
     private final FlightJourney way;
     private double pace = TripPlace.PACE, left, best;
     private int tries, done = -1, hurt;
-    private boolean flown, resting, blown, weary;
+    private boolean flown, resting, blown, weary, sought;
     private float flash;
 
     private WyvernTrip(WyvernEntity mob, TripPlace place) {
@@ -108,7 +110,7 @@ public final class WyvernTrip {
         whole = away = place != null && place.dimension().equals(mob.level().dimension()) ? place.far(mob.getX(), mob.getZ()) : 0;
     }
     /** It has been to the marked place. */
-    private static void there() {
+    static void there() {
         WyvernGoTo.drop(aim);
         aim = null;
     }
@@ -116,20 +118,23 @@ public final class WyvernTrip {
     public static void known(TripPlace as) {
         aim = as;
         if (now != null) now.place = as;
+        HydeTrip.known(as);
     }
-    /** Sends the wyvern this player rides on its way; it takes off by itself. */
-    public static void start(WyvernEntity mob, TripPlace place) {
+    /** Sends the mount this player rides on its way; a wyvern takes off by itself. */
+    public static void start(CreatureMount mob, TripPlace place) {
         if (aim == null || !aim.key().equals(place.key()) || reached >= 0) mark(mob, place);
-        now = new WyvernTrip(mob, place);
+        if (mob instanceof HydeEntity hyde) HydeTrip.start(hyde, place);
+        else if (mob instanceof WyvernEntity wyvern) now = new WyvernTrip(wyvern, place);
     }
     /** Where it is bound for, or null when it is not on a trip. */
-    public static TripPlace bound(Entity mob) { return now != null && now.mob == mob && now.done < 0 ? now.place : null; }
+    public static TripPlace bound(Entity mob) { return now != null && now.mob == mob && now.done < 0 ? now.place : HydeTrip.bound(mob); }
     public static void cancel() {
         if (now != null && now.done < 0) now.end();
+        HydeTrip.cancel();
     }
     /** The reins are back; a place it was already at is no longer ahead. */
     private void end() {
-        if (way.stage() == Stage.CIRCLE) there();
+        if (way.stage() == Stage.CIRCLE || way.stage() == Stage.LAND && !way.resting()) there();
         now = null;
     }
 
@@ -137,13 +142,16 @@ public final class WyvernTrip {
     static void leave() {
         now = null;
         told = false;
-        speed = -1;
+        // the way of one that goes on foot is still being counted
+        if (Minecraft.getInstance().player == null || !(Minecraft.getInstance().player.getVehicle() instanceof HydeEntity)) speed = -1;
         common = Double.MAX_VALUE;
         KNOWN.clear();
     }
     /** Out of the world. */
     public static void forget() {
         leave();
+        HydeTrip.leave();
+        speed = -1;
         aim = null;
         MapPlaces.forget();
         WyvernGoTo.forget();
@@ -167,8 +175,8 @@ public final class WyvernTrip {
         }
         return now.tick(mc, taken);
     }
-    /** Keeps count of the way to the marked place while someone else is flying there. */
-    private static void follow(WyvernEntity mob) {
+    /** Keeps count of the way to the marked place while its rider is taking it there. */
+    static void follow(CreatureMount mob) {
         double gone = Math.hypot(mob.getX() - lastX, mob.getZ() - lastZ) * 20;
         lastX = mob.getX();
         lastZ = mob.getZ();
@@ -178,8 +186,8 @@ public final class WyvernTrip {
         if (aim == null || !aim.dimension().equals(mob.level().dimension())) return;
         away = aim.far(mob.getX(), mob.getZ());
         whole = Math.max(whole, away);
-        if (now != null) return;
-        if (reached < 0 && away < FlightJourney.RING) reached = 0;
+        if (now != null || HydeTrip.on()) return;
+        if (reached < 0 && away < ring(mob)) reached = 0;
         if (reached >= 0 && ++reached > LINGER) {
             there();
             mark(mob, null);
@@ -208,6 +216,8 @@ public final class WyvernTrip {
         left = place.far(mob.getX(), mob.getZ());
         if (flying) {
             flown = true;
+            if (way.nowhere() && !sought) mc.player.displayClientMessage(Component.translatable("message.merlins_inferno.wyvern.trip_no_room"), true);
+            sought = way.nowhere();
             return false;
         }
         if (flown) {
@@ -312,8 +322,13 @@ public final class WyvernTrip {
     public record Sign(String name, String told, boolean there, float flash) {}
     private static Sign sign = new Sign("", "", false, 0);
     public static Sign sign() { return sign; }
+    static void say(Sign as) { sign = as; }
+    /** How near a place one is there: a wyvern goes round it. */
+    private static double ring(Entity mount) { return mount instanceof HydeEntity ? HydeTrip.RING : FlightJourney.RING; }
     /** How much of the way is behind it, or -1 with no trip. */
     public static float progress(Entity mount) {
+        float afoot = HydeTrip.progress(mount, whole);
+        if (afoot >= 0) return afoot;
         WyvernTrip t = now;
         if (t == null || t.mob != mount) return ahead(mount);
         boolean there = t.done >= 0 || t.way.stage() == Stage.CIRCLE;
@@ -323,10 +338,10 @@ public final class WyvernTrip {
                 : TripPlace.told(t.left, rest / Math.clamp(t.pace, 15, 100)), there, t.flash);
         return there ? 1 : (float) Math.clamp(1 - rest / Math.max(1, whole - ring), 0, .99);
     }
-    /** The same with the rider flying: the time is at the pace it is going, and is left out while it goes nowhere. */
+    /** The same with the rider leading it: the time is at the pace it is going, and is left out while it goes nowhere. */
     private static float ahead(Entity mount) {
-        if (aim == null || !(mount instanceof WyvernEntity) || !aim.dimension().equals(mount.level().dimension())) return -1;
-        double ring = FlightJourney.RING, rest = Math.max(0, away - ring);
+        if (aim == null || !(mount instanceof WyvernEntity || mount instanceof HydeEntity) || !aim.dimension().equals(mount.level().dimension())) return -1;
+        double ring = ring(mount), rest = Math.max(0, away - ring);
         boolean there = reached >= 0;
         sign = new Sign(aim.name(), there ? Component.translatable("gui.merlins_inferno.mount_hud.arrived").getString()
                 : speed < SLOW ? TripPlace.distance(away) : TripPlace.told(away, rest / speed), there, 0);

@@ -36,7 +36,9 @@
     "cobalt": "normal_sprite:merlins_inferno/krandal_cobalt.png",
     "turquoise": "normal_sprite:merlins_inferno/krandal_turquoise.png",
     "amethyst": "normal_sprite:merlins_inferno/krandal_amethyst.png",
-    "snow": "normal_sprite:merlins_inferno/krandal_snow.png"
+    "snow": "normal_sprite:merlins_inferno/krandal_snow.png",
+    "albino": "normal_sprite:merlins_inferno/krandal_albino.png",
+    "melanistic": "normal_sprite:merlins_inferno/krandal_melanistic.png"
   },
   "variantMethod": "dev.zsskayr.merlins_inferno.client.CoatFace.variant"
 }

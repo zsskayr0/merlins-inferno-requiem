@@ -74,7 +74,7 @@ final class WyvernOnFoot {
     private static final double REELING = 1.4;
     private static boolean asked(Step s, double off) { return s.speed != 0 || s.up || s.charge || s.turn && Math.abs(off) > .05; }
     /** Free to be given something else to do. */
-    boolean free() { return !spent() && then.isEmpty() && (spent || ambient || in("stand") || clip.startsWith("walk") || clip.equals("run") || clip.startsWith("turn_")); }
+    boolean free() { return !led && !spent() && then.isEmpty() && (spent || ambient || in("stand") || clip.startsWith("walk") || clip.equals("run") || clip.startsWith("turn_")); }
 
     /** With somebody on its back, another of the same kind for each that would bring its neck or its wings down on them. */
     static String withRider(String name, boolean four) {
@@ -110,6 +110,14 @@ final class WyvernOnFoot {
             then.add(new Next("eat_toss", 1));
         }
         if (pool.equals("bite")) bitten = (int) Math.round(library.clip(clip).seconds() * 20 * .42);
+        return true;
+    }
+    /** Its head down to the ground once, to lay something there. False when it is busy. */
+    boolean bends() {
+        if (!free()) return false;
+        ambient = spent = false;
+        play("eat");
+        then.add(new Next("idle", 1));
         return true;
     }
     /** The same with one clip of all, by its name. */
@@ -221,6 +229,24 @@ final class WyvernOnFoot {
     }
     boolean rising() { return rising; }
     private boolean limp() { return mob.isDeadOrDying() || mob.down(); }
+    private boolean led;
+    /** Something else moves it for now, and has it do this at such a pace, in blocks a second. */
+    void led(String name, double yaw, double pace) {
+        led = true;
+        spent = ambient = flown = false;
+        then.clear();
+        t += DT;
+        if (!name.equals(clip)) play(name);
+        this.yaw = Vec.wrap(yaw);
+        this.pace = pace / mob.goes();
+        fall = airborne = 0;
+        wait = 2;
+    }
+    /** It is its own again, and goes on from what it was at. */
+    void released() {
+        led = false;
+        if (clip.equals("sad_lie")) play("lie");
+    }
     void wake() {
         spent = false;
         play("idle");
@@ -308,7 +334,7 @@ final class WyvernOnFoot {
                 play("charge_start");
             } else play(s.speed > WALK * 1.6 ? "run" : pick("walk"));
         } else if (leaving() && t >= LEAVES.get(clip) + .4) {
-            mob.takeWing(mob.boxed() ? 1.5 : Math.max(pace(), 10), 8);
+            mob.takeWing(mob.boxed() || mob.behaviour().watch().leavesNest() ? 1.5 : Math.max(pace(), 10), 8);
             return;
         } else if (in("lie")) {
             if (s.speed != 0 || s.up || s.charge || s.turn || !s.rest) play("rise");

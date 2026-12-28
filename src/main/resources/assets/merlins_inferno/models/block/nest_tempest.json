@@ -1,0 +1,7 @@
+{
+  "parent": "merlins_inferno:block/nest",
+  "textures": {
+    "twigs": "merlins_inferno:block/nest_tempest",
+    "bed": "merlins_inferno:block/nest_tempest_bed"
+  }
+}

@@ -70,6 +70,10 @@ class FlightJourneyTest {
             for (double end = time + seconds; time < end && !down && journey.stage() != until; time += .05) step();
             return this;
         }
+        void step2() {
+            step();
+            time += .05;
+        }
         void step() {
             double was = Vec.yawOf(sim.axes()[2]);
             for (int i = 0; i < 3; i++) {
@@ -413,6 +417,38 @@ class FlightJourneyTest {
             assertTrue(trip.breath > .5, land + " " + trip.told());
         }
     }
+    /** A wood of great trees, with the place in a clearing of it so wide, on a slope of so many blocks a hundred. */
+    private static DoubleBinaryOperator clearing(double tall, double wide, double slope) {
+        return (x, z) -> {
+            double ground = Math.floor(90 + (x + z + 700) * slope / 100), out = Math.hypot(x, z + 700) - wide;
+            return out < 0 ? ground : ground + tall - 6 + Math.floorMod((long) Math.floor(x / 5) * 734287 + (long) Math.floor(z / 5) * 912271, 13);
+        };
+    }
+    /** Great trees all about the place do not keep it in the air, nor does a slope, nor a clearing hardly wider than its wings, nor those who come along. */
+    @Test
+    void itComesDownAmongGreatTrees() {
+        List<String> told = new ArrayList<>(), wrong = new ArrayList<>();
+        for (FlightSpecies kind : new FlightSpecies[]{FlightSpecies.BOREAL, FlightSpecies.SOLSTICE, FlightSpecies.TEMPEST}) for (boolean band : new boolean[]{false, true})
+            for (double[] wood : new double[][]{{20, 25, 0}, {35, 25, 0}, {50, 25, 0}, {70, 30, 0}, {45, 11, 0}, {40, 25, 12}, {40, 25, 30}}) {
+                var land = clearing(wood[0], wood[1], wood[2]);
+                Trip trip = new Trip(kind, 0, -700, Height.MIDDLE, true, land);
+                if (band) trip.journey.with(kind.cruise(), kind.driven(1), 20, null);
+                while (trip.time < 60 && trip.journey.left(trip.sim) > 100) trip.step2();
+                double from = trip.time, lowest = 1e9;
+                while (trip.time < from + 60 && !trip.down) {
+                    trip.step2();
+                    // what its wings come through on the way down
+                    double left = trip.journey.left(trip.sim);
+                    if (left > wood[1]) lowest = Math.min(lowest, trip.sim.p[1] - land.applyAsDouble(trip.sim.p[0], trip.sim.p[2]));
+                }
+                told.add(String.format(java.util.Locale.ROOT, "%s%s, trees of %.0f m, clearing of %.0f m, slope %.0f: %s after %.1f s, over the trees by %.1f m, %s", kind == FlightSpecies.BOREAL ? "boreal" : kind == FlightSpecies.SOLSTICE ? "solstice" : "tempest",
+                        band ? " with others" : "", wood[0], wood[1], wood[2], trip.down ? "down" : "STILL UP", trip.time - from, lowest, trip.told()));
+                if (!trip.down || trip.time - from > (wood[0] > 60 ? 24 : 18) || lowest < 1 || trip.journey.left(trip.sim) > 30) wrong.add(told.getLast());
+            }
+        System.out.println(String.join("\n", told));
+        assertTrue(wrong.isEmpty(), String.join("\n", wrong));
+    }
+
     /** Asked to, it comes down on open ground near the place; with none, or hurt, it stays up. */
     @Test
     void itLandsWhereThereIsRoom() {

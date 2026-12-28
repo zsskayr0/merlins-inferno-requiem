@@ -1,0 +1,70 @@
+{
+  "variants": {
+    "part=body": [
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/body_a"
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/body_a",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/body_a",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/body_a",
+        "y": 270
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/body_b"
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/body_b",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/body_b",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/body_b",
+        "y": 270
+      }
+    ],
+    "part=ready": [
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/ready"
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/ready",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/ready",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/ready",
+        "y": 270
+      }
+    ],
+    "part=picked": [
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/picked"
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/picked",
+        "y": 90
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/picked",
+        "y": 180
+      },
+      {
+        "model": "merlins_inferno:block/hanging_verdant_vine/picked",
+        "y": 270
+      }
+    ]
+  }
+}

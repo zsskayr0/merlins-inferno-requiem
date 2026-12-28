@@ -23,7 +23,7 @@ class WyvernFacesTest {
                     d[i + 2] -= 2000;
                 }
                 boolean[] turned = new boolean[model.owner.length];
-                WyvernRenderer.face(model, d, n, turned, mirrored, false);
+                WyvernRenderer.face(model, null, turned.length, d, n, turned, mirrored, false);
                 double body = 0;
                 for (int q = 0; q < turned.length; q++) {
                     double[][] c = new double[4][];

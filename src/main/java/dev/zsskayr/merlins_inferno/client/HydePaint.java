@@ -1,6 +1,7 @@
 package dev.zsskayr.merlins_inferno.client;
 
 import dev.zsskayr.merlins_inferno.entity.creature.Oklab;
+import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeCoat;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype.Part;
 import net.minecraft.resources.ResourceLocation;
@@ -19,16 +20,19 @@ public final class HydePaint {
     private HydePaint() {}
 
     public static ResourceLocation body(HydeCoat coat) {
-        if (coat.first()) return drawing(coat);
-        return CoatPaint.painted("hyde/" + coat.look(), () -> without(CoatPaint.read("entity/hyde/hyde_glowmask"), paint(map(coat), own(coat), coat)));
+        if (coat.first() && coat.pigment() == Pigment.OWN) return drawing(coat);
+        return CoatPaint.painted("hyde/" + coat.look(), () -> without(CoatPaint.read("entity/hyde/hyde_glowmask"), whole(coat)));
     }
     /** The eyes closed: what the lids cover, and nothing else. */
     public static ResourceLocation lids(HydeCoat coat) {
-        if (coat.first()) return drawing(coat).withPath(p -> p.replace(".png", "_lids.png"));
-        return CoatPaint.painted("hyde_lids/" + coat.look(), () -> lids(map(coat), paint(map(coat), own(coat), coat)));
+        if (coat.first() && coat.pigment() == Pigment.OWN) return drawing(coat).withPath(p -> p.replace(".png", "_lids.png"));
+        return CoatPaint.painted("hyde_lids/" + coat.look(), () -> lids(map(coat), whole(coat)));
     }
-    /** The first coat whose texture it is painted on. Its eyes, which glow, are the same on all. */
-    static ResourceLocation drawing(HydeCoat coat) { return CoatPaint.at("textures/" + file(coat) + ".png"); }
+    private static int[][] whole(HydeCoat coat) { return turned(map(coat), paint(map(coat), own(coat), coat), coat.pigment()); }
+    /** Where its eyes, which glow, are drawn: the same on all but an albino. */
+    static ResourceLocation eyes(HydeCoat coat) { return coat.pigment() == Pigment.ALBINO ? CoatPaint.at("textures/entity/hyde/hyde_albino.png") : drawing(coat); }
+    /** The first coat whose texture it is painted on. */
+    private static ResourceLocation drawing(HydeCoat coat) { return CoatPaint.at("textures/" + file(coat) + ".png"); }
     private static String file(HydeCoat coat) { return "entity/hyde/" + (coat.coat.draw.equals("basalt") ? "hyde" : coat.coat.draw); }
     private static int[][] own(HydeCoat coat) { return CoatPaint.read(file(coat)); }
     private static int[][] map(HydeCoat coat) { return CoatPaint.read("entity/hyde/" + coat.coat.draw + "_map"); }
@@ -96,6 +100,44 @@ public final class HydePaint {
         }
         return ramp;
     }
+
+    // ---- without melanin, or with nothing else
+
+    /** What each region is: hair, belly, muzzle, bare skin in three tones and the skin it glides on, claws. */
+    private static final Pigment.Part[] IS = {Pigment.Part.BODY, Pigment.Part.BELLY, Pigment.Part.BARE, Pigment.Part.BARE, Pigment.Part.BARE, Pigment.Part.BARE, Pigment.Part.SKIN, Pigment.Part.HORN};
+    /** A Hyde's black keeps more of the colours it would have had than the others' does. */
+    private static final double[] HAIR = {.225, .002, -.008}, UNDER = {.285, .003, -.006}, BARE = {.230, .006, -.005}, GLIDES = {.230, .010, -.006}, CLAWS = {.205, .001, -.005};
+
+    /** A painted texture with its colours gone, or all of it black. Teeth stay teeth. */
+    static int[][] turned(int[][] map, int[][] painted, Pigment pigment) {
+        if (pigment == Pigment.OWN) return painted;
+        int[][] out = new int[map.length][map[0].length];
+        for (int y = 0; y < map.length; y++) for (int x = 0; x < map[y].length; x++) {
+            int m = map[y][x], region = (m >> 16 & 255) >> 4;
+            if (m >>> 24 == 0) continue;
+            if (region == EYES) {
+                out[y][x] = painted[y][x];
+                continue;
+            }
+            double[] c = Oklab.of(painted[y][x]);
+            if (region > EYES) out[y][x] = CoatPaint.argb(c[2] > .028 && c[0] > .38 ? tooth(c, pigment) : pigment == Pigment.ALBINO ? new double[]{c[0] * .70 + .40, .045, .018} : new double[]{c[0] * .8, c[1] * .5, c[2] * .5});
+            else {
+                double at = Math.min(1, (m >> 8 & 255) / 217.0), coatShows = (m >> 16 & 3) / 4.0;
+                double[] a = turned(c, at, IS[region], pigment), b = turned(c, at, Pigment.Part.BODY, pigment);
+                for (int i = 0; i < 3; i++) a[i] += (b[i] - a[i]) * coatShows;
+                out[y][x] = CoatPaint.argb(a);
+            }
+        }
+        return out;
+    }
+    private static double[] turned(double[] c, double at, Pigment.Part part, Pigment pigment) {
+        if (pigment == Pigment.ALBINO) return pigment.of(c, at, part);
+        double[] to = switch (part) { case BODY -> HAIR; case BELLY -> UNDER; case BARE -> BARE; case SKIN -> GLIDES; default -> CLAWS; };
+        double kept = part == Pigment.Part.SKIN ? .34 : .20;
+        return new double[]{to[0] + Math.clamp(c[0] - .45, -.3, .4) * .035 - .085 + .11 * at + .09 * at * at, to[1] + c[1] * kept, (to[2] + c[2] * kept) * .5};
+    }
+    /** An albino's teeth have no stains. */
+    static double[] tooth(double[] c, Pigment pigment) { return pigment == Pigment.ALBINO ? new double[]{c[0] * .72 + .24, c[1] * .7, c[2] * .55} : c; }
 
     /** The eyes are left out of the body, as they are of the first three: what glows is drawn in their place. */
     static int[][] without(int[][] glow, int[][] body) {

@@ -1,5 +1,6 @@
 package dev.zsskayr.merlins_inferno.client.ages;
 
+import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -24,8 +25,9 @@ public final class Aged {
     private final AgeHide hide;
     /** Its faces with the place on the texture that is theirs alone. */
     private final Map<GeoQuad, GeoQuad> skins = new IdentityHashMap<>();
-    /** How high the middle of each eye is, which is where it closes. */
-    private final Map<GeoCube, Float> eyes = new IdentityHashMap<>();
+    /** How high the middle of an eye is, which is where it closes, and whether it is its right one. */
+    record Eye(float middle, boolean right) {}
+    final Map<GeoCube, Eye> eyes = new IdentityHashMap<>();
     private final Map<GeoCube, GeoCube> cubes = new IdentityHashMap<>();
     private final Map<BakedGeoModel, BakedGeoModel> gear = new IdentityHashMap<>();
 
@@ -34,12 +36,60 @@ public final class Aged {
         this.body = body;
         this.model = model;
         bones = new GeoBone[body.rig.count];
-        int[] next = new int[bones.length];
-        for (int c = body.rig.cubes.length - 1; c >= 0; c--) next[body.rig.cubes[c].bone()] = c;
+        int[] next = firsts(body.rig);
         List<GeoBone> top = new ArrayList<>();
         for (GeoBone bone : source.topLevelBones()) top.add(grow(bone, null, next));
         for (int i = 0; i < bones.length; i++) if (bones[i] == null) throw new IllegalStateException("no bone " + body.rig.names[i]);
         baked = new BakedGeoModel(top, source.properties());
+    }
+
+    /** The first cube of each bone. */
+    private static int[] firsts(AgeRig rig) {
+        int[] next = new int[rig.count];
+        for (int c = rig.cubes.length - 1; c >= 0; c--) next[rig.cubes[c].bone()] = c;
+        return next;
+    }
+    /** Those of the model itself; none where it is not the one its ages were made for. */
+    static Map<GeoCube, Eye> eyes(AgeRig rig, BakedGeoModel model) {
+        Map<GeoCube, Eye> out = new IdentityHashMap<>();
+        int[] next = firsts(rig);
+        java.util.ArrayDeque<GeoBone> all = new java.util.ArrayDeque<>(model.topLevelBones());
+        while (!all.isEmpty()) {
+            GeoBone bone = all.poll();
+            all.addAll(bone.getChildBones());
+            int b = rig.bone(bone.getName());
+            if (b < 0) return Map.of();
+            for (GeoCube cube : bone.getCubes()) {
+                int c = next[b]++;
+                if (c >= rig.cubes.length || rig.cubes[c].bone() != b) return Map.of();
+                double[] mid = rig.cubes[c].mid();
+                if (rig.cubes[c].eye()) out.put(cube, new Eye((float) mid[1] / 16, mid[0] > 0));
+            }
+        }
+        return out;
+    }
+
+    /** Which face of the rig every face of a model is; none where it is not the one its ages were made for. */
+    static Map<GeoQuad, Integer> faces(AgeRig rig, BakedGeoModel model) {
+        Map<GeoQuad, Integer> out = new IdentityHashMap<>();
+        int[] next = firsts(rig);
+        java.util.ArrayDeque<GeoBone> all = new java.util.ArrayDeque<>(model.topLevelBones());
+        while (!all.isEmpty()) {
+            GeoBone bone = all.poll();
+            all.addAll(bone.getChildBones());
+            int b = rig.bone(bone.getName());
+            if (b < 0) return Map.of();
+            for (GeoCube cube : bone.getCubes()) {
+                int c = next[b]++;
+                if (c >= rig.cubes.length || rig.cubes[c].bone() != b) return Map.of();
+                for (GeoQuad quad : cube.quads()) if (quad != null) {
+                    int face = rig.face(c, quad.direction().getName());
+                    if (face < 0) return Map.of();
+                    out.put(quad, face);
+                }
+            }
+        }
+        return out;
     }
 
     private GeoBone grow(GeoBone from, GeoBone parent, int[] next) {
@@ -51,7 +101,7 @@ public final class Aged {
             if (c >= body.rig.cubes.length || body.rig.cubes[c].bone() != b) throw new IllegalStateException("more cubes than its ages know: " + from.getName());
             GeoCube grown = grow(cube, p -> body.corner(c, p));
             bone.getCubes().add(grown);
-            if (body.rig.cubes[c].eye()) eyes.put(grown, middle(grown));
+            if (body.rig.cubes[c].eye()) eyes.put(grown, new Eye(middle(grown), body.rig.cubes[c].mid()[0] > 0));
             for (GeoQuad quad : grown.quads()) if (quad != null) {
                 int face = body.rig.face(c, quad.direction().getName());
                 if (face < 0) throw new IllegalStateException("a face its ages do not know: " + from.getName() + " " + quad.direction());
@@ -132,7 +182,6 @@ public final class Aged {
     /** Whether its colours are not simply those of its coat. */
     boolean painted() { return body.dark > .001 || body.pale > .001 || body.worn > .001; }
     /** Its coat as it is at this age: {@code coat} is any texture there is of the animal. */
-    public ResourceLocation skin(ResourceLocation coat) { return painted() ? AgePaint.of(hide, coat, body) : coat; }
+    public ResourceLocation skin(ResourceLocation coat, Pigment pigment) { return painted() ? AgePaint.of(hide, coat, body, pigment) : coat; }
     GeoQuad skin(GeoQuad quad) { return skins.getOrDefault(quad, quad); }
-    Float eye(GeoCube cube) { return eyes.get(cube); }
 }

@@ -22,7 +22,10 @@ public final class ClientStateCleanup {
         HydeTrail.forget();
         HydeVoice.forgetAll();
         KrandalVoice.forgetAll();
+        KrandalWake.forgetAll();
         HydeSigns.forgetAll();
+        MountActing.forgetAll();
         dev.zsskayr.merlins_inferno.client.wyvern.WyvernTrip.forget();
+        dev.zsskayr.merlins_inferno.entity.wyvern.IceSolid.forget();
     }
 }

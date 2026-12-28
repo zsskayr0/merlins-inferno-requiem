@@ -47,6 +47,31 @@ public final class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(dev.zsskayr.merlins_inferno.vessel.SoulContents.CODEC))
                     .build());
 
+    /** The colours of the wyvern that shed a scale (see entity.wyvern.ScaleColours). One without them looks like the plainest of its kind. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<dev.zsskayr.merlins_inferno.entity.wyvern.ScaleColours>> SCALE_COLOURS =
+            DATA_COMPONENTS.register("scale_colours", () -> DataComponentType.<dev.zsskayr.merlins_inferno.entity.wyvern.ScaleColours>builder()
+                    .persistent(dev.zsskayr.merlins_inferno.entity.wyvern.ScaleColours.CODEC)
+                    .networkSynchronized(dev.zsskayr.merlins_inferno.entity.wyvern.ScaleColours.STREAM_CODEC)
+                    .build());
+
+    /** The colours of the Krandal a scute, or a shield of them, comes from (see entity.krandal.ScuteColours). One without them is the Blight's. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<dev.zsskayr.merlins_inferno.entity.krandal.ScuteColours>> SCUTE_COLOURS =
+            DATA_COMPONENTS.register("scute_colours", () -> DataComponentType.<dev.zsskayr.merlins_inferno.entity.krandal.ScuteColours>builder()
+                    .persistent(dev.zsskayr.merlins_inferno.entity.krandal.ScuteColours.CODEC)
+                    .networkSynchronized(dev.zsskayr.merlins_inferno.entity.krandal.ScuteColours.STREAM_CODEC)
+                    .build());
+
+    /** Things made of a wyvern (see item.wyvern.CharmItem): woken by its breath, woken further by a bonded one, and what they hold. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> TEMPERED = DATA_COMPONENTS.register("tempered",
+            () -> DataComponentType.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> UPGRADED = DATA_COMPONENTS.register("upgraded",
+            () -> DataComponentType.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<dev.zsskayr.merlins_inferno.item.wyvern.CharmState>> CHARM_STATE =
+            DATA_COMPONENTS.register("charm_state", () -> DataComponentType.<dev.zsskayr.merlins_inferno.item.wyvern.CharmState>builder()
+                    .persistent(dev.zsskayr.merlins_inferno.item.wyvern.CharmState.CODEC)
+                    .networkSynchronized(dev.zsskayr.merlins_inferno.item.wyvern.CharmState.STREAM_CODEC)
+                    .build());
+
     private ModDataComponents() {
     }
 

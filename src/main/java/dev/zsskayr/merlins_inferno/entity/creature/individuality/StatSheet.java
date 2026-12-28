@@ -6,26 +6,31 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The modifiers a set of traits adds up to. Gameplay and the profile both read from here, so what is shown is what is
- * applied. Other sources (armor, roads, friendship) stay where they are and multiply on top; only traits pass through
- * here, which is what keeps them from stacking with each other past the bounds of {@link CreatureStat}.
+ * The modifiers a set of traits adds up to, and what its genes make of that. Gameplay and the profile both read from here, so what is shown is what is
+ * applied. Other sources (armor, roads, friendship) stay where they are and multiply on top, and so do its
+ * genes; only traits are added up here, which is what keeps them from stacking with each other past the bounds of {@link CreatureStat}.
  */
 public final class StatSheet {
-    public static final StatSheet NONE = new StatSheet(List.of());
+    public static final StatSheet NONE = new StatSheet(List.of(), null);
     private final List<Trait> traits;
     private final Map<CreatureStat, Double> totals = new EnumMap<>(CreatureStat.class);
 
-    private StatSheet(List<Trait> traits) {
+    /** Null for one that has none. */
+    private final Genes genes;
+
+    private StatSheet(List<Trait> traits, Genes genes) {
+        this.genes = genes;
         this.traits = List.copyOf(traits);
         for (Trait t : this.traits) t.effects().forEach((stat, v) -> totals.merge(stat, v, Double::sum));
     }
 
-    public static StatSheet of(List<Trait> traits) { return traits.isEmpty() ? NONE : new StatSheet(traits); }
+    public static StatSheet of(List<Trait> traits) { return of(traits, null); }
+    static StatSheet of(List<Trait> traits, Genes genes) { return traits.isEmpty() && genes == null ? NONE : new StatSheet(traits, genes); }
 
-    /** Percent stats: the factor on the base, within the stat's bounds. Flat stats: always 1. */
+    /** Percent stats: the factor on the base, that of its traits within the stat's bounds. Flat stats: always 1. */
     public double multiplier(CreatureStat stat) {
         if (stat.flat) return 1;
-        return Math.clamp(1 + totals.getOrDefault(stat, 0D), stat.min, stat.max);
+        return Math.clamp(1 + totals.getOrDefault(stat, 0D), stat.min, stat.max) * (genes == null ? 1 : genes.factor(stat));
     }
 
     /** Flat stats: the points added, within bounds. Percent stats: always 0. */

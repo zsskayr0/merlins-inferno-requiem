@@ -63,6 +63,8 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntityTypes.TEMPEST_WYVERN.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.BOREAL_WYVERN.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.VERDANT_WYVERN.get(), dev.zsskayr.merlins_inferno.client.wyvern.WyvernRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.QUARRY.get(), dev.zsskayr.merlins_inferno.client.wyvern.QuarryRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.BOREAL_SPIKES.get(), dev.zsskayr.merlins_inferno.client.wyvern.BorealSpikesRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SACRED_PRIEST.get(), SacredPriestRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.ANDRAS.get(), AndrasRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.OSTARA.get(), OstaraRenderer::new);
@@ -158,6 +160,8 @@ public final class ModEntityRenderers {
         event.register(ModMenuTypes.HELL_FORGE.get(), HellForgeScreen::new);
         event.register(ModMenuTypes.TRADER.get(), TraderScreen::new);
         event.register(ModMenuTypes.PANDORA_BOX.get(), PandoraBoxScreen::new);
+        event.register(dev.zsskayr.merlins_inferno.nest.NestContent.NEST_MENU.get(), NestScreen::new);
+        event.register(dev.zsskayr.merlins_inferno.nest.NestContent.EGG_MENU.get(), EggScreen::new);
     }
 
     @SubscribeEvent
@@ -199,6 +203,7 @@ public final class ModEntityRenderers {
             dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightCloakCompat.register();
             dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightHaloCompat.register();
             dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightRiderCompat.register();
+            dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightEggCompat.register();
         }
         event.enqueueWork(() -> {
             Sheets.addWoodType(ModWoodTypes.ASHWOOD);

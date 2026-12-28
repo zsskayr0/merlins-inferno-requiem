@@ -1,6 +1,6 @@
 {
   "variants": {
-    "clear=false,cracks=0": [
+    "cracks=0": [
       {
         "model": "merlins_inferno:block/boreal_ice_packed",
         "weight": 5
@@ -10,7 +10,7 @@
         "weight": 3
       }
     ],
-    "clear=false,cracks=1": [
+    "cracks=1": [
       {
         "model": "merlins_inferno:block/boreal_ice_packed_1",
         "weight": 5
@@ -20,7 +20,7 @@
         "weight": 3
       }
     ],
-    "clear=false,cracks=2": [
+    "cracks=2": [
       {
         "model": "merlins_inferno:block/boreal_ice_packed_2",
         "weight": 5
@@ -30,7 +30,7 @@
         "weight": 3
       }
     ],
-    "clear=false,cracks=3": [
+    "cracks=3": [
       {
         "model": "merlins_inferno:block/boreal_ice_packed_3",
         "weight": 5
@@ -39,18 +39,6 @@
         "model": "merlins_inferno:block/boreal_ice_blue_3",
         "weight": 3
       }
-    ],
-    "clear=true,cracks=0": {
-      "model": "merlins_inferno:block/boreal_ice_clear"
-    },
-    "clear=true,cracks=1": {
-      "model": "merlins_inferno:block/boreal_ice_clear_1"
-    },
-    "clear=true,cracks=2": {
-      "model": "merlins_inferno:block/boreal_ice_clear_2"
-    },
-    "clear=true,cracks=3": {
-      "model": "merlins_inferno:block/boreal_ice_clear_3"
-    }
+    ]
   }
 }

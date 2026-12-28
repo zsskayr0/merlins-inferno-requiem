@@ -41,6 +41,8 @@ public final class ModFeatures {
     public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature> BEE_NEST =
             FEATURES.register("bee_nest", () -> new dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature());
 
+    public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.HangingVineFeature> HANGING_VERDANT_VINE =
+            FEATURES.register("hanging_verdant_vine", dev.zsskayr.merlins_inferno.worldgen.feature.HangingVineFeature::new);
     public static final DeferredHolder<Feature<?>, dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature> GROVE_BEE_NEST =
             FEATURES.register("grove_bee_nest", () -> new dev.zsskayr.merlins_inferno.worldgen.feature.BeeNestFeature(true));
 

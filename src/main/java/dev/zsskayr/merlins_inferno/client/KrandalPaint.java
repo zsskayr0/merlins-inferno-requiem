@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
+import dev.zsskayr.merlins_inferno.entity.creature.Oklab;
+import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalCoat;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalDye;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalDye.Part;
@@ -32,8 +34,8 @@ public final class KrandalPaint {
         KrandalVariant first = coat.first();
         String own = "entity/krandal/" + coat.markings.id();
         // the Blight wears the Terracotta's markings, so there is no texture of it whole
-        if (first == coat.markings) return CoatPaint.at("textures/" + own + ".png");
-        return CoatPaint.painted("krandal/" + coat.look(), () -> paint(CoatPaint.read(own + "_map"), CoatPaint.read(own), firstRamps(), coat));
+        if (first == coat.markings && coat.pigment() == Pigment.OWN) return CoatPaint.at("textures/" + own + ".png");
+        return CoatPaint.painted("krandal/" + coat.look(), () -> turned(CoatPaint.read(own + "_map"), paint(CoatPaint.read(own + "_map"), CoatPaint.read(own), firstRamps(), coat), coat.pigment()));
     }
     private static JsonObject firstRamps() {
         if (ramps == null) try (var in = Minecraft.getInstance().getResourceManager().openAsReader(CoatPaint.at("textures/entity/krandal/ramps.json"))) {
@@ -71,6 +73,47 @@ public final class KrandalPaint {
         }
         return out;
     }
+    // ---- without melanin, or with nothing else
+
+    /** What each region is; teeth, eyes, mouth and pupils have a rule of their own. */
+    private static final Pigment.Part[] IS = {Pigment.Part.BODY, Pigment.Part.MARKS, Pigment.Part.BELLY, Pigment.Part.SKIN, Pigment.Part.SKIN, Pigment.Part.HORN, Pigment.Part.BELLY, null, null, null, null, null, Pigment.Part.MARKS};
+
+    /** A painted texture with its colours gone, or all of it black. */
+    static int[][] turned(int[][] map, int[][] painted, Pigment pigment) {
+        if (pigment == Pigment.OWN) return painted;
+        int high = map.length / 2;
+        int[][] out = new int[high][map[0].length];
+        for (int y = 0; y < high; y++) for (int x = 0; x < map[y].length; x++) {
+            int m = map[y][x];
+            if (m >>> 24 == 0) continue;
+            double under = (m & 255) / 255.0;
+            double[] c = Oklab.of(painted[y][x]), a = turned(c, m, pigment);
+            if (under > 0) {
+                double[] b = turned(c, map[y + high][x], pigment);
+                a = new double[]{a[0] + (b[0] - a[0]) * under, a[1] + (b[1] - a[1]) * under, a[2] + (b[2] - a[2]) * under};
+            }
+            out[y][x] = CoatPaint.argb(a);
+        }
+        return out;
+    }
+    private static double[] turned(double[] c, int texel, Pigment pigment) {
+        boolean albino = pigment == Pigment.ALBINO;
+        double at = (texel >> 8 & 255) / 255.0;
+        int region = region(texel);
+        return switch (REGIONS[region]) {
+            case "teeth", "glint" -> HydePaint.tooth(c, pigment);
+            case "eyes" -> albino ? new double[]{.42 + .42 * at, .150 - .05 * at, .050 - .02 * at} : c;
+            case "pupil" -> albino ? new double[]{.33, .10, .035} : c;
+            case "mouth" -> albino ? new double[]{c[0] * .6 + .42, .055, .020} : new double[]{c[0] * .5 + .02, .010, 0};
+            default -> {
+                if (albino) yield pigment.of(c, at, IS[region]);
+                // the Blight is nearly black as it is: this has to be clearly below it, its belly too
+                double base = switch (IS[region]) { case BODY -> .190; case BELLY -> .205; case MARKS -> .165; default -> .180; };
+                yield new double[]{base - .055 + .08 * at + .17 * at * at * at, 0, -.003};
+            }
+        };
+    }
+
     private static int region(int texel) { return Math.min(REGIONS.length - 1, Math.round((texel >> 16 & 255) / 20F)); }
 
     /** A first coat's own colours in a region, by their shade. */

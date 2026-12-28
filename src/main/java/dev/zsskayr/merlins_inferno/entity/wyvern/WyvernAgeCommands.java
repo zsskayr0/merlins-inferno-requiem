@@ -20,7 +20,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * Operator tools for a wyvern's age, as the Hyde has them: under {@code /wyvern age}, permission level 2. Without targets they
+ * Operator tools for a wyvern's age, as the Hyde has them: under {@code /wyvern age}, permission level 2, and {@code /wyvern egg} for one not hatched yet. Without targets they
  * act on the wyvern ridden, else on the one looked at within 24 blocks.
  */
 @EventBusSubscriber(modid = Merlins_inferno.MODID)
@@ -46,7 +46,20 @@ public final class WyvernAgeCommands {
                 .then(Commands.literal("rate").then(Commands.argument("multiplier", IntegerArgumentType.integer(1, 24_000)).executes(ctx -> {
                     rate = IntegerArgumentType.getInteger(ctx, "multiplier");
                     return say(ctx.getSource(), String.format(Locale.ROOT, "Growth rate x%d: one day of growth every %.1f s", rate, 1200.0 / rate));
-                })))));
+                })))).then(Commands.literal("egg")
+                .then(Commands.literal("day").then(Commands.argument("days", DoubleArgumentType.doubleArg(0, 3)).executes(ctx -> egg(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "days")))))
+                .then(Commands.literal("hatch").executes(ctx -> egg(ctx.getSource(), -1)))));
+    }
+    /** The planted egg looked at, put at that day, or hatching when that is less than nothing. */
+    private static int egg(CommandSourceStack source, double days) throws CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        if (!(player.pick(24, 1, false) instanceof net.minecraft.world.phys.BlockHitResult hit) || !(player.level().getBlockEntity(hit.getBlockPos()) instanceof dev.zsskayr.merlins_inferno.nest.WyvernEggBlockEntity egg)) {
+            source.sendFailure(Component.literal("No planted egg: look at one within 24 blocks."));
+            return 0;
+        }
+        if (days < 0) egg.hatchNow();
+        else egg.put(days);
+        return say(source, days < 0 ? "It hatches" : String.format(Locale.ROOT, "Day %.2f of 3", days));
     }
     private static <T extends ArgumentBuilder<CommandSourceStack, T>> T on(T node, ToLongFunction<WyvernEntity> to) {
         return node.executes(ctx -> age(ctx.getSource(), near(ctx.getSource()), to)).then(Commands.argument("targets", EntityArgument.entities())

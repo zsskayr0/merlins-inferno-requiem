@@ -12,7 +12,9 @@
     "slate": "normal_sprite:merlins_inferno/hyde_slate.png",
     "midnight": "normal_sprite:merlins_inferno/hyde_midnight.png",
     "moss": "normal_sprite:merlins_inferno/hyde_moss.png",
-    "pine": "normal_sprite:merlins_inferno/hyde_pine.png"
+    "pine": "normal_sprite:merlins_inferno/hyde_pine.png",
+    "albino": "normal_sprite:merlins_inferno/hyde_albino.png",
+    "melanistic": "normal_sprite:merlins_inferno/hyde_melanistic.png"
   },
   "variantMethod": "dev.zsskayr.merlins_inferno.client.CoatFace.variant"
 }

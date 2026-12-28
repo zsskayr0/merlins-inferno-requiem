@@ -56,8 +56,15 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> WyvernListPayload.reader.accept(payload.all())));
         event.registrar(PROTOCOL).playToClient(WyvernComingPayload.TYPE, WyvernComingPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> WyvernComingPayload.reader.accept(payload)));
+        event.registrar(PROTOCOL).playToClient(MountScenePayload.TYPE, MountScenePayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> MountScenePayload.reader.accept(payload)));
         event.registrar(PROTOCOL).playToClient(OrderToldPayload.TYPE, OrderToldPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> OrderToldPayload.reader.accept(payload)));
+        event.registrar(PROTOCOL).playBidirectional(MountNewsPayload.TYPE, MountNewsPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) MountNewsPayload.asked(player);
+                    else payload.told();
+                }));
         event.registrar(PROTOCOL).playToServer(WyvernCallPayload.TYPE, WyvernCallPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) payload.handle(player);
@@ -87,7 +94,9 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() ->
                         dev.zsskayr.merlins_inferno.forge.ForgeThermalData.receive(payload.json())));
         event.registrar(PROTOCOL).playToServer(WingsBoostPayload.TYPE, WingsBoostPayload.CODEC,
-                (payload, context) -> context.enqueueWork(() -> WingsItem.tryBoost(context.player())));
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (!dev.zsskayr.merlins_inferno.nest.EggCarrying.carries(context.player())) WingsItem.tryBoost(context.player());
+                }));
         event.registrar(PROTOCOL).playToServer(ProphetSmitePayload.TYPE, ProphetSmitePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) {
@@ -118,6 +127,12 @@ public final class ModNetwork {
                 }));
         event.registrar(PROTOCOL).playToClient(CovenantSwornPayload.TYPE, CovenantSwornPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.zsskayr.merlins_inferno.client.covenant.CovenantClient.sworn(payload)));
+        event.registrar(PROTOCOL).playToServer(CharmActionPayload.TYPE, CharmActionPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) CharmActionPayload.handle(payload, player);
+                }));
+        event.registrar(PROTOCOL).playToClient(VineStatePayload.TYPE, VineStatePayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> dev.zsskayr.merlins_inferno.client.wyvern.VineSwing.told(payload)));
         event.registrar(PROTOCOL).playToClient(ItemActivationPayload.TYPE, ItemActivationPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> dev.zsskayr.merlins_inferno.client.ItemActivationClient.show(payload.stack())));
     }

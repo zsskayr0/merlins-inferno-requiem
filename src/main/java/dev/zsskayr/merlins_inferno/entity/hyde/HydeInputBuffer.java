@@ -5,7 +5,9 @@ import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion.Jump;
 
 /** One server-side sample per travel tick, even when a network burst contains press and release. */
 public final class HydeInputBuffer {
-    public static final int BITE = 32, CHARGE = 64, FREE_LOOK = 128, RUN = 256, CANCEL = 512, VALID_FLAGS = 511;
+    public static final int BITE = 32, CHARGE = 64, FREE_LOOK = 128, RUN = 256, CANCEL = 512, VALID_FLAGS = 511 | 1024 | 2048;
+    /** It goes by itself, or is kept at its pace: how far forward is then a share of what it burns low at, and whether it does is as {@link #EMBERS} says. */
+    public static final int PACED = 1024, EMBERS = 2048;
     private static final int TIMEOUT = 10;
     /** A bound leaves the ground for a few ticks over every ledge and drop: a jump asked for just then still counts. */
     public static final int COYOTE_TICKS = 5;
@@ -17,7 +19,7 @@ public final class HydeInputBuffer {
     private int held, pending, received;
     private long timestamp;
     private long jumpStart = -1;
-    private boolean freeLook;
+    private boolean freeLook, paced, embers;
 
     public record Sample(Intent intent, boolean bite, boolean charge, Jump launch) {}
 
@@ -30,6 +32,8 @@ public final class HydeInputBuffer {
         received++;
         latest = next.sanitized();
         freeLook = (flags & FREE_LOOK) != 0;
+        paced = (flags & PACED) != 0;
+        embers = paced && (flags & EMBERS) != 0;
         timestamp = now;
         int buttons = (next.jump() ? 8 : 0) | (next.toggleGlide() ? 16 : 0) | (flags & (BITE | CHARGE));
         pending |= buttons & ~held;
@@ -48,6 +52,8 @@ public final class HydeInputBuffer {
     /** Whether it is being asked to go forward. */
     public boolean running(long now) { return fresh(now) && latest.forward() > 0; }
     public boolean freeLook(long now) { return fresh(now) && freeLook; }
+    public boolean paced(long now) { return fresh(now) && paced; }
+    public boolean embers(long now) { return fresh(now) && embers; }
 
     /** How full the jump being held is, from 0 to 1, or -1 when none is. */
     public float charge(long now) {

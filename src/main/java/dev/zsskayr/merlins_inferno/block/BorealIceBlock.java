@@ -15,15 +15,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * What a Boreal Wyvern's breath leaves standing. It only ever takes the place of nothing, of water or of a small plant, which
+ * The wall a Boreal Wyvern raises. It only ever takes the place of nothing, of water or of a small plant, which
  * it gives back; each block of it has a time of its own, cracks and is gone, so that a wall crumbles and never vanishes.
  */
 public class BorealIceBlock extends Block {
@@ -42,27 +39,25 @@ public class BorealIceBlock extends Block {
         }
     }
     public static final EnumProperty<Under> UNDER = EnumProperty.create("under", Under.class);
-    /** Closed about somebody: clear, and sooner gone. */
-    public static final BooleanProperty CLEAR = BooleanProperty.create("clear");
     /** How far it has cracked, before it goes. */
     public static final IntegerProperty CRACKS = IntegerProperty.create("cracks", 0, 3);
     /** Ticks that it stands, at the least and at the most, and those between two cracks. */
-    public static final int LASTS = 600, LONGEST = 900, HELD = 200, CRACKING = 16;
+    public static final int LASTS = 600, LONGEST = 900, CRACKING = 16;
 
     public BorealIceBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(UNDER, Under.AIR).setValue(CLEAR, false).setValue(CRACKS, 0));
+        registerDefaultState(stateDefinition.any().setValue(UNDER, Under.AIR).setValue(CRACKS, 0));
     }
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(UNDER, CLEAR, CRACKS); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(UNDER, CRACKS); }
 
     /** Whether there is room for it there. */
     public static boolean fits(BlockState state) { return Under.of(state) != null; }
-    public BlockState instead(BlockState state, boolean clear) { return defaultBlockState().setValue(UNDER, Under.of(state)).setValue(CLEAR, clear); }
+    public BlockState instead(BlockState state) { return defaultBlockState().setValue(UNDER, Under.of(state)); }
 
     /** Ticks until it begins to crack, so that the last of it is gone within its time. */
-    static int stands(boolean clear, RandomSource random) { return (clear ? HELD - random.nextInt(20) : random.nextIntBetweenInclusive(LASTS, LONGEST)) - 4 * CRACKING; }
+    static int stands(RandomSource random) { return random.nextIntBetweenInclusive(LASTS, LONGEST) - 4 * CRACKING; }
     @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState before, boolean moved) {
-        if (!level.isClientSide && !before.is(this)) level.scheduleTick(pos, this, stands(state.getValue(CLEAR), level.random));
+        if (!level.isClientSide && !before.is(this)) level.scheduleTick(pos, this, stands(level.random));
     }
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int cracks = state.getValue(CRACKS);
@@ -87,13 +82,9 @@ public class BorealIceBlock extends Block {
         return level.setBlock(pos, state.getValue(UNDER) == Under.WATER ? Fluids.WATER.defaultFluidState().createLegacyBlock() : Blocks.AIR.defaultBlockState(), level.isClientSide ? 11 : 3);
     }
 
-    // seen through where it is clear, and never its inner faces
+    // never its inner faces
     @Override protected boolean skipRendering(BlockState state, BlockState next, Direction side) {
-        return next.is(this) && (!next.getValue(CLEAR) || state.getValue(CLEAR)) || super.skipRendering(state, next, side);
+        return next.is(this) || super.skipRendering(state, next, side);
     }
-    @Override protected VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
-        return state.getValue(CLEAR) ? Shapes.empty() : super.getVisualShape(state, level, pos, context);
-    }
-    @Override protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) { return state.getValue(CLEAR) ? 1 : .6F; }
-    @Override protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) { return state.getValue(CLEAR); }
+    @Override protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) { return .6F; }
 }

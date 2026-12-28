@@ -442,6 +442,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> PINK_ASHWOOD_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.PINK_ASHWOOD_LEAVES);
     public static final DeferredItem<BlockItem> BLUE_SPRUCE_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BLUE_SPRUCE_LEAVES);
     public static final DeferredItem<BlockItem> AMBER_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.AMBER_LEAVES);
+    public static final DeferredItem<BlockItem> SCARLET_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SCARLET_LEAVES);
+    public static final DeferredItem<BlockItem> RUSSET_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.RUSSET_LEAVES);
     public static final DeferredItem<BlockItem> AMBER_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.AMBER_SAPLING);
     public static final DeferredItem<BlockItem> ASHWOOD_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ASHWOOD_SAPLING);
     public static final DeferredItem<BlockItem> ASHWOOD_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ASHWOOD_STAIRS);
@@ -615,6 +617,7 @@ public final class ModItems {
             props -> new dev.zsskayr.merlins_inferno.block.flora.FloraItem(props, ModBlocks.RIVER_WEED.get(), ModBlocks.TALL_RIVER_WEED.get()));
     public static final DeferredItem<dev.zsskayr.merlins_inferno.block.flora.WaterLilyBlock.LilyItem> WATER_LILY_ITEM = ITEMS.registerItem("water_lily",
             props -> new dev.zsskayr.merlins_inferno.block.flora.WaterLilyBlock.LilyItem(props, ModBlocks.WATER_LILY.get()));
+    public static final DeferredItem<BlockItem> HANGING_VERDANT_VINE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.HANGING_VERDANT_VINE);
     public static final DeferredItem<BlockItem> CASCADE_BLOSSOM_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CASCADE_BLOSSOM);
     public static final DeferredItem<BlockItem> SUN_FLOWER_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SUN_FLOWER);
     public static final DeferredItem<BlockItem> ARGANITE_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ARGANITE_STAIRS);
@@ -836,13 +839,22 @@ public final class ModItems {
     public static final DeferredItem<Item> WYVERN_MEMBRANE = ITEMS.registerSimpleItem("wyvern_membrane", new Item.Properties());
     // One thing made of each kind: see item.wyvern.
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.wyvern.EmberFlaskItem> EMBER_FLASK =
-            ITEMS.registerItem("ember_flask", dev.zsskayr.merlins_inferno.item.wyvern.EmberFlaskItem::new, new Item.Properties().stacksTo(16).fireResistant());
+            ITEMS.registerItem("ember_flask", dev.zsskayr.merlins_inferno.item.wyvern.EmberFlaskItem::new, new Item.Properties().stacksTo(1).fireResistant());
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.wyvern.GaleFanItem> GALE_FAN =
-            ITEMS.registerItem("gale_fan", dev.zsskayr.merlins_inferno.item.wyvern.GaleFanItem::new, new Item.Properties().durability(250));
-    /** Works while it is held: see {@link dev.zsskayr.merlins_inferno.item.wyvern.FrostLantern}. */
-    public static final DeferredItem<Item> FROST_LANTERN = ITEMS.registerSimpleItem("frost_lantern", new Item.Properties().stacksTo(1));
+            ITEMS.registerItem("gale_fan", dev.zsskayr.merlins_inferno.item.wyvern.GaleFanItem::new, new Item.Properties().stacksTo(1));
+    /** The Winter's Orb, once the Frost Lantern: see {@link dev.zsskayr.merlins_inferno.item.wyvern.FrostLantern}. */
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.wyvern.FrostLantern> FROST_LANTERN =
+            ITEMS.registerItem("frost_lantern", dev.zsskayr.merlins_inferno.item.wyvern.FrostLantern::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<dev.zsskayr.merlins_inferno.item.wyvern.MossMantleItem> MOSS_MANTLE =
             ITEMS.registerItem("moss_mantle", dev.zsskayr.merlins_inferno.item.wyvern.MossMantleItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.wyvern.VerdantVineItem> VERDANT_VINE =
+            ITEMS.registerItem("verdant_vine", dev.zsskayr.merlins_inferno.item.wyvern.VerdantVineItem::new, new Item.Properties().stacksTo(1));
+
+    // What reads the blood of a mount: the lens one, once; the glasses any, while they are worn.
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.CollectorsLensItem> COLLECTORS_LENS =
+            ITEMS.registerItem("collectors_lens", dev.zsskayr.merlins_inferno.item.CollectorsLensItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<dev.zsskayr.merlins_inferno.item.CollectorsGlassesItem> COLLECTORS_GLASSES =
+            ITEMS.registerItem("collectors_glasses", dev.zsskayr.merlins_inferno.item.CollectorsGlassesItem::new, new Item.Properties().stacksTo(1));
 
     /** A rare cut off big game: a whole meal once cooked, and what mends a mount best raw (see MealMend). */
     public static final DeferredItem<Item> PRIME_CUT = ITEMS.registerSimpleItem("prime_cut",
@@ -1279,6 +1291,7 @@ public final class ModItems {
         // The Church Tombstone gave way to the Gloommire tombs.
         ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "church_tombstone"), SMALL_TOMB_ITEM.getId());
         WitchlightCollection.bootstrap();
+        dev.zsskayr.merlins_inferno.nest.NestContent.bootstrap();
         ITEMS.register(modEventBus);
     }
 }

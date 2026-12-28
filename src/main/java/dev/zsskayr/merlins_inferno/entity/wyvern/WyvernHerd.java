@@ -37,13 +37,18 @@ final class WyvernHerd {
     private double heading = Double.NaN, round, vx, vz, lastX = Double.NaN, lastZ;
     private boolean runs, moves;
     /** While they stand: how near its place it has come, for how long it has come no nearer, and what share of the way out there it can stand at, 0 for nowhere. */
-    private double nearest = Double.MAX_VALUE, reach = 1;
+    private double nearest = Double.MAX_VALUE, reach = 1, placeX, placeZ;
     private int tries, stood;
     private static final int GIVES_UP = 30;
     /** What it took last, for it not to waver between two as good. */
     private double took = Double.NaN;
 
     void trails(double blocks) { trails = blocks; }
+    /** Where its own place was a moment ago. */
+    double placeX() { return placeX; }
+    double placeZ() { return placeZ; }
+    /** It goes round something, and so may well be further from its place for now. */
+    void detours() { tries = 0; }
     int side() { return side; }
     int lane() { return lane; }
     void end() {
@@ -115,6 +120,8 @@ final class WyvernHerd {
         back *= reach;
         double dx = lead.x + rx * out - ax * back - x, dz = lead.z + rz * out - az * back - z, far = Math.hypot(dx, dz);
         double from = Math.hypot(lead.x - x, lead.z - z);
+        placeX = x + dx;
+        placeZ = z + dz;
         moves = moves ? !still || far > THERE : tries <= GIVES_UP && far > OFF && from > loose;
         if (still && moves) { // something is in its way, or there is no ground for it: here will do
             if (far < nearest - .2) {

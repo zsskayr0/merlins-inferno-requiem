@@ -45,6 +45,14 @@ public final class Gestures {
             quiet();
             if (all.containsKey(name)) layers.add(new Layer(name));
         }
+        /** Takes over from another that does the same: already as far in as where it goes round, and it comes as that one goes. */
+        public void goOn(String name) {
+            play(name);
+            if (!all.containsKey(name)) return;
+            Layer l = layers.getLast();
+            l.t = library.gesture(name).from();
+            l.w = 0;
+        }
         public void quiet() { for (Layer l : layers) l.off = true; }
         /** The one that is being acted, and for how long it has been; null for none. */
         public String current() {
@@ -61,8 +69,8 @@ public final class Gestures {
                 var clip = library.gesture(l.name);
                 l.t += dt;
                 if (clip.held() && l.t >= clip.seconds()) l.t -= clip.seconds() - clip.from();
-                if (l.off) l.w -= dt / .25;
-                if (l.w <= 0 || !clip.loop() && l.t >= clip.seconds()) it.remove();
+                l.w = l.off ? l.w - dt / .25 : Math.min(1, l.w + dt / .25);
+                if (l.off && l.w <= 0 || !clip.loop() && l.t >= clip.seconds()) it.remove();
             }
         }
         /** The pose to draw: the flight's, and what it is doing meanwhile. */

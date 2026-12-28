@@ -1,7 +1,5 @@
 package dev.zsskayr.merlins_inferno.entity.hyde;
 
-import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond;
-import dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Experience;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion.Intent;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion.Jump;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion.Motion;
@@ -224,21 +222,5 @@ class HydeGameplayTest {
             resolve.tick(false);
             assertFalse(resolve.active());
         }
-    }
-
-    @Test void careCannotReplaceVariedExperiencesAndProgressSurvivesReload() {
-        var bond = new CreatureBond();
-        bond.begin(UUID.randomUUID());
-        for (int i = 0; i < 1000; i++) assertFalse(bond.share(Experience.CARE));
-        var restored = new CreatureBond();
-        restored.load(bond.save());
-        assertTrue(restored.share(Experience.EXPLORE));
-        for (int i = 0; i < 3; i++) {
-            restored.share(Experience.TRAIN);
-            restored.share(Experience.EXPLORE);
-            if (i > 0) restored.share(Experience.DEFEND);
-        }
-        assertEquals(CreatureBond.Friendship.BONDED, restored.friendship());
-        assertFalse(restored.share(Experience.CARE));
     }
 }

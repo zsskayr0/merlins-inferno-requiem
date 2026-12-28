@@ -31,6 +31,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
+import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -192,8 +193,18 @@ public final class WyvernView {
 
     // ---- the wings' own play of the view: it swings out of a turn, over a dive, trembles and opens to a rush
 
-    /** Blocks the view swings by on the wings, times how much further back this one is seen from. */
-    private static final double SWING = 2.3;
+    /** Blocks the view swings by on the wings, times how much further back this one is seen from, and the degrees it tips over with that: little, or every turn makes its rider sick. */
+    private static final double SWING = .6, TIP = 2;
+    /** The share of its lean the view takes, from behind and from its back. */
+    private static final double ALONG = .1, ALONG_RIDER = .35;
+    /** How much of a turn of the mouse on foot leads it in the air. */
+    private static final double HAND = .65;
+    @SubscribeEvent static void hand(CalculatePlayerTurnEvent event) {
+        WyvernEntity mob = mount();
+        if (mob != null && mob.flying() && WyvernPilot.steering()) event.setMouseSensitivity(eased(event.getMouseSensitivity(), HAND));
+    }
+    /** The setting of the mouse that turns that share of what this one does; the game takes the cube of it. */
+    static double eased(double setting, double share) { return ((setting * .6 + .2) * Math.cbrt(share) - .2) / .6; }
     /** The swing of the view as the animal turns and as it noses up or down, -1 to 1, and the rush of being driven on. */
     private static float swayO, sway, nodO, nod, rushO, rush, seenYaw, seenPitch;
     private static boolean seen, drove, threw;
@@ -262,13 +273,13 @@ public final class WyvernView {
             double[] r = s.right(), u = s.up();
             bank = Math.atan2(-r[1], u[1]);
         }
-        double goal = behind ? Math.abs(bank) < 1.6 && !figure ? bank * .18 : 0 : figure ? 0 : bank * .6;
+        double goal = behind ? Math.abs(bank) < 1.6 && !figure ? bank * ALONG : 0 : figure ? 0 : bank * ALONG_RIDER;
         roll += (goal - roll) * Math.min(1, dt * (behind ? 3 : 7));
         // In a figure the rider goes round with the animal; whoever looks on from behind stays the right way up.
         held += ((figure && !behind ? 1 : 0) - held) * Math.min(1, dt * 8);
         double[] trailing = follow(Vec.fromGameYaw(event.getYaw()), -Math.toRadians(event.getPitch()), s, dt);
         double yaw = trailing[0], pitch = trailing[1],
-                lean = roll + Math.toRadians(11) * WingsBank.CAMERA_SIGN * Mth.lerp(partial, swayO, sway) * (behind ? 1 : .5) * (1 - held);
+                lean = roll + Math.toRadians(TIP) * WingsBank.CAMERA_SIGN * Mth.lerp(partial, swayO, sway) * (behind ? 1 : .5) * (1 - held);
         if (held > .002 && s != null) {
             double[] view = Vec.view(Vec.slerp(Vec.ofView(yaw, pitch, lean), s.q, Vec.smooth(held)));
             yaw = view[0];

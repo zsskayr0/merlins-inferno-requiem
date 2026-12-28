@@ -20,9 +20,10 @@ class BeastEditsTest {
         bond.set(Friendship.BONDED);
         assertEquals(Friendship.BONDED, bond.friendship());
         bond.set(Friendship.TOLERANT);
-        bond.share(CreatureBond.Experience.CARE);
+        bond.live(CreatureBond.Experience.CARE, 1, null, 0);
+        double points = bond.points();
         bond.set(Friendship.TOLERANT);
-        assertEquals(1, bond.sharedCount(), "setting what it already is costs it nothing");
+        assertEquals(points, bond.points(), "setting what it already is costs it nothing");
     }
     @Test void breathIsFilledAndEmptied() {
         var hyde = new HydeEffort();

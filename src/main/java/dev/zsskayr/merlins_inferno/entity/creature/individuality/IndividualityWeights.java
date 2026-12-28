@@ -53,11 +53,11 @@ public record IndividualityWeights(Map<Personality, Integer> personalities, Map<
             Trait second = pick(traits, species, random.nextFloat() < flawChance, random);
             if (second != null) traits.add(second);
         }
-        return new Individuality(personality, traits);
+        return new Individuality(personality, traits).with(Genes.wild(random));
     }
 
     /**
-     * A trait of the given kind that may join those held, by weight; null if none can. Inheritance will draw through
+     * A trait of the given kind that may join those held, by weight; null if none can. The young draw through
      * here too, so its rules and the spawn's are the same.
      */
     public Trait pick(List<Trait> held, String species, boolean flaw, RandomSource random) {

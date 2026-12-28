@@ -3,6 +3,8 @@ package dev.zsskayr.merlins_inferno.client.wyvern;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.entity.creature.Oklab;
+import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernAge;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCoat;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernDye;
@@ -24,7 +26,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class WyvernPaint {
     private static final int KEPT = 200, TEETH = 0xe6d6b0, MOUTH = 0x6e2a24, ICE = 0xa9d6ee;
-    static final double[] WARM = {1, .93, .80}, COLD = {.95, .96, 1};
+    static final double[] WARM = {1, .93, .80}, COLD = {.95, .96, 1}, WHITE = {1, .99, .98}, BLACK = {.37, .375, .395};
     private static final Map<String, ResourceLocation> PAINTED = new LinkedHashMap<>(64, .75F, true);
     private static final Map<String, int[][]> MAPS = new HashMap<>();
 
@@ -56,24 +58,52 @@ public final class WyvernPaint {
     /** What of its eyes shines. */
     static ResourceLocation glow(WyvernCoat coat, boolean female) {
         String on = on(coat, female);
-        return painted("glow/" + on + "/" + coat.shown(Part.EYES).id(), () -> glow(map(on), coat));
+        return painted("glow/" + on + "/" + eyes(coat), () -> glow(map(on), coat));
     }
     /** What the storm lights, in the colour of its eyes. */
     static ResourceLocation storm(WyvernCoat coat, boolean female) {
         String on = on(coat, female);
-        return painted("storm/" + on + "/" + coat.shown(Part.EYES).id(), () -> storm(map(on), coat.neon()));
+        return painted("storm/" + on + "/" + eyes(coat), () -> storm(map(on), coat.neon()));
     }
     /** The same on one whose age shows, dark where its skin is gone. */
     static ResourceLocation storm(WyvernCoat coat, boolean female, double days) {
         if (!aged(days)) return storm(coat, female);
         String on = on(coat, female);
         int step = WyvernShape.worn(days) > .001 ? step(days) : 0;
-        return painted("storm/" + on + "/" + coat.shown(Part.EYES).id() + "/" + name(step), () -> WyvernHide.of(coat.species, female, map(on)).worn(storm(map(on), coat.neon()), step == 0 ? 0 : WyvernShape.worn(WyvernAge.days(step * STEP))));
+        return painted("storm/" + on + "/" + eyes(coat) + "/" + name(step), () -> WyvernHide.of(coat.species, female, map(on)).worn(storm(map(on), coat.neon()), step == 0 ? 0 : WyvernShape.worn(WyvernAge.days(step * STEP))));
     }
+    private static final Map<String, int[]> LIT = new HashMap<>();
+    /** The faces with anything on them that shines of its eyes. */
+    static int[] shining(WyvernCoat coat, boolean female, WyvernModel model) {
+        String on = on(coat, female);
+        return LIT.computeIfAbsent("glow/" + on, k -> lit(glow(map(on), coat), model.uvs));
+    }
+    /** The faces with anything on them that the storm lights. */
+    static int[] stormy(WyvernCoat coat, boolean female, WyvernModel model) {
+        String on = on(coat, female);
+        return LIT.computeIfAbsent("storm/" + on, k -> lit(storm(map(on), coat.neon()), model.uvs));
+    }
+    /** The faces that have a texel of this which is not clear. */
+    static int[] lit(int[][] pixels, float[] uvs) {
+        int h = pixels.length, w = pixels[0].length;
+        return java.util.stream.IntStream.range(0, uvs.length / 8).filter(q -> {
+            float u = 1, U = 0, v = 1, V = 0;
+            for (int i = q * 8; i < q * 8 + 8; i += 2) {
+                u = Math.min(u, uvs[i]);
+                U = Math.max(U, uvs[i]);
+                v = Math.min(v, uvs[i + 1]);
+                V = Math.max(V, uvs[i + 1]);
+            }
+            for (int y = Math.max(0, (int) (v * h - .01F)); y < Math.min(h, V * h + .01F); y++)
+                for (int x = Math.max(0, (int) (u * w - .01F)); x < Math.min(w, U * w + .01F); x++) if (pixels[y][x] >>> 24 != 0) return true;
+            return false;
+        }).toArray();
+    }
+    private static String eyes(WyvernCoat coat) { return Integer.toHexString(coat.eyes()); }
     private static String on(WyvernCoat coat, boolean female) { return coat.species.id() + (female ? "/female" : "/male"); }
 
     /** A texture of this name, made when there is none. The one longest out of use gives way. */
-    static ResourceLocation painted(String name, Supplier<int[][]> pixels) {
+    public static ResourceLocation painted(String name, Supplier<int[][]> pixels) {
         ResourceLocation known = PAINTED.get(name);
         if (known != null) return known;
         var textures = Minecraft.getInstance().getTextureManager();
@@ -117,12 +147,17 @@ public final class WyvernPaint {
 
     static int[][] paint(int[][] map, WyvernCoat coat, boolean female) {
         double[][] colours = colours(coat, female);
+        double[] light = light(coat);
         int[][] out = new int[map.length][map[0].length];
         for (int y = 0; y < map.length; y++) for (int x = 0; x < map[y].length; x++) {
             int m = map[y][x];
-            if (m >>> 24 != 0) out[y][x] = shaded(colours[region(m)], (m >> 8 & 255) / 127.5, coat.species == WyvernSpecies.BOREAL ? COLD : WARM);
+            if (m >>> 24 != 0) out[y][x] = shaded(colours[region(m)], (m >> 8 & 255) / 127.5, light);
         }
         return out;
+    }
+    /** What its lights go towards. */
+    static double[] light(WyvernCoat coat) {
+        return switch (coat.pigment()) { case OWN -> coat.species == WyvernSpecies.BOREAL ? COLD : WARM; case ALBINO -> WHITE; case MELANISTIC -> BLACK; };
     }
     /** Which region a texel of a map is of: 28 each, and one each for the last three, the weathered bone of a Boreal. */
     static int region(int texel) {
@@ -130,7 +165,7 @@ public final class WyvernPaint {
         return red < 252 ? Math.min(8, red / 28) : Math.min(11, red - 243);
     }
     static int[][] glow(int[][] map, WyvernCoat coat) {
-        double[] eyes = unit(coat.shown(Part.EYES).colour(Part.EYES));
+        double[] eyes = unit(coat.eyes());
         int[][] out = new int[map.length][map[0].length];
         for (int y = 0; y < map.length; y++) for (int x = 0; x < map[y].length; x++) {
             int m = map[y][x];
@@ -152,6 +187,16 @@ public final class WyvernPaint {
     }
     /** By region, as each sex wears it: a Solstice's marks are fainter on her, a Tempest is all darker. The Boreal's horn is weathered from one end to the other. */
     static double[][] colours(WyvernCoat coat, boolean female) {
+        double[][] c = own(coat, female);
+        if (coat.pigment() != Pigment.OWN) for (int r = 0; r < c.length; r++)
+            c[r] = Oklab.rgb(coat.pigment().of(Oklab.of(argb(c[r][0], c[r][1], c[r][2])), part(coat.species, r)));
+        return c;
+    }
+    private static final Pigment.Part[] IS = {Pigment.Part.BODY, Pigment.Part.BELLY, Pigment.Part.SKIN, Pigment.Part.HORN, Pigment.Part.MARKS, Pigment.Part.EYES, Pigment.Part.TEETH, Pigment.Part.MOUTH,
+            Pigment.Part.MARKS, Pigment.Part.BONE, Pigment.Part.BONE_WORN, Pigment.Part.BONE_END};
+    /** What a region is of the body: the ninth is a Tempest's stained tail, or the ice on a Boreal. */
+    static Pigment.Part part(WyvernSpecies species, int region) { return region == 8 && species == WyvernSpecies.BOREAL ? Pigment.Part.ICE : IS[region]; }
+    private static double[][] own(WyvernCoat coat, boolean female) {
         double[][] c = new double[12][3];
         for (Part part : WyvernCoat.parts(coat.species)) c[part.region] = unit(coat.shown(part).colour(part));
         c[6] = unit(TEETH);

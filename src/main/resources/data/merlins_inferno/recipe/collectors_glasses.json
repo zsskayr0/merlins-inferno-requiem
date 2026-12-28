@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S T",
+    "LGL",
+    "V B"
+  ],
+  "key": {
+    "S": {
+      "item": "merlins_inferno:solstice_scale"
+    },
+    "T": {
+      "item": "merlins_inferno:tempest_scale"
+    },
+    "V": {
+      "item": "merlins_inferno:verdant_scale"
+    },
+    "B": {
+      "item": "merlins_inferno:boreal_scale"
+    },
+    "L": {
+      "item": "merlins_inferno:collectors_lens"
+    },
+    "G": {
+      "item": "merlins_inferno:eldren_ingot"
+    }
+  },
+  "result": {
+    "id": "merlins_inferno:collectors_glasses",
+    "count": 1
+  }
+}

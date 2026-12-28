@@ -172,6 +172,11 @@ public final class ModAttachments {
                     .serialize(net.minecraft.core.UUIDUtil.STRING_CODEC.listOf()
                             .<java.util.Set<java.util.UUID>>xmap(java.util.HashSet::new, java.util.ArrayList::new)).build());
 
+    /** How a mount's bond has gone since it had its owner, for the line on its profile. Saved with the mount. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.zsskayr.merlins_inferno.entity.creature.BondHistory>> BOND_HISTORY =
+            ATTACHMENT_TYPES.register("bond_history", () -> AttachmentType.builder(() -> new dev.zsskayr.merlins_inferno.entity.creature.BondHistory())
+                    .serialize(dev.zsskayr.merlins_inferno.entity.creature.BondHistory.CODEC).build());
+
     public static void register(IEventBus modEventBus) {
         ATTACHMENT_TYPES.register(modEventBus);
     }

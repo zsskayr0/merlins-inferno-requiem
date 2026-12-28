@@ -26,7 +26,7 @@ public record ProfileRequest(UUID target, int session, String name) implements C
         if (session == 0 && h.canReceiveOrder(owner)) {
             h.openProfile(owner);
         } else if (owner.containerMenu instanceof CreatureProfileMenu menu && menu.containerId == session
-                && menu.creature == h && menu.stillValid(owner) && !name.isBlank()
+                && menu.creature == h && !menu.guest && menu.stillValid(owner) && !name.isBlank()
                 && name.codePoints().noneMatch(c -> Character.isISOControl(c) || c == 167 || Character.getType(c) == Character.FORMAT)) {
             h.setCustomName(Component.literal(name.strip()));
         }

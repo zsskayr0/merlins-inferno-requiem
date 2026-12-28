@@ -4,6 +4,8 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import dev.zsskayr.merlins_inferno.Merlins_inferno;
+import dev.zsskayr.merlins_inferno.entity.HydeEntity;
+import dev.zsskayr.merlins_inferno.entity.creature.CreatureMount;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +33,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 
 /**
- * Places a wyvern is told of in words. In the saddle, a line of {@code /locate} and a waypoint somebody shares get a word at their
+ * Places a mount is told of in words. In the saddle, a line of {@code /locate} and a waypoint somebody shares get a word at their
  * end that sends it there; and what the player copied can be written into the page of its trips. One such place is kept at a time,
  * until it has been reached.
  */
@@ -72,21 +74,26 @@ public final class WyvernGoTo {
 
     // ---- in the chat
 
-    /** The wyvern of their own that the player holds the reins of, or null. */
-    private static WyvernEntity ridden() {
+    /** The mount of their own that finds its way, and that the player holds the reins of, or null. */
+    private static CreatureMount ridden() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && player.getVehicle() instanceof WyvernEntity mob && mob.steeredBy(player) ? mob : null;
+        if (player == null) return null;
+        if (player.getVehicle() instanceof WyvernEntity mob) return mob.steeredBy(player) ? mob : null;
+        return player.getVehicle() instanceof HydeEntity mob && mob.getFirstPassenger() == player ? mob : null;
     }
-    private static boolean may(WyvernEntity mob) { return mob != null && mob.mayTravel() && !mob.level().dimensionType().hasCeiling(); }
+    private static boolean may(CreatureMount mob) { return mob != null && mob.mayTravel() && !shut(mob); }
+    /** It flies, and there is no sky to fly in. */
+    private static boolean shut(CreatureMount mob) { return mob instanceof WyvernEntity && mob.level().dimensionType().hasCeiling(); }
 
-    /** A line of the chat, with a word at its end that sends the wyvern there if it tells of a place it could fly to now. */
+    /** A line of the chat, with a word at its end that sends the mount there if it tells of a place it could go to now. */
     public static Component with(Component said) {
-        WyvernEntity mob = ridden();
+        CreatureMount mob = ridden();
         if (!may(mob)) return said;
         TripPlace place = place(find(said, 0));
         if (place == null || !place.dimension().equals(mob.level().dimension())) return said;
         String command = "/" + COMMAND + " " + (int) Math.floor(place.x()) + " " + (int) Math.floor(place.z()) + " " + place.dimension().location() + " " + place.name();
-        Component hint = Component.translatable("chat.merlins_inferno.go_to.hint").append("\n").append(MutableComponent.create(new Way(place)).withStyle(ChatFormatting.GRAY));
+        Component hint = Component.translatable("chat.merlins_inferno.go_to.hint" + (mob instanceof HydeEntity ? "_run" : "")).append("\n")
+                .append(MutableComponent.create(new Way(place, mob instanceof HydeEntity ? HydeTrip.PACE : TripPlace.PACE)).withStyle(ChatFormatting.GRAY));
         return said.copy().append(" ").append(Component.translatable("chat.merlins_inferno.go_to").withStyle(Style.EMPTY.withColor(ChatFormatting.GOLD).withUnderlined(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hint))));
     }
@@ -121,11 +128,11 @@ public final class WyvernGoTo {
         return WrittenPlace.read((open < 0 ? name.replace("#", "") : name.substring(open + 1).replace(")", "")) + " " + at);
     }
     /** How far it is and how long it takes, from wherever the player is as it is read. */
-    private record Way(TripPlace place) implements PlainTextContents {
+    private record Way(TripPlace place, double pace) implements PlainTextContents {
         @Override public String text() {
             LocalPlayer player = Minecraft.getInstance().player;
             double far = player == null ? 0 : place.far(player.getX(), player.getZ());
-            return TripPlace.told(far, far / TripPlace.PACE);
+            return TripPlace.told(far, far / pace);
         }
         @Override public <T> java.util.Optional<T> visit(FormattedText.ContentConsumer<T> to) { return to.accept(text()); }
         @Override public <T> java.util.Optional<T> visit(FormattedText.StyledContentConsumer<T> to, Style style) { return to.accept(style, text()); }
@@ -138,8 +145,8 @@ public final class WyvernGoTo {
     }
     private static int go(CommandContext<CommandSourceStack> said, ResourceLocation dimension, String name) {
         Minecraft mc = Minecraft.getInstance();
-        WyvernEntity mob = ridden();
-        String no = mob == null ? "saddle" : !mob.mayTravel() ? "friends" : mob.level().dimensionType().hasCeiling() ? "sky"
+        CreatureMount mob = ridden();
+        String no = mob == null ? "saddle" : !mob.mayTravel() ? "friends" : shut(mob) ? "sky"
                 : dimension != null && !dimension.equals(mob.level().dimension().location()) ? "dimension" : null;
         if (no != null) {
             if (mc.player != null) mc.player.displayClientMessage(Component.translatable("message.merlins_inferno.wyvern.go_to." + no), true);

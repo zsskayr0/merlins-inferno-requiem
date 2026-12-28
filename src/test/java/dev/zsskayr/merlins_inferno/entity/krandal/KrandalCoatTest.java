@@ -45,4 +45,23 @@ class KrandalCoatTest {
         assertEquals("mire.blight.blight.blight.blight.blight.jet.blight.blight", coat.id());
         assertNull(coat.first());
     }
+
+    @Test void theYoungHasOneGeneOfEitherForEachPart() {
+        var random = net.minecraft.util.RandomSource.create(22);
+        int stray = 0, parts = 0;
+        for (int i = 0; i < 1500; i++) {
+            KrandalCoat a = KrandalWild.roll(random), b = KrandalWild.roll(random), young = KrandalCoat.young(a, b, random);
+            assertEquals(young, KrandalCoat.read(young.id()));
+            assertTrue(young.markings == a.markings || young.markings == a.carriedMarkings || young.markings == b.markings || young.markings == b.carriedMarkings);
+            for (var part : KrandalDye.Part.values()) {
+                var one = young.shown(part);
+                var other = young.carried(part);
+                boolean ab = (one == a.shown(part) || one == a.carried(part)) && (other == b.shown(part) || other == b.carried(part)),
+                        ba = (one == b.shown(part) || one == b.carried(part)) && (other == a.shown(part) || other == a.carried(part));
+                parts++;
+                if (!ab && !ba) stray++;
+            }
+        }
+        assertTrue(stray > 0 && stray < parts * .025, stray + " of " + parts);
+    }
 }

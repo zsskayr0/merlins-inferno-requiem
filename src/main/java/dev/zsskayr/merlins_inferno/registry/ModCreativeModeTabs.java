@@ -37,6 +37,8 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.ASHWOOD_SAPLING_ITEM.get());
                         output.accept(ModItems.AMBER_SAPLING_ITEM.get());
                         output.accept(ModItems.AMBER_LEAVES_ITEM.get());
+                        output.accept(ModItems.SCARLET_LEAVES_ITEM.get());
+                        output.accept(ModItems.RUSSET_LEAVES_ITEM.get());
                         output.accept(ModItems.ASHWOOD_LOG_ITEM.get());
                         output.accept(ModItems.ASHWOOD_WOOD_ITEM.get());
                         output.accept(ModItems.ASHWOOD_PLANKS_ITEM.get());
@@ -165,10 +167,16 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.WYVERN_HORN.get());
                         output.accept(ModItems.WYVERN_TALON.get());
                         output.accept(ModItems.WYVERN_MEMBRANE.get());
-                        output.accept(ModItems.EMBER_FLASK.get());
-                        output.accept(ModItems.GALE_FAN.get());
-                        output.accept(ModItems.FROST_LANTERN.get());
-                        output.accept(ModItems.MOSS_MANTLE.get());
+                        output.accept(ModItems.COLLECTORS_LENS.get());
+                        output.accept(ModItems.COLLECTORS_GLASSES.get());
+                        // as crafted, and as tempered with the bond's upgrade
+                        for (var made : java.util.List.of(ModItems.EMBER_FLASK, ModItems.GALE_FAN, ModItems.FROST_LANTERN, ModItems.MOSS_MANTLE, ModItems.VERDANT_VINE)) {
+                            output.accept(made.get());
+                            var woken = new net.minecraft.world.item.ItemStack(made.get());
+                            dev.zsskayr.merlins_inferno.item.wyvern.CharmItem.temper(woken, 0);
+                            if (made.get().upgrades()) woken.set(ModDataComponents.UPGRADED.get(), true);
+                            output.accept(woken);
+                        }
                         output.accept(ModItems.WITHERED_BONE.get());
                         output.accept(ModItems.YMIRS_BLOOD_CRYSTAL.get());
                         output.accept(ModFluids.YMIRS_BLOOD_BUCKET.get());
@@ -200,6 +208,8 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.TEMPEST_WYVERN_SPAWN_EGG.get());
                         output.accept(ModItems.BOREAL_WYVERN_SPAWN_EGG.get());
                         output.accept(ModItems.VERDANT_WYVERN_SPAWN_EGG.get());
+                        dev.zsskayr.merlins_inferno.nest.NestContent.EGG_ITEMS.values().forEach(egg -> output.accept(egg.get()));
+                        output.accept(dev.zsskayr.merlins_inferno.nest.NestContent.NEST_ITEM.get());
                         output.accept(ModItems.MONSTER_SADDLE.get());
                         output.accept(ModItems.GREAT_MONSTER_SADDLE.get());
                         output.accept(ModItems.HYDE_KIBBLE.get());
@@ -382,6 +392,7 @@ public final class ModCreativeModeTabs {
                         output.accept(ModItems.WILD_SHRUB_ITEM.get());
                         output.accept(ModItems.RIVER_WEED_ITEM.get());
                         output.accept(ModItems.WATER_LILY_ITEM.get());
+                        output.accept(ModItems.HANGING_VERDANT_VINE_ITEM.get());
                         output.accept(ModItems.QUICKSILT_ITEM.get());
                         output.accept(ModItems.HAUNTED_LOG_ITEM.get());
                         output.accept(ModItems.HAUNTED_LEAVES_ITEM.get());

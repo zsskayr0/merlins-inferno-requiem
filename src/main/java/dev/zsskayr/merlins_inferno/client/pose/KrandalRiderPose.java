@@ -58,9 +58,9 @@ final class KrandalRiderPose {
             RiderPose.turnBack(model.head, lean);
             model.hat.copyFrom(model.head);
             if (right) RiderPose.arm(model.rightArm, 1, fold);
-            else RiderPose.turnBack(model.rightArm, lean);
+            else RiderPose.busy(model.rightArm, model.rightArmPose, lean);
             if (left) RiderPose.arm(model.leftArm, -1, fold);
-            else RiderPose.turnBack(model.leftArm, lean);
+            else RiderPose.busy(model.leftArm, model.leftArmPose, lean);
             return;
         }
         // Flat along its back. The legs trail and kick with its pace; the faster it goes the harder they work.
@@ -72,9 +72,9 @@ final class KrandalRiderPose {
         model.head.xRot = Mth.clamp(HEAD_UP + model.head.xRot * .35F, -1.35F, -.5F);
         model.hat.copyFrom(model.head);
         if (right) arm(model.rightArm, 1);
-        else RiderPose.turnBack(model.rightArm, CLING_LEAN);
+        else RiderPose.busy(model.rightArm, model.rightArmPose, CLING_LEAN);
         if (left) arm(model.leftArm, -1);
-        else RiderPose.turnBack(model.leftArm, CLING_LEAN);
+        else RiderPose.busy(model.leftArm, model.leftArmPose, CLING_LEAN);
     }
 
     private static float Minecraft_partial() {

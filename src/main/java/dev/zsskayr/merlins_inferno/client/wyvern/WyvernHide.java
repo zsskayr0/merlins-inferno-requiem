@@ -1,5 +1,7 @@
 package dev.zsskayr.merlins_inferno.client.wyvern;
 
+import dev.zsskayr.merlins_inferno.entity.creature.Oklab;
+import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCoat;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernSpecies;
 import java.util.Arrays;
@@ -16,7 +18,7 @@ final class WyvernHide {
     private static final int EYES = 5, MOUTH = 7;
     /** The regions a scar shows on: the scales of the back and its marks. */
     private static final int BACK = 0, BACK_TOO = 1, MARKS = 4;
-    private static final double[] SCAR = {.50, .375, .345};
+    private static final double[] SCAR = {.50, .375, .345}, DARK_SCAR = {.27, .27, .28};
     private static final double SCAR_WIDE = .86;
 
     private final int[][] map;
@@ -84,11 +86,18 @@ final class WyvernHide {
 
     int[][] paint(WyvernCoat coat, double[][] colours, double days) {
         double dark = WyvernShape.dark(days), pale = WyvernShape.pale(days), worn = WyvernShape.worn(days), gone = worn * 1.01 - .005;
-        double[] light = coat.species == WyvernSpecies.BOREAL ? WyvernPaint.COLD : WyvernPaint.WARM;
+        Pigment pigment = coat.pigment();
+        double[] light = WyvernPaint.light(coat), mark = pigment == Pigment.MELANISTIC ? DARK_SCAR : SCAR;
         double[][] night = new double[colours.length][], faint = new double[colours.length][];
         for (int r = 0; r < colours.length; r++) {
             boolean keeps = r >= EYES && r <= MOUTH;
             double[] l = lab(colours[r]);
+            if (pigment != Pigment.OWN && !keeps) {
+                boolean ice = pigment == Pigment.MELANISTIC && WyvernPaint.part(coat.species, r) == Pigment.Part.ICE;
+                night[r] = ice ? colours[r] : Oklab.rgb(pigment.born(l));
+                faint[r] = ice ? colours[r] : Oklab.rgb(pigment.old(l));
+                continue;
+            }
             double end = r == 1 || r == 3 || r > 8 ? .72 : .60;
             night[r] = keeps ? colours[r] : rgb(.13 + .20 * l[0], l[1] * .5 + .004, l[2] * .5 + .002);
             faint[r] = keeps ? colours[r] : rgb(l[0] + (end - l[0]) * .55, l[1] * .20, l[2] * .20 + .004);
@@ -116,7 +125,7 @@ final class WyvernHide {
                 double[] on = new double[3];
                 for (int a = 0; a < 3; a++) {
                     on[a] = shade <= 1 ? c[a] * shade : c[a] + (c[a] * .45 + light[a] * .55 - c[a]) * (shade - 1);
-                    on[a] += (SCAR[a] * (.7 + .3 * shade) - on[a]) * .66;
+                    on[a] += (mark[a] * (.7 + .3 * shade) - on[a]) * .66;
                 }
                 out[y][x] = WyvernPaint.argb(on[0], on[1], on[2]);
             } else out[y][x] = WyvernPaint.shaded(c, shade, light);

@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:smooth_basalt",
+    "minecraft:basalt",
+    "minecraft:polished_basalt",
+    "minecraft:blackstone",
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:tuff",
+    "minecraft:deepslate",
+    "minecraft:cobbled_deepslate",
+    "minecraft:tinted_glass",
+    "minecraft:black_stained_glass"
+  ]
+}

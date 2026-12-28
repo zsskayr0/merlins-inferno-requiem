@@ -4,7 +4,7 @@ package dev.zsskayr.merlins_inferno.client.ages;
  * The little of turning and placing that growing needs, on plain numbers: a turn is nine of them by rows, a bone's own
  * transform a turn and three more for its shift, a placed bone a 3x4 by rows. A bone turns as GeckoLib has it: Rz Ry Rx.
  */
-final class Turn {
+public final class Turn {
     private Turn() {}
 
     static double clamp(double x, double a, double b) { return Math.max(a, Math.min(b, x)); }
@@ -26,12 +26,12 @@ final class Turn {
     }
     static double[] back(double[] a) { return new double[]{a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8]}; }
     /** From a bone's three angles, in radians. */
-    static double[] of(double x, double y, double z) {
+    public static double[] of(double x, double y, double z) {
         double a = Math.sin(x), A = Math.cos(x), b = Math.sin(y), B = Math.cos(y), c = Math.sin(z), C = Math.cos(z);
         return new double[]{C * B, C * b * a - c * A, C * b * A + c * a, c * B, c * b * a + C * A, c * b * A - C * a, -b, B * a, B * A};
     }
     /** Its angles again: of the two answers there are, the one nearer to what the bone had. */
-    static double[] angles(double[] m, double x, double y, double z) {
+    public static double[] angles(double[] m, double x, double y, double z) {
         double b = Math.asin(clamp(-m[6], -1, 1)), a = Math.atan2(m[7], m[8]), c = Math.atan2(m[3], m[0]);
         double[] one = {near(a, x), near(b, y), near(c, z)}, two = {near(a + Math.PI, x), near(Math.PI - b, y), near(c + Math.PI, z)};
         return far(two, x, y, z) < far(one, x, y, z) ? two : one;

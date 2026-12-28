@@ -76,4 +76,23 @@ class WyvernCoatTest {
             for (WyvernDye dye : WyvernDye.values()) assertTrue(all.has(dye.translationKey()), lang + " " + dye.translationKey());
         }
     }
+
+    @Test void theYoungHasOneGeneOfEitherForEachPart() {
+        var random = net.minecraft.util.RandomSource.create(21);
+        int stray = 0, parts = 0;
+        for (WyvernSpecies species : WyvernSpecies.values()) for (int i = 0; i < 400; i++) {
+            WyvernCoat a = WyvernWild.roll(species, random), b = WyvernWild.roll(species, random), young = WyvernCoat.young(a, b, random);
+            assertEquals(species, young.species);
+            assertEquals(young, WyvernCoat.read(young.id()));
+            for (var part : WyvernCoat.parts(species)) {
+                var one = young.shown(part);
+                var other = young.carried(part);
+                boolean ab = (one == a.shown(part) || one == a.carried(part)) && (other == b.shown(part) || other == b.carried(part)),
+                        ba = (one == b.shown(part) || one == b.carried(part)) && (other == a.shown(part) || other == a.carried(part));
+                parts++;
+                if (!ab && !ba) stray++;
+            }
+        }
+        assertTrue(stray > 0 && stray < parts * .025, stray + " of " + parts);
+    }
 }

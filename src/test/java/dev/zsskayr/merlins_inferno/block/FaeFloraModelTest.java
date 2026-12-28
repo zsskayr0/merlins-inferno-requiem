@@ -63,6 +63,19 @@ class FaeFloraModelTest {
     }
 
     @Test
+    void everyPartOfTheHangingVineHasAModelThatLoads() throws IOException {
+        JsonObject variants = json("blockstates/hanging_verdant_vine.json").getAsJsonObject("variants");
+        assertEquals(java.util.Set.of("part=body", "part=ready", "part=picked"), variants.keySet());
+        for (var state : variants.entrySet()) for (var turn : state.getValue().getAsJsonArray()) {
+            JsonObject model = json(path("models/", turn.getAsJsonObject().get("model").getAsString(), ".json"));
+            for (var texture : model.getAsJsonObject("textures").entrySet())
+                assertTrue(Files.exists(ASSETS.resolve(path("textures/", texture.getValue().getAsString(), ".png"))), texture.toString());
+            assertTrue(faces(ASSETS.resolve(path("", model.get("model").getAsString(), "")), true) <= 200);
+        }
+        assertTrue(faces(ASSETS.resolve(path("", json("models/item/hanging_verdant_vine.json").get("model").getAsString(), "")), false) > 0);
+    }
+
+    @Test
     void theItemsShowThePlants() throws IOException {
         for (String item : BLOCKS.keySet()) {
             JsonObject model = json("models/item/" + item + ".json");
@@ -94,7 +107,7 @@ class FaeFloraModelTest {
 
     @Test
     void theSheetsKeepTheMipLevelsOfTheAtlas() throws IOException {
-        for (String sheet : List.of("fae_flora", "fae_flora_s", "edenweed", "edenweed_s")) {
+        for (String sheet : List.of("fae_flora", "fae_flora_s", "edenweed", "edenweed_s", "hanging_verdant_vine")) {
             var image = ImageIO.read(ASSETS.resolve("textures/block/" + sheet + ".png").toFile());
             assertEquals(0, image.getWidth() % 16 + image.getHeight() % 16);
         }

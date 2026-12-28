@@ -119,6 +119,23 @@ public enum PaperPiece {
         RenderSystem.setShaderColor(1, 1, 1, 1);
     }
 
+    /** A single-frame piece at its own height but wider: its two sides whole, and a plain stretch of its middle, clear of the tears in its edge, as often as it takes. */
+    public void drawWide(GuiGraphics g, int x, int y, int w, float opacity) {
+        int side = width / 2, plain = side - 48, step = 80;
+        if (opacity <= .01F || w <= 0) return;
+        if (w <= width || !present()) {
+            draw(g, x, y, w, height, 0, opacity);
+            return;
+        }
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1, 1, 1, opacity);
+        g.blit(texture, x, y, 0, 0, side, height, width, height);
+        for (int at = side; at < w - side; at += step) g.blit(texture, x + at, y, plain, 0, Math.min(step, w - side - at), height, width, height);
+        g.blit(texture, x + w - side, y, width - side, 0, side, height, width, height);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
     /**
      * A single-frame piece at its own width, its top whole and its foot torn off: each two-texel column ends where
      * {@code bite} (given the column's x in the piece) says, that far above {@code h}. The torn edge gets a pale line of fibres.

@@ -45,6 +45,9 @@ public final class KrandalTuning {
     public static final double BREACH_PACE = 1.35, BREACH_LIFT = .58;
     /** Its feet sit this far under the surface when it floats; deeper than the second it is submerged. */
     public static final double FLOAT_DEPTH = 1.45, DEEP_BELOW = 2.6, WADE_DEPTH = 1.3;
+    /** Fallen in the lava: how fast it comes up to the surface and is carried to the bank, blocks a tick, and how far off a bank it is carried to. */
+    public static final double FLOATS_UP = .07, DRIFT = .04;
+    public static final int DRIFT_REACH = 24;
     /** On the bed of the lava it walks, at its land paces: this much of its swim, and this near the floor counts as on it. */
     public static final double BED_PACE = WALK / SWIM, BED_REACH = .2;
     /** In water it is out of its element. */
@@ -166,8 +169,13 @@ public final class KrandalTuning {
     /** Its size, the drawn model being 1: a larger one has more breath, hits harder and swims a little faster. */
     private final double size;
 
+    private final double spirit;
+
     public KrandalTuning(StatSheet sheet) { this(sheet, 1); }
-    public KrandalTuning(StatSheet sheet, double size) {
+    public KrandalTuning(StatSheet sheet, double size) { this(sheet, size, 1); }
+    /** {@code spirit}: how well it goes by the company it has, 1 being as ever. */
+    public KrandalTuning(StatSheet sheet, double size, double spirit) {
+        this.spirit = spirit;
         this.sheet = sheet;
         this.size = size;
         capacity = (int) Math.round(STAMINA * KrandalAge.breath(size) * sheet.multiplier(MAX_STAMINA));
@@ -182,7 +190,7 @@ public final class KrandalTuning {
     /** What keeping the roll going costs: the same trait moves it. */
     public double rollBurn() { return sheet.multiplier(CHARGE_COST); }
     /** Top pace of every hard effort: the run on land, the fast swim and the burst. */
-    public double speed() { return sheet.multiplier(SPRINT_SPEED) * KrandalAge.pace(size); }
+    public double speed() { return sheet.multiplier(SPRINT_SPEED) * KrandalAge.pace(size) * spirit; }
     public double acceleration() { return sheet.multiplier(ACCELERATION); }
     public double braking() { return sheet.multiplier(BRAKING); }
     public double turn() { return sheet.multiplier(TURN_CONTROL); }

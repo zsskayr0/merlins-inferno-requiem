@@ -46,6 +46,10 @@ public final class WyvernTuning {
     public static final float SPINE = 26;
     public static final double SPINES_COST = 12;
     public static final int SPINES_WAIT = 36, SPINE_SLOWS = 60;
+    /** The spikes its held breath raises: what one strikes for that comes up right under somebody, and at every touch after that. */
+    public static final float SPIKES = 24, SPIKE_TOUCH = 8;
+    /** Ticks that they stand, those a touch slows for, and those something small is held for. */
+    public static final int SPIKES_LAST = 300, SPIKE_SLOWS = 40, SPIKES_HOLD = 200;
     /** A Verdant's thorns: what they strike for, so far round where they fall, what they cost, ticks between two throws, and those they root for; and those its gas roots for once it is gone. */
     public static final float THORNS = 40;
     public static final double THORNS_WIDE = 5, THORNS_COST = 12;
@@ -69,6 +73,8 @@ public final class WyvernTuning {
     // the drawn body, in blocks over its feet and ahead of its middle
     /** The point the flying body turns about: model (0, 25.5, -3). */
     public static final double CORE_UP = 25.5 / 16, CORE_AHEAD = 3 / 16.0;
+    /** How far from its feet any of it may be, in blocks for one of size 1, by the length of its body. */
+    public static double reachAround(double length) { return Math.max(10, length * .9); }
     /** How high a take-off clip lifts it before the flight takes over. */
     public static final double LEAP = 54 / 16.0;
 

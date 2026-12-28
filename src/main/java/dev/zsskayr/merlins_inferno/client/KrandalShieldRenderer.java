@@ -25,6 +25,11 @@ public class KrandalShieldRenderer extends GeoItemRenderer<KrandalShieldItem> {
         });
     }
 
+    /** In the colours of the scutes it is made of. */
+    @Override public ResourceLocation getTextureLocation(KrandalShieldItem item) {
+        return getCurrentItemStack() == null ? super.getTextureLocation(item) : ScutePaint.shield(getCurrentItemStack());
+    }
+
     private static ResourceLocation at(String path) {
         return ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, path);
     }

@@ -95,6 +95,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> PACE = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> BLOWING = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> WALLING = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<org.joml.Vector3f> AIM = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<String> COAT = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> FEMALE = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.BOOLEAN);
@@ -126,6 +127,10 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     private static final EntityDataAccessor<Integer> SIGN_WHO = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<org.joml.Vector3f> SIGN_AT = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.VECTOR3);
     /** What it has in its mouth, of its owner's. */
+    /** How it comes out of its egg: since when, where that is, and which way with its heights and how far. */
+    private static final EntityDataAccessor<Integer> BIRTH = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<BlockPos> CRADLE = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<org.joml.Quaternionf> CLIMB = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.QUATERNION);
     private static final EntityDataAccessor<ItemStack> HOLDS = SynchedEntityData.defineId(WyvernEntity.class, EntityDataSerializers.ITEM_STACK);
 
     private static final ResourceLocation TRAIT_MODIFIER = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "individuality");
@@ -145,6 +150,8 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     private final HydeVitals vitals = new HydeVitals();
     private final MealMend mend = new MealMend();
     private final WyvernOnFoot ground = new WyvernOnFoot(this);
+    private final WyvernGround land = new WyvernGround(this);
+    private final WyvernWay way = new WyvernWay(land);
     private final WyvernFlight flight = new WyvernFlight(this);
     private final WyvernVoice voice = new WyvernVoice(this);
     private final WyvernFrost frost = new WyvernFrost(this);
@@ -152,6 +159,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     private final WyvernVeil veil = new WyvernVeil(this);
     private final WyvernBehaviour behaviour = new WyvernBehaviour(this, bond);
     private final WyvernManners manners = new WyvernManners(this);
+    private final WyvernCradle cradle = new WyvernCradle(this);
     private final WyvernTack tack = new WyvernTack(this);
     private Individuality individuality;
     private int serial, flamed;
@@ -178,7 +186,6 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
             parts[i] = new WyvernPart(this, p[0], p[1], p[2], p[3], p[4], (float) p[5], (float) p[6]);
         }
         setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);
-        noCulling = true;
         refreshDimensions();
         if (level.isClientSide) return;
         individuality = tempered(IndividualityWeights.of(kind.id()).roll(kind.id(), getRandom()));
@@ -210,6 +217,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         builder.define(ACTION, kind.library.clip("idle").index());
         builder.define(PACE, 0F);
         builder.define(BLOWING, false);
+        builder.define(WALLING, false);
         builder.define(AIM, new org.joml.Vector3f());
         builder.define(COAT, "");
         builder.define(STORM, (byte) 0);
@@ -231,6 +239,9 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         builder.define(AGE, WyvernAge.ADULT * 100);
         builder.define(SADDLE, ItemStack.EMPTY);
         builder.define(HOLDS, ItemStack.EMPTY);
+        builder.define(BIRTH, -1);
+        builder.define(CRADLE, BlockPos.ZERO);
+        builder.define(CLIMB, new org.joml.Quaternionf());
         builder.define(LOAD, (byte) 0);
         builder.define(HABITS, habits(FlightJourney.USUAL, false));
     }
@@ -268,6 +279,11 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     }
     /** A place on its body: aside, over and ahead of its core, in the drawn model's blocks. */
     Vec3 onBody(double side, double up, double ahead) { return at(axes(), side, up, ahead); }
+    /** About where its teeth are. */
+    Vec3 teeth() { return at(axes(), 0, kind.neckUp(flying()), kind.neckAhead() + kind.reach() + .1); }
+    /** The animal it has in its jaws, as long as that one says so. */
+    Quarry quarry;
+    public Quarry quarry() { return quarry != null && !quarry.isRemoved() && quarry.holder() == this ? quarry : null; }
     /** It is in a fight. */
     void fought() { vitals.combat(); }
     private float partSize;
@@ -308,7 +324,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         return one.temperament() != null ? one : one.with(Temperament.born(one.personality(), getRandom()));
     }
     /** What happened to it with its owner stays with it for a while: so many points on a scale. */
-    void felt(Temperament.Scale scale, double points) {
+    @Override public void felt(Temperament.Scale scale, double points) {
         if (!level().isClientSide && owned()) become(individuality().temperament().felt(scale, points));
     }
     private void become(Temperament next) {
@@ -353,12 +369,12 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         if (amount != 0) instance.addTransientModifier(new AttributeModifier(TRAIT_MODIFIER, amount, operation));
     }
     public double effortCost() { return traitSheet().multiplier(CreatureStat.CHARGE_COST); }
-    double swiftness() { return traitSheet().multiplier(CreatureStat.SPRINT_SPEED); }
+    double swiftness() { return traitSheet().multiplier(CreatureStat.SPRINT_SPEED) * spirit(); }
     @Override public void heal(float amount) { super.heal(amount * (float) traitSheet().multiplier(CreatureStat.HEALING)); }
 
     /** Its colours, those it was given or read with last. */
     private WyvernCoat coat;
-    public WyvernCoat coat() {
+    @Override public WyvernCoat coat() {
         String told = entityData.get(COAT);
         if (coat == null || !coat.id().equals(told)) {
             coat = WyvernCoat.read(told);
@@ -459,6 +475,12 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
             case VERDANT -> dev.zsskayr.merlins_inferno.registry.ModItems.VERDANT_SCALE;
         }).get();
     }
+    /** Its scales, shed or left at its death, keep its colours. */
+    @Override public net.minecraft.world.entity.item.ItemEntity spawnAtLocation(ItemStack stack, float up) {
+        var colours = dev.zsskayr.merlins_inferno.registry.ModDataComponents.SCALE_COLOURS.get();
+        if (stack.is(scale()) && !stack.has(colours)) stack.set(colours, ScaleColours.of(coat()));
+        return super.spawnAtLocation(stack, up);
+    }
     /** What it leaves follows its size: an adult gives its table once, a larger one more often, a small one perhaps nothing. */
     @Override protected void dropFromLootTable(DamageSource source, boolean byPlayer) {
         double shares = WyvernParts.shares(ageDays());
@@ -489,6 +511,14 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     }
     /** How fast it goes on its feet, an adult being 1. */
     double goes() { return WyvernAge.goes(ageDays()); }
+    WyvernWay way() { return way; }
+    /** A step on its way to a place, round whatever stands before it. The speed is a grown one's. */
+    Step goes(Vec3 to, double speed) {
+        var aim = way.to(getX(), getY(), getZ(), ground.yaw, to.x, to.z, tickCount);
+        return Step.go(aim.yaw(), Math.min(speed, aim.most()));
+    }
+    /** Whether it has room to stand there, near the height it is at. */
+    boolean stands(double x, double z, double from) { return !Double.isNaN(land.stands(x, z, from)); }
     /** How far its breath goes, at its age. */
     /** What its breath fills just now, on either side: far and wide on the wing, narrow and hard on the ground. */
     public BreathShape breathShape() { return BreathShape.of(kind.breath.reach() * WyvernAge.flame(ageDays()), flying()); }
@@ -524,12 +554,14 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     @Override public int mountMaxStamina() { return level().isClientSide ? entityData.get(MAX_RESERVE) : (int) Math.round(flight.sim.capacity); }
     @Override public boolean mountExhausted() { return mountStamina() <= 0; }
     @Override public float mountFireProgress() {
-        return level().isClientSide && (blowing() || breathing()) ? effort.fire(mountStamina(), kind.breath.cost() * effortCost()) : -1;
+        return walling() ? -1 : burnt();
     }
+    private float burnt() { return level().isClientSide && (blowing() || breathing()) ? effort.fire(mountStamina(), kind.breath.cost() * effortCost()) : -1; }
     /** On foot its charge; on the wing, its strike out of a dive. */
     @Override public float mountChargeProgress() {
         if (!level().isClientSide) return -1;
         if (kind.vanishes()) return veiled() ? 1 - Math.min(1, (tickCount - veiledAt) / (float) VEIL_LASTS) : -1;
+        if (kind.walls()) return walling() ? burnt() : -1;
         if (!aloft) return effort.charge(clip.name(), tickCount);
         return gesture == null ? -1 : WyvernEffort.strike(gesture.name(), tickCount - gestureAt);
     }
@@ -565,8 +597,6 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     public int storm() { return entityData.get(STORM); }
     /** Blocks a second on its feet. */
     public float pace() { return level().isClientSide ? entityData.get(PACE) : (float) ground.pace(); }
-    @Override public int sharedExperiences() { return bond.sharedCount(); }
-    @Override public int requiredExperiences() { return bond.requiredCount(); }
     @Override public int hungerShown() { return level().isClientSide ? entityData.get(HUNGER) : (int) Math.round(vitals.hunger()); }
     @Override public boolean huntingAllowed() { return level().isClientSide ? entityData.get(HUNTING) : vitals.allowHunting(); }
     @Override public int foodValue(ItemStack stack) { return KrandalDiet.hunger(stack); }
@@ -667,6 +697,9 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         super.onSyncedDataUpdated(key);
         if (!level().isClientSide) return;
         if (INDIVIDUALITY.equals(key)) individuality = null;
+        if (BIRTH.equals(key)) cradle.told(entityData.get(BIRTH));
+        if (CRADLE.equals(key)) cradle.egg(entityData.get(CRADLE));
+        if (CLIMB.equals(key)) cradle.way(entityData.get(CLIMB));
         if (BLOWING.equals(key) && blowing()) effort.lit(mountStamina());
         if (VEILED.equals(key)) {
             veiledAt = tickCount;
@@ -675,9 +708,12 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         if (!ACTION.equals(key)) return;
         int action = entityData.get(ACTION);
         if ((action & GESTURE) != 0) {
-            gesture = kind.library.gesture(action & 255);
+            var next = kind.library.gesture(action & 255);
+            // a held fire that comes while it is being thrown is the same fire
+            gestureGoesOn = kind.breath.fire() && next.held() && gesture != null && gesture.name().equals(BOLT) && tickCount - gestureAt < gesture.ticks();
+            gesture = next;
             gestureSerial = action >>> SERIAL;
-            gestureAt = tickCount;
+            gestureAt = tickCount - (gestureGoesOn ? (int) Math.ceil(next.from() * 20) : 0);
         } else {
             String before = clip.name();
             clip = kind.library.clip(action & 255);
@@ -690,6 +726,9 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     public int clipSerial() { return clipSerial; }
     public WyvernLibrary.Clip gesture() { return gesture; }
     public int gestureSerial() { return gestureSerial; }
+    /** Whether it took over from the one before it, and began where that one was. */
+    public boolean gestureGoesOn() { return gestureGoesOn; }
+    private boolean gestureGoesOn;
     public FlightTrack track() { return track; }
     private double[] carried;
     private int carriedAt;
@@ -796,7 +835,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     }
 
     /** Stands it on the ground it came down to, clear of the walls: in the air it is allowed closer to both. */
-    private void settle() {
+    void settle() {
         double floor = floorUnder(getX(), getZ());
         double x = getX(), z = getZ(), y = Math.max(getY(), floor);
         for (double up : new double[]{0, 1}) for (double out : new double[]{0, .5, 1}) for (int i = 0; i < (out == 0 ? 1 : 8); i++) {
@@ -867,7 +906,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     public boolean fairGame(LivingEntity victim) {
         if (victim == this || !victim.isAlive() || victim.isInvulnerable() || victim instanceof ArmorStand || victim.isSpectator()
                 || hasPassenger(victim) || !canAttack(victim)) return false;
-        if (!owned()) return true;
+        if (!owned() || company.fights(victim)) return true;
         if (victim instanceof Player || victim instanceof OwnableEntity pet && pet.getOwnerUUID() != null) return false;
         LivingEntity owner = getOwner();
         return owner == null || !owner.isAlliedTo(victim);
@@ -887,9 +926,17 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     void bite() {
         Vec3 jaws = at(axes(), 0, kind.neckUp(true) - (flying() ? .05 : .15), kind.neckAhead() + kind.reach() + .1);
         LivingEntity best = null;
-        double near = 4 * Math.clamp(WyvernAge.size(ageDays()), .35, 1.6), wide = 2 * near + .5;
-        LivingEntity only = ridden() ? null : behaviour.game(); // what it hunts, and not what stands beside it
-        boolean idle = owned() && !ridden() && only == null && behaviour.target() == null; // what it bit at is dead: nobody else is meant
+        double near = 4 * Math.clamp(WyvernAge.size(ageDays()), .35, 1.6);
+        NestWatch nest = behaviour.watch();
+        boolean nests = nest.on();
+        if (nests && nest.takes(jaws, near)) {
+            playSound(voice.bite(), 1.4F, voice.pitch());
+            return;
+        }
+        if (nests && nest.swoops()) near = NestSwoop.narrow(kind);
+        double wide = 2 * near + .5;
+        LivingEntity only = ridden() ? null : nests && nest.swoops() ? nest.foe() : behaviour.game(); // what it hunts, and not what stands beside it
+        boolean idle = (owned() || nests) && !ridden() && only == null && behaviour.target() == null; // what it bit at is dead: nobody else is meant
         for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(jaws, wide, wide, wide), one -> !idle && (only == null || one == only) && fairGame(one))) {
             double d = Math.sqrt(victim.getBoundingBox().distanceToSqr(jaws));
             if (d < near) {
@@ -966,9 +1013,16 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     private int blowFor, held;
     /** Whether the fire is held: by its rider's hand, or its own will. It goes out while there is still enough in it to fly on. */
     public boolean blowing() { return entityData.get(BLOWING); }
+    /** Whether the breath it holds, or held last, is the one that raises a wall. */
+    public boolean walling() { return entityData.get(WALLING); }
+    /** The key of its second breath, held; the first goes before it. */
+    private boolean asksForWall(long now) { return kind.walls() && inputs.chargeHeld(now) && !inputs.breathHeld(now); }
     private void hold() {
         if (blowFor > 0) blowFor--;
-        boolean asked = down() ? false : rider() != null ? (flight.flying() || !ground.clip().equals("run")) && inputs.breathHeld(level().getGameTime()) : blowFor > 0;
+        long now = level().getGameTime();
+        boolean wall = rider() != null && asksForWall(now);
+        if (wall || rider() == null || inputs.breathHeld(now)) entityData.set(WALLING, wall);
+        boolean asked = down() ? false : rider() != null ? (flight.flying() || !ground.clip().equals("run")) && (wall || inputs.breathHeld(now)) : blowFor > 0;
         // the young run out of breath long before they run out of fire
         held = !asked ? 0 : blowing() ? held + 1 : held;
         entityData.set(BLOWING, asked && held < WyvernAge.holds(ageDays()) && flight.sim.stamina > (blowing() ? 1 : 2) * kind.breath.cost() * effortCost());
@@ -1036,7 +1090,8 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
             if (first) {
                 flamed = 0;
                 single = spending && !blowing();
-                if (single && kind.breath.ice()) spines();
+                if (single && walling()) return; // let go of before any of it came
+                else if (single && kind.breath.ice()) spines();
                 else if (single && kind.breath.spring()) {
                     loosing = -1;
                     thorns();
@@ -1072,7 +1127,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         return level().getEntitiesOfClass(LivingEntity.class, new AABB(from, from.add(along.scale(shape.reach()))).inflate(shape.wide(shape.reach()) + 1), victim -> {
             Vec3 to = victim.getBoundingBox().getCenter().subtract(from);
             double half = victim.getBbWidth() / 2, off = to.length();
-            // what stands behind ice that shuts it in is still in it
+            // what is half behind something is still in it
             return shape.holds(to, along, half) && fairGame(victim) && (off < 1 || clear(from, to.scale(1 / off), off) > off - half - 1.3);
         });
     }
@@ -1216,7 +1271,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     }
     private void freeze(boolean spending) {
         if (spending) flight.sim.stamina = Math.max(0, flight.sim.stamina - kind.breath.cost() / 20 * effortCost());
-        frost.blow(flamed++);
+        frost.blow(flamed++, walling());
     }
     /** One tick of the gust, which lets go of a wave every half second. */
     private void gust(boolean spending) {
@@ -1314,7 +1369,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         if (kind.breath.ice() && source.is(DamageTypeTags.IS_FREEZING)) return true;
         if (source.is(DamageTypes.FALL) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN)) return true;
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.isInvulnerableTo(source);
-        return down() || untouchable() || fromOwner(source.getEntity()) || fromOwner(source.getDirectEntity()) || super.isInvulnerableTo(source);
+        return down() || emerging() || untouchable() || fromOwner(source.getEntity()) || fromOwner(source.getDirectEntity()) || super.isInvulnerableTo(source);
     }
     private boolean fromOwner(Entity entity) { return entity instanceof Player player && owned() && isOwnedBy(player); }
     @Override public boolean causeFallDamage(float distance, float multiplier, DamageSource source) { return false; }
@@ -1329,6 +1384,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         if (source.getEntity() instanceof LivingEntity attacker) behaviour.wounded(attacker);
         if (source.is(DamageTypes.FLY_INTO_WALL)) return;
         manners.shaken(dealt / getMaxHealth());
+        behaviour.together().stop();
         if (behaviour.shield().open()) {
             behaviour.shield().struck(source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile);
             return;
@@ -1350,6 +1406,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
                 return;
             }
             behaviour.fetch().dies();
+            behaviour.watch().dies();
             drop(true);
             if (down()) WyvernCalls.risen(this);
             lies = 0;
@@ -1461,7 +1518,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     public static int height(int habits) { return habits >> 1; }
     public static boolean lands(int habits) { return (habits & LANDS) != 0; }
     /** Whether it knows this rider well enough to be sent somewhere. */
-    public boolean mayTravel() { return friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal(); }
+    @Override public boolean mayTravel() { return friendship().ordinal() >= CreatureBond.Friendship.FRIENDS.ordinal(); }
     public void requestHabits(Player player, int habits) {
         if (level().isClientSide || !owned() || !isOwnedBy(player) || !mayTravel()) return;
         if (!(player.containerMenu instanceof CreatureProfileMenu menu) || menu.creature != this) return;
@@ -1470,7 +1527,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     /** Server: it flies its rider somewhere by itself, as their machine tells. */
     private boolean travels;
     boolean travels() { return travels && ridden(); }
-    public void travels(Player from, boolean on) { if (!level().isClientSide && rider() == from) travels = on; }
+    @Override public void travels(Player from, boolean on) { if (!level().isClientSide && rider() == from) travels = on; }
     private void habit(int habits) { entityData.set(HABITS, habits(height(habits), lands(habits))); }
 
     // ---- its home, and what it does when it is called
@@ -1490,18 +1547,22 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     }
     public void used() { note.used(); }
 
-    public boolean offerFood(ItemStack stack) {
+    public boolean offerFood(ItemStack stack) { return offerFood(stack, null); }
+    /** {@code friend}: another player who feeds it as it lies fallen, or null for its owner. The bond is its owner's alone. */
+    boolean offerFood(ItemStack stack, Player friend) {
         int food = KrandalDiet.hunger(stack);
         float share = MealMend.share(stack);
         if (food <= 0 || !(level() instanceof ServerLevel server) || ground.tumbling() || !down() && vitals.full() && getHealth() >= getMaxHealth()) return false;
         vitals.feed(food);
         if (down()) {
+            if (friend != null) company.saved(friend);
+            else lives(CreatureBond.Experience.CARE, RESCUE);
             felt(Temperament.Scale.COMPANIONSHIP, 6);
             felt(Temperament.Scale.COURAGE, 3);
             rise(share);
         }
         else if (share > 0) mend.start(this, share);
-        behaviour.cared();
+        if (friend == null) behaviour.cared();
         if (!flying()) ground.act("eat");
         playSound(ModSounds.WYVERN_EAT.get(), 1, voice.pitch());
         server.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight() + .4, getZ(), 4, .8, .2, .8, 0);
@@ -1518,11 +1579,21 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         rest.shrink(1);
         if (rest.isEmpty()) item.discard();
         else item.setItem(rest);
+        company.ate();
         playSound(ModSounds.WYVERN_EAT.get(), 1, voice.pitch());
     }
     /** What it has in its mouth; for whoever draws it, not to be changed. */
     public ItemStack held() { return entityData.get(HOLDS); }
     void holds(ItemStack stack) { entityData.set(HOLDS, stack.copy()); }
+
+    // ---- among the others
+
+    @Override public boolean mayQuarrel() { return WyvernAge.fights(ageDays()) && !flying() && onGround() && behaviour.idles(); }
+    @Override public void growlsAt(CreatureMount other) { ground.act("roar"); }
+    @Override public void setsOn(CreatureMount other) { behaviour.setsOn(other); }
+    @Override public void letsBe() { behaviour.leavesFight(); }
+    @Override public void backs(LivingEntity against) { behaviour.guards(against); }
+
     @Override public void feedFromCursor(Player player) {
         if (level().isClientSide || !owned() || !isOwnedBy(player)) return;
         if (!(player.containerMenu instanceof CreatureProfileMenu menu) || menu.creature != this) return;
@@ -1557,6 +1628,9 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     public boolean twoSeats() { return WyvernTack.great(entityData.get(SADDLE)); }
     public boolean packed() { return getBodyArmorItem().is(Items.CHEST); }
     @Override public boolean opensLoad() { return packed(); }
+    @Override public net.minecraft.world.SimpleContainer loadContainer() { return tack.pack; }
+    @Override public int loadRows() { return packed() ? WyvernTack.rows(kind, ageDays()) : 0; }
+    @Override public int mostLoadRows() { return WyvernTack.rows(kind, WyvernAge.Stage.OLD.fromDay); }
     @Override public void openLoad(Player player) { if (packed() && tack.pack.stillValid(player)) tack.open(player); }
     /** How full what it carries is, in hundredths. */
     public int load() { return entityData.get(LOAD); }
@@ -1583,7 +1657,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         // from the saddle it is for the others
         if (player instanceof ServerPlayer owner && rider() == player) {
             if (mayRide(player)) dev.zsskayr.merlins_inferno.entity.creature.Party.order(owner, this, order);
-        } else if (canReceiveOrder(player)) behaviour.command(order, player);
+        } else if (canReceiveOrder(player) && !company.declines(player, order)) behaviour.command(order, player);
     }
     @Override public void openCustomInventoryScreen(Player player) {
         if (player instanceof ServerPlayer owner && player.getVehicle() == this && mayRide(player) && isAlive()) openProfile(owner);
@@ -1645,6 +1719,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         if (level().isClientSide || owned() || !isAlive() || !owner.isAlive() || owner.isSpectator()) return false;
         setOwnerUUID(owner.getUUID());
         setTame(true, false);
+        forgetHome();
         bond.begin(owner.getUUID());
         entityData.set(FRIENDSHIP, (byte) bond.friendship().ordinal());
         behaviour.forgetTarget();
@@ -1656,16 +1731,101 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         return true;
     }
 
+    // ---- fresh out of the egg
+
+    /** Whom it takes for its mother, until the first meal makes it so; null once it is somebody's, or when it takes anybody. */
+    private java.util.UUID expects;
+    private boolean hatchling;
+    /** Out of its egg, at the first of its days, for whoever planted it to feed. */
+    public void hatches(WyvernCoat coat, boolean female, java.util.UUID keeper) {
+        setFemale(female);
+        setCoat(coat);
+        setAge(0);
+        setHealth(getMaxHealth());
+        vitals.hunger(45);
+        hatchling = true;
+        expects = keeper;
+        setPersistenceRequired();
+    }
+    /** Out of an egg of a wild nest: nobody's, and not to be anybody's. */
+    void bornWild(BlockPos bed, java.util.UUID mother, java.util.UUID father) {
+        hatchling = false;
+        expects = null;
+        nestsAt(bed);
+        if (mother != null || father != null) company.descends(mother, father);
+    }
+    void leavesHome() { forgetHome(); }
+    /** It went on growing while its land was put away, until it was grown. */
+    void growsOn(long ticks) {
+        long most = (long) WyvernAge.ADULT * WyvernAge.DAY;
+        if (ticks <= 0 || lived >= most) return;
+        lived = Math.min(most, lived + ticks);
+        grow(false);
+        refit();
+    }
+    /** What it has of its parents, which are told. */
+    public void takesAfter(dev.zsskayr.merlins_inferno.entity.creature.ties.Unborn line) {
+        var nature = Individuality.decode(line.nature(), kind.id());
+        if (nature != null) setIndividuality(nature);
+        setHealth(getMaxHealth());
+        company.born(line.mother(), line.father());
+    }
+    @Override public boolean grown() { return ageDays() >= WyvernAge.ADULT; }
+    private static final dev.zsskayr.merlins_inferno.entity.creature.ties.Breeding.Term TERM = new dev.zsskayr.merlins_inferno.entity.creature.ties.Breeding.Term(WyvernAge.DAY, 10 * WyvernAge.DAY, 2, .2);
+    @Override public dev.zsskayr.merlins_inferno.entity.creature.ties.Breeding.Term term() { return TERM; }
+    @Override public boolean roomForYoung() { return dev.zsskayr.merlins_inferno.nest.NestBlockEntity.free(level(), position(), WyvernLaying.WITHIN, kind) != null; }
+    @Override public dev.zsskayr.merlins_inferno.entity.creature.ties.Unborn conceives(CreatureMount father) {
+        return dev.zsskayr.merlins_inferno.entity.creature.ties.Unborn.of(this, father, WyvernCoat.young(coat(), ((WyvernEntity) father).coat(), getRandom()).id(), kind.id());
+    }
+    /** Whether any of it is there. */
+    public boolean over(net.minecraft.world.phys.AABB box) {
+        for (var part : parts) if (part.getBoundingBox().intersects(box)) return true;
+        return getBoundingBox().intersects(box);
+    }
+    /** Laid in the egg there, which has been hatching for so many ticks. Gives back which way it will climb out, in radians from south to east. */
+    public float rises(BlockPos egg, boolean nested, float front, Player keeper, int since) {
+        float way = cradle.begin(egg, nested, front, keeper, since);
+        company.hatched(egg);
+        ground.yaw = Vec.fromGameYaw(getYRot());
+        tellCradle();
+        return way;
+    }
+    /** The first meal, from the one it waits for: it is theirs from then on. */
+    private InteractionResult adopts(Player player, ItemStack stack) {
+        boolean food = KrandalDiet.hunger(stack) > 0;
+        if (level().isClientSide) return food ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        if (!food) return InteractionResult.PASS;
+        if (expects != null && !expects.equals(player.getUUID())) {
+            WyvernBehaviour.tell(player, "not_its_mother");
+            return InteractionResult.FAIL;
+        }
+        if (!bind(player)) return InteractionResult.FAIL;
+        hatchling = false;
+        expects = null;
+        if (offerFood(stack)) stack.consume(1, player);
+        return InteractionResult.SUCCESS;
+    }
+
+    /** All that anybody but its owner can do for it, as it lies fallen: feed it. */
+    private InteractionResult saves(Player friend, ItemStack stack) {
+        if (!level().isClientSide) {
+            if (offerFood(stack, friend)) stack.consume(1, friend);
+            else if (KrandalDiet.hunger(stack) <= 0) WyvernBehaviour.tell(friend, "fallen");
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
     @Override public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!isAlive() || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        if (!isAlive() || emerging() || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (ridden()) {
             // the second seat is for whoever its rider lets near: an empty hand climbs on behind
             if (flying() || !twoSeats() || getPassengers().size() != 1 || player.isPassenger() || player.isSecondaryUseActive() || !stack.isEmpty()) return InteractionResult.PASS;
             if (!level().isClientSide && !player.startRiding(this)) return InteractionResult.FAIL;
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
-        if (!mayRide(player)) return InteractionResult.PASS;
+        if (!owned() && (hatchling || level().isClientSide && ageDays() < 5)) return adopts(player, stack);
+        if (!mayRide(player)) return owned() && down() ? saves(player, stack) : InteractionResult.PASS;
         String worn = down() ? null : tack.wear(player, stack);
         if (worn != null) {
             if (!level().isClientSide && !worn.isEmpty()) WyvernBehaviour.tell(player, worn);
@@ -1790,7 +1950,23 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         if (level().isClientSide) clientTick();
         placeParts();
     }
+    /** Still coming out of its egg. */
+    public boolean emerging() { return cradle.lies(); }
+    /** Seconds since its egg began to hatch, or -1 when it is out of it. */
+    public double born(float partial) { return cradle.born(partial); }
+    /** How long it walks on once it is over the rim; less than nothing when it stays in its bed. */
+    public double onward() { return cradle.onward(); }
+    private void tellCradle() {
+        entityData.set(CRADLE, cradle.egg());
+        entityData.set(CLIMB, cradle.way());
+        entityData.set(BIRTH, cradle.ticks());
+    }
     private void serverTick() {
+        if (cradle.lies()) {
+            clearFire();
+            voice.tick();
+            return;
+        }
         Player rider = rider();
         if (rider != null && !mayRide(rider)) rider.stopRiding();
         if (rider == null) travels = false;
@@ -1839,13 +2015,20 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
             calculateEntityAnimation(false);
             return;
         }
+        if (cradle.lies()) {
+            if (!cradle.tick()) ground.yaw = Vec.fromGameYaw(getYRot());
+            if (!cradle.lies() || tickCount % 20 == 0) tellCradle();
+            calculateEntityAnimation(false);
+            return;
+        }
         Player rider = isAlive() && !down() ? rider() : null;
         long now = level().getGameTime();
         Vec3 from = position();
         if (flight.flying()) {
             if (rider != null) flight.deeds(rider, inputs, now);
             flight.tick(rider);
-        } else {
+        } else if (rider == null && behaviour.together().leads() && isAlive() && !down() && !isVehicle()) behaviour.together().walk();
+        else {
             Step step = rider != null ? walked(rider, now) : isNoAi() || isDeadOrDying() || down() ? Step.stand(ground.yaw) : behaviour.step();
             ground.tick(hasEffect(dev.zsskayr.merlins_inferno.registry.ModEffects.ROOTED) ? step.dragging(1 - dev.zsskayr.merlins_inferno.effect.RootedEffect.DRAG) : step);
         }
@@ -1863,7 +2046,8 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         if (kind.vanishes() && sample.charge()) vanish(rider);
         boolean forward = keys.forward() > 0, running = forward && !keys.brake() && keys.sprint();
         // it can blow at a walk, not at a run
-        if ((keys.toggleGlide() || blowing() && ground.free()) && !running && ground.pace() < WALK * 1.6) breathe(keys.toggleGlide());
+        boolean breath = keys.toggleGlide() || kind.walls() && sample.charge();
+        if ((breath || blowing() && ground.free()) && !running && ground.pace() < WALK * 1.6) breathe(breath);
         double side = keys.strafe(), look = Vec.fromGameYaw(keys.yaw());
         boolean charge = kind.charges() && fights && (sample.charge() || ground.charging() && inputs.chargeHeld(now));
         if (charge && !ground.charging() && flight.sim.stamina < 6) {
@@ -1890,13 +2074,36 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
      * would never come out of it by easing over. It is put where it is told to be at once.
      */
     @Override public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        if (cradle.lies()) return; // it is where the clock of its egg has it
         if (piloted == null && !landHere()) moveTo(x, y, z, yRot, xRot);
         if (aloft || piloted != null) {
             landing = new Vec3(x, y, z);
             landingYaw = yRot;
+        } else if (staged) {
+            landing = new Vec3(x, y, z);
+            landingYaw = yRot;
         } else super.lerpTo(x, y, z, yRot, xRot, steps);
     }
+    /** Client: it is at something with another, and goes where that has it. */
+    private boolean staged;
+    private void onStage() {
+        Vec3 to = aloft || piloted != null ? null : dev.zsskayr.merlins_inferno.client.scene.Duets.feet(this);
+        if (to == null) {
+            if (staged && landing != null && !aloft && piloted == null) super.lerpTo(landing.x, landing.y, landing.z, landingYaw, 0, 3);
+            staged = false;
+            return;
+        }
+        if (!staged) landing = null;
+        staged = true;
+        setPos(to);
+        setYRot(dev.zsskayr.merlins_inferno.client.scene.Duets.yaw(this));
+        yRotO = getYRot() - Mth.wrapDegrees(getYRot() - yRotO);
+        yBodyRotO = yRotO;
+        yBodyRot = yHeadRot = getYRot();
+    }
     private void clientTick() {
+        cradle.tick();
+        onStage();
         boolean told = entityData.get(FLIGHT) != 0;
         if (piloted != null) {
             aloft = true;
@@ -2131,7 +2338,8 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     public interface FlightListener { void passed(FlightState state); }
 
     @Override public boolean shouldRenderAtSqrDistance(double distance) { return distance < 256 * 256; }
-    @Override public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(Math.max(7, kind.body.length() * .75) * getScale()); }
+    /** All that it may reach with its wings spread, whichever way it lies: out of the view, it is not drawn. */
+    @Override public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(WyvernTuning.reachAround(kind.body.length()) * getScale()); }
 
     // ---- life outside the saddle
 
@@ -2152,7 +2360,7 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     @Override public boolean canAttack(LivingEntity target) {
         return !(target instanceof Player player && (player.isCreative() || player.isSpectator())) && super.canAttack(target);
     }
-    @Override protected SoundEvent getAmbientSound() { return voice.murmur(); }
+    @Override protected SoundEvent getAmbientSound() { return emerging() ? null : voice.murmur(); }
     @Override public int getAmbientSoundInterval() { return 400; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return voice.hurt(); }
     @Override protected SoundEvent getDeathSound() { return voice.death(); }
@@ -2161,6 +2369,18 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
     @Override protected void playStepSound(BlockPos pos, BlockState state) { playSound(voice.step(), ground.pace() > 8 ? 1 : .7F, voice.pitch()); }
     /** A footfall for every half of the stride it is in; a Boreal's are so long and heavy that there is one to a stride, to be felt one by one. */
     @Override protected float nextStep() { return moveDist + (float) Math.max(Math.min(1, .3 + WyvernAge.size(ageDays())), ground.stride() * (kind == WyvernSpecies.BOREAL ? getScale() : .5 * WyvernAge.size(ageDays())) * .6); }
+
+    /** How far it is to its next footfall, and that. */
+    double footfall() { return nextStep() - moveDist; }
+    void stepSound() {
+        BlockPos under = getOnPos();
+        playStepSound(under, level().getBlockState(under));
+    }
+    @Override public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        behaviour.together().tell(player);
+    }
+    @Override public dev.zsskayr.merlins_inferno.entity.creature.scene.Together together() { return behaviour.together(); }
 
     // ---- the profile's second page
 
@@ -2187,8 +2407,8 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
                 new ProfileReading("Dive", null, k.dive(), k.dive(), "up to %s blocks/s"),
                 new ProfileReading("Run on land", CreatureStat.SPRINT_SPEED, run, run * speed, "%s blocks/s"),
                 new ProfileReading("Turning", CreatureStat.TURN_CONTROL, 100, 100 * t.multiplier(CreatureStat.TURN_CONTROL), "%s%%"),
-                new ProfileReading("Cruise cost", CreatureStat.LOCOMOTION_COST, .33, .33 * thrift, "%s stamina/s"),
-                new ProfileReading("Fast flight cost", CreatureStat.LOCOMOTION_COST, 2 * k.past(), 2 * k.past() * thrift, "%s stamina/s"),
+                new ProfileReading("Cruise cost", CreatureStat.LOCOMOTION_COST, k.thirst().cruising(), k.thirst().cruising() * thrift, "%s stamina/s"),
+                new ProfileReading("Fast flight cost", CreatureStat.LOCOMOTION_COST, k.thirst().racing(), k.thirst().racing() * thrift, "%s stamina/s"),
                 new ProfileReading(switch (kind.breath.kind()) { case FIRE -> "Fire breath"; case WIND -> "Gust"; case ICE -> "Ice breath"; case SPRING -> "Spring breath"; }, CreatureStat.CHARGE_COST, kind.breath.cost(), kind.breath.cost() * effortCost(), "%s stamina/s"));
     }
 
@@ -2225,6 +2445,9 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         tag.putBoolean("WyvernFemale", female());
         tag.putLong("WyvernAge", lived);
         tag.putInt("WyvernMoulted", moulted);
+        if (hatchling) tag.putBoolean("WyvernHatchling", true);
+        cradle.save(tag);
+        if (expects != null) tag.putUUID("WyvernExpects", expects);
         tag.putDouble("WyvernStamina", flight.sim.stamina);
         tag.putInt("WyvernTravel", habits());
         tag.putBoolean("WyvernEscape", entityData.get(ESCAPE));
@@ -2244,6 +2467,8 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         var life = getAttribute(Attributes.MAX_HEALTH);
         lived = tag.contains("WyvernAge", 99) ? Math.clamp(tag.getLong("WyvernAge"), 0, WyvernAge.OLDEST * WyvernAge.DAY) : WyvernAge.ADULT * WyvernAge.DAY;
         moulted = tag.contains("WyvernMoulted", 99) ? tag.getInt("WyvernMoulted") : -1; // from before it was counted: all of it is behind it
+        hatchling = tag.getBoolean("WyvernHatchling");
+        expects = tag.hasUUID("WyvernExpects") ? tag.getUUID("WyvernExpects") : null;
         double most = health();
         if (life.getBaseValue() != most) {
             stored *= (float) (most / life.getBaseValue());
@@ -2277,6 +2502,8 @@ public class WyvernEntity extends CreatureMount implements HasCustomInventoryScr
         inputs.clear();
         if (owned()) setPersistenceRequired();
         ground.yaw = Vec.fromGameYaw(getYRot());
+        cradle.load(tag);
+        tellCradle();
     }
     @Override public void moveTo(double x, double y, double z, float yRot, float xRot) {
         super.moveTo(x, y, z, yRot, xRot);

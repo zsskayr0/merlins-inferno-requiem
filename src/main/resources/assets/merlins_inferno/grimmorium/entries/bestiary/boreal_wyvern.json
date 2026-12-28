@@ -40,6 +40,11 @@
       "key": "spines"
     },
     {
+      "type": "rubric",
+      "title": "wall_title",
+      "key": "wall"
+    },
+    {
       "type": "heading",
       "key": "mount"
     },

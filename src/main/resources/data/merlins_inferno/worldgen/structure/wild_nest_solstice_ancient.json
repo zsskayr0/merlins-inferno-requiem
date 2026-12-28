@@ -1,0 +1,17 @@
+{
+  "type": "merlins_inferno:wild_nest",
+  "kind": "solstice",
+  "size": "ancient",
+  "biomes": [
+    "merlins_inferno:vestra",
+    "minecraft:beach",
+    "minecraft:stony_shore"
+  ],
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": []
+    }
+  },
+  "step": "fluid_springs"
+}

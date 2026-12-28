@@ -1,9 +1,11 @@
 package dev.zsskayr.merlins_inferno.client.wyvern;
 
+import dev.zsskayr.merlins_inferno.client.scene.Duets;
 import dev.zsskayr.merlins_inferno.client.HydeControls;
 import dev.zsskayr.merlins_inferno.entity.creature.manners.Sign;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernAge;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernEntity;
+import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernSpecies;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernLibrary;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.FlightAir;
@@ -11,6 +13,7 @@ import dev.zsskayr.merlins_inferno.entity.wyvern.flight.FlightBody;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.FlightState;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.Gestures;
 import dev.zsskayr.merlins_inferno.entity.wyvern.flight.Vec;
+import dev.zsskayr.merlins_inferno.nest.EggBirth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -57,6 +60,13 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
     /** The body's turn in the world (3x3, by rows), the point of the model it turns about, and that point over its feet in blocks. */
     private double[] turn = {1, 0, 0, 0, 1, 0, 0, 0, 1};
     private double pivotY, up;
+    /** How far to the side of its feet, along the world's axes, that is: only in a scene, whose places are finer than a tick's. */
+    private double overX, overZ;
+    /** What it is at with another, and how it was drawn before that began or ended: its joints, its turn and where it stood. */
+    private Duets.Part part;
+    private double[][] drawn, wasDrawn;
+    private double[] wasTurned, wasPlaced;
+    private double passed, passes;
     private WyvernWind wind;
     /** Where the tips of its wings are drawn just now, the right one first, and when that was; the trails off them. */
     private final Vec3[] tips = new Vec3[2];
@@ -75,6 +85,11 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
         mob.drawing = own;
         own.update(partial);
         return own;
+    }
+
+    /** One that nobody sees moves on once a tick, not once a frame. */
+    static void unseen(WyvernEntity mob) {
+        if (!(mob.drawing instanceof WyvernAnimator had) || had.ticked != mob.tickCount) of(mob, 1);
     }
 
     public WyvernModel model() { return model; }
@@ -120,7 +135,7 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
     /** From the model's space to blocks from its feet, along the world's axes. */
     public Vec3 fromFeet(double[] p) {
         double k = mob.getScale() / 16.0, x = p[0] * k, y = (p[1] - pivotY) * k, z = (p[2] - TURNS) * k;
-        return new Vec3(turn[0] * x + turn[1] * y + turn[2] * z, up + turn[3] * x + turn[4] * y + turn[5] * z, turn[6] * x + turn[7] * y + turn[8] * z);
+        return new Vec3(overX + turn[0] * x + turn[1] * y + turn[2] * z, up + turn[3] * x + turn[4] * y + turn[5] * z, overZ + turn[6] * x + turn[7] * y + turn[8] * z);
     }
     /** A place on the back, as an adult has it, carried by the chest. */
     public Vec3 onChest(double x, double y, double z) {
@@ -128,8 +143,18 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
         return fromFeet(WyvernModel.at(mats[model.bone("chest")], p[0], p[1], p[2]));
     }
     /** How that place is turned in the world. */
-    public double[] chestTurn() {
-        double[] m = mats[model.bone("chest")], o = new double[9];
+    public double[] chestTurn() { return turned("chest"); }
+    /** The same for its head, without its size. */
+    double[] headTurn() {
+        double[] o = turned("head");
+        for (int c = 0; c < 3; c++) {
+            double l = Math.sqrt(o[c] * o[c] + o[3 + c] * o[3 + c] + o[6 + c] * o[6 + c]);
+            for (int r = 0; r < 3 && l > 0; r++) o[r * 3 + c] /= l;
+        }
+        return o;
+    }
+    private double[] turned(String bone) {
+        double[] m = mats[model.bone(bone)], o = new double[9];
         for (int r = 0; r < 3; r++) for (int c = 0; c < 3; c++) o[r * 3 + c] = turn[r * 3] * m[c] + turn[r * 3 + 1] * m[4 + c] + turn[r * 3 + 2] * m[8 + c];
         return o;
     }
@@ -156,11 +181,12 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
         if (now != adult) {
             adult = now;
             acts = WyvernModels.gestures(mob.kind()).new Layers();
-            shown = from = face = mats = still = null;
+            shown = from = face = mats = still = drawn = wasDrawn = null;
         }
         double time = (mob.tickCount + (double) partial) / 20, dt = time - last;
         if (dt == 0 && mats != null) {
-            if (!flying) stand(partial); // a page may have turned it since
+            // a page may have turned it since
+            if (!flying && (part == null && wasDrawn == null || Math.abs(Mth.degreesDifference(mob.getYRot(), Vec.toGameYaw(Math.atan2(turn[2], turn[0])))) > 20)) stand(partial);
             return;
         }
         // A second look at the same moment (a shadow pass, a mirror), a pause, or a gap that nothing should race through.
@@ -172,6 +198,21 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
         double[][] L;
         String want;
         boolean aloft = mob.flying() && mob.moment() != null;
+        Duets.Part with = aloft || !mob.isAlive() || mob.down() ? null : Duets.part(mob, partial);
+        if (with != null != (part != null)) {
+            wasDrawn = aloft ? null : drawn;
+            wasTurned = turn;
+            wasPlaced = new double[]{overX, up, overZ};
+            passed = 0;
+            passes = with != null ? .45 : .5;
+            shown = from = null;
+        }
+        part = with;
+        if (with != null) {
+            act(with, partial, dt);
+            follow(partial);
+            return;
+        }
         if (aloft != flying) {
             crossfade(aloft ? .4 : .3);
             flying = aloft;
@@ -188,7 +229,7 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
                     : state.tuck > .5 || state.buffet > .5 ? "calm" : "tame";
         } else {
             L = land(partial, dt);
-            want = clip.face();
+            want = bornFace != null ? bornFace : clip.face();
         }
         if (want.equals("tame") || want.equals("wild")) want = mob.owned() ? "tame" : "wild";
         if (from != null) {
@@ -220,8 +261,49 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
         }
         sign(L, partial, dt);
         if (!aloft) ground.settle(model, L, turn, mob.getScale(), partial);
-        mats = model.place(L);
+        mats = model.place(drawn = passing(L, dt));
+        follow(partial);
+    }
 
+    // ---- at something with another
+
+    private void act(Duets.Part with, float partial, double dt) {
+        if (clip == null) clip = mob.clip();
+        model = ((WyvernBody) with.body()).body;
+        firm = 1;
+        aboard = aimed = toward = 0;
+        signSerial = mob.signSerial();
+        signTime = 99;
+        double[][] L = with.pose(it -> wear(it, with.face(), dt));
+        double c = Math.cos(with.at().heading()), s = Math.sin(with.at().heading());
+        turn = new double[]{c, 0, s, 0, 1, 0, -s, 0, c};
+        pivotY = 0;
+        Vec3 off = with.feet().subtract(feet(partial));
+        overX = off.x;
+        up = off.y;
+        overZ = off.z;
+        mats = model.place(drawn = passing(L, dt));
+    }
+    /** From how it was drawn into this, body, turn and place: into what it does with another, and out of it again. */
+    private double[][] passing(double[][] L, double dt) {
+        if (flying) wasDrawn = null;
+        if (wasDrawn == null) return L;
+        passed += dt;
+        if (passed >= passes) {
+            wasDrawn = null;
+            return L;
+        }
+        double w = Vec.smooth(passed / passes);
+        turn = WyvernModel.slerp(wasTurned, turn, w);
+        overX = Vec.lerp(wasPlaced[0], overX, w);
+        up = Vec.lerp(wasPlaced[1], up, w);
+        overZ = Vec.lerp(wasPlaced[2], overZ, w);
+        return WyvernModel.blend(wasDrawn, L, w);
+    }
+
+    /** What goes by where it is drawn: its mouth, the ends of its wings, and once a tick the ground. */
+    private void follow(float partial) {
+        boolean aloft = flying;
         double[] jaw = mats[model.bone("jaw")], head = mats[model.bone("head")], hinge = adult.pivot[adult.bone("jaw")];
         double[] tip = model.grown(model.bone("jaw"), hinge[0], hinge[1] + 1, hinge[2] - mob.kind().body.snout());
         Vec3 mouth = fromFeet(WyvernModel.at(jaw, tip[0], tip[1], tip[2]));
@@ -330,7 +412,8 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
         state = s;
         if (gestureSerial != mob.gestureSerial()) {
             gestureSerial = mob.gestureSerial();
-            if (mob.gesture() != null) acts.play(mob.gesture().name());
+            if (mob.gesture() != null && mob.gestureGoesOn()) acts.goOn(mob.gesture().name());
+            else if (mob.gesture() != null) acts.play(mob.gesture().name());
         }
         String act = acts.current();
         if (act != null && mob.kind().library.gesture(act).held() && !mob.blowing() && acts.age() > mob.kind().draws() + .1) acts.quiet();
@@ -347,6 +430,7 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
             int n = Math.max(1, (int) Math.ceil(dt * 90));
             for (int i = 0; i < n; i++) body.step(dt / n, moment, mob.species(), air);
         }
+        overX = overZ = 0;
         turn = WyvernModel.fromQ(s.q);
         pivotY = WyvernTuning.CORE_UP * 16;
         up = mob.coreUp();
@@ -388,6 +472,15 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
                     : library.pool("bite").contains(clip.name()) || clip.name().startsWith("hurt") ? .1 : .22);
         }
         held += dt;
+        double born = mob.born(partial);
+        if (born >= 0) {
+            stand(partial);
+            return born(born);
+        }
+        if (bornFace != null) { // out of its egg: from here on it is as any other
+            bornFace = null;
+            crossfade(.3);
+        }
         boolean going = clip.name().startsWith("walk") || clip.name().equals("run") || clip.name().equals("charge");
         clipTime += going && clip.speed() > 0 ? dt * clip.seconds() * steps(clip, .45) : dt * (resting(clip) ? WyvernAge.quick(mob.ageDays()) : 1);
         double t = clip.loop() ? round(clipTime, clip.seconds()) : Math.min(clipTime, clip.seconds());
@@ -413,6 +506,54 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
     private boolean resting(WyvernLibrary.Clip clip) {
         var library = mob.kind().library;
         return clip.loop() && (library.pool("stand").contains(clip.name()) || library.pool("sleep").contains(clip.name()));
+    }
+
+    // ---- coming out of its egg
+
+    private static final String[] BIRTH = {"hatch_sleep", "hatch_look", "hatch_squeak", "hatch_walk", "hatch_idle"}, FACES = {"closed", "tame", "anger", "joy", "tame"};
+    /** The face it makes while it does; null at any other time. */
+    private String bornFace;
+    private double[][] born(double b) {
+        double[] starts = starts(mob.kind(), mob.onward());
+        int i = part(starts, b);
+        bornFace = i == 1 && b - starts[1] < .5 ? "closed" : FACES[i];
+        return born(adult, mob.kind(), b, mob.onward());
+    }
+    private static double[] starts(WyvernSpecies kind, double onward) { return new double[]{0, EggBirth.looks(kind), EggBirth.calls(kind), EggBirth.walks(kind), EggBirth.rests(kind, onward)}; }
+    private static int part(double[] starts, double b) {
+        int i = 0;
+        while (i < 4 && b >= starts[i + 1]) i++;
+        return i;
+    }
+    /** An adult's pose for the one that began to hatch so long ago. */
+    static double[][] born(WyvernModel adult, WyvernSpecies kind, double b, double onward) {
+        double[] starts = starts(kind, onward);
+        int i = part(starts, b);
+        double[][] act = birth(adult, kind, i, b - starts[i]);
+        double w = i == 0 ? 1 : Vec.smooth((b - starts[i]) / (i == 1 ? 1.6 : .4));
+        if (w < 1) act = WyvernModel.blend(birth(adult, kind, i - 1, b - starts[i - 1]), act, w);
+        double leap = EggBirth.leaping(kind, b, onward);
+        return leap > 0 ? WyvernModel.blend(act, adult.clip("hatch_run", .3), leap) : act;
+    }
+    private static double[][] birth(WyvernModel adult, WyvernSpecies kind, int what, double t) {
+        var own = kind.library.clip(BIRTH[what]);
+        double[][] L = adult.clip(own.name(), own.loop() ? round(t, own.seconds()) : Math.min(t, own.seconds()));
+        return what == 0 ? curled(adult, kind, L) : L;
+    }
+    /** Wound tighter than it sleeps in a nest, so that all of it lies within the egg. */
+    static double[][] curled(WyvernModel adult, WyvernSpecies kind, double[][] L) {
+        double[] by = switch (kind) { // the tail, the neck and the head, in degrees each
+            case SOLSTICE -> new double[]{0, 18, 25};
+            case TEMPEST -> new double[]{0, 12, 25};
+            case VERDANT -> new double[]{12, 18, 25};
+            case BOREAL -> new double[]{20, 18, 25};
+        };
+        int tails = 0;
+        while (adult.jointed("tail_" + (tails + 1))) tails++;
+        for (int i = 1; i <= tails; i++) adult.wind(L, "tail_" + i, -by[0] * 9.8 / tails);
+        for (int i = 1; adult.jointed("neck_" + i); i++) adult.wind(L, "neck_" + i, by[1]);
+        adult.wind(L, "head", by[2]);
+        return L;
     }
 
     /** What a hatchling and a juvenile do where a grown one walks or runs, and how many strides there are in each. */
@@ -450,6 +591,7 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
         double yaw = Vec.fromGameYaw(Mth.rotLerp(partial, mob.yRotO, mob.getYRot()));
         double c = Math.cos(yaw), s = Math.sin(yaw);
         double[] flat = {c, 0, s, 0, 1, 0, -s, 0, c};
+        overX = overZ = 0;
         if (clip.name().equals("death_fall")) {
             turn = times(flat, WyvernModel.euler(-18, 0, 20));
             pivotY = WyvernTuning.CORE_UP * 16;
@@ -474,6 +616,10 @@ public final class WyvernAnimator implements WyvernEntity.FlightListener {
 
     /** The ground under it, read once a tick. */
     private void meetGround() {
+        if (mob.emerging()) { // its nest is not ground to it
+            ground.clear();
+            return;
+        }
         double yaw = Vec.fromGameYaw(mob.getYRot()), c = Math.cos(yaw), s = Math.sin(yaw);
         String name = clip.name();
         boolean firmly = mob.onGround() && !mob.isInWater() && !mob.kind().library.pool("takeoff").contains(name) && !name.equals("death_fall");

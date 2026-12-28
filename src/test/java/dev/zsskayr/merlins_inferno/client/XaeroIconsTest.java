@@ -24,8 +24,8 @@ class XaeroIconsTest {
 
     @Test void everyCoatHasItsFace() throws Exception {
         for (var species : WyvernSpecies.values()) wyverns(species.id());
-        faces("hyde", Stream.of(HydePhenotype.values()).map(HydePhenotype::id).toList());
-        faces("krandal", Stream.concat(Stream.of(KrandalVariant.values()).map(KrandalVariant::id), KrandalDye.of(KrandalDye.Part.HIDE).stream().map(KrandalDye::id)).toList());
+        faces("hyde", Stream.concat(Stream.of(HydePhenotype.values()).map(HydePhenotype::id), Stream.of("albino", "melanistic")).toList());
+        faces("krandal", Stream.concat(Stream.of(KrandalVariant.values()).map(KrandalVariant::id), Stream.concat(KrandalDye.of(KrandalDye.Part.HIDE).stream().map(KrandalDye::id), Stream.of("albino", "melanistic"))).toList());
     }
 
     /** Theirs are painted as they are met, but for the coats from before the regions. */

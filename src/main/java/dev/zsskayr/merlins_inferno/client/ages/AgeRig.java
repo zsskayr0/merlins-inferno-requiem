@@ -44,6 +44,8 @@ final class AgeRig {
     final int body, root, skull;
     final double lies, free, near, grown, length;
     final double freq, scarWide;
+    /** It has hair, not a bare hide. */
+    final boolean hair;
     final double[] born, scar;
     /** Two ends of a slash and how worn it is when it comes: seven numbers each. */
     final double[][] scars;
@@ -58,13 +60,14 @@ final class AgeRig {
     static AgeRig read(String species) {
         try (InputStream in = AgeRig.class.getResourceAsStream("/assets/merlins_inferno/ages/" + species + ".json")) {
             if (in == null) throw new IOException("not there");
-            return new AgeRig(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
+            return new AgeRig(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject(), species.equals("hyde"));
         } catch (IOException e) {
             throw new IllegalStateException("The ages of the " + species + " cannot be read", e);
         }
     }
 
-    AgeRig(JsonObject o) {
+    private AgeRig(JsonObject o, boolean hair) {
+        this.hair = hair;
         wide = o.getAsJsonArray("size").get(0).getAsInt();
         high = o.getAsJsonArray("size").get(1).getAsInt();
         JsonArray bones = o.getAsJsonArray("bones");

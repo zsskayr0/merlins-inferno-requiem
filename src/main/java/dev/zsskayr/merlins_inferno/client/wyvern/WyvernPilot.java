@@ -195,6 +195,7 @@ public final class WyvernPilot {
         var level = mob.level();
         sim.wind = FlightAir.under(level.getRainLevel(1), level.getThunderLevel(1));
         sim.storm = mob.storm();
+        sim.spirit = mob.spirit();
         // its breath is the server's to count; here it is only carried on between two words about it
         double breath = mob.mountStamina();
         if (breath <= 0 || Math.abs(breath - sim.stamina) > 1.5) sim.stamina = Math.min(sim.capacity, breath);
@@ -217,7 +218,7 @@ public final class WyvernPilot {
 
     /** The held keys choose the figure; none held, anything goes. In a dive the same key is the strike, which is the server's. */
     private void figure() {
-        if (mob.kind().vanishes()) return; // its key is for something else, and the server's
+        if (mob.kind().vanishes() || mob.kind().walls()) return; // its key is for something else, and the server's
         var o = Minecraft.getInstance().options;
         boolean left = o.keyLeft.isDown(), right = o.keyRight.isDown();
         if (sim.k.swings() && left != right && sim.hover < .4) { // one that can throws itself aside, at any speed; what that costs is the server's
@@ -313,6 +314,7 @@ public final class WyvernPilot {
         boolean trip = WyvernTrip.under(mob);
         if (trip) carry(mc.player);
         else ridden = Double.NaN;
+        sim.gentle = !trip;
         if (trip) asked = Double.NaN;
         if (trip || !turn(mc, dt)) turn.end();
         if (!trip && !free) {

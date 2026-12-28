@@ -35,6 +35,8 @@ public final class FlightCatch {
      * {@code waited}: the seconds it has been under them. True once they are on its back.
      */
     public static boolean chase(FlightSim sim, double[] at, double[] going, double floor, double waited, double dt) { return chase(sim, at, going, floor, waited, FASTEST, dt); }
+    /** Seconds until it is within a block of what it closes in on, {@code far} from there now. */
+    public static double takes(double far) { return Math.log((SLOWEST + Math.max(far, 1) * 1.6) / (SLOWEST + 1.6)) / 1.6; }
     /** The same, closing in no faster than {@code fastest}. */
     public static boolean chase(FlightSim sim, double[] at, double[] going, double floor, double waited, double fastest, double dt) {
         double[] from = sim.p, was = sim.v, off = mad(at, from, -1);

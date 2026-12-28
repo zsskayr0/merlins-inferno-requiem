@@ -62,6 +62,8 @@ public final class FlightJourney {
     /** How far outside of that ring it begins to bend into it. */
     private static final double NEARS = 32;
     private static final double EVERY = .2;
+    /** From how far off it picks where it comes down, how high over what is on the way there it hangs, and seconds of finding no such place before that is said. */
+    private static final double SEES = 100, HANGS = 5, NOWHERE = 5;
     /** It gets its breath back in the air (FlightBreath). The share at which it comes down for it after all, and the one it goes on with. */
     private static final double TIRED = .1;
     public static final double RESTED = .5;
@@ -91,6 +93,9 @@ public final class FlightJourney {
     private double[] spot;
     /** Down for its breath on the way, not because it is there. */
     private boolean resting;
+    private double sought;
+    /** How high all that stands about the spot comes up. */
+    private double rim = Double.NaN;
 
     public FlightJourney(double x, double z, double height, boolean landing, Land land) {
         this.x = x;
@@ -118,6 +123,8 @@ public final class FlightJourney {
     private double ring() { return together() ? WIDER : RING; }
     /** Coming down, or down, only to get its breath back. */
     public boolean resting() { return resting; }
+    /** It is there and is to land, but nothing about the place has room for it. */
+    public boolean nowhere() { return sought > NOWHERE; }
     /** Off the ground again, from wherever it was. */
     public void again() {
         stage = Stage.WAY;
@@ -125,7 +132,7 @@ public final class FlightJourney {
         resting = climbing = false;
         level = Double.NaN;
         nearest = Double.MAX_VALUE;
-        vain = off = wait = 0;
+        vain = off = wait = sought = 0;
         over = -1;
     }
     public double left(FlightSim sim) { return Math.hypot(x - sim.p[0], z - sim.p[2]); }
@@ -163,6 +170,12 @@ public final class FlightJourney {
         }
         if (stage == Stage.LAND) return land(sim);
 
+        // there is no need to go round a place it can come straight down at
+        if (look && landing && !wounded && !climbing && left < SEES && (spot = spot(x, z)) != null) {
+            stage = land();
+            return land(sim);
+        }
+
         // ---- on the way
         if (left < nearest - 4) {
             nearest = left;
@@ -176,7 +189,7 @@ public final class FlightJourney {
             for (double d = 70; d <= 130 && spot == null; d += 30) spot = spot(sim.p[0] - Math.sin(course) * d, sim.p[2] - Math.cos(course) * d);
             if (spot != null) {
                 resting = true;
-                stage = Stage.LAND;
+                stage = land();
                 return land(sim);
             }
         }
@@ -342,7 +355,8 @@ public final class FlightJourney {
                 n++;
             }
             if (n > 0) level = Math.max(sum / n + over(left), most + MARGIN);
-            if (landing && !wounded && Math.abs(sim.p[1] - level) < 20 && (spot = spot(x, z)) != null) stage = Stage.LAND;
+            if (landing && !wounded && (spot = spot(x, z)) != null) stage = land();
+            sought = landing && !wounded && spot == null ? sought + EVERY : 0;
         }
         return round(sim, x, z, left);
     }
@@ -352,39 +366,68 @@ public final class FlightJourney {
         double yaw = inward + round * (Math.PI / 2 - clamp((left - ring()) / ring() * 1.6 + .25, -1.1, 1.3));
         return new Reins(keys(!easy(sim) || level > sim.p[1] + 6, false, false), yaw, slope(sim));
     }
-    /** The open ground nearest to a place. */
+    /** The open ground nearest to a place: level if there is any, or else as it is, and farther off only when there is none by it. */
     private double[] spot(double x, double z) {
-        for (double r = 0; r <= 32; r += 4) {
+        double[] at = spot(x, z, 0, 32, false);
+        if (at == null) at = spot(x, z, 0, 32, true);
+        if (at == null) at = spot(x, z, 36, 72, false);
+        return at != null ? at : spot(x, z, 36, 72, true);
+    }
+    private double[] spot(double x, double z, double from, double to, boolean rough) {
+        for (double r = from; r <= to; r += 4) {
             int around = r == 0 ? 1 : (int) (r * 1.6);
             for (int i = 0; i < around; i++) {
                 double a = i * TAU / around, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
-                if (open(px, pz)) return of(px, land.top(px, pz), pz);
+                if (open(px, pz, rough)) return of(px, land.top(px, pz), pz);
             }
         }
         return null;
     }
-    private boolean open(double px, double pz) {
+    private boolean open(double px, double pz, boolean rough) {
         double top = land.top(px, pz);
         if (Double.isNaN(top) || Double.isInfinite(top)) return false;
         for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
             double at = land.top(px + i * 3, pz + j * 3);
             boolean under = Math.abs(i) < 2 && Math.abs(j) < 2;
             // even ground under it, and nothing taller than its shoulder where its wings go
-            if (!(Math.abs(at - top) <= (under ? 1.1 : 3)) || under && !land.bears(px + i * 3, pz + j * 3)) return false;
+            if (Double.isNaN(at) || (under ? Math.abs(at - top) > (rough ? 2.1 : 1.1) : at - top > (rough ? 5 : 3)) || under && !land.bears(px + i * 3, pz + j * 3)) return false;
         }
         return true;
     }
+    private Stage land() {
+        rim = Double.NaN;
+        return Stage.LAND;
+    }
+    private double rim(double x, double z) {
+        double most = land.top(x, z);
+        for (double r = 12; r <= ring() + 12; r += 12) for (int i = 0; i < 16; i++) {
+            double top = land.top(x + Math.cos(i * TAU / 16) * r, z + Math.sin(i * TAU / 16) * r);
+            if (top > most) most = top;
+        }
+        return most;
+    }
+    /** Straight there over whatever stands about it, to a stop over the spot, and down on its wings from however high that is. */
     private Reins land(FlightSim sim) {
         double dx = spot[0] - sim.p[0], dz = spot[2] - sim.p[2], far = Math.hypot(dx, dz), yaw = toward(dx, dz);
         boolean slow = sim.hover > .5;
         level = Math.max(spot[1] + 12, lift(sim, yaw, Math.min(far, 60)));
-        // too high over it yet: down in a spiral
-        if (!slow && sim.p[1] - spot[1] > 28 + far * .3) return round(sim, spot[0], spot[2], far);
+        if (Double.isNaN(rim)) rim = rim(spot[0], spot[2]);
+        // much too high over all of it yet: down in a spiral
+        if (!slow && sim.p[1] - Math.max(level, rim + MARGIN) > 45 + far * .3) {
+            level = Math.max(level, rim + MARGIN);
+            return round(sim, spot[0], spot[2], far);
+        }
         if (!slow) return new Reins(keys(far > sim.speed * 1.45 + 6, false, far <= sim.speed * 1.45 + 6), yaw, slope(sim));
         double going = Math.hypot(sim.v[0], sim.v[2]);
         if (far < 3.5 && going < 4) return new Reins(new Keys(false, false, false, true, false, 0, false), course, 0);
         course = far > 2 ? yaw : course;
-        boolean low = sim.p[1] < spot[1] + 8;
-        return new Reins(new Keys(far > 3 && going < Math.min(7, far * .8), far < 3 || going > 8, false, false, low, 0, false), course, 0);
+        // until it is over the spot it hangs clear of what is still between
+        double clear = spot[1] + 3;
+        for (double d = 0; d < far - 3; d += 2.5) {
+            double top = across(sim.p[0] - Math.sin(yaw) * d, sim.p[2] - Math.cos(yaw) * d, yaw);
+            if (top + HANGS > clear) clear = top + HANGS;
+        }
+        boolean low = sim.p[1] < clear, high = sim.p[1] > clear + 3;
+        return new Reins(new Keys(far > 3 && going < Math.min(7, far * .8), far < 3 || going > 8, false, high || !low && sim.p[1] < spot[1] + 8, low && far > 3, 0, false), course, 0);
     }
 }

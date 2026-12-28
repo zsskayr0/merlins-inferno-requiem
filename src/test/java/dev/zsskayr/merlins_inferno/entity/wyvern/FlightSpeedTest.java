@@ -46,12 +46,49 @@ class FlightSpeedTest {
         assertTrue(low > .25);
         assertEquals(300, sim.p[1], 12);
     }
+    /** With a friend near it is a little faster, and slower under a heavy grief, by just that much. */
+    @Test void theCompanyItHasTellsOnItsPace() {
+        double[] pace = new double[3], spirit = {1, 1.03, .9};
+        for (int i = 0; i < 3; i++) {
+            FlightSim sim = aloft(300, 73 * spirit[i]);
+            sim.spirit = spirit[i];
+            way = time = 0;
+            while (time < 60) step(sim, true, true, false);
+            pace[i] = way / time;
+            assertFalse(sim.supersonic);
+        }
+        told("driven: %.1f, with a friend %.1f, in grief %.1f", pace[0], pace[1], pace[2]);
+        assertEquals(1.03, pace[1] / pace[0], .01);
+        assertEquals(.9, pace[2] / pace[0], .02);
+    }
+    /** What is told of the cost of flying is what it costs, and the Solstice, with 20 minutes of cruise in it, is the one that pays most to go fast. */
+    @Test void itPaysForItsFlightWhatIsTold() {
+        double most = 0;
+        for (WyvernSpecies kind : WyvernSpecies.values()) for (boolean fast : new boolean[]{false, true}) {
+            FlightSim sim = new FlightSim(kind.flight, new Random(5)::nextDouble);
+            sim.guided = true;
+            sim.wind = new FlightAir(0, 0, 0);
+            sim.leap(Vec.of(0, 3000, 0), 0, 40, 0);
+            double spent = 0;
+            for (time = 0; time < 360; ) {
+                sim.stamina = sim.capacity * .9;
+                step(sim, true, fast, false);
+                if (time > 60) spent += sim.capacity * .9 - sim.stamina;
+            }
+            double cost = spent / 300, told = fast ? kind.flight.thirst().racing() : kind.flight.thirst().cruising();
+            told("%s %s: %.2f a second, %.1f min", kind, fast ? "fast" : "cruise", cost, sim.capacity / cost / 60);
+            assertEquals(told, cost, told * .08, kind + " " + fast);
+            if (kind == WyvernSpecies.SOLSTICE) most = cost;
+            if (kind == WyvernSpecies.SOLSTICE && !fast) assertEquals(20, sim.capacity / cost / 60, 1);
+            if (kind != WyvernSpecies.SOLSTICE && fast) assertTrue(cost < most, kind + " " + cost + " " + most);
+        }
+    }
     @Test void drivenItGoesHalfAsFastAgain() {
         FlightSim sim = aloft(300, 40);
         while (sim.stamina > sim.capacity * .1 && time < 900) step(sim, true, true, false);
         told("driven: %.1f for %.0f s", way / time, time);
         assertEquals(73, way / time, 3);
-        assertTrue(time > 200 && time < 420, "" + time);
+        assertTrue(time > 110 && time < 190, "" + time);
         assertFalse(sim.supersonic, "by its wings alone it stays under the barrier");
     }
     @Test void itDivesPastTheBarrier() {

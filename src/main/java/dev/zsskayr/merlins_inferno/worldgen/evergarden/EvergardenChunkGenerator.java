@@ -7,9 +7,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,9 +25,11 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Column;
 import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Noise;
+import dev.zsskayr.merlins_inferno.worldgen.wildnest.NestGround;
 
 /**
  * The Evergarden's generator: vanilla's noise generator, with the terrain coming from the core through
@@ -38,6 +42,7 @@ import dev.zsskayr.merlins_inferno.worldgen.evergarden.core.Noise;
  * <li>No strongholds, and none of the structures that exist to house the undead (ocean ruins, trial chambers): the
  * Evergarden has no undead. It keeps every other structure its biomes allow.</li>
  * <li>No ravines: canyon carvers are skipped, including the ones the vanilla oceans and beaches list. Caves stay.</li>
+ * <li>The wild nests of the wyverns have their ground to themselves ({@link NestGround}).</li>
  * </ul>
  *
  * JSON: {@code {"type": "merlins_inferno:evergarden", "settings": "merlins_inferno:evergarden", "biome_source": {"type": "merlins_inferno:evergarden"}}}.
@@ -99,6 +104,22 @@ public final class EvergardenChunkGenerator extends NoiseBasedChunkGenerator {
                     chunk.setBlockState(cursor, fluid, false);
                 }
             }
+        }
+    }
+
+    @Override
+    public void createStructures(RegistryAccess registries, ChunkGeneratorStructureState state, StructureManager structureManager, ChunkAccess chunk,
+            StructureTemplateManager templates) {
+        super.createStructures(registries, state, structureManager, chunk, templates);
+        NestGround.clearStarts(registries, state.getLevelSeed(), chunk);
+    }
+
+    @Override
+    public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structureManager) {
+        if (NestGround.holds(level, chunk.getPos())) {
+            NestGround.decorate(this, level, chunk, structureManager);
+        } else {
+            super.applyBiomeDecoration(level, chunk, structureManager);
         }
     }
 

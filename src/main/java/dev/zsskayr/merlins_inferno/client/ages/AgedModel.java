@@ -1,5 +1,6 @@
 package dev.zsskayr.merlins_inferno.client.ages;
 
+import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animatable.GeoAnimatable;
@@ -7,6 +8,7 @@ import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.GeckoLibCache;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.model.GeoModel;
 
 /**
@@ -25,6 +27,10 @@ public abstract class AgedModel<T extends GeoAnimatable> extends GeoModel<T> {
 
     /** The body it has, or null for the model's own. */
     public abstract Aged aged(T animal);
+    final Map<GeoCube, Aged.Eye> eyes(T animal) {
+        Aged aged = aged(animal);
+        return aged == null ? ages.eyes() : aged.eyes;
+    }
 
     @Override public final ResourceLocation getModelResource(T animal) {
         Aged aged = aged(animal);

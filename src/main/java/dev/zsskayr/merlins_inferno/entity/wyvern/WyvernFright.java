@@ -48,7 +48,7 @@ final class WyvernFright extends Fright {
         Vec3 to = refuge(owner);
         double left = Math.hypot(to.x - mob.getX(), to.z - mob.getZ());
         if (left < 1.5) return Step.face(mob.ground().bearing(from.position()));
-        return Step.go(mob.ground().bearing(to), left > 5 ? RUN : WALK * 1.5);
+        return mob.goes(to, left > 5 ? RUN : WALK * 1.5);
     }
     /** The first way that is open, the straighter the sooner; straight on with none. */
     static double way(double line, DoublePredicate open) {

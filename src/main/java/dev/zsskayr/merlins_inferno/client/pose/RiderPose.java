@@ -1,5 +1,6 @@
 package dev.zsskayr.merlins_inferno.client.pose;
 
+import dev.zsskayr.merlins_inferno.client.nest.EggPose;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.Util;
@@ -79,9 +80,9 @@ public final class RiderPose {
 
         boolean bothBusy = model.rightArmPose.isTwoHanded() || model.leftArmPose.isTwoHanded();
         if (!bothBusy && free(model, entity, HumanoidArm.RIGHT, model.rightArmPose)) arm(model.rightArm, 1, fold);
-        else turnBack(model.rightArm, lean);
+        else busy(model.rightArm, model.rightArmPose, lean);
         if (!bothBusy && free(model, entity, HumanoidArm.LEFT, model.leftArmPose)) arm(model.leftArm, -1, fold);
-        else turnBack(model.leftArm, lean);
+        else busy(model.leftArm, model.leftArmPose, lean);
     }
 
     static boolean free(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm, HumanoidModel.ArmPose pose) {
@@ -107,6 +108,9 @@ public final class RiderPose {
         turnBack(leg, lean);
         bend(leg, RiderStance.KNEE_BEND, RiderStance.KNEE);
     }
+
+    /** An arm that has something else to do than to hold on. */
+    static void busy(ModelPart arm, HumanoidModel.ArmPose pose, float lean) { if (!EggPose.is(pose)) turnBack(arm, lean); }
 
     /** Takes the figure's lean out of one part, leaving it facing as it would on an upright body. */
     static void turnBack(ModelPart part, float lean) {

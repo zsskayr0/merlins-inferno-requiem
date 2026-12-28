@@ -5,8 +5,8 @@ import static dev.zsskayr.merlins_inferno.entity.krandal.KrandalClip.*;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalLocomotion.Medium;
 
 /**
- * Which of the 87 clips the body plays, sampled once a client tick from what the server syncs. Never used by movement,
- * combat or networking. Three layers, the first that applies wins: death; an action the server named (a blow, a
+ * Which of its clips the body plays, sampled once a client tick from what the server syncs. Never used by movement,
+ * combat or networking. Four layers, the first that applies wins: death; its life given out, on land or in the lava; an action the server named (a blow, a
  * reaction, a call, a step of the submission); and its movement, where this class finds the passages by itself (setting
  * off, pulling up, diving, surfacing, hauling out) and otherwise the loop that fits its medium, pace, turn and mood.
  * A young one is asked for the same things and does them its own way: see {@link #own}.
@@ -35,7 +35,11 @@ public final class KrandalMotion {
     private double days = 260, going = 1, legs = 1;
     private int running, clipAge, shownSerial, wink = -1, nextWink = 40;
     private KrandalClip shown;
-    private float previousLift, lift, previousSpin, spin, previousShut, shut;
+    private float previousLift, lift, previousSpin, spin;
+    /** Its right eye and its left one. */
+    private final float[] previousShut = new float[2], shut = new float[2];
+    private KrandalClip led;
+    private boolean rightShut, leftShut;
     private final java.util.Random random = new java.util.Random();
 
     /** How old and how large it is: what it does in its own way, and how far a stride of it goes. */
@@ -45,7 +49,8 @@ public final class KrandalMotion {
         legs = scale * KrandalAge.stride(days, female);
     }
     // Where one way of doing a thing gives way to the next.
-    private static final double SWIMS_AS_TADPOLE = 6.5, LIES_AS_TADPOLE = 7.4, HATCHLING = 11.8, SMALL = 15, SETTLED = 16, YOUNG = 30, JUVENILE = 34.4;
+    public static final double HATCHLING = 11.8, SETTLED = 16, JUVENILE = 34.4;
+    private static final double SWIMS_AS_TADPOLE = 6.5, LIES_AS_TADPOLE = 7.4, SMALL = 15, YOUNG = 30;
     private boolean tad() { return KrandalAge.tadpole(days); }
 
     /** The clip a young one has for what a grown one does with this; the same one when it does it as they do. */
@@ -79,12 +84,54 @@ public final class KrandalMotion {
         return roll < 4 ? own(SURVEY) : roll < 7 ? tad() ? TAD_PLAY : HATCH_PLAY : roll < 9 ? own(ROAR) : tad() ? TAD_CHASE : HATCH_CHASE;
     }
 
+    /** Ticks from being saved to being itself again. */
+    public static final int RISES = HAUL_UP.ticks;
+    private boolean down, fell, carries;
+    private float previousOver = 1, over = 1;
+    /** Whether it lies with its life given out, and whether somebody is on its back as it does. */
+    public void fallen(boolean down, boolean carries) {
+        this.down = down;
+        this.carries = carries;
+    }
+    /** How much of the way over onto its back it goes in the lava: little of it with somebody up there. Drawing only. */
+    public float over(float partial) { return clip == FOUNDER || clip == ADRIFT || clip == RIGHT_ITSELF ? previousOver + partial * (over - previousOver) : 1; }
+    /** It lies belly up, or is on its way there or back. */
+    public boolean turnsOver() { return clip.group == Group.FALLEN; }
+    /** It gives way where it is, lies there, and is moved from one way of lying to the other as the lava leaves it on the bank or takes it. Saved, it gets up. */
+    private boolean lies(Frame seen) {
+        boolean lava = seen.medium() == Medium.AIR ? footing.lava() : seen.medium().lava();
+        if (!down) {
+            if (fell) set(lava ? RIGHT_ITSELF : HAUL_UP, 4, false, RISES);
+            fell = false;
+            return false;
+        }
+        KrandalClip lying = lava ? ADRIFT : LIE_FALLEN;
+        if (!fell) {
+            fell = true;
+            if (started) set(lava ? FOUNDER : COLLAPSE, 3, false, (lava ? FOUNDER : COLLAPSE).ticks);
+            else set(lying, 0, false, 0); // first seen when it lay there already
+        } else if (left > 0) left--;
+        else if (clip != lying) set(lying, clip == FOUNDER && lava || clip == COLLAPSE && !lava ? 1 : 16, false, 0);
+        started = true;
+        lastAction = seen.action();
+        return true;
+    }
+
     /** 0 on the ground, 1 where nothing holds its feet: what the body of another age is stood on. Drawing only. */
     public float lift(float partial) { return previousLift + partial * (lift - previousLift); }
     /** Degrees the whole of it has gone round after its own tail. Drawing only. */
     public float spin(float partial) { return previousSpin + partial * (spin - previousSpin); }
-    /** How far its eyes are shut, 0 to 1. Drawing only. */
-    public float shut(float partial) { return previousShut + partial * (shut - previousShut); }
+    /** How far its right eye or its left one is shut, 0 to 1. Drawing only. */
+    public float shut(float partial, boolean right) {
+        int i = right ? 0 : 1;
+        return previousShut[i] + partial * (shut[i] - previousShut[i]);
+    }
+    /** What a scene has it do, and which of its eyes are shut in it; null once it is let go. */
+    public void led(KrandalClip clip, boolean rightShut, boolean leftShut) {
+        led = clip;
+        this.rightShut = rightShut;
+        this.leftShut = leftShut;
+    }
 
     /** What goes with the clip under way and is not in it. */
     private void carry(Frame f) {
@@ -96,6 +143,8 @@ public final class KrandalMotion {
         previousLift = lift;
         lift += .3F * ((f.medium() == Medium.LAND ? 0 : 1) - lift);
         if (Math.abs(lift - Math.round(lift)) < .01F) lift = Math.round(lift);
+        previousOver = over;
+        over += .12F * ((carries ? .12F : 1) - over);
         previousSpin = spin;
         float turn = clip == HATCH_CHASE ? -360 : clip == TAD_CHASE ? -720 : 0;
         if (turn != 0) spin = turn * Math.clamp(clipAge / (float) clip.ticks, 0, 1);
@@ -105,17 +154,25 @@ public final class KrandalMotion {
             previousSpin = left;
             spin = Math.abs(left) < 1 ? 0 : left * .6F;
         }
-        previousShut = shut;
-        if (days >= YOUNG) shut = 0;
-        else if (clip == HATCH_SLEEP || clip == TAD_SLEEP) shut += .25F * (1 - shut);
-        else {
-            if (wink < 0 && --nextWink <= 0) wink = 0;
-            shut = wink < 0 ? Math.max(0, shut - .5F) : wink == 0 ? .6F : wink < 3 ? 1 : .4F;
-            if (wink >= 0 && ++wink > 3) {
-                wink = -1;
-                nextWink = 40 + random.nextInt(60);
-            }
+        float both = led != null ? 0 : lids(shut[0]);
+        for (int i = 0; i < 2; i++) {
+            previousShut[i] = shut[i];
+            shut[i] = led == null ? both : shut[i] + .3F * (((i == 0 ? rightShut : leftShut) ? 1 : 0) - shut[i]);
         }
+    }
+    /** How far they are shut when nothing shuts one of them alone; {@code was}: a tick ago. */
+    private float lids(float was) {
+        // Fallen, they hang half shut, and close now and then; dead there, they close.
+        if (fell) return was + .12F * ((dead || clipAge % 90 > 66 ? 1 : .55F) - was);
+        if (days >= YOUNG) return was < .05F ? 0 : was * .7F;
+        if (clip == HATCH_SLEEP || clip == TAD_SLEEP) return was + .25F * (1 - was);
+        if (wink < 0 && --nextWink <= 0) wink = 0;
+        float now = wink < 0 ? Math.max(0, was - .5F) : wink == 0 ? .6F : wink < 3 ? 1 : .4F;
+        if (wink >= 0 && ++wink > 3) {
+            wink = -1;
+            nextWink = 40 + random.nextInt(60);
+        }
+        return now;
     }
 
 
@@ -135,8 +192,20 @@ public final class KrandalMotion {
 
     public void tick(Frame seen) {
         Frame f = seen.footed();
-        settle(seen, f);
+        if (led != null && !f.dead()) follow(f);
+        else settle(seen, f);
         carry(f);
+    }
+    /** At the clip a scene has it in, its feet as fast as the ground goes by. */
+    private void follow(Frame f) {
+        if (clip != led) set(led, 5, false, 0);
+        left = 0;
+        passage = false;
+        double pace = Math.abs(f.pace()) / going;
+        rate = rate(led, pace);
+        lastAction = f.action();
+        started = true;
+        remember(f, band(f.medium(), pace));
     }
     private void settle(Frame seen, Frame f) {
         if (dead) return;
@@ -146,7 +215,16 @@ public final class KrandalMotion {
         if (settled && started) footing = f.medium() == Medium.AIR ? footing : f.medium();
         if (f.dead()) {
             dead = true;
+            if (fell) {
+                // Nobody came. It is down already: only its breath stops.
+                rate = 0;
+                return;
+            }
             set(medium.lava() || seen.medium().lava() ? DEATH_DEEP : DEATH_LAND, 3, false, 0);
+            return;
+        }
+        if (lies(seen)) {
+            remember(f, Band.STILL);
             return;
         }
         climb += .3 * (f.climb() - climb);

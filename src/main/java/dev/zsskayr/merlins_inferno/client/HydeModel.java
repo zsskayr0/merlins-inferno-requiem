@@ -26,7 +26,7 @@ public final class HydeModel extends AgedModel<HydeEntity> {
     @Override public ResourceLocation getTextureResource(HydeEntity entity) {
         Aged aged = aged(entity);
         ResourceLocation coat = HydePaint.body(entity.coat());
-        return aged == null ? coat : aged.skin(coat);
+        return aged == null ? coat : aged.skin(coat, entity.coat().pigment());
     }
     @Override public ResourceLocation getAnimationResource(HydeEntity entity) { return ANIMATION; }
     @Override public ResourceLocation[] getAnimationResourceFallbacks(HydeEntity entity) { return new ResourceLocation[]{YOUNG}; }
@@ -160,6 +160,7 @@ public final class HydeModel extends AgedModel<HydeEntity> {
         // Round after its own tail: no clip turns the root, so it is set and never added to.
         float spin = entity.motion().spin(partial) * Mth.DEG_TO_RAD;
         if (aged != null || spin != 0) getBone("root").ifPresent(root -> root.setRotY(spin));
+        MountActing.pose(entity, partial, name -> getBone(name).orElse(null));
         // Both the arm and the membrane follow the same spread joint. Preserve
         // transition snapshots, but tension the skin only after the wrist moves.
         for (String side : new String[]{"_L", "_R"}) {

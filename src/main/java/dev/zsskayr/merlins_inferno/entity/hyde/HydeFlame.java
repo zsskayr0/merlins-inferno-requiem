@@ -26,6 +26,18 @@ public final class HydeFlame {
         return kept ? Burn.LOW : Burn.OFF;
     }
 
+    /** Going by itself, or kept at its pace, it burns low for as long as that says so, and no click counts; the key held is the full charge still. */
+    public Burn led(boolean key, boolean low, boolean bonded) {
+        kept = low && bonded;
+        held = 0;
+        return key ? Burn.FULL : kept ? Burn.LOW : Burn.OFF;
+    }
+    /** Takes over how it burns already. */
+    public void keep(boolean low) {
+        kept = low;
+        held = 0;
+    }
+
     /**
      * Whether one that follows burns low with the one it follows: it catches when that burns low, and stays alight for as long as
      * that is alight at all. It gives its own breath for it, never its blood: it goes out at a fifth of its breath, and does not

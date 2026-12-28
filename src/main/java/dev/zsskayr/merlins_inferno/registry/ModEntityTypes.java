@@ -80,6 +80,20 @@ public final class ModEntityTypes {
                     .eyeHeight(2.3F).clientTrackingRange(16).updateInterval(1)
                     .build(Merlins_inferno.MODID + ":verdant_wyvern"));
 
+    // The ice its held breath raises. Never saved; it sees to its own end within seconds.
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.wyvern.BorealSpikes>> BOREAL_SPIKES =
+            ENTITY_TYPES.register("boreal_spikes", () -> EntityType.Builder
+                    .<dev.zsskayr.merlins_inferno.entity.wyvern.BorealSpikes>of(dev.zsskayr.merlins_inferno.entity.wyvern.BorealSpikes::new, MobCategory.MISC)
+                    .sized(.5F, .5F).noSave().noSummon().fireImmune().clientTrackingRange(12).updateInterval(20)
+                    .build(Merlins_inferno.MODID + ":boreal_spikes"));
+
+    // An animal a wild wyvern killed for its nest: in its jaws, and then on the floor of the bed.
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.wyvern.Quarry>> QUARRY =
+            ENTITY_TYPES.register("quarry", () -> EntityType.Builder
+                    .<dev.zsskayr.merlins_inferno.entity.wyvern.Quarry>of(dev.zsskayr.merlins_inferno.entity.wyvern.Quarry::new, MobCategory.MISC)
+                    .sized(1.1F, .7F).noSummon().clientTrackingRange(16).updateInterval(2)
+                    .build(Merlins_inferno.MODID + ":quarry"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<dev.zsskayr.merlins_inferno.entity.BenchSeatEntity>> BENCH_SEAT =
             ENTITY_TYPES.register("bench_seat", () -> EntityType.Builder
                     .of(dev.zsskayr.merlins_inferno.entity.BenchSeatEntity::new, MobCategory.MISC)

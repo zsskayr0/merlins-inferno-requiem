@@ -29,6 +29,10 @@ public final class FlightSim {
     public double owed;
     /** What breath costs this one, all told and while it climbs or hangs: 1 as the species is. */
     public double thrift = 1, climbing = 1;
+    /** How fast it goes by its wings for the company it has, 1 being as ever. */
+    public double spirit = 1;
+    /** In its rider's hands a small turn hardly tips it, and only a hard one lays it right over. */
+    public boolean gentle;
     /** Breath it gets back a second while it only glides, slow; and the share of it it needs back before it flies on once it had none. */
     public double recovery;
     private static final double REVIVED = .06;
@@ -151,6 +155,8 @@ public final class FlightSim {
     private static final double DRIFT = .15;
     /** How hard it keeps from skidding: its way comes round with its nose. */
     private static final double KEEL = 8, HARD = 1.35;
+    /** How much it leans for a turn, radians a second. */
+    private double leans(double turn) { return gentle ? lerp(.22, .6, smooth((Math.abs(turn) - .2) / 1.2)) : .6; }
 
     private void tick(FlightInput input, double dt) {
         t += dt;
@@ -204,7 +210,7 @@ public final class FlightSim {
         double flat = len(level);
         double[] hr = flat > .02 ? scale(level, 1 / flat) : r, ku = cross(hr, f);
         turning += ((figure != null ? 0 : dot(r, ku) * w[0] + dot(u, ku) * w[1]) - turning) * (1 - Math.exp(-dt / .4));
-        double lean = clamp(clamp(Math.atan(.6 * Math.min(V, 34) * turning / k.gravity()), -1, 1) * (1 - hov) - slide * .2, -1.1, 1.1);
+        double lean = clamp(clamp(Math.atan(leans(turning) * Math.min(V, 34) * turning / k.gravity()), -1, 1) * (1 - hov) - slide * .2, -1.1, 1.1);
         double[] want = mad(scale(ku, Math.cos(lean)), hr, -Math.sin(lean));
         double tilt = Math.atan2(-dot(want, r), dot(want, u)); // positive lifts its right side
         double wx = dot(axis, r) * rate, wy = dot(axis, u) * rate * lerp(.9, 1, hov);
@@ -272,7 +278,7 @@ public final class FlightSim {
             gathered = clamp(gathered + dt * (hard > .45 ? -hard / 4 : on ? 1 / k.bulk().build() : sprint || dive ? 0 : -.2), 0, 1);
             if (input.brake() || hov > .5) gathered = Math.max(0, gathered - dt / 1.5);
         }
-        double target = Math.min(most, sprint || thrown ? k.driven(gathered) : go ? k.cruise() : coasting ? k.glide() : 0), climb = Math.max(0, f[1]);
+        double target = Math.min(most, spirit * (sprint || thrown ? k.driven(gathered) : go ? k.cruise() : coasting ? k.glide() : 0)), climb = Math.max(0, f[1]);
         double wanted = hov > .5 ? .85 + .15 * Math.max(0, input.lift()) : dive || coast || spent || !go && (!coasting || V > target + 1) ? 0
                 : clamp((target - V) / 7 + (sprint ? .55 : .3) + climb * 1.1, 0, 1);
         if (input.brake() && hov < .5) {
@@ -403,7 +409,7 @@ public final class FlightSim {
     private static final double HEFT = 5;
 
     private void spend(double dt, double climb) {
-        double cost = dt * (hover > .5 ? 3 : beat > 0 ? lerp(.33, 2, smooth((power - .35) / .5)) : 0) * thrift * (hover > .5 || climb > .2 ? climbing : 1) * (supersonic ? k.past() : 1);
+        double cost = dt * (hover > .5 ? k.thirst().hover() : beat > 0 ? lerp(k.thirst().easy(), k.thirst().hard(), smooth((power - .35) / .5)) * k.pressed(speed) : 0) * thrift * (hover > .5 || climb > .2 ? climbing : 1) * (supersonic ? k.past() : 1);
         if (cost > stamina) owed += cost - stamina;
         double back = recovery * dt * easing(climb);
         stamina = clamp(stamina - cost + back, 0, capacity);

@@ -19,7 +19,8 @@ public final class KrandalWild {
 
     public static KrandalCoat roll(RandomSource random) {
         KrandalVariant base = FIRST[random.nextInt(FIRST.length)];
-        return random.nextDouble() < WHOLE ? KrandalCoat.of(base) : from(base, null, random);
+        KrandalCoat coat = random.nextDouble() < WHOLE ? KrandalCoat.of(base) : from(base, null, random);
+        return coat.with(dev.zsskayr.merlins_inferno.entity.creature.Melanin.wild(random));
     }
 
     /** One with that hide, out of the first coat that is nearest to it. */
@@ -39,7 +40,7 @@ public final class KrandalWild {
             if (part == Part.HIDE) hide = top;
             genes[part.ordinal()] = new KrandalDye[]{top, random.nextBoolean() ? top : gene(part, base, hide, top, random)};
         }
-        return new KrandalCoat(a, b, genes);
+        return new KrandalCoat(a, b, genes, dev.zsskayr.merlins_inferno.entity.creature.Melanin.NONE);
     }
     private static KrandalVariant markings(KrandalVariant base, RandomSource random) {
         return random.nextDouble() >= ANY_MARKINGS ? base.markings() : random.nextBoolean() ? KrandalVariant.MIRE : KrandalVariant.TERRACOTTA;

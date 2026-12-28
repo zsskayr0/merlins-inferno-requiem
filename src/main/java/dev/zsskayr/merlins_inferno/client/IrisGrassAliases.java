@@ -22,7 +22,7 @@ public final class IrisGrassAliases {
     private static final String[] STILL = {FLOWERS + ":species=wild_daisies", FLOWERS + ":species=marsh_iris", FLOWERS + ":species=snowdrop",
             FLOWERS + ":species=briar_rose", "merlins_inferno:tall_wildflowers", "merlins_inferno:wild_fern", "merlins_inferno:reeds",
             "merlins_inferno:wild_shrub", "merlins_inferno:deathbell", "merlins_inferno:queens_veil",
-            "merlins_inferno:edenweed_bush"};
+            "merlins_inferno:edenweed_bush", "merlins_inferno:hanging_verdant_vine"};
 
     /** The river flora, and the vanilla plant that each one moves like. */
     private static final String[][] WATER_PLANTS = {{"merlins_inferno:river_weed", "minecraft:seagrass"},

@@ -29,7 +29,7 @@ public final class WyvernFace {
     public static Object variant(ResourceLocation texture, EntityRenderer<?> renderer, Entity entity) {
         if (!(entity instanceof WyvernEntity wyvern)) return texture;
         WyvernCoat coat = wyvern.coat();
-        String sex = wyvern.female() ? "female" : "male", face = coat.species.id() + "_" + sex, old = coat.old();
+        String sex = wyvern.female() ? "female" : "male", face = coat.species.id() + "_" + sex, old = coat.pigment() == dev.zsskayr.merlins_inferno.entity.creature.Pigment.OWN ? coat.old() : null;
         if (old != null) return new Seen(sex + "_" + old.substring(old.indexOf('/') + 1), "");
         if (!coat.look().equals(PAINTED.put(face, coat.look()))) {
             int[][] map = MAPS.computeIfAbsent(face, WyvernFace::read);

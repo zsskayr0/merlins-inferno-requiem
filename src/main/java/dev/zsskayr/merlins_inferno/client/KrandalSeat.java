@@ -56,7 +56,7 @@ public final class KrandalSeat {
     }
 
     /** One bone's part in where its children end up, as GeckoLib's renderer works it out (model space, blocks). */
-    private static Matrix4f bone(Matrix4f matrix, GeoBone bone) {
+    static Matrix4f bone(Matrix4f matrix, GeoBone bone) {
         float x = bone.getPivotX() / 16, y = bone.getPivotY() / 16, z = bone.getPivotZ() / 16;
         return matrix.translate(-bone.getPosX() / 16, bone.getPosY() / 16, bone.getPosZ() / 16)
                 .translate(x, y, z).rotateZ(bone.getRotZ()).rotateY(bone.getRotY()).rotateX(bone.getRotX()).translate(-x, -y, -z);

@@ -61,6 +61,7 @@ public class Merlins_inferno {
         modEventBus.addListener(dev.zsskayr.merlins_inferno.compat.framedblocks.FramedBlocksCompat::enqueue);
         if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
             modEventBus.addListener(dev.zsskayr.merlins_inferno.compat.curios.CuriosMarks::register);
+            modEventBus.addListener(dev.zsskayr.merlins_inferno.compat.curios.CuriosGlasses::register);
             if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
                 modEventBus.addListener(dev.zsskayr.merlins_inferno.compat.curios.CuriosBraceletRenderer::onClientSetup);
                 modEventBus.addListener(dev.zsskayr.merlins_inferno.compat.curios.CuriosLanternRenderer::onClientSetup);
@@ -68,6 +69,7 @@ public class Merlins_inferno {
         }
         if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
             dev.zsskayr.merlins_inferno.compat.epicfight.VigilsSorrowEpicFight.register(modEventBus);
+            dev.zsskayr.merlins_inferno.compat.epicfight.EpicFightEggRules.register();
         }
 
         // Each registry class owns its DeferredRegister(s) and hooks itself onto the mod event bus.
@@ -98,6 +100,7 @@ public class Merlins_inferno {
         modEventBus.addListener(dev.zsskayr.merlins_inferno.event.EvergardenCompat::addPacks);
         ModStructureTypes.register(modEventBus);
         ModStructurePieceTypes.register(modEventBus);
+        dev.zsskayr.merlins_inferno.worldgen.wildnest.WildNestContent.register(modEventBus);
         modEventBus.addListener(dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonCommands::registerRegistry);
         NeoForge.EVENT_BUS.addListener(dev.zsskayr.merlins_inferno.worldgen.dungeon.DungeonCommands::register);
         ModEntityTypes.register(modEventBus);

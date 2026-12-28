@@ -16,7 +16,7 @@ class MountNoticeTest {
     private static void run(State s, int ms) { for (int i = 0; i < ms; i += 10) s.update(10, 1); }
 
     @Test void onlyWhatIsSaidOfTheMountsIsPutOnPaper() {
-        for (String key : new String[]{"hyde.bond", "krandal.winded", "wyvern.no_room", "mount.no_pack"}) assertTrue(MountNotice.ours(Component.translatable("message.merlins_inferno." + key)), key);
+        for (String key : new String[]{"hyde.bond", "krandal.winded", "wyvern.no_room", "mount.no_pack", "nest.wants", "ties.friends"}) assertTrue(MountNotice.ours(Component.translatable("message.merlins_inferno." + key)), key);
         assertFalse(MountNotice.ours(Component.translatable("message.merlins_inferno.oblivion_locked")));
         assertFalse(MountNotice.ours(Component.translatable("sleep.not_possible")));
         assertFalse(MountNotice.ours(Component.literal("Wyvern")));

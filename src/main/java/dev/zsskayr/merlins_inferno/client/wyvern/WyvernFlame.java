@@ -19,9 +19,12 @@ public final class WyvernFlame {
      * From a mouth that goes on by {@code carried} within this tick. The fire goes with it: born where the mouth will be and
      * drawn from where it was, or it would come out of the neck, and at full speed out of the back.
      */
-    public static void blow(Vec3 mouth, Vec3 along, Vec3 carried, RandomSource random) {
+    public static void blow(Vec3 mouth, Vec3 along, Vec3 carried, RandomSource random) { blow(mouth, along, carried, 22, Integer.MAX_VALUE, random); }
+
+    /** The same, of so many to the tick and none lasting longer than that: a smaller fire, as out of a flask. */
+    public static void blow(Vec3 mouth, Vec3 along, Vec3 carried, int many, int most, RandomSource random) {
         mouth = mouth.add(along.scale(CLEAR));
-        for (int i = 0; i < 22; i++) {
+        for (int i = 0; i < many; i++) {
             SimpleParticleType kind = (i % 7 == 0 ? ModParticles.WYVERN_SPARK : i % 5 == 0 ? ModParticles.WYVERN_SMOKE : ModParticles.WYVERN_FLAME).get();
             boolean spark = i % 7 == 0;
             Vec3 own = along.scale(1.05 + random.nextDouble() * .6).add(stray(random), stray(random), stray(random));
@@ -33,17 +36,19 @@ public final class WyvernFlame {
             before.merlins_inferno$setXo(was.x);
             before.merlins_inferno$setYo(was.y);
             before.merlins_inferno$setZo(was.z);
-            one.setLifetime(Math.min(one.getLifetime(), lasting(carried.length(), spark)));
+            one.setLifetime(Math.min(most, Math.min(one.getLifetime(), lasting(carried.length(), spark))));
         }
     }
 
     /** The same of frost: a cold mist that rolls on and thins out, with rime glinting in it. */
-    public static void frost(Vec3 mouth, Vec3 along, Vec3 carried, RandomSource random) { mist(mouth, along, carried, ModParticles.WYVERN_FROST.get(), ModParticles.WYVERN_RIME.get(), 4, random); }
+    public static void frost(Vec3 mouth, Vec3 along, Vec3 carried, RandomSource random) { frost(mouth, along, carried, 24, Integer.MAX_VALUE, random); }
+    /** A smaller one, as out of an orb: so many to the tick, none lasting longer than that. */
+    public static void frost(Vec3 mouth, Vec3 along, Vec3 carried, int many, int most, RandomSource random) { mist(mouth, along, carried, ModParticles.WYVERN_FROST.get(), ModParticles.WYVERN_RIME.get(), 4, many, most, random); }
     /** And of spring: a haze of pollen, with petals in it. */
-    public static void spring(Vec3 mouth, Vec3 along, Vec3 carried, RandomSource random) { mist(mouth, along, carried, ModParticles.WYVERN_POLLEN.get(), ModParticles.WYVERN_PETAL.get(), 5, random); }
-    private static void mist(Vec3 mouth, Vec3 along, Vec3 carried, SimpleParticleType haze, SimpleParticleType bit, int each, RandomSource random) {
+    public static void spring(Vec3 mouth, Vec3 along, Vec3 carried, RandomSource random) { mist(mouth, along, carried, ModParticles.WYVERN_POLLEN.get(), ModParticles.WYVERN_PETAL.get(), 5, 24, Integer.MAX_VALUE, random); }
+    private static void mist(Vec3 mouth, Vec3 along, Vec3 carried, SimpleParticleType haze, SimpleParticleType bit, int each, int many, int most, RandomSource random) {
         mouth = mouth.add(along.scale(CLEAR));
-        for (int i = 0; i < 24; i++) {
+        for (int i = 0; i < many; i++) {
             boolean rime = i % each == 0;
             Vec3 own = along.scale(1.15 + random.nextDouble() * .75).add(stray(random), stray(random), stray(random));
             Vec3 was = mouth.add(own.scale(random.nextDouble())), at = was.add(carried), v = carried.add(own);
@@ -54,7 +59,7 @@ public final class WyvernFlame {
             before.merlins_inferno$setXo(was.x);
             before.merlins_inferno$setYo(was.y);
             before.merlins_inferno$setZo(was.z);
-            one.setLifetime(Math.min(one.getLifetime(), lasting(carried.length(), false)));
+            one.setLifetime(Math.min(most, Math.min(one.getLifetime(), lasting(carried.length(), false))));
         }
     }
     /** The body of it, as far and as wide as it strikes; {@code open} blocks off something stops it. */

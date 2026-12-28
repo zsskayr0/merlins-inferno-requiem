@@ -42,7 +42,9 @@ public final class HydeMotion {
     }
     /** Its first days, and those of a cub: until then it walks and runs in its own way. */
     private static final double WADDLES = 2.24, BOUNDS = 10.5;
-    private String youth() { return days < WADDLES ? "baby" : days < BOUNDS ? "child" : null; }
+    private String youth() { return youth(days); }
+    /** What its own clips begin with at an age, or null once it has none. */
+    public static String youth(double days) { return days < WADDLES ? "baby" : days < BOUNDS ? "child" : null; }
     /** Between the walk and the run of a young one: whichever is nearer its own pace. */
     private String youngGait(String who, boolean ran) {
         var walk = HydeLibrary.clip(who + "_walk");
@@ -108,11 +110,22 @@ public final class HydeMotion {
             heldAge = 0;
         } else heldAge++;
     }
+    public boolean howls() { return howls; }
     /** Development: plays this clip over everything else until it is cleared with an empty name. */
     public void stage(String clip) {
         staged = clip;
         stagedTicks = 0;
         serial++;
+    }
+    private boolean led, ledShut, howls;
+    private int ledTicks;
+    /** What a scene has it do, whether its eyes are shut in it, and whether it howls; null once it is let go. */
+    public void led(String clip, boolean shut, boolean howling) {
+        // now and then it blinks, as it would by itself
+        ledShut = shut || ++ledTicks % 97 < 3;
+        howls = howling;
+        if (clip == null ? led : !clip.equals(staged)) stage(clip == null ? "" : clip);
+        led = clip != null;
     }
     /**
      * It fell and waits on its side for its owner, breathing hard, or it is let up again. First seen like that, it has been
@@ -431,7 +444,7 @@ public final class HydeMotion {
         if (dryTicks > 0) drying = candidate;
         wetTicks = 0;
     }
-    public boolean eyesShut() { return staged.startsWith("sleep_") || staged.equals("baby_sleep") || staged.isEmpty() && expression.eyesShut(); }
+    public boolean eyesShut() { return led ? ledShut : staged.startsWith("sleep_") || staged.equals("baby_sleep") || staged.isEmpty() && expression.eyesShut(); }
     public String clip() { return !staged.isEmpty() ? staged : drying != null ? drying : clip; }
     /** Moves on whenever the same clip has to start over. */
     public int serial() { return serial + (drying != null || !staged.isEmpty() ? 0 : life.serial()); }

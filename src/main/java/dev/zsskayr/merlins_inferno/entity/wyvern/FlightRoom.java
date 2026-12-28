@@ -69,6 +69,19 @@ public final class FlightRoom {
         return true;
     }
 
+    /** Whether nothing but leaves stands between two places. */
+    static boolean open(Level level, Entity self, Vec3 from, Vec3 to) {
+        Vec3 way = to.subtract(from);
+        int n = (int) Math.ceil(way.length() * 1.5);
+        for (int i = 1; i < n; i++) {
+            BlockPos at = BlockPos.containing(from.add(way.scale(i / (double) n)));
+            if (!there(level, at)) return false;
+            BlockState state = level.getBlockState(at);
+            if (!yields(state) && !state.getCollisionShape(level, at, CollisionContext.of(self)).isEmpty()) return false;
+        }
+        return true;
+    }
+
     /** Takes the body where the flight went, as far as the blocks let it. True when it came down on something. */
     public static boolean carry(Level level, Entity self, FlightSim sim, double[] before, double dt) {
         boolean down = slide(sim, before, dt, size(self), in -> solids(level, self, in));

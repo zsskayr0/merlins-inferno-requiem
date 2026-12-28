@@ -18,6 +18,8 @@ license = "${mod_license}"
 modId = "${mod_id}" #mandatory
 # The version number of the mod
 version = "${mod_version}" #mandatory
+# Adds the pose of somebody carrying an egg to the game's own
+enumExtensions = "META-INF/enumextensions.json"
 # A display name for the mod
 displayName = "${mod_name}" #mandatory
 # A URL to query for updates for this mod. See the JSON update specification https://docs.neoforge.net/docs/misc/updatechecker/
@@ -31,6 +33,8 @@ credits="""Sporebloom mushroom structures adapted from Mushroom Repository by Le
 https://www.planetminecraft.com/project/mushroom-repository/
 and Realistic Mushrooms by EREMILION
 https://www.planetminecraft.com/project/download--130-realistic-mushrooms--/
+Winter's Orb, Ember Flask, Gale Fan, Moss Mantle, Verdant vine and Collector's Lens made from drawings in the Items pack by Glionox
+https://glionox.itch.io/items16
 Wyvern sounds mixed and slowed down from, among others, Lion Roar by qubodup
 https://freesound.org/s/212764/
 and Dragon Spit Fire 1 WAV by OGsoundFX

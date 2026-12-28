@@ -36,7 +36,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 public final class MountNotice {
     /** On the slip: its middle, where a name begins, where the words end, how wide a line may be, and how far over a call's slip it is. */
     private static final int MIDDLE = 14, NAME = 33, END = 154, ROOM = 142, OVER = 4;
-    private static final List<String> OURS = List.of("message.merlins_inferno.hyde.", "message.merlins_inferno.krandal.", "message.merlins_inferno.wyvern.", "message.merlins_inferno.mount.");
+    private static final List<String> OURS = List.of("message.merlins_inferno.hyde.", "message.merlins_inferno.krandal.", "message.merlins_inferno.wyvern.", "message.merlins_inferno.mount.", "message.merlins_inferno.ties.", "message.merlins_inferno.nest.");
 
     static final class State {
         /** How long it stays: an order or a few words, and a sentence that takes longer to read. */

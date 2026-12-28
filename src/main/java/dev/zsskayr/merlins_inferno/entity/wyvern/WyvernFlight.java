@@ -169,7 +169,8 @@ final class WyvernFlight {
         var sample = inputs.poll(now, mob.getYRot(), true, false);
         if (!inputs.fresh(now)) return;
         // the fire lasts as long as its key is held, and comes back after whatever broke into it
-        if (sample.intent().toggleGlide() || mob.blowing() && !breathing() && (mind.now() == null || mind.age() > .6)) mob.breathe(sample.intent().toggleGlide());
+        boolean breath = sample.intent().toggleGlide() || mob.kind().walls() && sample.charge();
+        if (breath || mob.blowing() && !breathing() && (mind.now() == null || mind.age() > .6)) mob.breathe(breath);
         // with a side held, the one that can throws itself that way instead
         if (mob.kind().charges() && WyvernAge.fights(mob.ageDays()) && sample.charge() && diving() && striking <= 0 && !(sim.k.swings() && sample.intent().strafe() != 0)) {
             striking = 22;
@@ -202,7 +203,9 @@ final class WyvernFlight {
         return true;
     }
     boolean breathe() {
-        if (breathing() || sim.bolting() || told != null && told.has(FlightState.BOLT)) return false;
+        // fire can be blown while it is still being thrown; the rest have to wait for the end of that
+        boolean fire = mob.kind().breath.fire() && mob.blowing();
+        if (breathing() || (sim.bolting() ? !fire : told != null && told.has(FlightState.BOLT))) return false;
         mind.react("air_breath");
         mob.voice().say(WyvernVoice.CHARGE);
         return true;
@@ -262,6 +265,7 @@ final class WyvernFlight {
         floor = mob.floorUnder(sim.p[0], sim.p[2]);
         sim.wind = FlightAir.under(mob.level().getRainLevel(1), mob.level().getThunderLevel(1));
         sim.storm = mob.storm();
+        sim.spirit = mob.spirit();
         Player falling = rider == null ? mob.falling() : null;
         boolean fetches = falling != null && mob.behaviour().escape().after() == falling; // from where they stand, and not out of the air
         if (falling == null) {
@@ -281,7 +285,7 @@ final class WyvernFlight {
         FlightInput input = rider == null ? falling == null ? mob.wish() : null : flees ? mob.behaviour().escape().steer(sim) : rising > 0 ? carried == null ? FlightCatch.rise(sim) : FlightCatch.onward(carried) : own(yawOf(sim.axes()[2]), 0, false, height() < 30, false, 0);
         WyvernFetch thrown = rider == null && falling == null && mob.behaviour().fetch().chases() ? mob.behaviour().fetch() : null;
         if (thrown != null) input = new FlightInput(yawOf(sim.axes()[2]), .1, true, false, false, false, 0, 1);
-        WyvernHunt stoops = rider == null && falling == null && thrown == null && mob.behaviour().game() != null && mob.behaviour().hunt().stoops() ? mob.behaviour().hunt() : null;
+        WyvernStoop stoops = rider == null && falling == null && thrown == null ? mob.behaviour().stoops() : null;
         if (stoops != null) input = new FlightInput(yawOf(sim.axes()[2]), 0, true, false, false, false, 0, 1);
         FlightEscort escort = rider == null && falling == null ? mob.escort() : null;
         if (escort != null && escort.throwsItself() && !breathing() && sim.stamina > BOLT_COST * mob.effortCost() && sim.bolt(escort.spurred())) {
@@ -381,6 +385,8 @@ final class WyvernFlight {
             mind.play(mind.pick("air_thorns"));
             mob.loose();
         }
+        // with the key still held, the fire that threw it goes on as any other
+        if (mob.kind().breath.fire() && mob.blowing() && BOLT.equals(mind.now()) && mind.age() >= mob.kind().library.gesture(BOLT).seconds() - SPENT - DT) mind.goOn("air_breath");
         if (flaming()) mob.burn(!mind.now().equals(BOLT));
     }
     private void place(Vec3 to) {

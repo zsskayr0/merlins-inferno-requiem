@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * what the Hyde hunts too, bites it dead and eats what that leaves on the ground. Never with its breath, never what is
  * somebody's, and nothing it is told, and no enemy, has to wait for it.
  */
-final class WyvernHunt {
+final class WyvernHunt implements WyvernStoop {
     /** Blocks at which it sees game, at which it finds meat, and up to which it runs to either. */
     private static final double SEES = 48, SMELLS = 16, RUNS = 14, FAR = 40;
     /** Ticks it is after one thing at most, waits where it killed, and until it looks about again after nothing came of it. */
@@ -34,7 +34,8 @@ final class WyvernHunt {
     /** The share of its life under which it does not go out. */
     private static final float WEAK = .35F;
     /** Between two bites on the wing, in ticks: the first of them the jaws take, and in the next it pulls up. */
-    private static final int BITES = 46, CLOSING = 9, PULLS = 26;
+    static final int BITES = 46;
+    private static final int CLOSING = 9, PULLS = 26;
 
     private final WyvernEntity mob;
     private final Map<UUID, Long> refused = new HashMap<>();
@@ -142,7 +143,7 @@ final class WyvernHunt {
                 bitten = 30;
                 return Step.face(yaw);
             }
-            return away < 3.5 * size ? Step.face(yaw) : Step.go(yaw, RUN);
+            return away < 3.5 * size ? Step.face(yaw) : mob.goes(game.position(), RUN);
         }
         Vec3 to = place();
         if (to == null) return null;
@@ -150,7 +151,7 @@ final class WyvernHunt {
         if (away > FAR && mob.canTakeWing()) return new Step(ground.yaw, 0, false, true, false, false, false);
         if (away > 4.2 * size) {
             eats = 0;
-            return Step.go(yaw, away > 10 ? RUN * .6 : WALK);
+            return mob.goes(to, away > 10 ? RUN * .6 : WALK);
         }
         if (food == null) { // where it killed: what falls there is still on its way down
             if (--waits <= 0) kill = null;
@@ -185,8 +186,7 @@ final class WyvernHunt {
         if (!active || wait > 0 || game == null || sim.stamina < BREATH || climbs(bitten) || !stoops(sim, prey(0))) return false;
         return bitten > 0 || !mob.wallAhead(.4) && mob.hasLineOfSight(game);
     }
-    /** A moment of that, this many seconds into the tick; {@code low} is where its core is as it stands. */
-    void stoop(FlightSim sim, double late, double low, double dt) {
+    @Override public void stoop(FlightSim sim, double late, double low, double dt) {
         Vec3 going = game.getDeltaMovement().scale(20);
         if (stoop(sim, prey(late), new double[]{going.x, 0, going.z}, low, mob.coreUp(), mob.kind(), mob.getScale(), dt) && bitten == 0) {
             mob.flight().bite();
@@ -205,11 +205,16 @@ final class WyvernHunt {
     static boolean stoops(FlightSim sim, double[] prey) { return Math.hypot(prey[0] - sim.p[0], prey[2] - sim.p[2]) < STOOPS; }
     /** Down on it, jaws first, its feet over the ground. True when they are to close, to be there in time. */
     static boolean stoop(FlightSim sim, double[] prey, double[] going, double low, double coreUp, WyvernSpecies kind, double size, double dt) {
-        double[] to = Vec.of(prey[0] - sim.p[0], 0, prey[2] - sim.p[2]), way = Math.hypot(to[0], to[2]) > 1 ? Vec.unit(to) : Vec.heading(Vec.yawOf(sim.axes()[2]), 0);
-        double[] core = Vec.mad(prey, way, -(kind.neckAhead() + kind.reach()) * size);
-        core[1] = Math.max(prey[1] + coreUp, low) + .5;
+        double[] core = core(sim, prey, low, coreUp, (kind.neckAhead() + kind.reach()) * size);
         boolean there = FlightCatch.chase(sim, core, going, low + .3 - FlightCatch.LOW, FlightCatch.PATIENCE, HURLS, dt);
         return there || Vec.len(Vec.mad(core, sim.p, -1)) < Vec.len(sim.v) * CLOSING * .05;
+    }
+    /** Where its core is to be for its jaws, {@code reach} before that, to be at its prey. */
+    static double[] core(FlightSim sim, double[] prey, double low, double coreUp, double reach) {
+        double[] to = Vec.of(prey[0] - sim.p[0], 0, prey[2] - sim.p[2]), way = Math.hypot(to[0], to[2]) > 1 ? Vec.unit(to) : Vec.heading(Vec.yawOf(sim.axes()[2]), 0);
+        double[] core = Vec.mad(prey, way, -reach);
+        core[1] = Math.max(prey[1] + coreUp, low) + .5;
+        return core;
     }
     /** Up to it, some way over the ground; and up again out of a bite. */
     static FlightInput over(FlightSim sim, double[] prey, boolean up, boolean wall) {

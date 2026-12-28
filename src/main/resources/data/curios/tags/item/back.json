@@ -2,6 +2,10 @@
  "replace": false,
  "values": [
   {
+   "id": "merlins_inferno:moss_mantle",
+   "required": false
+  },
+  {
    "id": "merlins_inferno:tattered_wings",
    "required": false
   },

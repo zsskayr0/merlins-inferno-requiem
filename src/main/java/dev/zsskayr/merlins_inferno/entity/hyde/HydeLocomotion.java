@@ -90,6 +90,8 @@ public final class HydeLocomotion {
      * held the harder it pushes, some four seconds from a run to the top. The pace itself remembers for how long it was held.
      */
     static double sprintGain(double past) { return past <= 0 ? GAIN : Math.min(GAIN, Math.sqrt(SPRINT_GAIN * SPRINT_GAIN + 2 * SPRINT_BUILDS * past)); }
+    /** How fast it falls at the most while it is only going down a step, and what it turns by then, in degrees a tick. */
+    private static final double STEPPED = .45, STEP_TURN = 8;
     private static final double DRIFT_TURN = 14;
     private static final double DRIFT_RETENTION = .986;
     private HydeLocomotion() {}
@@ -246,6 +248,12 @@ public final class HydeLocomotion {
                     x = Math.cos(direction) * speed;
                     z = Math.sin(direction) * speed;
                 }
+                else if (moving && speed > .05 && old.y > -STEPPED) {
+                    // Down a step it has not left the ground for good: its paws still turn it.
+                    double direction = approachRadians(Math.atan2(z, x), Math.toRadians(yaw + 90) - Math.atan2(in.strafe, in.forward), Math.toRadians(STEP_TURN * handling.turn));
+                    x = Math.cos(direction) * speed;
+                    z = Math.sin(direction) * speed;
+                }
                 state = HydeMovementState.JUMP;
             }
         }
@@ -268,8 +276,14 @@ public final class HydeLocomotion {
     }
 
     public static Motion charge(Motion old, float aim, double sprintSpeed, double scale, boolean road, Handling handling, boolean low) {
+        return charge(old, aim, sprintSpeed, scale, road, handling, low, 1);
+    }
+
+    /** {@code share}: how much of what it makes away from any road it goes at, burning low; all of it is the most it makes there. */
+    public static Motion charge(Motion old, float aim, double sprintSpeed, double scale, boolean road, Handling handling, boolean low, double share) {
+        double top = low && share < .999 ? LOW_BOOST * share : boost(road, low);
         float yaw = (float)approachAngle(old.yaw, aim, 9 * handling.turn);
-        double speed = approach(Math.hypot(old.x, old.z), sprintSpeed * boost(road, low) * clamp(scale, .1, 1.5),
+        double speed = approach(Math.hypot(old.x, old.z), sprintSpeed * top * clamp(scale, .1, 1.5),
                 (road ? .12 * ROAD_GRIP : .12) * handling.acceleration);
         double radians = Math.toRadians(yaw);
         return new Motion(-Math.sin(radians) * speed, -.08, Math.cos(radians) * speed, yaw,

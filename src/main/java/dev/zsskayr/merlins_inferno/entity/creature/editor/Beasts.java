@@ -45,7 +45,7 @@ public final class Beasts {
     }
     /** What those colours are called. */
     public static String coatKey(CreatureMount beast, String dyes) {
-        return beast instanceof HydeEntity ? HydeCoat.byId(dyes).coat.translationKey() : beast instanceof KrandalEntity ? KrandalCoat.byId(dyes).translationKey()
+        return beast instanceof HydeEntity ? HydeCoat.byId(dyes).translationKey() : beast instanceof KrandalEntity ? KrandalCoat.byId(dyes).translationKey()
                 : WyvernCoat.byId(dyes).translationKey();
     }
     static void dyes(CreatureMount beast, String dyes) {

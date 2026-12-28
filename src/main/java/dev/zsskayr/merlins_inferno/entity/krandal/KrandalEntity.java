@@ -13,6 +13,7 @@ import dev.zsskayr.merlins_inferno.entity.creature.individuality.Personality;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.StatSheet;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Temperament;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Trait;
+import dev.zsskayr.merlins_inferno.entity.creature.scene.KrandalBreed;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeInputBuffer;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion;
@@ -106,8 +107,10 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
     private static final EntityDataAccessor<Boolean> FEMALE = SynchedEntityData.defineId(KrandalEntity.class, EntityDataSerializers.BOOLEAN);
     /** Hundredths of a day lived, for the profile. */
     private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(KrandalEntity.class, EntityDataSerializers.INT);
-    /** How much of the roll's rest is left, in hundredths; -1 while it rolls. */
+    /** It lies where it fell, its life given out. */
+    private static final EntityDataAccessor<Boolean> DOWN = SynchedEntityData.defineId(KrandalEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> SADDLE = SynchedEntityData.defineId(KrandalEntity.class, EntityDataSerializers.ITEM_STACK);
+    /** How much of the roll's rest is left, in hundredths; -1 while it rolls. */
     private static final EntityDataAccessor<Byte> ROLL_REST = SynchedEntityData.defineId(KrandalEntity.class, EntityDataSerializers.BYTE);
 
     private static final ResourceLocation TRAIT_MODIFIER = ResourceLocation.fromNamespaceAndPath(Merlins_inferno.MODID, "individuality");
@@ -130,6 +133,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
     private Individuality individuality;
     /** Client: the traits its breath was last measured by. */
     private List<Trait> told;
+    private dev.zsskayr.merlins_inferno.entity.creature.individuality.Genes toldGenes;
     private Medium medium = Medium.LAND;
     private KrandalTaming.Phase shownPhase = KrandalTaming.Phase.NONE;
     private long lived;
@@ -212,6 +216,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         builder.define(AGE, KrandalAge.told(KrandalAge.drawnAge()));
         builder.define(ROLL_REST, (byte) 0);
         builder.define(SADDLE, ItemStack.EMPTY);
+        builder.define(DOWN, false);
     }
 
     /** Its own brain (KrandalBehaviour) steers the one body; no goal fights it for it. */
@@ -232,10 +237,10 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         if (!level().isClientSide) {
             // The same line the drawing tips the body to, worked out here for what can be hit and where its riders are.
             if (medium != Medium.AIR) slopeFromLava = medium.lava();
-            boolean free = (medium.lava() && !bed || medium == Medium.AIR && slopeFromLava) && !isDeadOrDying();
+            boolean free = (medium.lava() && !bed || medium == Medium.AIR && slopeFromLava) && !isDeadOrDying() && !helpless();
             double pace = Math.abs(locomotion.pace()), lift = locomotion.lift();
             double ahead = Math.max(Math.sqrt(Math.max(0, pace * pace - lift * lift)), .3 - pace);
-            float line = !free || Math.abs(lift) < .03 ? 0 : (float) Mth.clamp(Math.atan2(lift, ahead), -Mth.HALF_PI, Mth.HALF_PI);
+            float line = behaviour.together().leads() ? (float) behaviour.together().tilt() : !free || Math.abs(lift) < .03 ? 0 : (float) Mth.clamp(Math.atan2(lift, ahead), -Mth.HALF_PI, Mth.HALF_PI);
             slope += .3F * (line - slope);
             if (line == 0 && Math.abs(slope) < .01F) slope = 0;
         }
@@ -310,6 +315,12 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         spawnAtLocation(new ItemStack(ModItems.KRANDAL_SCUTE.get(), plates), getBbHeight());
         playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 1F, .5F);
     }
+    /** Its scutes, shed or left at its death, keep its colours. */
+    @Override public net.minecraft.world.entity.item.ItemEntity spawnAtLocation(ItemStack stack, float up) {
+        var colours = dev.zsskayr.merlins_inferno.registry.ModDataComponents.SCUTE_COLOURS.get();
+        if (stack.is(ModItems.KRANDAL_SCUTE.get()) && !stack.has(colours)) stack.set(colours, ScuteColours.of(coat()));
+        return super.spawnAtLocation(stack, up);
+    }
     /** Its age goes out with its size: a client that has one without the other draws the body of another age. */
     private void tellAge() { entityData.set(AGE, KrandalAge.told(lived)); }
     /** The days old that clients take it to be. */
@@ -359,6 +370,63 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
     }
     /** Still without arms: it keeps to the lava. */
     public boolean tadpole() { return KrandalAge.tadpole(ageDays()); }
+    @Override public boolean grown() { return ageDays() >= KrandalAge.Stage.ADULT.fromDay; }
+
+    // ---- its young: they leave their eggs in her, and her in the lava they live in until they have arms
+
+    private static final dev.zsskayr.merlins_inferno.entity.creature.ties.Breeding.Term TERM = new dev.zsskayr.merlins_inferno.entity.creature.ties.Breeding.Term(2 * DAY, 10 * DAY, 3, .35);
+    /** Blocks to the lava she has them in at the most. */
+    private static final int POOL = 24;
+    @Override public dev.zsskayr.merlins_inferno.entity.creature.ties.Breeding.Term term() { return TERM; }
+    @Override public boolean roomForYoung() { return pool() != null; }
+    @Override public dev.zsskayr.merlins_inferno.entity.creature.ties.Unborn conceives(CreatureMount father) {
+        return dev.zsskayr.merlins_inferno.entity.creature.ties.Unborn.of(this, father, KrandalCoat.young(coat(), ((KrandalEntity) father).coat(), getRandom()).id(), SPECIES);
+    }
+    /** The nearest lava with room for a young one, or null. */
+    BlockPos pool() {
+        BlockPos best = null, at = blockPosition();
+        double near = Double.MAX_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-POOL, -8, -POOL), at.offset(POOL, 4, POOL))) {
+            double off = p.distSqr(at);
+            if (off >= near || !level().isLoaded(p) || !holds(p)) continue;
+            near = off;
+            best = p.immutable();
+        }
+        return best;
+    }
+    private boolean holds(BlockPos p) {
+        if (!lava(p) || !lava(p.below())) return false;
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) if (!lava(p.relative(side))) return false;
+        return true;
+    }
+    private boolean lava(BlockPos p) { return level().getFluidState(p).is(FluidTags.LAVA); }
+    /** She has those that are due, beside her in the lava. */
+    void bears() {
+        if (!(level() instanceof ServerLevel here)) return;
+        for (var one : company.due()) {
+            KrandalEntity young = dev.zsskayr.merlins_inferno.registry.ModEntityTypes.KRANDAL.get().create(here);
+            if (young == null) continue;
+            young.setFemale(one.female());
+            young.setCoat(KrandalCoat.byId(one.coat()));
+            young.setAge(0);
+            Individuality nature = Individuality.decode(one.nature(), SPECIES);
+            if (nature != null) young.setIndividuality(nature);
+            young.setHealth(young.getMaxHealth());
+            young.moveTo(position().add(0, .3, 0), getRandom().nextFloat() * 360, 0);
+            for (int i = 0; i < 40; i++) {
+                double way = getRandom().nextDouble() * Math.PI * 2, far = (2 + getRandom().nextDouble() * 3) * getScale();
+                Vec3 to = position().add(Math.cos(way) * far, .3, Math.sin(way) * far);
+                if (!lava(BlockPos.containing(to)) || !here.noCollision(young, young.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(to))) continue;
+                young.moveTo(to, (float) Math.toDegrees(way) - 90, 0);
+                break;
+            }
+            young.setKeeper(getOwnerUUID());
+            here.addFreshEntity(young);
+            young.company.born(one.mother(), one.father());
+        }
+        company.delivered();
+        dev.zsskayr.merlins_inferno.entity.creature.ties.Breeding.hearts(this);
+    }
     /** Old enough to carry a rider and a saddle. */
     public boolean rideable() { return KrandalAge.rideable(ageDays()); }
     /** The point the drawn body tips about (the body bone's pivot): blocks ahead of its middle, and over its feet. */
@@ -396,7 +464,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         return individuality;
     }
     /** What happened to it with its owner stays with it for a while: so many points on a scale. */
-    void felt(Temperament.Scale scale, double points) {
+    @Override public void felt(Temperament.Scale scale, double points) {
         if (!level().isClientSide && owned()) become(individuality().temperament().felt(scale, points));
     }
     /** Its body stays as it is: only its nature is told again. */
@@ -409,12 +477,13 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         if ((tickCount + getId()) % 1200 != 0) return;
         Player owner = owned() ? ((ServerLevel) level()).getServer().getPlayerList().getPlayer(getOwnerUUID()) : null;
         double away = owner == null ? Double.NaN : owner.level() == level() ? distanceTo(owner) : Double.POSITIVE_INFINITY;
+        if (down()) return;
         become(KrandalNature.minute(individuality().temperament(), owned() && vitals.hungry(), away));
     }
     public KrandalTuning tuning() { return effort.tuning(); }
     @Override public StatSheet traitSheet() { return tuning().sheet(); }
     /** All its colours, with what it carries of its parents'. */
-    public KrandalCoat coat() { return KrandalCoat.byId(entityData.get(VARIANT)); }
+    @Override public KrandalCoat coat() { return KrandalCoat.byId(entityData.get(VARIANT)); }
     public void setCoat(KrandalCoat coat) { if (!level().isClientSide) entityData.set(VARIANT, coat.id()); }
     @Override public Component coatName() { return Component.translatable(coat().translationKey()); }
     @Override public String portrait() { return "portrait/krandal/krandal"; }
@@ -455,7 +524,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         modify(Attributes.KNOCKBACK_RESISTANCE, sheet.multiplier(CreatureStat.KNOCKBACK_RESISTANCE) - 1,
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         modify(Attributes.ARMOR_TOUGHNESS, sheet.flat(CreatureStat.ARMOR_TOUGHNESS), AttributeModifier.Operation.ADD_VALUE);
-        effort.initialize(new KrandalTuning(sheet, getAttributeBaseValue(Attributes.SCALE)));
+        effort.initialize(new KrandalTuning(sheet, getAttributeBaseValue(Attributes.SCALE), spirit()));
         entityData.set(INDIVIDUALITY, individuality.encode());
         entityData.set(MAX_RESERVE, effort.capacity() / 10);
     }
@@ -473,9 +542,10 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         super.onSyncedDataUpdated(key);
         if (INDIVIDUALITY.equals(key) && level().isClientSide) {
             individuality = Individuality.decode(entityData.get(INDIVIDUALITY), SPECIES);
-            // Its nature changes by the minute; its breath is only measured anew when its traits do.
-            if (individuality != null && !individuality.traits().equals(told)) {
+            // Its nature changes by the minute; its breath is only measured anew when its traits or its genes do.
+            if (individuality != null && !(individuality.traits().equals(told) && java.util.Objects.equals(individuality.genes(), toldGenes))) {
                 told = individuality.traits();
+                toldGenes = individuality.genes();
                 effort.initialize(new KrandalTuning(individuality.stats()));
             }
         }
@@ -526,12 +596,10 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         return rest > 0 ? 1 - rest : -1;
     }
     @Override public float groundSpeed() { return (float) Math.abs(pace()); }
-    @Override public int sharedExperiences() { return bond.sharedCount(); }
-    @Override public int requiredExperiences() { return bond.requiredCount(); }
 
     /** Names a clip for every client: a blow, a reaction, a call, a step of the submission. What is heard goes with it there. */
     public void play(KrandalClip clip) {
-        if (level().isClientSide) return;
+        if (level().isClientSide || helpless()) return;
         actionSerial = (actionSerial + 1) & 0x7fffff;
         actionLeft = clip.ticks;
         entityData.set(ACTION, actionSerial << 8 | clip.ordinal() + 1);
@@ -565,11 +633,24 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
     public void mend(float share) { mealMend.start(this, share); }
 
     /** Server: its owner offers it one piece. It eats (and the caller takes the piece) or turns it down, full and unhurt. */
-    public boolean offerFood(ItemStack stack) {
+    public boolean offerFood(ItemStack stack) { return offerFood(stack, null); }
+    /** {@code friend}: another player who feeds it as it lies fallen, or null for its owner. The bond is its owner's alone. */
+    boolean offerFood(ItemStack stack, Player friend) {
         int food = KrandalDiet.hunger(stack);
         if (food <= 0 || !(level() instanceof ServerLevel server) || combat.busy()) return false;
-        if (!behaviour.care(food, dev.zsskayr.merlins_inferno.entity.MealMend.share(stack))) return false;
-        if (!acting()) play(KrandalClip.FEED);
+        float share = dev.zsskayr.merlins_inferno.entity.MealMend.share(stack);
+        if (down()) {
+            behaviour.eats(food, share);
+            if (friend != null) company.saved(friend);
+            else {
+                together().cared();
+                lives(CreatureBond.Experience.CARE, RESCUE);
+            }
+            felt(Temperament.Scale.COMPANIONSHIP, 6);
+            felt(Temperament.Scale.COURAGE, 3);
+            rise();
+        } else if (!behaviour.care(food, share)) return false;
+        if (!acting() && !helpless()) play(KrandalClip.FEED);
         else playSound(ModSounds.KRANDAL_CHEW.get(), 1, getVoicePitch());
         server.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight() + .4, getZ(), 4, .8, .2, .8, 0);
         return true;
@@ -587,6 +668,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
 
     /** Hunger burns with what it is doing; health comes back slowly, fastest in the Soul Lava it was born in. */
     private void liveVitals() {
+        if (down()) return;
         boolean fighting = combat.busy() || behaviour.fighting() || hurtTime > 0;
         double speed = Math.abs(locomotion.pace());
         var activity = combat.rolling() ? HydeVitals.Activity.CHARGE : fighting ? HydeVitals.Activity.COMBAT
@@ -616,6 +698,11 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
     /** A chest: it carries a pack of its own. */
     public boolean packed() { return getBodyArmorItem().is(Items.CHEST); }
     public SimpleContainer pack() { return pack; }
+    @Override public boolean opensLoad() { return packed(); }
+    @Override public void openLoad(Player player) { if (packed() && pack.stillValid(player)) openPack(player); }
+    @Override public SimpleContainer loadContainer() { return pack; }
+    @Override public int loadRows() { return packed() ? mostLoadRows() : 0; }
+    @Override public int mostLoadRows() { return 3; }
 
     private void openPack(Player player) {
         player.openMenu(new SimpleMenuProvider((id, inv, p) -> ChestMenu.threeRows(id, inv, pack), getDisplayName()));
@@ -641,7 +728,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
 
     @Override public boolean mayRide(Player player) { return player.isAlive() && !player.isSpectator() && isOwnedBy(player); }
     @Override public boolean canReceiveOrder(Player player) {
-        return owned() && mayRide(player) && isAlive() && !isVehicle() && idle(player.getMainHandItem())
+        return owned() && mayRide(player) && isAlive() && !down() && !isVehicle() && idle(player.getMainHandItem())
                 && player.distanceToSqr(this) < 16 * 16 && inSight(player);
     }
     @Override public HydeBehaviour.Order activeOrder() {
@@ -652,10 +739,10 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         if (level().isClientSide || order == null) return;
         // From the saddle the order is for the rest of the party, as it is on a Hyde.
         if (player instanceof ServerPlayer owner && rider() == player) {
-            if (owned() && mayRide(player)) dev.zsskayr.merlins_inferno.entity.creature.Party.order(owner, this, order);
+            if (owned() && mayRide(player) && !down()) dev.zsskayr.merlins_inferno.entity.creature.Party.order(owner, this, order);
             return;
         }
-        if (canReceiveOrder(player)) command(order, player);
+        if (canReceiveOrder(player) && !company.declines(player, order)) command(order, player);
     }
     @Override public void openCustomInventoryScreen(Player player) {
         if (player instanceof ServerPlayer owner && player.getVehicle() == this && mayRide(player) && isAlive()) openProfile(owner);
@@ -668,7 +755,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         });
     }
     @Override public void acceptInput(Player sender, HydeLocomotion.Intent intent, int flags) {
-        if (level().isClientSide || rider() != sender || !mayRide(sender) || !isAlive()) return;
+        if (level().isClientSide || rider() != sender || !mayRide(sender) || !isAlive() || helpless()) return;
         inputs.offer(intent, flags, level().getGameTime());
     }
 
@@ -703,7 +790,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         setPersistenceRequired();
     }
     @Override public void setOrder(HydeBehaviour.Order order) {
-        if (level().isClientSide || !order.available(bond.friendship())) return;
+        if (level().isClientSide || down() || !order.available(bond.friendship())) return;
         behaviour.leavePack();
         behaviour.obey(order);
         note.used();
@@ -720,6 +807,73 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
     // ---- called from afar
 
     @Override public String callCoat() { return dev.zsskayr.merlins_inferno.entity.wyvern.CallKind.KRANDAL.coat(coat().cloth()); }
+    // ---- among the others
+
+    @Override public void spirited(double spirit) {
+        super.spirited(spirit);
+        if (!level().isClientSide) effort.initialize(new KrandalTuning(tuning().sheet(), getAttributeBaseValue(Attributes.SCALE), spirit));
+    }
+    @Override public KrandalTogether together() { return behaviour.together(); }
+    @Override public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        behaviour.together().tell(player);
+    }
+    /** Nothing it does can wait for it to be steady on its feet again. */
+    boolean staggers() { return stagger > 0; }
+    /** It is held like that at once, without what leads there. */
+    void bears(KrandalMood next) { if (mood() != next) entityData.set(MOOD, (byte) next.ordinal()); }
+    private Vec3 landing;
+    private float landingYaw;
+    /** Client: it is at something with another, and goes where that has it. What the packets say is kept for after. */
+    private boolean onStage;
+    @Override public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        landing = new Vec3(x, y, z);
+        landingYaw = yRot;
+        if (!onStage) super.lerpTo(x, y, z, yRot, xRot, steps);
+    }
+    private void onStage() {
+        Vec3 to = isDeadOrDying() || down() ? null : dev.zsskayr.merlins_inferno.client.scene.Duets.feet(this);
+        var part = to == null ? null : dev.zsskayr.merlins_inferno.client.scene.Duets.part(this, 1);
+        if (part == null) {
+            if (onStage) {
+                motion.led(null, false, false);
+                if (landing != null) super.lerpTo(landing.x, landing.y, landing.z, landingYaw, 0, 3);
+            }
+            onStage = false;
+            return;
+        }
+        onStage = true;
+        setPos(to);
+        setYRot(dev.zsskayr.merlins_inferno.client.scene.Duets.yaw(this));
+        yRotO = getYRot() - Mth.wrapDegrees(getYRot() - yRotO);
+        yBodyRotO = yHeadRotO = yRotO;
+        yBodyRot = yHeadRot = getYRot();
+        motion.led(KrandalBreed.clip(KrandalBreed.KRANDAL.plays(part.move(), ageDays())), part.shut(true), part.shut(false));
+    }
+    /** Server: a tick of it. */
+    private void led() {
+        behaviour.together().walk();
+        locomotion.reset(getYRot());
+        medium = behaviour.together().medium();
+        bed = false;
+        side = 0;
+        yBodyRot = yHeadRot = getYRot();
+        entityData.set(MEDIUM, (byte) medium.ordinal());
+        entityData.set(BED, false);
+        entityData.set(PACE, Math.round(behaviour.together().pace() * 200) / 200F);
+        entityData.set(LIFT, 0F);
+        effort.tick(medium == Medium.LAND, false, false, 0, false);
+        calculateEntityAnimation(false);
+    }
+    @Override public boolean mayQuarrel() { return !tadpole() && medium() != Medium.AIR && !helpless() && !acting() && !combat.busy(); }
+    @Override public void growlsAt(CreatureMount other) { play(KrandalClip.GROWL); }
+    @Override public void setsOn(CreatureMount other) { behaviour.setsOn(other); }
+    @Override public void letsBe() {
+        combat.cancel();
+        behaviour.forgetTarget();
+    }
+    @Override public void backs(LivingEntity against) { behaviour.backs(against); }
+
     @Override public void command(HydeBehaviour.Order order, Player by) {
         behaviour.command(order, by);
         note.used();
@@ -731,7 +885,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
     @Override public boolean homing() { return behaviour.homing(); }
     @Override public void joined() { behaviour.joined(); }
     /** It lives in lava: lying still in it is as good as on the ground. */
-    @Override public boolean settled() { return isAlive() && !isVehicle() && medium() != Medium.AIR && groundSpeed() < .02; }
+    @Override public boolean settled() { return isAlive() && !helpless() && !isVehicle() && medium() != Medium.AIR && groundSpeed() < .02; }
     @Override public void stand(double x, double y, double z) {
         combat.cancel();
         inputs.clear();
@@ -783,6 +937,13 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
     @Override public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!isAlive() || player.isSpectator() || !player.isAlive()) return InteractionResult.PASS;
+        if (owned() && down()) {
+            // Food and nothing else gets it up, from whoever is there to give it.
+            if (level().isClientSide) return InteractionResult.SUCCESS;
+            if (offerFood(stack, isOwnedBy(player) ? null : player)) stack.consume(1, player);
+            else KrandalBehaviour.tell(player, "fallen");
+            return InteractionResult.SUCCESS;
+        }
         if (isVehicle()) {
             // The second saddle is for whoever its rider lets near: an empty hand climbs on behind.
             if (getPassengers().size() != 1 || !pillion() || player.isPassenger() || !stack.isEmpty()) return InteractionResult.PASS;
@@ -826,7 +987,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
                 KrandalBehaviour.tell(player, "mature");
                 return InteractionResult.FAIL;
             }
-            if (combat.busy() || stagger > 0) return InteractionResult.FAIL;
+            if (combat.busy() || stagger > 0 || helpless()) return InteractionResult.FAIL;
             inputs.clear();
             behaviour.forgetTarget();
             entityData.set(MOOD, (byte) KrandalMood.NEUTRAL.ordinal());
@@ -934,7 +1095,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         if (source.is(DamageTypes.FALL) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN)) return true;
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.isInvulnerableTo(source);
         // From the moment it yields until it is back in the fight nothing reaches it, whoever swings.
-        if (taming.yielding()) return true;
+        if (taming.yielding() || helpless()) return true;
         return fromOwner(source.getEntity()) || fromOwner(source.getDirectEntity()) || super.isInvulnerableTo(source);
     }
     private boolean fromOwner(Entity entity) { return entity instanceof Player player && owned() && isOwnedBy(player); }
@@ -1004,6 +1165,95 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
     /** Rolling on the spot it works its way sideways; driven forward, the roll goes where it is headed. */
     void rollDrift(boolean left) { if (Math.abs(locomotion.pace()) < SWIM_SLOW) side = left ? -ROLL_DRIFT : ROLL_DRIFT; }
 
+    // ---- fallen: one that is somebody's does not die at once. It lies on its back where it fell, or floats so in the lava, until it is fed or is not. As the Hyde.
+
+    /** Server: ticks it still has; and those until it is itself again, in which nothing touches it. */
+    private int lies, rises;
+    @Override public boolean down() { return level().isClientSide ? entityData.get(DOWN) : lies > 0; }
+    /** It lies there, or is still getting up: it has neither reins nor a will of its own. */
+    boolean helpless() { return down() || rises > 0; }
+
+    @Override public void die(DamageSource source) {
+        if (!level().isClientSide && !dead) {
+            if (owned() && !down() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                felt(Temperament.Scale.COURAGE, -5);
+                felt(Temperament.Scale.AGGRESSION, -2);
+                fall();
+                return;
+            }
+            // For those who see it, it stays down: it does not fall a second time.
+            if (down()) dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCalls.risen(this);
+            lies = 0;
+        }
+        super.die(source);
+    }
+    private void fall() {
+        combat.cancel();
+        behaviour.fell();
+        inputs.clear();
+        going = sport = leaping = sprintWasDown = false;
+        actionLeft = stagger = 0;
+        entityData.set(ACTION, 0);
+        entityData.set(MOOD, (byte) KrandalMood.NEUTRAL.ordinal());
+        lies = dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning.LIES;
+        rises = 0;
+        shore = null;
+        entityData.set(DOWN, true);
+        setHealth(1);
+        removeAllHarm();
+        setTarget(null);
+        for (Mob hunter : level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(48), one -> one.getTarget() == this)) hunter.setTarget(null);
+        note.used();
+        dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCalls.fallen(this, lies);
+    }
+    /** Every tick it lies there. Nothing is taken off its time while its owner is not in the game to come. */
+    private void lie() {
+        setTarget(null);
+        // Its riders stay on its back while there is only lava beside it, and are set down at the first dry ground.
+        if (isVehicle() && medium != Medium.AIR && (!isInLava() || tickCount % 10 == 0 && getFirstPassenger() instanceof LivingEntity one && dry(one) != null)) ejectPassengers();
+        if (owned() && ((ServerLevel) level()).getServer().getPlayerList().getPlayer(getOwnerUUID()) == null) return;
+        if (tickCount % 10 == 0) dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCalls.light(this);
+        if (tickCount % 20 == 0) dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCalls.fallen(this, lies);
+        // The last of it is its death's, which has to find it still down.
+        if (lies > 1) lies--;
+        else super.hurt(damageSources().genericKill(), Float.MAX_VALUE);
+    }
+    private void rise() {
+        lies = 0;
+        rises = KrandalMotion.RISES;
+        entityData.set(DOWN, false);
+        setHealth(Math.max(getHealth(), getMaxHealth() * dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning.SAVED));
+        behaviour.joined();
+        note.used();
+        dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCalls.risen(this);
+    }
+    @Override public boolean canBeSeenAsEnemy() { return !down() && super.canBeSeenAsEnemy(); }
+
+    /** The bank nearest to it as it drifts, or null with none in reach. */
+    private Vec3 shore;
+    /** The lava carries it to the bank, where somebody can get at it: blocks a tick, along the surface. */
+    private Vec3 drift() {
+        if (tickCount % 40 == 0 || shore == null && tickCount % 10 == 0) shore = shore();
+        if (shore == null) return Vec3.ZERO;
+        Vec3 way = shore.subtract(position()).multiply(1, 0, 1);
+        return way.length() < getBbWidth() / 2 + 1 ? Vec3.ZERO : way.normalize().scale(DRIFT);
+    }
+    private Vec3 shore() {
+        int top = Mth.floor(surface);
+        for (int out = 1; out <= DRIFT_REACH; out++) for (int i = 0, around = Math.min(24, 8 + out); i < around; i++) {
+            double turn = Math.PI * 2 * i / around;
+            BlockPos at = BlockPos.containing(getX() + Math.cos(turn) * out, top, getZ() + Math.sin(turn) * out);
+            if (!level().isLoaded(at)) continue;
+            for (int up = 0; up <= 2; up++) if (stands(at.above(up))) return Vec3.atBottomCenterOf(at.above(up));
+        }
+        return null;
+    }
+    /** Dry ground with room over it. */
+    private boolean stands(BlockPos at) {
+        return level().getFluidState(at).isEmpty() && !level().getBlockState(at).blocksMotion()
+                && level().getBlockState(at.below()).isFaceSturdy(level(), at.below(), Direction.UP);
+    }
+
     @Override protected void tickDeath() {
         if (deathTime == 0 && !level().isClientSide) {
             combat.cancel();
@@ -1021,7 +1271,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
     @Override public LivingEntity getControllingPassenger() { return null; }
     @Override public boolean isControlledByLocalInstance() { return !level().isClientSide; }
     @Override protected boolean canAddPassenger(Entity passenger) {
-        if (!(passenger instanceof Player player) || !rideable()) return false;
+        if (!(passenger instanceof Player player) || !rideable() || helpless()) return false;
         return isVehicle() ? getPassengers().size() == 1 && pillion() : mayRide(player);
     }
     @Override protected void removePassenger(Entity passenger) {
@@ -1040,7 +1290,11 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         return position().add(seat.scale(getScale()).yRot(-getYRot() * Mth.DEG_TO_RAD)).add(seatShift(passenger));
     }
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        // Dry ground first, as far out as it takes to find some beside a body this size.
+        Vec3 dry = dry(passenger);
+        return dry != null ? dry : super.getDismountLocationForPassenger(passenger);
+    }
+    /** Dry ground beside it, as far out as it takes to find some beside a body this size; null when there is none. */
+    private Vec3 dry(LivingEntity passenger) {
         for (double out : new double[]{2.2, 3.4, 4.8}) for (int i = 0; i < 8; i++) {
             Vec3 offset = new Vec3(out, 0, 0).yRot((getYRot() + i * 45) * Mth.DEG_TO_RAD);
             for (int dy = 3; dy >= -1; dy--) {
@@ -1050,7 +1304,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
                         && level().noCollision(passenger, passenger.getBoundingBox().move(target.subtract(passenger.position())))) return target;
             }
         }
-        return super.getDismountLocationForPassenger(passenger);
+        return null;
     }
 
     /** Whoever rides it goes where it goes, under the Soul Lava too. */
@@ -1072,6 +1326,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
             serverTick();
         }
         super.tick();
+        if (level().isClientSide) onStage();
         placeParts();
         if (level().isClientSide) clientTick();
     }
@@ -1096,6 +1351,9 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         shed();
         if (actionLeft > 0 && --actionLeft == 0 && !taming.yielding()) entityData.set(ACTION, 0);
         if (stagger > 0) stagger--;
+        if (down()) lie();
+        else if (rises > 0) rises--;
+        if (!isAlive()) return;
         tickTaming();
         combat.tick();
         if (!isNoAi()) behaviour.tick();
@@ -1169,7 +1427,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         // Only swimming free: on the ground, on the bed and in the air the clips hold the body.
         // And through the air out of the lava, where the arc of a leap is the line: up, over and down again.
         if (medium() != Medium.AIR) fromLava = medium().lava();
-        boolean free = (medium().lava() && !onBed() || medium() == Medium.AIR && fromLava) && !isDeadOrDying();
+        boolean free = (medium().lava() && !onBed() || medium() == Medium.AIR && fromLava) && !isDeadOrDying() && !down();
         pitchShare += .2F * ((free ? 1 : 0) - pitchShare);
         double pace = Math.abs(entityData.get(PACE)), lift = entityData.get(LIFT);
         // The line it is really on: the way ahead is what the climb leaves of the pace, down to none at all.
@@ -1198,6 +1456,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         if (!free && Math.abs(pitchNow) < .01F) pitchNow = 0;
         boolean heat = getFluidHeight(FluidTags.LAVA) > 0 || level().getFluidState(blockPosition().below()).is(FluidTags.LAVA);
         motion.age(ageDays(), female(), getScale());
+        motion.fallen(down(), isVehicle());
         motion.tick(new KrandalMotion.Frame(medium(), entityData.get(PACE), entityData.get(LIFT),
                 Mth.wrapDegrees(getYRot() - yRotO), getY() - yo, mood(), isDeadOrDying(), entityData.get(ACTION), heat, getId(), onBed()));
     }
@@ -1279,7 +1538,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
     private Drive steer() {
         long now = level().getGameTime();
         Player rider = rider();
-        boolean held = taming.yielding() || stagger > 0 || isDeadOrDying();
+        boolean held = taming.yielding() || stagger > 0 || isDeadOrDying() || helpless();
         if (rider != null && mayRide(rider)) {
             if (!held && medium.lava() && !onGround() && !inputs.fresh(now)) {
                 // Its rider's hands are elsewhere: a menu, the inventory, its own profile. It carries on as it was
@@ -1404,6 +1663,10 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
             calculateEntityAnimation(false);
             return;
         }
+        if (behaviour.together().leads()) {
+            led();
+            return;
+        }
         medium = sense();
         Drive drive = steer();
         KrandalTuning tuning = tuning();
@@ -1411,7 +1674,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         // has it walk by holding it down, or by standing it there.
         boolean pressed = rider() == null || drive.dive() || drive.forward() == 0 || drive.tilt() < -.3F;
         bed = medium.lava() && pressed && !drive.rise() && drive.tilt() <= .15F && !drive.sprint() && !leaping
-                && !combat.rolling() && !sport && !isDeadOrDying() && locomotion.lift() <= .02
+                && !combat.rolling() && !sport && !isDeadOrDying() && !down() && locomotion.lift() <= .02
                 && !level().noCollision(this, getBoundingBox().move(0, -BED_REACH, 0));
         locomotion.step(drive, medium, tuning, effort.winded(), (inWaterNotLava ? WATER_PACE : 1) * (bed ? BED_PACE : 1));
         if (locomotion.snapStarted() != 0 && !combat.busy())
@@ -1453,6 +1716,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         if (medium.lava()) {
             rise = locomotion.lift();
             if (isDeadOrDying()) rise = -.04;
+            else if (down() && medium == Medium.DEEP) rise = FLOATS_UP;
             else if (medium == Medium.SURFACE && !leaping) {
                 // It floats low, eyes and back out: held to that line unless it is on its way down.
                 double line = surface - FLOAT_DEPTH * getScale() - getY();
@@ -1494,6 +1758,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         if (medium.lava() && !bed && pace > 0) pace = Math.sqrt(Math.max(0, pace * pace - rise * rise));
         double share = whole > 0 ? pace / whole : 1;
         Vec3 wanted = new Vec3(-Mth.sin(yaw) * pace - Mth.cos(yaw) * side, rise, Mth.cos(yaw) * pace - Mth.sin(yaw) * side);
+        if (down() && medium.lava()) wanted = wanted.add(drift());
         Vec3 from = position();
         setDeltaMovement(wanted);
         move(MoverType.SELF, wanted);
@@ -1633,6 +1898,7 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         tag.putByte("KrandalMood", entityData.get(MOOD));
         if (hasSaddle()) tag.put("KrandalSaddle", getSaddleItem().save(registryAccess()));
         if (!pack.isEmpty()) tag.put("KrandalPack", pack.createTag(registryAccess()));
+        if (lies > 0) tag.putInt("KrandalDown", lies);
         behaviour.save(tag);
     }
 
@@ -1675,6 +1941,9 @@ public class KrandalEntity extends CreatureMount implements GeoEntity, VesselCre
         vitals.load(tag.getCompound(HydeVitals.TAG));
         behaviour.load(tag);
         inputs.clear();
+        lies = Mth.clamp(tag.getInt("KrandalDown"), 0, dev.zsskayr.merlins_inferno.entity.wyvern.WyvernTuning.LIES);
+        rises = 0;
+        entityData.set(DOWN, lies > 0);
         if (owned()) {
             taming.forget();
             setPersistenceRequired();

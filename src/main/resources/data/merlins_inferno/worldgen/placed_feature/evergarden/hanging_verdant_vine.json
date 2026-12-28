@@ -1,0 +1,9 @@
+{
+  "feature": "merlins_inferno:evergarden/hanging_verdant_vine",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 4
+    }
+  ]
+}

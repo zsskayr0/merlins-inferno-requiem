@@ -30,4 +30,13 @@ class GaleStrokeTest {
         assertFalse(GaleStroke.before(new Vec3(5, 0, 1), look, .3));
         assertFalse(GaleStroke.before(new Vec3(0, 0, -3), look, .3));
     }
+    /** Stroke after stroke in a glide, where there is next to no drag, must not pile up speed. */
+    @Test void itNeverAddsSpeedPastTheMost() {
+        Vec3 v = Vec3.ZERO;
+        for (int i = 0; i < 200; i++) v = GaleStroke.held(v, v.add(0, 0, .85));
+        assertEquals(GaleStroke.FASTEST, v.length(), 1e-9);
+        // already faster, as in a dive: it keeps that, and gains nothing
+        Vec3 dive = new Vec3(0, -1, 3);
+        assertEquals(dive.length(), GaleStroke.held(dive, dive.add(0, 0, .85)).length(), 1e-9);
+    }
 }

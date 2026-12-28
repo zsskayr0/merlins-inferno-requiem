@@ -1,0 +1,15 @@
+{
+  "type": "merlins_inferno:wild_nest",
+  "kind": "verdant",
+  "size": "young",
+  "biomes": [
+    "merlins_inferno:everspring"
+  ],
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": []
+    }
+  },
+  "step": "fluid_springs"
+}

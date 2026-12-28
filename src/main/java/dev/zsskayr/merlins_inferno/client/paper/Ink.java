@@ -59,6 +59,20 @@ public final class Ink {
         band(x, y, 1, 1, r - w, color, r - w - .2F, none, parts, share);
     }
 
+    /** A piece of a ring from one angle on to another, in degrees with the clock from the right, {@code r} at its outer edge. */
+    public void bow(float x, float y, float r, float w, float from, float to, int color) {
+        if (to <= from) return;
+        int none = color & 0xffffff, parts = Math.max(1, (int) Math.ceil((to - from) / 4));
+        float[] edge = {r + .15F, r, r - w, r - w - .15F};
+        int[] is = {none, color, color, none};
+        for (int i = 0; i < parts; i++) {
+            double a = Math.toRadians(from + (to - from) * i / parts), b = Math.toRadians(from + (to - from) * (i + 1) / parts);
+            float ca = (float) Math.cos(a), sa = (float) Math.sin(a), cb = (float) Math.cos(b), sb = (float) Math.sin(b);
+            for (int k = 0; k < 3; k++) quad(x + edge[k] * ca, y + edge[k] * sa, is[k], x + edge[k + 1] * ca, y + edge[k + 1] * sa, is[k + 1],
+                    x + edge[k + 1] * cb, y + edge[k + 1] * sb, is[k + 1], x + edge[k] * cb, y + edge[k] * sb, is[k]);
+        }
+    }
+
     /** A soft light, gone at {@code rx, ry} from its middle. */
     public void glow(float x, float y, float rx, float ry, int color) {
         float[] far = {0, .3F, .55F, .8F, 1}, strong = {1, .78F, .38F, .1F, 0};

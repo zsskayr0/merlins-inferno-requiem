@@ -74,6 +74,11 @@ public final class ModBlocks {
 
     public static final DeferredBlock<LeavesBlock> AMBER_LEAVES = BLOCKS.registerBlock("amber_leaves",
             props -> new LeavesBlock(props), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.COLOR_ORANGE));
+    // the red and the brown of autumn: what a wild Tempest's nest is lined with, with the amber ones
+    public static final DeferredBlock<LeavesBlock> SCARLET_LEAVES = BLOCKS.registerBlock("scarlet_leaves",
+            props -> new LeavesBlock(props), BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.COLOR_RED));
+    public static final DeferredBlock<LeavesBlock> RUSSET_LEAVES = BLOCKS.registerBlock("russet_leaves",
+            props -> new LeavesBlock(props), BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_LEAVES).mapColor(MapColor.TERRACOTTA_ORANGE));
     public static final DeferredBlock<SaplingBlock> AMBER_SAPLING = BLOCKS.registerBlock("amber_sapling",
             props -> new SaplingBlock(ModTreeGrowers.AMBER, props), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
 
@@ -581,6 +586,10 @@ public final class ModBlocks {
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.RiverWeedBlock.Tall> TALL_RIVER_WEED = BLOCKS.registerBlock("tall_river_weed", dev.zsskayr.merlins_inferno.block.flora.RiverWeedBlock.Tall::new, riverWeedProperties());
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.WaterLilyBlock> WATER_LILY = BLOCKS.registerBlock("water_lily", dev.zsskayr.merlins_inferno.block.flora.WaterLilyBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().sound(SoundType.LILY_PAD).noOcclusion().pushReaction(PushReaction.DESTROY));
+
+    /** What the Verdant Vine is picked from. */
+    public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.flora.HangingVerdantVineBlock> HANGING_VERDANT_VINE = BLOCKS.registerBlock("hanging_verdant_vine", dev.zsskayr.merlins_inferno.block.flora.HangingVerdantVineBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().randomTicks().sound(SoundType.CAVE_VINES).ignitedByLava().pushReaction(PushReaction.DESTROY));
 
     private static BlockBehaviour.Properties riverWeedProperties() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable().noCollission().instabreak().offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1310,7 +1319,7 @@ public final class ModBlocks {
     private ModBlocks() {
     }
 
-    /** The walls a Boreal Wyvern breathes. No blast moves them and a pick hardly does; they go by themselves (see BorealIceBlock). */
+    /** The walls a Boreal Wyvern raises. No blast moves them and a pick hardly does; they go by themselves (see BorealIceBlock). */
     public static final DeferredBlock<dev.zsskayr.merlins_inferno.block.BorealIceBlock> BOREAL_ICE = BLOCKS.registerBlock("boreal_ice",
             dev.zsskayr.merlins_inferno.block.BorealIceBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.ICE).instrument(NoteBlockInstrument.CHIME).strength(50, 3600000).requiresCorrectToolForDrops()

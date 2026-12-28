@@ -104,7 +104,7 @@ final class WyvernManners {
         boolean ease = mob.vitals().calmTicks() > AT_EASE && mob.behaviour().target() == null && !silenced();
         if (!ease) return;
         Player with = listener();
-        if (with != null && attentive()) {
+        if (with != null && attentive() && !mob.company.mourns()) {
             if (show < 0) show = own().nextShow(roll());
             if (--show < 0 && likely(own().shows)) show();
             if (mob.vitals().hungry() && --plead < 0) {
@@ -112,7 +112,7 @@ final class WyvernManners {
                 plead();
             }
         }
-        if (mob.flying() && beats.isEmpty()) {
+        if (mob.flying() && beats.isEmpty() && !mob.company.mourns()) {
             if (spin < 0) spin = own().nextSpin(roll());
             if (--spin < 0 && roll() < own().spins && !spin()) spin = 60;
         }
@@ -339,6 +339,7 @@ final class WyvernManners {
     /** An enemy of theirs is dead, by its fire or its jaws, or by the hand of whoever rides it. */
     private void felled(LivingEntity victim, boolean helped) {
         if (!mob.owned() || mob.down()) return;
+        mob.lives(dev.zsskayr.merlins_inferno.entity.creature.CreatureBond.Experience.DEFEND, 1);
         mob.felt(Scale.COURAGE, helped ? .5 : .25);
         if (helped) mob.felt(Scale.AGGRESSION, .4);
         if (roared > 0 || !WyvernAge.flies(mob.ageDays())) return;

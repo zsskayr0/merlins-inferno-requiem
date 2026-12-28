@@ -10,11 +10,11 @@ import net.minecraft.nbt.Tag;
 /**
  * Who a creature is: its personality and its traits. Rolled once, saved with the creature and never rolled again; it
  * goes with it through taming, growing up, chunk and dimension changes, the Soul Vessel and a change of owner.
- * Only stable ids are stored, which is what future inheritance will pass on. One whose nature is made of scales has a
+ * Only stable ids are stored, which is what its young have of it (see {@link Heredity}). One whose nature is made of scales has a
  * temperament as well, and its personality is then the nearest to that; the others have none. The personality is what it
- * behaves by, {@code shown} is the word a player reads.
+ * behaves by, {@code shown} is the word a player reads. {@code genes} are null in one from before there were any, or made by hand.
  */
-public record Individuality(Personality personality, List<Trait> traits, Temperament temperament, TemperWord shown) {
+public record Individuality(Personality personality, List<Trait> traits, Temperament temperament, TemperWord shown, Genes genes) {
     public static final String TAG = "Individuality";
     public static final int VERSION = 1;
 
@@ -24,21 +24,23 @@ public record Individuality(Personality personality, List<Trait> traits, Tempera
         if (temperament == null) shown = TemperWord.of(personality);
         else if (shown == null) shown = temperament.shown(personality, null);
     }
+    public Individuality(Personality personality, List<Trait> traits, Temperament temperament, TemperWord shown) { this(personality, traits, temperament, shown, null); }
     public Individuality(Personality personality, List<Trait> traits, Temperament temperament) { this(personality, traits, temperament, null); }
     public Individuality(Personality personality, List<Trait> traits) { this(personality, traits, null); }
 
     /** Another personality is another temperament, which its species then draws for it. */
-    public Individuality with(Personality next) { return next == personality ? this : new Individuality(next, traits); }
-    public Individuality with(List<Trait> next) { return new Individuality(personality, next, temperament, shown); }
+    public Individuality with(Personality next) { return next == personality ? this : new Individuality(next, traits).with(genes); }
+    public Individuality with(List<Trait> next) { return new Individuality(personality, next, temperament, shown, genes); }
+    public Individuality with(Genes next) { return new Individuality(personality, traits, temperament, shown, next); }
     public Individuality with(Temperament next) {
         Personality its = next.word(personality);
-        return new Individuality(its, traits, next, next.shown(its, temperament == null ? null : shown));
+        return new Individuality(its, traits, next, next.shown(its, temperament == null ? null : shown), genes);
     }
 
     /** The same creature with a single scale chosen by hand; the word is then read off the scales as they are, whatever it was. */
     public Individuality set(Temperament.Scale scale, int value) {
         Temperament next = temperament.set(scale, value);
-        return new Individuality(next.nearest(), traits, next);
+        return new Individuality(next.nearest(), traits, next).with(genes);
     }
 
     /** A number the personalities have, for this one: as it is, or mixed by its temperament. */
@@ -46,7 +48,7 @@ public record Individuality(Personality personality, List<Trait> traits, Tempera
         return temperament == null ? number.applyAsDouble(personality) : temperament.mix(number);
     }
 
-    public StatSheet stats() { return StatSheet.of(traits); }
+    public StatSheet stats() { return StatSheet.of(traits, genes); }
 
     public boolean has(Trait trait) { return traits.contains(trait); }
 
@@ -67,6 +69,7 @@ public record Individuality(Personality personality, List<Trait> traits, Tempera
             tag.put(Temperament.TAG, temperament.save());
             tag.putString("Shown", shown.id());
         }
+        if (genes != null) tag.putString("Genes", genes.encode());
         return tag;
     }
 
@@ -80,14 +83,16 @@ public record Individuality(Personality personality, List<Trait> traits, Tempera
             if (trait != null) traits.add(trait);
         }
         Temperament temperament = tag.contains(Temperament.TAG, Tag.TAG_COMPOUND) ? Temperament.load(tag.getCompound(Temperament.TAG)) : null;
-        return new Individuality(p, traits, temperament, TemperWord.fromId(tag.getString("Shown"))).validated(species);
+        return new Individuality(p, traits, temperament, TemperWord.fromId(tag.getString("Shown")), Genes.decode(tag.getString("Genes"))).validated(species);
     }
 
-    /** Compact form for the client: {@code personality;trait,trait}, and {@code ;scales;word} where it has them. */
+    /** Compact form for the client: {@code personality;trait,trait}, and {@code ;scales;word;genes} where it has them. */
     public String encode() {
         StringBuilder s = new StringBuilder(personality.id()).append(';');
         for (int i = 0; i < traits.size(); i++) s.append(i == 0 ? "" : ",").append(traits.get(i).id());
         if (temperament != null) s.append(';').append(temperament.encode()).append(';').append(shown.id());
+        else if (genes != null) s.append(";;");
+        if (genes != null) s.append(';').append(genes.encode());
         return s.toString();
     }
 
@@ -102,6 +107,6 @@ public record Individuality(Personality personality, List<Trait> traits, Tempera
             if (t != null) traits.add(t);
         }
         return new Individuality(p, traits, parts.length > 2 ? Temperament.decode(parts[2]) : null,
-                parts.length > 3 ? TemperWord.fromId(parts[3]) : null).validated(species);
+                parts.length > 3 ? TemperWord.fromId(parts[3]) : null, parts.length > 4 ? Genes.decode(parts[4]) : null).validated(species);
     }
 }

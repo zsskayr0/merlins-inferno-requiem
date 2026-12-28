@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
 import dev.zsskayr.merlins_inferno.entity.creature.Oklab;
+import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeAge;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalAge;
 import java.awt.image.BufferedImage;
@@ -21,6 +22,7 @@ import javax.imageio.ImageIO;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -189,11 +191,20 @@ class AgedTest {
         }
     }
 
+    /** White from its first day to its last. */
+    @ParameterizedTest @EnumSource(AgeForm.class) void anAlbinoIsNotBornDark(AgeForm form) throws IOException {
+        AgeHide hide = hide(form);
+        int[] white = new int[hide.rig.wide * hide.rig.high];
+        Arrays.fill(white, 0xffe0dcd8);
+        double own = Oklab.of(white[0])[0];
+        for (int[] skin : new int[][]{AgePaint.paint(hide, white, Pigment.ALBINO, 1, 0, 0), AgePaint.paint(hide, white, Pigment.ALBINO, 0, 1, 0)})
+            for (int c : skin) if (c != 0) assertTrue(Oklab.of(c)[0] > own * .93, Integer.toHexString(c));
+    }
     @ParameterizedTest @EnumSource(AgeForm.class) void aGrownOnesSkinIsItsCoatAndNoneIsLost(AgeForm form) throws IOException {
         AgeHide hide = hide(form);
         int[][] rows = texture(form == AgeForm.HYDE ? "hyde/quartz" : "krandal/blight");
         int[] coat = Arrays.stream(rows).flatMapToInt(Arrays::stream).toArray();
-        int[] same = AgePaint.paint(hide, coat, 0, 0, 0), born = AgePaint.paint(hide, coat, 1, 0, 0), old = AgePaint.paint(hide, coat, 0, 1, 1);
+        int[] same = AgePaint.paint(hide, coat, Pigment.OWN, 0, 0, 0), born = AgePaint.paint(hide, coat, Pigment.OWN, 1, 0, 0), old = AgePaint.paint(hide, coat, Pigment.OWN, 0, 1, 1);
         int shown = 0, torn = 0;
         double was = 0, dark = 0, pale = 0;
         for (int i = 0; i < same.length; i++) {
@@ -211,5 +222,14 @@ class AgedTest {
         assertTrue(shown > 5000 && torn > 0 && torn < shown / 20, shown + " " + torn);
         assertTrue(dark < was, "born dark");
         assertTrue(pale > was * .85, "old ones fade, and are not darker for it");
+    }
+    /** A full grown male is drawn by the model itself, and closes one eye or both like any other. */
+    @Test void theModelItselfHasEyesToClose() throws IOException {
+        var eyes = Aged.eyes(rig(AgeForm.KRANDAL), model("krandal"));
+        long all = java.util.Arrays.stream(rig(AgeForm.KRANDAL).cubes).filter(c -> c.eye()).count();
+        assertTrue(all > 0);
+        assertEquals(all, eyes.size());
+        assertEquals(all / 2, eyes.values().stream().filter(Aged.Eye::right).count(), "as many on one side as on the other");
+        assertEquals(1, eyes.values().stream().map(Aged.Eye::middle).map(y -> Math.round(y * 100)).distinct().count(), "at one height");
     }
 }

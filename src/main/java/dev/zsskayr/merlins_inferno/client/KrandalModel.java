@@ -10,12 +10,13 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.animation.AnimationState;
 
 /**
- * One rig and one animation library (Motion 01, 87 clips, and the young ones' own) for all coats and ages. Nothing is
- * posed in code: the entity's controller picks the clip and the clip is played as authored, on the body of its age.
+ * One rig and one animation library (Motion 01, 87 clips, the young ones' own and what it does fallen) for all coats and ages. Nothing is
+ * posed in code but what it does with another mount: the entity's controller picks the clip and the clip is played as authored, on the body of its age.
  */
 public final class KrandalModel extends AgedModel<KrandalEntity> {
     private static final ResourceLocation MODEL = asset("geo/krandal.geo.json");
-    private static final ResourceLocation ANIMATION = asset("animations/krandal.animation.json"), YOUNG = asset("animations/krandal_young.animation.json");
+    private static final ResourceLocation ANIMATION = asset("animations/krandal.animation.json"), YOUNG = asset("animations/krandal_young.animation.json"),
+            FALLEN = asset("animations/krandal_fallen.animation.json");
 
     public KrandalModel() { super(MODEL, MountAges.KRANDAL); }
 
@@ -27,10 +28,10 @@ public final class KrandalModel extends AgedModel<KrandalEntity> {
     @Override public ResourceLocation getTextureResource(KrandalEntity entity) {
         Aged aged = aged(entity);
         ResourceLocation coat = KrandalPaint.body(entity.coat());
-        return aged == null ? coat : aged.skin(coat);
+        return aged == null ? coat : aged.skin(coat, entity.coat().pigment());
     }
     @Override public ResourceLocation getAnimationResource(KrandalEntity entity) { return ANIMATION; }
-    @Override public ResourceLocation[] getAnimationResourceFallbacks(KrandalEntity entity) { return new ResourceLocation[]{YOUNG}; }
+    @Override public ResourceLocation[] getAnimationResourceFallbacks(KrandalEntity entity) { return new ResourceLocation[]{YOUNG, FALLEN}; }
     @Override protected double lift(KrandalEntity entity, float partial) { return entity.motion().lift(partial); }
 
     /** Added to what the clip gives the bone this frame. Only for bones every clip keys: nothing is left behind on those. */
@@ -45,6 +46,11 @@ public final class KrandalModel extends AgedModel<KrandalEntity> {
         // view, for that one player. Everyone else, and the same player from outside, sees it go round.
         if (body != null && mc.player != null && mc.player.getVehicle() == entity && mc.options.getCameraType().isFirstPerson())
             body.setRotZ(0);
+        // Fallen in the lava with somebody on its back, it only lists: all the way over it would hold them under.
+        else if (body != null) {
+            float over = entity.motion().over(state.getPartialTick());
+            if (over < 1) body.setRotZ(body.getRotZ() * over);
+        }
     }
 
     /** The clips are played as authored. The whole of it goes with its line and the ground, and the riders are told where the body has gone. */
@@ -75,6 +81,13 @@ public final class KrandalModel extends AgedModel<KrandalEntity> {
                 float nod = Mth.clamp((float) Math.atan2(snout - (hips + rise * (float) (at[0] - at[2]) * size), (at[0] - at[1]) * size), -most, most);
                 float sag = Mth.clamp((float) Math.atan2(hips + rise * (float) (at[3] - at[2]) * size - rump, (at[2] - at[3]) * size), -most, most);
                 float end = Mth.clamp((float) Math.atan2(rump + (rump - hips) - fin, (at[3] - at[4]) * size), -most, most);
+                // Belly up, what bends it to the ground is the other way round.
+                if (entity.motion().turnsOver()) {
+                    float up = Mth.cos(body.getRotZ());
+                    nod *= up;
+                    sag *= up;
+                    end *= up;
+                }
                 add("thorax", nod * .4F);
                 add("neck", nod * .6F);
                 add("tail_01", sag * .5F);
@@ -108,6 +121,8 @@ public final class KrandalModel extends AgedModel<KrandalEntity> {
                 }
             }
         }
+        MountActing.pose(entity, state.getPartialTick(), name -> getBone(name).orElse(null));
+        KrandalWake.drawn(entity, state.getPartialTick(), name -> getBone(name).orElse(null));
         if (!entity.isVehicle()) return;
         if (root != null && body != null && thorax != null) KrandalSeat.track(entity, aged, root, body, thorax);
     }

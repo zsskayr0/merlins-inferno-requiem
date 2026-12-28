@@ -4,6 +4,7 @@ import dev.zsskayr.merlins_inferno.entity.creature.individuality.CreatureStat;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Individuality;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.Personality;
 import dev.zsskayr.merlins_inferno.entity.creature.individuality.StatSheet;
+import dev.zsskayr.merlins_inferno.entity.creature.ties.Company;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeLocomotion;
 import dev.zsskayr.merlins_inferno.entity.wyvern.MountNote;
@@ -19,6 +20,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -40,14 +42,19 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
     /** What it calls home, and how far from it it goes: a mark on WyvernHome's scale. */
     private static final EntityDataAccessor<Optional<GlobalPos>> HOME = SynchedEntityData.defineId(CreatureMount.class, EntityDataSerializers.OPTIONAL_GLOBAL_POS);
     private static final EntityDataAccessor<Integer> RANGE = SynchedEntityData.defineId(CreatureMount.class, EntityDataSerializers.INT);
+    /** How well it goes by the company it has, 1 being as ever: see Company. */
+    private static final EntityDataAccessor<Float> SPIRIT = SynchedEntityData.defineId(CreatureMount.class, EntityDataSerializers.FLOAT);
     /** What the world keeps of it, for its owner to call it by. */
     public final MountNote note = new MountNote(this);
+    /** What it and the others of its owner are to each other. */
+    public final Company company = new Company(this);
 
     protected CreatureMount(EntityType<? extends CreatureMount> type, Level level) { super(type, level); }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(HOME, Optional.empty());
         builder.define(RANGE, WyvernHome.USUAL);
+        builder.define(SPIRIT, 1F);
     }
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -66,15 +73,24 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
     @Override public void onRemovedFromLevel() {
         super.onRemovedFromLevel();
         note.removed(getRemovalReason());
+        if (!level().isClientSide && getRemovalReason() == RemovalReason.KILLED && level().getServer() != null) Favourites.of(level().getServer()).forget(getUUID());
     }
 
     // ---- who it is
     public abstract Individuality individuality();
+    /** What happened to it stays with it for a while: so many points on a scale. */
+    public void felt(dev.zsskayr.merlins_inferno.entity.creature.individuality.Temperament.Scale scale, double points) {}
+    /** What it hands on: one from before there were genes has them too. */
+    public final dev.zsskayr.merlins_inferno.entity.creature.individuality.Genes genes() {
+        var own = individuality().genes();
+        return own != null ? own : dev.zsskayr.merlins_inferno.entity.creature.individuality.Genes.settled(getUUID());
+    }
     public Personality personality() { return individuality().personality(); }
     /** The traits' sum, as the profile breaks its readings down. */
     public abstract StatSheet traitSheet();
     /** Coat, breed or colour, as the profile's heading names it. */
     public abstract Component coatName();
+    public abstract Coat coat();
     /** A file under textures/gui/mount_hud, without its extension. */
     public abstract String portrait();
     public abstract String ageStageKey();
@@ -83,6 +99,18 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
     /** Blocks from nose to tail at the size it is now, for the profile. */
     public double bodyLength() { return getBbWidth(); }
     public abstract boolean female();
+    /** Whether it is of an age to have young. */
+    public abstract boolean grown();
+
+    // ---- its young (see Breeding). Server only.
+    /** Whether it would have that one for its mate at all. */
+    public boolean wouldPair(CreatureMount other) { return true; }
+    /** How long she carries and rests; null for a kind that has its own way of it. */
+    public dev.zsskayr.merlins_inferno.entity.creature.ties.Breeding.Term term() { return null; }
+    /** Whether there is somewhere about for them. */
+    public boolean roomForYoung() { return true; }
+    /** One of theirs, by that father. */
+    public abstract dev.zsskayr.merlins_inferno.entity.creature.ties.Unborn conceives(CreatureMount father);
     /** What the profile calls a stat on this species: the Hyde's charge is the Krandal's roll. */
     public String statKey(CreatureStat stat) { return "stat.merlins_inferno." + stat.id(); }
 
@@ -91,8 +119,6 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
     public abstract boolean huntingAllowed();
     /** Hunger a piece of this gives back; 0 when it is not food to this species. */
     public abstract int foodValue(ItemStack stack);
-    public abstract int sharedExperiences();
-    public abstract int requiredExperiences();
     /** The profile's second page when the species does not draw its own: condition first, then movement. */
     public List<ProfileReading> readings(boolean movement) { return List.of(); }
 
@@ -106,6 +132,11 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
     /** Whether what it carries can be opened from its profile, by the other button on the chest it wears. */
     public boolean opensLoad() { return false; }
     public void openLoad(Player player) {}
+    /** What it carries, on the server; null for one that never carries anything. */
+    public net.minecraft.world.Container loadContainer() { return null; }
+    /** Rows of nine it has room for now, and the most one of its kind ever will: the same on both sides. */
+    public int loadRows() { return 0; }
+    public int mostLoadRows() { return 0; }
 
     // ---- its owner's say
     public abstract boolean mayRide(Player player);
@@ -136,10 +167,129 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
     /** The rider's intent, straight from the network: validated here, used by the server's own physics. */
     public abstract void acceptInput(Player sender, HydeLocomotion.Intent intent, int flags);
 
+    // ---- what it and its owner are to each other (see CreatureBond). Server only.
+
+    /** Points it costs to have next to nothing in its stomach for a day of its owner's play. */
+    private static final double STARVED = 2;
+    /** Blocks within which a fight is one they were in together. */
+    private static final double TOGETHER = 64;
+    /** What a minute on its back adds to its being the favourite. */
+    private static final double MINUTE = .1;
+    /** How many meals it is worth to be fed as it lies there dying. */
+    protected static final double RESCUE = 3;
+    private int starved;
+
+    /** Its owner, wherever they are in the world; null while they are out of it. */
+    public final ServerPlayer keeper() { return level().getServer() == null || getOwnerUUID() == null ? null : level().getServer().getPlayerList().getPlayer(getOwnerUUID()); }
+    /** What they have played in this world, in ticks. */
+    public static long played(ServerPlayer player) { return player.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.PLAY_TIME)); }
+
+    /** It lived through something with its owner; {@code weight}: how many times over. */
+    public final void lives(CreatureBond.Experience what, double weight) {
+        ServerPlayer owner = level().isClientSide || !owned() ? null : keeper();
+        if (owner == null || what == CreatureBond.Experience.DEFEND && (owner.level() != level() || distanceToSqr(owner) > TOGETHER * TOGETHER)) return;
+        var was = bond().friendship();
+        long now = played(owner);
+        company.tended(what == CreatureBond.Experience.CARE || what == CreatureBond.Experience.PLAY ? .25 : 0, now);
+        endears(owner, bond().live(what, weight, individuality().temperament(), now), now);
+        if (bond().friendship() != was) tellBond(owner);
+    }
+    /** A hand on its neck: worth nothing by itself, but it is not forgotten. */
+    protected final void attended() {
+        ServerPlayer owner = level().isClientSide || !owned() ? null : keeper();
+        if (owner == null) return;
+        bond().attend(played(owner));
+        company.tended(.1, played(owner));
+    }
+    private void endears(ServerPlayer owner, double worth, long now) {
+        if (Favourites.of(owner.server).live(owner.getUUID(), getUUID(), worth, now)) company.favoured();
+    }
+    public final boolean favourite() {
+        return level().getServer() != null && getOwnerUUID() != null && getUUID().equals(Favourites.of(level().getServer()).of(getOwnerUUID()));
+    }
+    /** Gives back what it cost. */
+    public final double wronged(ServerPlayer owner, double by) {
+        var was = bond().friendship();
+        double cost = bond().harm(by, played(owner));
+        if (bond().friendship() != was) tellBond(owner);
+        return cost;
+    }
+    public final void mended(ServerPlayer owner, double by) {
+        var was = bond().friendship();
+        bond().mend(by);
+        if (bond().friendship() != was) tellBond(owner);
+    }
+    private void tellBond(ServerPlayer owner) {
+        String kind = EntityType.getKey(getType()).getPath();
+        owner.displayClientMessage(Component.translatable("message.merlins_inferno." + (kind.endsWith("wyvern") ? "wyvern" : kind) + ".bond",
+                Component.translatable("message.merlins_inferno.hyde." + bond().friendship().name().toLowerCase(java.util.Locale.ROOT))), true);
+    }
+
+    @Override public void setOwnerUUID(java.util.UUID owner) {
+        var had = getOwnerUUID();
+        super.setOwnerUUID(owner);
+        if (had == null || had.equals(owner) || level().isClientSide || level().getServer() == null) return;
+        Favourites.of(level().getServer()).forget(getUUID());
+        company.part();
+        if (owner == null) spirited(1);
+    }
+
+    @Override public void tick() {
+        super.tick();
+        if (level().isClientSide || !isAlive() || !owned()) return;
+        company.tick();
+        if ((tickCount + getId()) % 1200 == 0) minute();
+    }
+    private void minute() {
+        company.minute();
+        ServerPlayer owner = keeper();
+        if (owner == null) return;
+        long now = played(owner);
+        bond().starts(now);
+        if (steeredBy(owner)) {
+            bond().attend(now);
+            endears(owner, MINUTE, now);
+        }
+        company.minute(owner, now);
+        starved = vitals().condition() == dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals.Condition.VERY_HUNGRY && !down() ? starved + 1 : 0;
+        if (starved < CreatureBond.DAY / 1200) return;
+        starved = 0;
+        wronged(owner, STARVED);
+    }
+    /** From this stage of the bond to the next, in hundredths. */
+    public final int bondProgress() {
+        ServerPlayer owner = keeper();
+        return owner == null ? 0 : (int) Math.round(bond().progress(played(owner), !company.left()) * 100);
+    }
+
+    // ---- among the others (see Company)
+
+    /** The same on both sides. */
+    public final double spirit() { return entityData.get(SPIRIT); }
+    /** It goes better, or worse, than it did. */
+    public void spirited(double spirit) { entityData.set(SPIRIT, (float) spirit); }
+    /** Whom it is fighting just now, or null. */
+    public LivingEntity foe() { return getTarget(); }
+    /** Whether it is of an age, and somewhere, to have a quarrel with another. Server only, as are the rest. */
+    public abstract boolean mayQuarrel();
+    public abstract void growlsAt(CreatureMount other);
+    /** It goes for that one now, and it lets it be again. */
+    public abstract void setsOn(CreatureMount other);
+    public abstract void letsBe();
+    /** A friend of its was hurt by that. */
+    public abstract void backs(LivingEntity against);
+    @Override public void die(net.minecraft.world.damagesource.DamageSource source) {
+        boolean lived = !dead;
+        super.die(source);
+        if (lived && dead) company.died();
+    }
+
     // ---- its home
 
     /** Null until its owner gives it one. */
     public GlobalPos home() { return entityData.get(HOME).orElse(null); }
+    /** The nest a wild one belongs to. */
+    public void nestsAt(net.minecraft.core.BlockPos nest) { entityData.set(HOME, Optional.of(GlobalPos.of(level().dimension(), nest))); }
     protected void forgetHome() { entityData.set(HOME, Optional.empty()); }
     public int range() { return entityData.get(RANGE); }
     /** Blocks it goes from its home, or from its owner where they are that. */
@@ -187,6 +337,13 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
     /** An order given to all of them from this one's back. */
     public void partyOrder(HydeBehaviour.Order order, CreatureMount leader) { setOrder(order); }
 
+    // ---- sent somewhere with its rider on its back
+
+    /** Whether it knows them well enough for that; never for one that cannot find its own way. */
+    public boolean mayTravel() { return false; }
+    /** Server: it is on its way by itself, as its rider's machine tells. */
+    public void travels(Player from, boolean on) {}
+
     // ---- called from afar (see WyvernCalls). Server only.
 
     public abstract boolean owned();
@@ -222,6 +379,8 @@ public abstract class CreatureMount extends TamableAnimal implements MountVitals
 
     // ---- the Beast Editor's hand (see creature.editor.BeastEdits, which has already asked who may). Server only.
     public abstract CreatureBond bond();
+    /** What it is at with another of its owner's; null for one that does nothing of the kind. */
+    public dev.zsskayr.merlins_inferno.entity.creature.scene.Together together() { return null; }
     public abstract dev.zsskayr.merlins_inferno.entity.hyde.HydeVitals vitals();
     /** Its breath, as a share of all it holds; whatever tiredness it was under is gone. */
     public abstract void setStaminaShare(double share);

@@ -8,11 +8,13 @@ import dev.zsskayr.merlins_inferno.client.paper.Paper;
 import dev.zsskayr.merlins_inferno.client.paper.PaperMotion;
 import dev.zsskayr.merlins_inferno.client.wyvern.WyvernCallKey;
 import dev.zsskayr.merlins_inferno.client.wyvern.WyvernCloth;
+import dev.zsskayr.merlins_inferno.entity.creature.ties.TiesPage.Told;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeBehaviour.Order;
 import dev.zsskayr.merlins_inferno.entity.wyvern.CallKind;
 import dev.zsskayr.merlins_inferno.entity.wyvern.Measure;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernCoat;
 import dev.zsskayr.merlins_inferno.entity.wyvern.WyvernRoster;
+import dev.zsskayr.merlins_inferno.network.MountNewsPayload;
 import dev.zsskayr.merlins_inferno.network.WyvernCallPayload;
 import dev.zsskayr.merlins_inferno.network.WyvernListPayload;
 import dev.zsskayr.merlins_inferno.network.WyvernListPayload.Card;
@@ -53,6 +55,10 @@ public final class WyvernCallScreen extends Screen {
     /** The key it was opened with has been let go, and then pressed again. */
     private boolean let, again;
     private String tip;
+    /** What there was to tell of them, the newest first, in place of the list; and the first line of it shown. */
+    private List<Told> told = List.of();
+    private boolean news;
+    private int newsFrom;
     private final OrderBoardMotion banners = new OrderBoardMotion();
     /** The banner the mouse was last on. */
     private int over = -1;
@@ -64,7 +70,9 @@ public final class WyvernCallScreen extends Screen {
         var screen = new WyvernCallScreen();
         WyvernListPayload.reader = screen::told;
         mc.setScreen(screen);
+        MountNewsPayload.reader = lines -> screen.told = lines;
         ask(WyvernCallPayload.LIST, null);
+        PacketDistributor.sendToServer(MountNewsPayload.ask());
         sound(SoundEvents.BOOK_PAGE_TURN, 1.1F, .8F);
     }
     private static void ask(byte act, UUID which) { PacketDistributor.sendToServer(new WyvernCallPayload(act, Optional.ofNullable(which))); }
@@ -103,7 +111,10 @@ public final class WyvernCallScreen extends Screen {
             banners.close();
         }
     }
-    @Override public void removed() { WyvernListPayload.reader = cards -> {}; }
+    @Override public void removed() {
+        WyvernListPayload.reader = cards -> {};
+        MountNewsPayload.reader = lines -> {};
+    }
     @Override public void renderBackground(GuiGraphics g, int x, int y, float dt) {}
 
     // ---- drawing
@@ -128,7 +139,7 @@ public final class WyvernCallScreen extends Screen {
         sheet(a);
         g.pose().popPose();
         Card card = card();
-        if (card != null) orders(g, card, x, y, now);
+        if (card != null && !news) orders(g, card, x, y, now);
         if (tip != null && closing == 0) g.renderTooltip(font, Component.literal(tip), x, y);
     }
 
@@ -137,8 +148,13 @@ public final class WyvernCallScreen extends Screen {
 
     private void sheet(ProfileArt a) {
         a.centered("Your Mounts", W / 2, 16, 17, INK, false, 110);
-        a.centered("Those that answer you", W / 2, 31, 11, MUTED, true, 118);
+        int on = word(a);
+        for (int i = 0; i < 2; i++) a.centered(WORDS[i], WORD_X[i], 31, 11, news == (i == 1) ? RED : on == i ? INK : PALE, false, 50);
         a.rule(IN, 43, WIDE, RULE);
+        if (news) {
+            news(a);
+            return;
+        }
         if (all == null) return;
         if (all.isEmpty()) {
             a.lines("None yet. A mount answers once you are Friends.", 16, ROW_Y + 4, 130, MUTED);
@@ -154,6 +170,41 @@ public final class WyvernCallScreen extends Screen {
         a.rule(IN, 222, WIDE, RULE);
         Card card = card();
         if (card != null) foot(a, card);
+    }
+
+    private static final String[] WORDS = {"Mounts", "News"};
+    private static final int[] WORD_X = {W / 2 - 22, W / 2 + 24};
+    private static final int NEWS_Y = 52, NEWS_FOOT = 303;
+    private static int word(ProfileArt a) {
+        for (int i = 0; i < 2; i++) if (a.over(WORD_X[i] - 20, 28, 40, 14)) return i;
+        return -1;
+    }
+    /** How many of its lines, from this one on, there is room for. */
+    private int newsRoom(ProfileArt a, int first) {
+        int y = NEWS_Y, n = 0, day = -1;
+        for (var one : told.subList(first, told.size())) {
+            y += (one.day() == day ? 0 : 11) + 10 * a.count(one.sentence().getString(), WIDE - 4);
+            if (y > NEWS_FOOT) break;
+            y += 2;
+            day = one.day();
+            n++;
+        }
+        return n;
+    }
+    private void news(ProfileArt a) {
+        if (told.isEmpty()) {
+            a.lines("Nothing yet.", 16, NEWS_Y, 130, MUTED);
+            return;
+        }
+        int most = 0;
+        while (most < told.size() - 1 && most + newsRoom(a, most) < told.size()) most++;
+        newsFrom = Mth.clamp(newsFrom, 0, most);
+        int shown = newsRoom(a, newsFrom);
+        TiesSheet.told(a, told.subList(newsFrom, newsFrom + shown), NEWS_Y);
+        if (most == 0) return;
+        int tall = NEWS_FOOT - NEWS_Y, knob = Math.max(14, tall * shown / (most + shown));
+        fill(a, 153, NEWS_Y, 1, tall, Paper.LINE);
+        fill(a, 152, NEWS_Y + (tall - knob) * newsFrom / most, 3, knob, MUTED);
     }
 
     private void row(ProfileArt a, Card card, int y) {
@@ -189,14 +240,19 @@ public final class WyvernCallScreen extends Screen {
         RenderSystem.setShaderColor(1, 1, 1, 1);
         g.blit(disc, x - size / 2, y - size / 2, 0, 0, size, size, size, size);
         if (!flies) {
+            MountHud.tinted(WyvernCloth.mark(coat), 1, 1);
             mark(g, mark, x + .5F, y + .5F, 0, 27);
+            RenderSystem.setShaderColor(1, 1, 1, 1);
             if (points) mark(g, WyvernCloth.pointer(), x + .5F, y + .5F, turn, WyvernCloth.POINTER);
             return;
         }
-        int c = WyvernCloth.main(coat);
-        RenderSystem.setShaderColor((c >> 16) / 255F * .3F, (c >> 8 & 255) / 255F * .3F, (c & 255) / 255F * .3F, 1);
+        int c = WyvernCloth.main(coat), own = WyvernCloth.mark(coat);
+        // a brown mark on white needs no dark rim
+        if (own == 0xffffff) RenderSystem.setShaderColor((c >> 16) / 255F * .3F, (c >> 8 & 255) / 255F * .3F, (c & 255) / 255F * .3F, 1);
+        else MountHud.tinted(c, 1, 1);
         for (int i = 0; i < 8; i++) mark(g, mark, x + .5F + .85F * Mth.cos(i * Mth.PI / 4), y + .5F + .85F * Mth.sin(i * Mth.PI / 4), turn, 30);
-        if (here) RenderSystem.setShaderColor(.98F, .965F, .933F, 1);
+        if (own != 0xffffff) MountHud.tinted(own, here ? 1 : 1.3F, 1);
+        else if (here) RenderSystem.setShaderColor(.98F, .965F, .933F, 1);
         else RenderSystem.setShaderColor(.886F, .84F, .753F, 1);
         mark(g, mark, x + .5F, y + .5F, turn, 30);
         RenderSystem.setShaderColor(1, 1, 1, 1);
@@ -282,8 +338,15 @@ public final class WyvernCallScreen extends Screen {
     // ---- answering
 
     @Override public boolean mouseClicked(double x, double y, int button) {
-        if (button != 0 || closing != 0 || all == null) return super.mouseClicked(x, y, button);
+        if (button != 0 || closing != 0) return super.mouseClicked(x, y, button);
         var a = art(null, x, y);
+        int word = word(a);
+        if (word >= 0 && news != (word == 1)) {
+            news = word == 1;
+            newsFrom = 0;
+            sound(SoundEvents.BOOK_PAGE_TURN, 1.15F, .7F);
+        }
+        if (word >= 0 || news || all == null) return true;
         for (int i = 0; i < ROWS && i + scroll < all.size(); i++) if (a.over(IN, ROW_Y + i * ROW_STEP, WIDE, ROW_H)) {
             chosen = all.get(i + scroll).id();
             sound(SoundEvents.BOOK_PAGE_TURN, 1.55F, .4F);
@@ -324,7 +387,8 @@ public final class WyvernCallScreen extends Screen {
         return true;
     }
     @Override public boolean mouseScrolled(double x, double y, double across, double by) {
-        scroll -= (int) Math.signum(by);
+        if (news) newsFrom -= (int) Math.signum(by);
+        else scroll -= (int) Math.signum(by);
         return true;
     }
     /** The key that opened it closes it, once it has been let go: the game repeats a key that is held. */

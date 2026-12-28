@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.zsskayr.merlins_inferno.entity.creature.Oklab;
+import dev.zsskayr.merlins_inferno.entity.creature.Pigment;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydeCoat;
 import dev.zsskayr.merlins_inferno.entity.hyde.HydePhenotype;
 import dev.zsskayr.merlins_inferno.entity.krandal.KrandalCoat;
@@ -68,6 +70,45 @@ class CoatPaintTest {
         for (int y = 0; y < glow.length; y++) for (int x = 0; x < glow[y].length; x++) {
             if (glow[y][x] >>> 24 != 0) assertTrue(body[y][x] == 0 && lids[y][x] >>> 24 == 255);
             assertEquals(first[y][x] >>> 24, lids[y][x] >>> 24, x + " " + y);
+        }
+    }
+
+    /** White or black all over, whatever its colours would be, with nothing of it missing. */
+    @Test void withoutMelaninTheyAreWhiteAndWithNothingElseBlack() throws IOException {
+        for (HydePhenotype kind : HydePhenotype.values()) {
+            var coat = HydeCoat.of(kind);
+            int[][] map = image("hyde/" + kind.draw + "_map"), own = hyde(coat);
+            assertSame(own, HydePaint.turned(map, own, Pigment.OWN));
+            tones(own, HydePaint.turned(map, own, Pigment.ALBINO), HydePaint.turned(map, own, Pigment.MELANISTIC), kind.id());
+        }
+        for (var dye : KrandalDye.of(KrandalDye.Part.HIDE)) {
+            var coat = KrandalCoat.byId(dye.id());
+            int[][] map = image("krandal/" + coat.markings.id() + "_map"), own = krandal(coat);
+            tones(own, KrandalPaint.turned(map, own, Pigment.ALBINO), KrandalPaint.turned(map, own, Pigment.MELANISTIC), dye.id());
+        }
+    }
+    private static void tones(int[][] own, int[][] white, int[][] black, String of) {
+        double pale = 0, dark = 0, tint = 0;
+        int all = 0;
+        for (int y = 0; y < own.length; y++) for (int x = 0; x < own[y].length; x++) {
+            assertEquals(own[y][x] >>> 24, white[y][x] >>> 24);
+            assertEquals(own[y][x] >>> 24, black[y][x] >>> 24);
+            if (own[y][x] >>> 24 == 0) continue;
+            double[] w = Oklab.of(white[y][x]);
+            pale += w[0];
+            tint += Math.hypot(w[1], w[2]);
+            dark += Oklab.of(black[y][x])[0];
+            all++;
+        }
+        assertTrue(pale / all > .73 && tint / all < .02, of + " white " + pale / all + " " + tint / all);
+        assertTrue(dark / all < .30, of + " black " + dark / all);
+    }
+    /** What glows on an albino is drawn where the others' eyes are. */
+    @Test void anAlbinoHydesEyesAreInTheSamePlace() throws IOException {
+        int[][] glow = image("hyde/hyde_glowmask"), mask = image("hyde/hyde_albino_glowmask"), eyes = image("hyde/hyde_albino");
+        for (int y = 0; y < glow.length; y++) for (int x = 0; x < glow[y].length; x++) {
+            assertEquals(glow[y][x] >>> 24, mask[y][x] >>> 24);
+            assertEquals(glow[y][x] >>> 24, eyes[y][x] >>> 24);
         }
     }
 

@@ -14,8 +14,8 @@ public final class KrandalRenderer extends AgedRenderer<KrandalEntity> {
 
     /** A shadow as wide as the body. */
     @Override protected float getShadowRadius(KrandalEntity krandal) { return super.getShadowRadius(krandal) * krandal.getScale(); }
-    /** A young one blinks, and sleeps with its eyes shut. */
-    @Override protected float shut(KrandalEntity krandal, float partial) { return krandal.motion().shut(partial); }
+    /** A young one blinks, and sleeps with its eyes shut; a grown one shuts them beside another, or only one of them. */
+    @Override protected float shut(KrandalEntity krandal, float partial, boolean right) { return krandal.motion().shut(partial, right); }
 
     /** It goes down by its own death clips: nothing tips it over, and it does not stay red for all of it. */
     @Override protected float getDeathMaxRotation(KrandalEntity krandal) { return 0; }

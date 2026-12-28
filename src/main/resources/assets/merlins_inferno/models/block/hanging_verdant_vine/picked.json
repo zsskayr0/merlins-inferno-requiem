@@ -1,0 +1,14 @@
+{
+  "loader": "neoforge:obj",
+  "model": "merlins_inferno:models/block/hanging_verdant_vine/picked.obj",
+  "flip_v": false,
+  "shade_quads": false,
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "plant": "merlins_inferno:block/hanging_verdant_vine",
+    "particle": "merlins_inferno:block/hanging_verdant_vine"
+  }
+}

@@ -47,7 +47,7 @@ class KrandalMotionTest {
         JsonObject animations = animations("krandal");
         assertEquals(87, animations.size());
         for (KrandalClip clip : KrandalClip.values()) {
-            if (clip.group == Group.YOUNG) continue;
+            if (clip.group == Group.YOUNG || clip.group == Group.FALLEN) continue;
             assertTrue(clip.ordinal() < 87, "the first keep their numbers: " + clip);
             JsonObject a = animations.getAsJsonObject(clip.animation());
             assertNotNull(a, clip.id());
@@ -94,7 +94,7 @@ class KrandalMotionTest {
                     double pace = i < 400 ? 0 : i < 500 ? lava ? KrandalTuning.SWIM : round % 4 == 1 ? KrandalTuning.CREEP : KrandalTuning.WALK : i < 600 ? lava ? KrandalTuning.SWIM_FAST : KrandalTuning.LAND_SPRINT : 0;
                     m.tick(new Frame(at, pace * going, 0, 0, 0, round % 5 == 4 ? KrandalMood.REST : KrandalMood.NEUTRAL, false, i > 640 ? action : (serial - 1) << 8, false, 3));
                     here.add(m.clip());
-                    assertTrue(Math.abs(m.spin(1) - m.spin(0)) < 100 && m.shut(1) >= 0 && m.shut(1) <= 1);
+                    assertTrue(Math.abs(m.spin(1) - m.spin(0)) < 100 && m.shut(1, true) >= 0 && m.shut(1, true) <= 1);
                 }
             }
             if (day < 8) assertTrue(here.stream().noneMatch(c -> c.id().startsWith("hatch_") && !Set.of(HATCH_SWIM, HATCH_ROLL).contains(c) || c == WALK || c == SPRINT), here.toString());
@@ -269,12 +269,87 @@ class KrandalMotionTest {
                     && !EnumSet.of(LIE_DOWN, RISE, UNDERWATER_BURST, SNAP_TURN_LEFT, SNAP_TURN_RIGHT, BREACH).contains(clip))
                 played.add(clip);
         // A young one's are what it makes of those (eachAgeHasItsWays).
-        for (KrandalClip clip : KrandalClip.values()) if (clip.group == Group.YOUNG) played.add(clip);
+        for (KrandalClip clip : KrandalClip.values()) if (clip.group == Group.YOUNG || clip.group == Group.FALLEN) played.add(clip);
         played.add(DEATH_LAND);
         played.add(DEATH_DEEP);
         Set<KrandalClip> idle = EnumSet.allOf(KrandalClip.class);
         idle.removeAll(played);
         assertEquals(Set.of(), idle);
+    }
+
+    @Test void whatItDoesFallenIsThereToo() throws IOException {
+        JsonObject animations = animations("krandal_fallen");
+        for (KrandalClip clip : KrandalClip.values()) if (clip.group == Group.FALLEN)
+            assertEquals(animations.getAsJsonObject(clip.animation()).get("animation_length").getAsDouble() * 20, clip.ticks, .51, clip.id());
+        assertEquals(6, animations.size());
+        // Belly up as it lies, on land and in the lava.
+        for (KrandalClip clip : new KrandalClip[]{LIE_FALLEN, ADRIFT}) {
+            var turned = animations.getAsJsonObject(clip.animation()).getAsJsonObject("bones").getAsJsonObject("body").get("rotation");
+            var first = turned.isJsonArray() ? turned.getAsJsonArray() : turned.getAsJsonObject().get("0.0").getAsJsonArray();
+            assertEquals(-180, first.get(2).getAsDouble(), 12, clip.id());
+        }
+    }
+    private static void tick(KrandalMotion m, int ticks, Medium medium, boolean dead) {
+        for (int i = 0; i < ticks; i++) m.tick(new Frame(medium, 0, 0, 0, 0, KrandalMood.NEUTRAL, dead, 0, false, 3));
+    }
+    @Test void fallenItLiesUntilItIsSavedOrDies() {
+        for (Medium medium : new Medium[]{Medium.LAND, Medium.SURFACE}) for (double day : new double[]{2, 20, 260}) {
+            if (day == 2 && medium == Medium.LAND) continue;
+            KrandalClip falls = medium == Medium.LAND ? COLLAPSE : FOUNDER, lies = medium == Medium.LAND ? LIE_FALLEN : ADRIFT, rises = medium == Medium.LAND ? HAUL_UP : RIGHT_ITSELF;
+            KrandalMotion m = new KrandalMotion();
+            m.age(day, false, KrandalAge.scale(Math.round(day * KrandalAge.DAY), false));
+            tick(m, 60, medium, false);
+            m.fallen(true, false);
+            tick(m, 1, medium, false);
+            assertEquals(falls, m.clip());
+            tick(m, falls.ticks - 2, medium, false);
+            assertEquals(falls, m.clip());
+            tick(m, 4, medium, false);
+            assertEquals(lies, m.clip());
+            tick(m, 900, medium, false);
+            assertEquals(lies, m.clip());
+            m.fallen(false, false);
+            tick(m, 1, medium, false);
+            assertEquals(rises, m.clip());
+            tick(m, KrandalMotion.RISES - 3, medium, false);
+            assertEquals(rises, m.clip());
+            tick(m, 6, medium, false);
+            assertNotEquals(Group.FALLEN, m.clip().group);
+            assertTrue(m.shut(1, true) < .5);
+        }
+    }
+    @Test void nobodyCameAndItDoesNotFallTwice() {
+        KrandalMotion m = new KrandalMotion();
+        tick(m, 20, Medium.LAND, false);
+        m.fallen(true, false);
+        tick(m, 200, Medium.LAND, false);
+        int serial = m.serial();
+        tick(m, 40, Medium.LAND, true);
+        assertEquals(LIE_FALLEN, m.clip());
+        assertEquals(serial, m.serial());
+        assertEquals(0, m.rate());
+        assertTrue(m.shut(1, true) > .9);
+    }
+    @Test void theLavaLeavesItOnTheBank() {
+        KrandalMotion m = new KrandalMotion();
+        m.fallen(true, false);
+        tick(m, 1, Medium.SURFACE, false);
+        assertEquals(ADRIFT, m.clip(), "it lay there when it came into sight");
+        tick(m, 20, Medium.SURFACE, false);
+        tick(m, 2, Medium.LAND, false);
+        assertEquals(LIE_FALLEN, m.clip());
+        assertTrue(m.blend() > 8);
+    }
+    /** Somebody on its back is not held under. */
+    @Test void withARiderItOnlyLists() {
+        KrandalMotion m = new KrandalMotion();
+        tick(m, 40, Medium.SURFACE, false);
+        m.fallen(true, true);
+        tick(m, 100, Medium.SURFACE, false);
+        assertTrue(m.over(1) < .15);
+        m.fallen(true, false);
+        tick(m, 100, Medium.SURFACE, false);
+        assertTrue(m.over(1) > .98);
     }
 
     @Test void onTheBedOfTheLavaItWalksStandsAndLiesAsOnLand() {
@@ -289,5 +364,24 @@ class KrandalMotionTest {
         // And lifting off is no hauling in.
         for (int i = 0; i < 3; i++) m.tick(new Frame(Medium.DEEP, 0, 0, 0, 0, KrandalMood.NEUTRAL, false, 0, true, 3));
         assertEquals(KrandalClip.SUBMERGED_IDLE, m.clip());
+    }
+    /** Beside another one it does what the scene has it do, with one eye shut if that is how it is, and goes back to its own ways after. */
+    @Test void aSceneLeadsIt() {
+        KrandalMotion m = new KrandalMotion();
+        KrandalMotion.Frame stands = new KrandalMotion.Frame(KrandalLocomotion.Medium.LAND, 0, 0, 0, 0, KrandalMood.NEUTRAL, false, 0, false, 1),
+                runs = new KrandalMotion.Frame(KrandalLocomotion.Medium.LAND, .3, 0, 0, 0, KrandalMood.NEUTRAL, false, 0, false, 1);
+        for (int i = 0; i < 10; i++) m.tick(stands);
+        m.led(SPRINT, false, false);
+        for (int i = 0; i < 10; i++) m.tick(runs);
+        assertEquals(SPRINT, m.clip());
+        assertEquals(.3 / SPRINT.pace(), m.rate(), .01);
+        m.led(BELLY_REST, true, false);
+        for (int i = 0; i < 20; i++) m.tick(stands);
+        assertEquals(BELLY_REST, m.clip());
+        assertTrue(m.shut(1, true) > .95 && m.shut(1, false) == 0, "one eye only");
+        m.led(null, false, false);
+        for (int i = 0; i < 40; i++) m.tick(stands);
+        assertEquals(IDLE, m.clip());
+        assertEquals(0, m.shut(1, true));
     }
 }

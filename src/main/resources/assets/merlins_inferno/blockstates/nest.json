@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "kind=plain": {
+      "model": "merlins_inferno:block/nest_plain"
+    },
+    "kind=solstice": {
+      "model": "merlins_inferno:block/nest_solstice"
+    },
+    "kind=tempest": {
+      "model": "merlins_inferno:block/nest_tempest"
+    },
+    "kind=verdant": {
+      "model": "merlins_inferno:block/nest_verdant"
+    },
+    "kind=boreal": {
+      "model": "merlins_inferno:block/nest_boreal"
+    }
+  }
+}

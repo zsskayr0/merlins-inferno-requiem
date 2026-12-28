@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " G ",
+    "GLG",
+    " D "
+  ],
+  "key": {
+    "G": {
+      "item": "merlins_inferno:eldren_ingot"
+    },
+    "L": {
+      "item": "minecraft:glass"
+    },
+    "D": {
+      "item": "merlins_inferno:rare_earth_element"
+    }
+  },
+  "result": {
+    "id": "merlins_inferno:collectors_lens",
+    "count": 1
+  }
+}

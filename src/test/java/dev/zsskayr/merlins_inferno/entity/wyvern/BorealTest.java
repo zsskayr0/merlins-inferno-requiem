@@ -153,7 +153,7 @@ class BorealTest {
     @Test void itsIceHasALookForEveryStateOfIt() {
         List<String> wanted = new ArrayList<>();
         JsonObject variants = json("blockstates/boreal_ice").getAsJsonObject("variants");
-        for (boolean clear : new boolean[]{false, true}) for (int cracks = 0; cracks < 4; cracks++) wanted.add("clear=" + clear + ",cracks=" + cracks);
+        for (int cracks = 0; cracks < 4; cracks++) wanted.add("cracks=" + cracks);
         assertEquals(Set.copyOf(wanted), variants.keySet());
         for (var variant : variants.entrySet()) {
             var looks = variant.getValue().isJsonArray() ? variant.getValue().getAsJsonArray().asList() : List.<JsonElement>of(variant.getValue());

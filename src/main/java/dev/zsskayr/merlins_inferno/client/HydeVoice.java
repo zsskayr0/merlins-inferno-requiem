@@ -46,7 +46,6 @@ final class HydeVoice {
             NUZZLE = new Line(() -> ModSounds.HYDE_NUZZLE.get(), 1, 42, false), QUESTION = new Line(() -> ModSounds.HYDE_QUESTION.get(), 1, 28, false),
             BITE = new Line(() -> ModSounds.HYDE_BITE.get(), 1.4F, 12, true), CHARGE = new Line(() -> ModSounds.HYDE_CHARGE.get(), 2.5F, 26, true),
             BLOOD_START = new Line(() -> ModSounds.HYDE_BLOOD_START.get(), 2.5F, 38, true), BLOOD = new Line(() -> ModSounds.HYDE_BLOOD.get(), 2, 40, false),
-            JUMP = new Line(() -> ModSounds.HYDE_JUMP.get(), 1.2F, 12, true),
             MOTHER = new Line(() -> ModSounds.HYDE_MOTHER.get(), 1.4F, 64, false), CUB = new Line(() -> ModSounds.HYDE_CUB.get(), 1.4F, 20, false),
             TIRED = new Line(() -> ModSounds.HYDE_TIRED.get(), 1.2F, 5, false), SLEEP = new Line(() -> ModSounds.HYDE_SLEEP.get(), .8F, 100, false),
             CHEW = new Line(() -> ModSounds.HYDE_CHEW.get(), 1, 46, false);
@@ -61,6 +60,9 @@ final class HydeVoice {
     /** Ticks from a breath's first sound to its loudest. */
     private static final int DRAWN = 2;
 
+    /** It takes off with nothing to say: only its paws are heard to push. */
+    private static final Set<String> LEAPS = Set.of("jump", "jump_run", "jump_high", "child_leap", "teen_leap");
+
     /** What goes on for as long as the clip does. */
     private static final Map<String, Line> BREATHS = new HashMap<>();
     static {
@@ -68,7 +70,6 @@ final class HydeVoice {
         cue(GROWL, 5, "growl");
         cue(GROWL, 2, "snarl");
         cue(BITE, 0, "bite", "bite_left", "bite_right", "bite_lunge", "snap");
-        cue(JUMP, 0, "jump", "jump_run", "jump_high", "child_leap", "teen_leap");
         cue(NUZZLE, 8, "nuzzle", "trust", "pet_lean", "pet_lean_sit", "pet_lean_lie", "pet_bask");
         cue(CALL, 7, "greet", "greet_sit");
         cue(QUESTION, 8, "head_tilt", "head_tilt_sit", "curious_muzzle", "food_refuse", "food_refuse_sit", "food_refuse_lie", "food_refuse_nudge");
@@ -82,6 +83,7 @@ final class HydeVoice {
         var names = new java.util.HashSet<>(CUES.keySet());
         names.addAll(BREATHS.keySet());
         names.addAll(PANTS.keySet());
+        names.addAll(LEAPS);
         return names;
     }
 
@@ -131,7 +133,9 @@ final class HydeVoice {
     private double phase, clock;
     private int fell, sore, landings;
     private final Membrane membrane = new Membrane();
-    private boolean met, lit, bleeds, open;
+    private boolean met, lit, bleeds, open, howled;
+    /** For one that died it calls lower and longer. */
+    private static final float MOURNS = .82F;
     /** Ticks since it was last alight and since it last bled, and until it moans again. */
     private int out = 100, dry = 100, moans;
 
@@ -168,6 +172,10 @@ final class HydeVoice {
             if (!clip.equals(shown)) phase = -motion.blend() * motion.rate() / Math.max(1, HydeLibrary.ticks(clip)) * strides(clip);
             if (clip.equals("impact")) thump(hyde, 1.6F);
             if (clip.equals("brake_hard")) skid(hyde);
+            if (LEAPS.contains(clip) && fell >= GALLOP_GAP) {
+                fell = 0;
+                play(hyde, ModSounds.HYDE_JUMP, .5F * Mth.clamp(hyde.getScale(), .2F, 1.2F), .9F + hyde.getRandom().nextFloat() * .1F);
+            }
             shown = clip;
             serial = motion.serial();
         }
@@ -176,6 +184,8 @@ final class HydeVoice {
             say(hyde, next.line == GROWL && clip.equals("growl") && !hyde.owned() ? TERRITORY : next.line);
             next = null;
         }
+        if (motion.howls() && !howled) say(hyde, CALL, MOURNS);
+        howled = motion.howls();
         double before = clock;
         clock += motion.rate();
         Pant pant = pant(hyde, clip);

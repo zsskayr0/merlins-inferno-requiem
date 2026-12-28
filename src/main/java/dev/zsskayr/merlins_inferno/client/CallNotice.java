@@ -463,7 +463,7 @@ public final class CallNotice {
         RenderSystem.setShaderColor(dim, dim, dim, alpha);
         g.blit(cloth, 6, -2, grey && halves ? 27 : 0, 0, 27, 42, sheet, 42);
         float light = grey ? .6F : 1;
-        RenderSystem.setShaderColor(light, light, light, alpha);
+        MountHud.tinted(WyvernCloth.mark(coat), light, alpha);
         g.pose().pushPose();
         g.pose().translate(.5F, 0, 0);
         g.blit(MountHud.symbol(coat), 4, 1, 0, 0, 30, 30, 30, 30);
